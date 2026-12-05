@@ -4,7 +4,7 @@
 
 서명된 Android App Bundle(AAB)을 자체 장비에서 만들고 Google Play 테스트를 거쳐 공개한다. 사용자 확정에 따라 아래 명령은 보유 MacBook 터미널 기준이다. 그램에는 Android SDK·빌드 VM을 설치하지 않는다. 최초는 수동으로 성공시키고 이후 Gitea runner로 옮긴다. EAS cloud build는 필수 경로로 사용하지 않는다.
 
-계정 유형·계정 생성일·Android 테스트 기기·앱 package는 미정이다. Play 정책·target SDK 요구는 제출 시점의 Play Console에서 다시 확인한다.
+계정 유형·계정 생성일·Android 테스트 기기·앱 package는 미정이다. 2026-12-05에 확인한 일반 Android 앱 기준으로 신규 앱과 업데이트는 Android 16(API 36) 이상을 대상으로 해야 한다. 제출 시점의 Play Console과 [Google Play 대상 API 요건](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko)을 다시 확인한다.
 
 ## 1. 앱 식별자와 버전 확정
 
@@ -59,19 +59,21 @@ npx expo prebuild --platform android
 
 작업 전 `git status`를 확인하고 생성·변경 파일을 리뷰한다. native 폴더를 버전 관리할지, 매번 재생성할지 결정한다. 생성된 Gradle 파일에 수동 서명 설정을 추가했다면 다음 prebuild에서 보존되는지 확인한다. 장기적으로 config plugin 또는 명시적 native 관리로 재현한다.
 
+생성된 `android/app/build.gradle`의 `targetSdkVersion`과 이 값이 참조하는 루트 Gradle 설정을 확인한다. 빌드 후 Play Console에 표시되는 AAB 대상 API와 대조하고 운영 기록에 남긴다.
+
 `prebuild --clean`은 네이티브 폴더의 수동 수정을 제거할 수 있다. 해결 방법으로 무작정 실행하지 않는다.
 
 ## 4. upload key 생성·보관
 
 Google Play App Signing을 사용하면 upload key와 사용자가 설치하는 앱의 signing key 역할이 구분된다. 최초 앱 등록 시 Play Console의 실제 설정을 확인한다.
 
-keystore는 저장소 밖의 보호된 디렉터리에 생성한다. 비밀번호를 CLI 인자로 쓰지 말고 interactive 입력으로 처리한다.
+맥북 터미널에서 `SERAPH_UPLOAD_KEYSTORE`와 `SERAPH_UPLOAD_ALIAS`에 저장소 밖의 보호된 키 저장 경로와 업로드 키 별칭을 지정한다. 키를 생성할 때 비밀번호는 대화형 입력으로 처리한다.
 
 ```bash
 keytool -genkeypair -v \
   -storetype PKCS12 \
-  -keystore <PRIVATE_KEYSTORE_PATH> \
-  -alias <UPLOAD_ALIAS> \
+  -keystore "${SERAPH_UPLOAD_KEYSTORE:?Set the keystore path}" \
+  -alias "${SERAPH_UPLOAD_ALIAS:?Set the upload alias}" \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
@@ -86,7 +88,7 @@ Gradle에는 환경변수 또는 저장소 밖 사용자 Gradle properties로 �
 
 ## 5. API 주소를 넣어 서명 빌드
 
-API는 LTE에서 접근 가능한 신뢰된 HTTPS여야 한다. EXPO_PUBLIC 변수에는 URL만 넣고 비밀값은 넣지 않는다. 값은 bundle 생성 시 반영되므로 서버 환경변수만 바꾸어 기존 앱 주소를 바꿀 수 없다.
+공개 앱의 API는 [공개 전 검증](05-네트워크와HTTPS.md#7-공개-검증)을 마치고 LTE에서 신뢰된 HTTPS로 접근할 수 있어야 한다. 초기 설치 시험은 접근을 제한한 staging HTTPS 주소로 실시한다. `EXPO_PUBLIC_API_URL`은 번들에 포함되므로 공개 URL만 넣는다. 배포 대상 URL을 바꾸려면 다시 빌드한다.
 
 MacBook 터미널, 저장소 루트:
 
@@ -104,7 +106,7 @@ cd android
 
 ## 6. 실기기 테스트
 
-로컬 설치용 APK를 별도로 만들거나 AAB를 Play internal testing으로 전달한다. AAB 파일은 일반 APK처럼 바로 설치할 수 없다.
+맥북의 `android/`에서 로컬 설치용 APK를 별도로 만들거나 AAB를 Play 내부 테스트로 전달한다. AAB 파일은 일반 APK처럼 바로 설치할 수 없다.
 
 ```bash
 ./gradlew :app:assembleRelease
@@ -130,18 +132,18 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 1. 개발자 계정 등록·본인/조직 확인·연락처 검증.
 2. 앱 생성, 기본 언어·앱 이름·무료/유료·배포 국가 결정.
 3. package와 서명 정책 확인.
-4. 개인정보처리방침·지원 URL 준비. 앱과 웹에서 접근 가능하게 함.
+4. [웹 호스트](05-네트워크와HTTPS.md#3-도메인-계획)에 개인정보처리방침과 지원 페이지를 게시하고 스토어에 입력할 URL이 외부 HTTPS에서 열리는지 확인한다.
 5. 아이콘·스크린샷·짧은/전체 설명·카테고리 입력.
 6. 콘텐츠 등급·광고 여부·대상 연령·앱 접근 안내 작성.
 7. Data safety는 실제 수집·전송·보관 동작 기준으로 작성.
 8. 로그인 기능이 있으면 심사용 접근 수단 준비.
 9. AAB를 internal testing에 업로드해 배포본 설치 확인.
 
-채팅·문의 데이터가 서버에 저장된다면 이를 '아무 데이터도 수집하지 않음'으로 적지 않는다. 정확한 개인정보·법적 고지 내용은 실제 기능과 운영 주체가 정해진 뒤 작성한다.
+채팅과 문의의 서버 저장, Gemini를 사용하는 배포 환경에서 질문과 설명서 근거가 외부로 전송되는 흐름을 확인해 Data safety와 개인정보처리방침에 반영한다. [AI 데이터 흐름](06-로컬AI와데이터.md)
 
 ## 8. 테스트 요구와 공개
 
-2026-10-29 확인한 공식 안내에서는 2023-11-13 이후 생성한 개인 계정에 대해 최소 12명이 연속 14일 참여하는 closed testing 후 production access 신청을 요구한다. 계정별 실제 Console 안내와 제출 시점 정책을 다시 확인한다. internal testing만으로 이 조건이 충족된다고 가정하지 않는다.
+2026-12-05에 확인한 공식 안내에 따르면 2023-11-13 이후 생성한 개인 개발자 계정은 비공개 테스트에서 테스터 12명 이상이 참여 등록 상태를 14일 연속 유지한 뒤 프로덕션 액세스를 신청한다. 내부 테스트는 별도 트랙이다. 제출 전 [Google Play 비공개 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=ko)과 실제 계정의 Play Console 안내를 다시 확인한다.
 
 - 테스터 모집·참여 안내·피드백 수집 계획 수립.
 - 실제 사용 시나리오와 발견한 문제·수정 기록 보관.
@@ -171,6 +173,7 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 - [ ] package·versionCode 정책 확정
 - [ ] 서명키·복구 사본 확보
 - [ ] 자체 장비의 signed AAB 생성
+- [ ] 제출용 AAB의 대상 API와 Play 요건 대조
 - [ ] Metro 없이 실기기 동작
 - [ ] Play 테스트·계정별 요구 충족
 - [ ] 스토어 정보와 실제 데이터 수집 일치

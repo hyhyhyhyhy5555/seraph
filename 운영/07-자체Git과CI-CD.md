@@ -14,11 +14,11 @@
 
 서버 이미지 대상은 linux/amd64다. Apple Silicon Mac이면 Buildx의 대상 platform을 명시해 빌드한다. 개발 이미지 arm64를 그램에 그대로 배포하지 않는다.
 
-## 1. 배치와 순환 의존성
+## 1. 이미지 전달에서 자체 CI로 전환
 
-Gitea와 Registry는 service K3s와 다른 tooling VM에 두는 구성을 우선한다. 클러스터가 완전히 내려갔을 때 클러스터 복구에 필요한 소스·이미지를 가져올 수 있어야 한다.
+초기에는 맥북에서 만든 `linux/amd64` 이미지 파일을 [K3s 배포 절차](03-쿠버네티스구축.md)대로 그램 Ubuntu VM에 전달한다. 단일 VM에서 API·DB와 오프라인 이미지 복구를 검증한 뒤, CPU·RAM·디스크 여유를 측정해 Gitea·Registry·배포 러너를 추가한다. 도구를 별도 VM에 두는 구성은 실측 결과나 자원 증설 계획에 따라 결정한다.
 
-사양상 한 VM에 합친다면 다음을 별도로 보관한다.
+클러스터와 Registry가 함께 중단될 수 있으므로 [전체 호스트 복구](11-출시리허설과장애대응.md#7-전체-호스트-손실-복구-순서)에 필요한 다음 자료를 별도 장치에 보관한다.
 
 - 인프라 YAML·버전 목록의 오프라인 사본
 - 마지막 정상 API·DB·모델 이미지
@@ -27,7 +27,7 @@ Gitea와 Registry는 service K3s와 다른 tooling VM에 두는 구성을 우선
 
 ## 2. Gitea 초기 설치
 
-1. Ubuntu tooling VM·고정 IP·데이터 디스크 준비.
+1. 자원 실측을 바탕으로 정한 Ubuntu 호스트의 고정 IP와 데이터 디스크를 준비한다.
 2. 검증된 Gitea 버전과 DB 지원 범위 확인, 이미지 digest 기록.
 3. SQLite 또는 별도 PostgreSQL 선택. 초기 단일 사용자 환경이면 SQLite도 검토하되 백업 절차를 맞춘다.
 4. 저장소·LFS·패키지·설정·DB 볼륨을 영구 디스크에 둔다.
@@ -40,12 +40,13 @@ Gitea와 Registry는 service K3s와 다른 tooling VM에 두는 구성을 우선
 
 ## 3. 현재 저장소 이전
 
-기존 원격을 지우거나 force push하지 않는다. 새 원격을 추가한다.
+맥북의 저장소 루트에서 기존 원격과 현재 브랜치를 확인한다. `SERAPH_GITEA_REPOSITORY_URL`에는 비밀값을 포함하지 않은 자체 Gitea 저장소 주소를 지정한다. 아래 예시는 `onprem` 원격을 처음 추가하고 현재 브랜치를 전달하는 경우다.
 
 ```bash
 git remote -v
-git remote add onprem <PRIVATE_GITEA_REPOSITORY_URL>
-git push onprem <CURRENT_BRANCH>
+git branch --show-current
+git remote add onprem "${SERAPH_GITEA_REPOSITORY_URL:?Set the Gitea repository URL}" &&
+  git push onprem HEAD
 ```
 
 태그는 필요한 것만 검토해 전달한다. 작업 트리의 미커밋 변경은 push로 전달되지 않는다. 기존 사용자 변경을 임의 커밋하지 않는다. secrets가 과거 history에 있는지 확인하고 발견 시 history 정리보다 먼저 해당 secret을 폐기·교체한다.
@@ -93,12 +94,14 @@ checkout 고정 commit
 
 ## 6. Registry 사용
 
-실제 Registry TLS·계정·권한이 준비된 뒤 **맥북에서** 실행한다. 로컬 builder를 사용하며 그램을 원격 build node로 등록하지 않는다:
+Registry TLS·계정·권한을 확인한 뒤 맥북의 저장소 루트에서 실행한다. 맥북의 로컬 builder를 사용한다. `SERAPH_REGISTRY_HOST`와 `SERAPH_REGISTRY_OWNER`에는 Registry 호스트와 소유자 이름을 지정한다. 검사한 커밋의 작업 트리에서 이미지를 빌드한다.
 
 ```bash
-docker login <REGISTRY_HOST>
-docker buildx build --platform linux/amd64 \
-  -t <REGISTRY_HOST>/<OWNER>/seraph-backend:<COMMIT_SHA> --push .
+seraph_commit=$(git rev-parse HEAD) &&
+  docker login "${SERAPH_REGISTRY_HOST:?Set the Registry host}" &&
+  docker buildx build --platform linux/amd64 \
+    -t "$SERAPH_REGISTRY_HOST/${SERAPH_REGISTRY_OWNER:?Set the Registry owner}/seraph-backend:$seraph_commit" \
+    --push .
 ```
 
 CI에서는 password-stdin과 secret 입력을 사용하고 shell trace를 끈다. push 계정과 K3s pull 계정을 분리한다. K8s imagePullSecret은 namespace별로 생성하고 pull 전용 자격증명을 넣는다. 인증서 신뢰는 Windows·Docker daemon·K3s containerd·Mac 각각 설정이 필요할 수 있다.
@@ -117,18 +120,19 @@ CI에서는 password-stdin과 secret 입력을 사용하고 shell trace를 끈�
  → 호환 migration
  → 같은 digest로 운영 배포
  → readiness·검색·질문 검사
- → 실패 시 이전 digest 복구
+ → 실패 시 현재 DB와 호환되는 이전 digest 복구
 ```
 
 배포 동시성은 환경별 1개로 제한한다. 단순 API 이미지를 바꾸는 동안 두 migration이 겹치지 않게 한다. 배포 계정은 cluster-admin 대신 필요한 namespace의 Deployment/Job/ConfigMap 등으로 RBAC를 제한하고 Secret 조회 권한도 최소화한다. migration 계정은 별도 DB 권한을 사용한다.
 
-기본 명령 예시:
+그램 Ubuntu VM의 staging 관리 세션에서 `SERAPH_STAGING_IMAGE`에 검증한 `image@sha256:...` 참조를 지정한 뒤 적용한다.
 
 ```bash
-kubectl -n seraph-staging set image deployment/seraph-api api=<IMAGE_BY_DIGEST>
-kubectl -n seraph-staging rollout status deployment/seraph-api --timeout=180s
-kubectl -n seraph-staging rollout history deployment/seraph-api
+kubectl -n seraph-staging set image deployment/seraph-api "api=${SERAPH_STAGING_IMAGE:?Set the staging image by digest}" &&
+  kubectl -n seraph-staging rollout status deployment/seraph-api --timeout=180s
 ```
+
+rollout 실패 시 후속 승격을 중단한다. 이력이 필요하면 별도로 `kubectl -n seraph-staging rollout history deployment/seraph-api`를 조회한다.
 
 수동 set image로 검증한 뒤 Git에 선언한 이미지 값과 일치시킨다. 그렇지 않으면 다음 apply가 이전 버전을 덮어쓸 수 있다. 장기적으로 선언 파일 변경→승격 흐름을 표준으로 정한다.
 

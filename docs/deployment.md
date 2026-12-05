@@ -1,74 +1,50 @@
-# 배포 환경
+# 개발·배포 환경
 
-## 현재 자동화 범위
+## 1. GitHub Actions에서 만드는 산출물
 
-### CI
+| 워크플로 | 실행 조건 | 산출물 |
+| --- | --- | --- |
+| [CI](../.github/workflows/ci.yml) | PR, `main` 푸시, 수동 실행 | 의존성 감사, 타입 검사, 웹·백엔드·Docker 빌드. 웹과 백엔드 파일은 7일간 보관합니다. |
+| [Release artifacts](../.github/workflows/release-artifacts.yml) | `v*` 태그 푸시, 수동 실행 | 웹 정적 파일, 백엔드 빌드·마이그레이션·패키지 파일, `docker load`용 이미지 압축 파일을 30일간 보관합니다. |
 
-`.github/workflows/ci.yml`은 PR, `main` 푸시, 수동 실행에서 다음을 수행합니다.
+두 워크플로는 `.nvmrc`의 Node.js 22.13.1과 `npm ci`를 사용합니다. CI의 웹 빌드에는 `https://api.example.invalid`가 들어갑니다. 릴리스 웹 빌드는 GitHub 저장소 변수 `EXPO_PUBLIC_API_URL`을 사용하며, 비어 있으면 같은 임시 주소를 사용합니다. 실제 배포용 웹 앱은 유효한 HTTPS API 주소로 빌드했는지 확인합니다.
 
-1. Node.js 22.13.1과 `npm ci`로 동일한 의존성 환경을 구성합니다.
-2. 운영 의존성의 high/critical 보안 이슈를 검사합니다.
-3. 앱과 백엔드 TypeScript 검사를 실행합니다.
-4. Expo 웹 정적 파일과 백엔드 JavaScript를 빌드합니다.
-5. 백엔드 Docker 이미지를 빌드해 Dockerfile의 유효성을 확인합니다.
-6. 웹·백엔드 빌드 결과를 7일 동안 GitHub Actions artifact로 보관합니다.
+- `seraph-web-*`는 `dist/web`을 담습니다.
+- `seraph-backend-*`는 `dist/backend`, `db/migrations`, `package.json`, `package-lock.json`을 담습니다.
+- 릴리스의 `seraph-backend-container-*`는 `dist/container/seraph-backend.tar.gz`를 담습니다.
 
-### 배포 산출물
+## 2. 맥북의 Compose 검증
 
-`.github/workflows/release-artifacts.yml`은 `v*` 태그 또는 수동 실행에서 다음 artifact를 30일 동안 보관합니다.
-
-- `seraph-web-*`: 정적 웹 호스팅에 올릴 `dist/web`
-- `seraph-backend-*`: Node.js 백엔드 빌드와 DB 마이그레이션
-- `seraph-backend-container-*`: `docker load`로 불러올 수 있는 압축 Docker 이미지
-
-GitHub 저장소 변수 `EXPO_PUBLIC_API_URL`을 등록하면 배포용 웹 빌드에 실제 백엔드 주소가 포함됩니다. 등록하지 않으면 안전한 placeholder인 `https://api.example.invalid`을 사용합니다.
-
-## 로컬 배포 형태 검증
+저장소 루트에서 로컬 API와 PostgreSQL을 준비합니다. 개발 자격증명과 포트 바인딩은 [컨테이너 기준선](../운영/02-컨테이너기준선.md)에서 먼저 확인합니다.
 
 ```bash
+docker compose config --quiet
 docker compose up --build
 ```
 
-- 백엔드: `http://localhost:4000`
-- 생존 확인: `GET http://localhost:4000/live`
-- DB 포함 상태 확인: `GET http://localhost:4000/health`
-- PostgreSQL: `localhost:5432`
+기본 API 주소는 `http://localhost:4000`입니다. `/live`는 API 생존 상태, `/health`는 DB 연결 상태를 확인합니다. SQL 마이그레이션과 실제 조회는 별도로 검증합니다.
 
-## 백엔드 운영 환경변수
+## 3. 그램 자체 운영
 
-운영 환경에서는 다음 값을 명시해야 합니다.
+맥북에서 개발·검사와 서버 이미지·앱 빌드를 합니다. 그램의 Ubuntu VM에서는 K3s에 서버 이미지를 가져와 API·DB를 운영합니다. 양쪽 장비의 역할, 그램의 자원, 네트워크·보안·복구 조건은 [운영 안내](../운영/README.md)와 [작업 기록표](../운영/12-작업기록과점검표.md)에서 확인합니다. 스토어 배포는 [Android](../운영/09-Android출시.md)와 [iOS](../운영/10-iOS출시.md)의 자체 빌드 절차를 따릅니다.
 
-| 이름 | 필수 | 설명 |
-| --- | --- | --- |
-| `NODE_ENV` | 예 | `production` |
-| `PORT` | 권장 | 기본값 `4000` |
-| `DATABASE_URL` | 예 | PostgreSQL 연결 문자열. 개별 PG 변수로 대체 가능 |
-| `CORS_ORIGINS` | 예 | 허용할 웹 origin을 쉼표로 구분 |
-| `TRUST_PROXY` | 권장 | ALB, Nginx 등 신뢰 프록시 뒤에서는 `true` |
+## 4. 백엔드와 앱 설정
 
-`DATABASE_URL`을 사용하지 않으면 `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 모두 지정해야 합니다. 비밀번호와 연결 문자열은 저장소 파일이 아니라 배포 서비스의 secret manager에 저장합니다.
+| 이름 | 값과 적용 범위 |
+| --- | --- |
+| `NODE_ENV` | 운영에서는 `production` |
+| `PORT` | 기본값 `4000` |
+| `DATABASE_URL` | 프로덕션에서 DB 연결 문자열 또는 `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`가 필요합니다. `PGPORT` 기본값은 `5432`입니다. |
+| `CORS_ORIGINS` | 프로덕션에서 허용할 웹 origin을 쉼표로 구분해 한 개 이상 지정합니다. |
+| `TRUST_PROXY` | 기본값 `false`. 최종 신뢰 프록시와 클라이언트 접근 경로를 확인한 뒤 설정합니다. |
+| `GEMINI_API_KEY` | Gemini 임베딩과 답변 생성을 쓰는 백엔드 또는 작업에서 지정합니다. |
+| `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` | 기본값 `gemini-embedding-001`, `1024`. 호환되는 스키마와 함께 변경합니다. |
+| `GEMINI_GENERATION_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `GEMINI_MAX_OUTPUT_TOKENS` | 생성 기본값 `gemini-3.8-flash`, `30000`ms, `1200`토큰 |
+| `EXPO_PUBLIC_API_URL` | 앱·웹 빌드가 참조하는 공개 API 주소. 로컬 기본값 `http://localhost:4000`. |
 
-## 클라우드가 정해진 뒤 추가할 작업
+운영 비밀번호·연결 문자열·Gemini 키는 배포 환경에서 비밀값으로 주입합니다. `EXPO_PUBLIC_API_URL`에는 주소만 넣습니다. [환경 설정 예시](../.env.example)
 
-### AWS
+## 5. 별도로 선택할 수 있는 배포 경로
 
-1. ECR 저장소와 이미지 푸시용 GitHub OIDC 역할을 만듭니다.
-2. RDS PostgreSQL과 보안 그룹을 구성합니다.
-3. ECS/Fargate 또는 App Runner에 컨테이너를 연결합니다.
-4. `DATABASE_URL`과 기타 비밀값을 Secrets Manager 또는 SSM Parameter Store로 주입합니다.
-5. ALB/도메인/HTTPS를 연결하고 `CORS_ORIGINS`, `TRUST_PROXY=true`를 설정합니다.
-6. release workflow에 ECR 로그인·푸시·서비스 배포 작업을 추가합니다.
-
-장기 액세스 키를 GitHub secret에 저장하지 않고 GitHub OIDC 방식으로 연결하는 것을 기본으로 합니다.
-
-### Expo EAS
-
-`eas.json`에는 내부 테스트용 `preview`와 스토어용 `production` 프로필을 준비했습니다. 네이티브 자동 빌드는 아래 값이 결정된 뒤 활성화합니다.
-
-- Expo 계정과 EAS `projectId`
-- iOS `bundleIdentifier`
-- Android `package`
-- GitHub Actions secret `EXPO_TOKEN`
-- Apple/Google 서명 및 스토어 계정
-
-최초 EAS 빌드는 로컬에서 한 번 실행해 프로젝트와 서명 설정을 확정한 뒤 CI에 `eas build --non-interactive` 단계를 추가합니다.
+- **AWS** — 이전 배포 검토 경로입니다. 선택하면 ECR와 GitHub OIDC, RDS·pgvector, 컨테이너 서비스, HTTPS 및 비밀값 주입을 별도로 구성합니다.
+- **Expo EAS** — [`eas.json`](../eas.json)에 내부 테스트용 `preview`와 스토어용 `production` 프로필이 있습니다. EAS를 선택하면 프로젝트 ID, 앱 ID, 스토어 계정과 서명을 확인하고 CI 연결을 별도로 구성합니다.

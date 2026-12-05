@@ -7,18 +7,23 @@
 ```mermaid
 erDiagram
     categories ||--o{ manuals : "1:N"
-    manufacturers ||--o{ manuals : "1:N"
+    manufacturers o|--o{ manuals : "1:N (SET NULL)"
     manuals ||--o{ manual_revisions : "1:N (CASCADE)"
+    manuals ||--o{ manual_pages : "1:N (CASCADE)"
+    manuals ||--o{ manual_chunks : "1:N (CASCADE)"
+    manual_revisions ||--o{ manual_applicability : "1:N (CASCADE)"
     manual_revisions ||--o{ manual_pages : "1:N (CASCADE)"
     manual_revisions ||--o{ manual_sections : "1:N (CASCADE)"
-    manual_sections ||--o{ manual_sections : "자기참조"
+    manual_sections o|--o{ manual_sections : "자기참조 (CASCADE)"
     manual_revisions ||--o{ manual_chunks : "1:N (CASCADE)"
-    manual_sections ||--o{ manual_chunks : "1:N (SET NULL)"
+    manual_sections o|--o{ manual_chunks : "1:N (SET NULL)"
     chat_sessions ||--o{ chat_messages : "1:N (CASCADE)"
     source_sites ||--o{ source_categories : "1:N (CASCADE)"
-    source_categories ||--o{ source_categories : "자기참조"
-    source_sites ||--o{ import_jobs : "1:N"
+    source_categories o|--o{ source_categories : "자기참조 (CASCADE)"
+    source_sites o|--o{ import_jobs : "1:N (SET NULL)"
     source_sites ||--o{ manual_import_candidates : "1:N (CASCADE)"
+    source_categories o|--o{ manual_import_candidates : "1:N (SET NULL)"
+    manuals o|--o{ manual_import_candidates : "1:N (SET NULL)"
     source_sites ||--o{ source_rights_events : "1:N (CASCADE)"
     categories ||--o{ category_source_mappings : "1:N (CASCADE)"
     source_categories ||--o{ category_source_mappings : "1:N (CASCADE)"
@@ -42,7 +47,7 @@ erDiagram
 7. **manual_sections**: 목차/장절 구조 
    - `uuid` PK, `revision_id` FK CASCADE, `parent_id` 자기참조, `section_key`, `level` 1~6, `ordinal`, `title`, `page_start`, `page_end`
 8. **manual_chunks**: RAG 청크 
-   - `uuid` PK, `manual_id` FK, `revision_id` FK, `section_id` FK, `page_start`, `page_end`, `chunk_index`, `content`, `embedding_content`, `content_type` CHECK, `content_hash`, `embedding` vector(1024), `embedding_model`, `search_vector` tsvector GENERATED
+   - `uuid` PK, `manual_id` FK CASCADE, `revision_id` FK CASCADE, `section_id` FK SET NULL, `page_start`, `page_end`, `chunk_index`, `content`, `embedding_content`, `content_type` CHECK, `content_hash`, `embedding` vector(1024), `embedding_model`, `search_vector` tsvector GENERATED
 
 ### 채팅 및 요청
 9. **chat_sessions**: 채팅 세션 
@@ -68,21 +73,21 @@ erDiagram
 18. **source_rights_events**: 권한 변경 이력 
    - `uuid` PK, `source_site_id` FK CASCADE, `previous/new import_policy`, `previous/new rights_status`, `license_url`, `reason`
 
-## 인덱스 (총 30개 주요 인덱스)
+## 주요 인덱스
 - **HNSW**: `manual_chunks.embedding` (`vector_cosine_ops`, `WHERE embedding IS NOT NULL`)
-- **GIN**: 
+- **GIN**
   - `search_vector` (`manuals`, `manual_chunks`)
   - `content gin_trgm_ops` (`manual_chunks`)
-  - `title tsvector` (`manual_import_candidates`)
-- **Partial**: 
-  - `manual_candidates promoted WHERE false`
-  - `manual_revisions file_sha256 WHERE NOT NULL`
-  - `manuals source_url WHERE NOT NULL`
+  - `to_tsvector('simple', coalesce(title, ''))` (`manual_import_candidates`)
+- **부분 고유 인덱스**
+  - `manual_revisions(file_sha256) WHERE file_sha256 IS NOT NULL`
+  - `manuals(source_url) WHERE source_url IS NOT NULL`
 
 ## 벡터 검색 및 pgvector 설정
 - **Vector 타입**: `vector(1024)` 사용
 - **인덱스**: HNSW 인덱스 (`vector_cosine_ops` 옵션)
-- **검색 함수**: `match_manual_chunks()`를 통한 코사인 유사도 검색 (`1 - (embedding <=> query_embedding)`)
+- **SQL 검색 함수** — `match_manual_chunks()`는 임베딩 상태가 `ready`인 판본의 청크를 코사인 거리순으로 조회하고 `1 - (embedding <=> query_embedding)`을 유사도로 반환합니다.
+- **API 검색** — [RAG API](rag-pipeline.md)는 서버에 정의된 SQL로 판본의 적재 상태가 `parsed` 또는 `ready`인 청크를 조회합니다. 하이브리드 경로는 벡터 거리순 목록과 키워드 목록의 순위를 합칩니다. 실제 인덱스 사용 여부는 쿼리 실행 계획에서 확인합니다.
 
 ## 전문 검색 (Full-text Search) 설정
 - **manuals.search_vector**: `simple` 딕셔너리 사용, `title(A)` + `model_name(A)` + `normalized_model(A)` + `summary(B)`
@@ -94,11 +99,14 @@ erDiagram
 
 - **Source Type**: `official`, `partner`, `user_upload`, `sample`
 - **Ingestion Status**: `pending`, `processing`, `parsed`, `embedding`, `ready`, `failed`
-- **Rights Status**: `unknown`, `needs_permission`, `allowed`, `licensed`, `user_provided`, `blocked`
+- **Rights Status (`manuals`, `manual_revisions`)** — `unknown`, `allowed`, `licensed`, `user_provided`, `blocked`
+- **Rights Status (`source_sites`, `manual_import_candidates`, `source_rights_events`)** — `needs_permission`, `allowed`, `licensed`, `blocked`
 - **Import Policy**: `metadata_only`, `licensed_full_text`, `official_full_text`, `blocked`
+- **Import Mode (`manual_import_candidates.import_mode`, `import_jobs.requested_mode`)** — `metadata_only`, `full_text`
 - **Category Kind**: `department`, `product_type`, `manufacturer`, `model_collection`, `category`
 - **Mapping Status**: `suggested`, `confirmed`, `rejected`
 - **Job Type**: `discover_categories`, `discover_manuals`, `ingest_pdf_text`, `sync_metadata`, `embed_manual_chunks`
+- **Job Status** — `queued`, `running`, `succeeded`, `failed`, `blocked`
 - **Candidate Status**: `discovered`, `mapped`, `imported`, `skipped`, `blocked`
 - **Content Type**: `overview`, `procedure`, `warning`, `note`, `troubleshooting`, `reference`, `visual`
 - **Chat Role**: `user`, `assistant`, `system`
