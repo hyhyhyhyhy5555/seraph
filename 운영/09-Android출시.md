@@ -4,7 +4,7 @@
 
 서명된 Android App Bundle(AAB)을 자체 장비에서 만들고 Google Play 테스트를 거쳐 공개한다. 사용자 확정에 따라 아래 명령은 보유 MacBook 터미널 기준이다. 그램에는 Android SDK·빌드 VM을 설치하지 않는다. 최초는 수동으로 성공시키고 이후 Gitea runner로 옮긴다. EAS cloud build는 필수 경로로 사용하지 않는다.
 
-계정 유형·계정 생성일·Android 테스트 기기·앱 package는 미정이다. 2026-12-05에 확인한 일반 Android 앱 기준으로 신규 앱과 업데이트는 Android 16(API 36) 이상을 대상으로 해야 한다. 제출 시점의 Play Console과 [Google Play 대상 API 요건](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko)을 다시 확인한다.
+사용자가 Play Console 가입 완료와 기존 세라프 앱이 없음을 확인했다. 계정 유형·생성일·실제 테스트 기기·영구 패키지명은 확인 대기다. 2026-12-05에 확인한 일반 Android 앱 기준으로 신규 앱과 업데이트는 Android 16(API 36) 이상을 대상으로 해야 한다. 제출 시점의 Play Console과 [Google Play 대상 API 요건](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko)을 다시 확인한다.
 
 ## 1. 앱 식별자와 버전 확정
 
@@ -48,6 +48,15 @@ npm run check
 ```
 
 JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Android 프로젝트 요구를 기준으로 고정한다. MacBook에서 Android 앱 빌드에 에뮬레이터는 필수가 아니다. 실제 Android폰으로 테스트할 수 있다.
+
+### 2026-12-05 맥북 사전 점검
+
+- 커밋 `858ab42`를 기준으로 Android 색상 수정이 포함된 격리 사본을 빌드했다. JDK 17과 Gradle 9.4.1에서 Release APK·AAB를 만들었다. 임시 패키지는 `com.example.seraph.preflight`, 앱 버전은 `0.1.0`, 버전 코드는 `1`이다. 매니페스트에서 최소 API 24와 대상 API 36을 확인했다.
+- bundletool로 AAB를 검증하고 APK·AAB 서명 검사를 통과했다. AAB의 `PAGE_ALIGNMENT_16K`와 APK의 16KB ZIP 정렬을 확인했다. 두 64비트 ABI의 네이티브 라이브러리는 각각 24개이며, ELF 로드 세그먼트 정렬 실패는 0건이었다. [Android 16KB 검사](https://developer.android.com/guide/practices/page-sizes)
+- Android 16의 4KB 에뮬레이터에는 Release APK를, 16KB 에뮬레이터에는 AAB에서 생성한 ARM64 분할 APK를 설치해 Metro 없이 실행했다. 밝은 모드에서 두 기기의 제목과 시작 버튼을 확인했고, 16KB 기기에서는 어두운 모드에서도 표시를 확인했다.
+- Android의 일부 시스템 색상 속성 때문에 첫 화면의 글자와 버튼이 보이지 않던 문제를 확인했다. Expo prebuild에서 공통 팔레트의 밝은·어두운 색상을 각각 Android 리소스로 생성해 수정했다. [공통 팔레트](../src/theme/palette.json) · [색상 리소스 플러그인](../plugins/withAndroidThemeColors.js)
+- 설정 화면을 연 상태에서 앱의 화면 모드를 바꾸면 기존 배경·텍스트 일부가 이전 색으로 남는다. 스토어 배포 전 전체 화면이 즉시 바뀌도록 수정하고 설정에서 두 방향 전환을 다시 검증한다.
+- 검증용 빌드는 Android 디버그 인증서로 서명했다. 영구 패키지명과 업로드 키로 다시 빌드한 뒤 Play 내부 테스트에서 실기기와 운영 HTTPS API 연결을 검증한다.
 
 ## 3. Expo prebuild 정책
 
