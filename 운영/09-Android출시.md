@@ -127,6 +127,14 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 
 ## 7. Play Console 준비
 
+| 항목 | 준비할 정보와 파일 |
+| --- | --- |
+| 계정 | 개인·조직 유형, 계정 개설일, 신원·연락처 인증, 공개 지원 이메일과 계정 조건에 따른 전화번호. 신규 개인 계정의 실물 기기 인증과 조직 계정의 D-U-N-S 번호 등은 Play Console에서 확인한다. [계정 정보](https://support.google.com/googleplay/android-developer/answer/13628312?hl=ko) · [한국 출시 요건](https://support.google.com/googleplay/android-developer/answer/6223646?hl=en) |
+| 앱과 빌드 | 영구 패키지명, 표시 버전과 고유 `versionCode`, Play App Signing, 업로드 키로 서명한 AAB, 대상 API 36 이상과 네이티브 라이브러리 16KB 페이지 크기 호환 검증. [앱 설정](https://support.google.com/googleplay/android-developer/answer/9859152?hl=ko) · [대상 API](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko) · [16KB 지원](https://developer.android.com/guide/practices/page-sizes) |
+| 스토어 페이지 | 기본 언어, 앱 이름, 짧은·자세한 설명, 카테고리, 무료·유료, 배포 국가. 512×512 아이콘, 1024×500 그래픽 이미지, 실제 화면 스크린샷 2장 이상. [등록 이미지 규격](https://support.google.com/googleplay/android-developer/answer/9866151?hl=ko) |
+| 개인정보·심사 | 앱 내부와 Console에서 접근 가능한 공개 웹 개인정보처리방침, Data safety, 지원 이메일, 콘텐츠 등급, 대상 연령, 광고 여부, 앱 접근 안내. 계정 생성이 있는 경우 앱과 웹의 삭제 요청 경로, 접근 제한이 있는 경우 심사용 접근 정보. [사용자 데이터 정책](https://support.google.com/googleplay/android-developer/answer/10144311?hl=ko) · [심사 준비](https://support.google.com/googleplay/android-developer/answer/9859455?hl=ko) |
+| AI 답변 | 생성형 AI를 제공하는 빌드는 금지 콘텐츠 생성 방지와 앱 내 답변 신고 기능을 준비한다. [Google Play AI 생성 콘텐츠 정책](https://support.google.com/googleplay/android-developer/answer/13985936?hl=ko) |
+
 순서:
 
 1. 개발자 계정 등록·본인/조직 확인·연락처 검증.

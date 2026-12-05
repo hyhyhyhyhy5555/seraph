@@ -19,6 +19,13 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 
 2026-12-05에 확인한 App Store Connect 기준으로 iOS 앱은 Xcode 26 이상과 iOS 26 이상 SDK로 빌드해야 한다. 최소 배포 대상 OS는 iOS 13 이상이며 Expo·React Native 요구에 따라 더 높을 수 있다. 제출 시점의 [Apple 제출 요건](https://developer.apple.com/support/upcoming-requirements/)을 다시 확인한다.
 
+### 2026-12-05 맥북 사전 점검
+
+- macOS 27.2.1, Xcode 27.2, iOS SDK 27.2, Node 24.12.0, CocoaPods 1.16.2를 확인했다.
+- 소스 커밋 `6f6e9c0`의 격리 사본에서 임시 Bundle ID와 빌드 번호 1로 iOS prebuild, Pods 설치, 타입 검사를 완료했다. 생성한 앱 타깃은 iPhone 전용이며 최소 iOS는 16.4다.
+- Xcode 시뮬레이터용 Release 빌드에 성공했다. iPhone 18 Pro의 iOS 27.2 시뮬레이터에 설치해 Metro 없이 첫 화면을 띄웠다. 생성 번들에 `PrivacyInfo.xcprivacy`가 포함되었음을 확인했다.
+- 실제 팀과 번들 ID를 확정한 뒤 서명된 기기용 Archive를 별도로 검증한다. 테스트용 임시 식별자와 루프백 API 주소는 이 사전 점검에만 사용한다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
@@ -140,19 +147,17 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 
 ## 9. 스토어 정보와 심사
 
-준비할 것:
+| 항목 | 준비할 정보와 파일 | 세라프 현재 상태 |
+| --- | --- | --- |
+| 계정 | 활성 Apple Developer Program, 개인·조직 유형, 판매자 표시명, Team ID, App Store Connect 등록·업로드 권한. 가입이 필요한 경우 Apple 계정의 이중 인증과 개인·조직 확인 자료. 한국 소재 개발자는 계정 유형에 맞는 공개 연락처와 해당되는 사업자 정보를 확인한다. | 사용자가 가입 완료와 기존 세라프 앱 레코드가 없음을 확인했다. 세라프에서 사용할 Team과 역할을 확인한다. [가입 요건](https://developer.apple.com/help/account/membership/program-enrollment/) · [한국 규정 준수 정보](https://developer.apple.com/kr/help/app-store-connect/manage-compliance-information/manage-korea-compliance-information/) |
+| 앱 등록과 서명 | 표시 이름, 기본 언어, 영구 Bundle ID, 내부 SKU, 가격·배포 국가, Xcode Team, 배포 인증서와 연결된 개인 키, App Store 프로비저닝 프로파일, 공개 버전과 고유 빌드 번호 | 저장소 표시 이름은 세라프, 공개 버전은 `0.1.0`. Bundle ID·SKU·최초 제출 버전 확정 대기. [앱 레코드 추가](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [배포 프로파일](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) |
+| 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | 아이콘과 최종 스크린샷 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
+| URL과 개인정보 | 운영 API HTTPS 주소, 공개 지원 URL, 앱에서도 열리는 개인정보처리방침 URL, 채팅·세션 보관과 삭제 절차, 실제 App Privacy 응답, Archive의 SDK privacy manifest·required reason API 검증 | 운영 URL·보관 기간·삭제 절차 대기. 질문·답변·출처·세션은 서버에 저장된다. [App Privacy 신고](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [채팅 저장 경로](../backend/src/server.ts#L1526) |
+| 심사 | 담당자 연락처, 모델 검색→설명서→질문→출처 확인 경로, 연령 등급, 설명서 표시·인용 권리, 암호화·수출 규정 응답. 접근이 제한되는 기능에는 심사용 계정 또는 Apple이 허용하는 접근 수단을 준비한다. | 검색과 채팅에 로그인 화면은 없다. 운영 접근성·권리·암호화 응답은 제출 전에 확인한다. [Apple 심사 지침](https://developer.apple.com/app-store/review/guidelines/) |
 
-- 앱 이름·부제·설명·키워드·카테고리
-- [웹 호스트](05-네트워크와HTTPS.md#3-도메인-계획)에 게시한 지원 페이지와 개인정보처리방침의 외부 HTTPS URL
-- 요구되는 기기 크기의 실제 스크린샷·앱 아이콘
-- 연령 등급·콘텐츠 권리·배포 국가
-- App Privacy: 채팅·문의 저장과 [Gemini 전송](06-로컬AI와데이터.md)을 포함한 실제 수집·전송·보관 동작
-- 사용 SDK의 privacy manifest·required reason API 적용 여부
-- 로그인 필요 시 심사용 계정과 접근 설명
-- 계정 생성 기능이 있다면 삭제 기능 등 관련 심사 요구 검토
-- 심사 노트: 설명서 검색·출처·질문 경로와 필요한 테스트 안내
+Gemini를 쓰는 배포 환경에서는 질문 원문이 임베딩에 전달되고, 답변 생성에는 질문과 검색된 설명서 근거가 전달된다. 사용자 개인정보가 제3자 AI로 전달될 수 있는 흐름을 첫 전송 전에 알리고 명시적 동의를 받는다. 현재 채팅 화면에는 이 동의 흐름이 없다. 운영 환경의 처리 방식이 정해지면 App Privacy 신고와 심사 안내에 반영한다. [AI 데이터 흐름](06-로컬AI와데이터.md) · [Apple 심사 지침 5.1.2](https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing)
 
-이 항목은 준비 체크리스트이며 현재 법적 고지나 정책 준수 완료를 선언하는 문서가 아니다. 제출 직전 Apple 공식 요구와 App Store Connect 표시를 확인한다. 집 서버는 심사 기간에도 켜두고 외부 접속을 유지한다.
+심사 기간에 운영 HTTPS API가 접근 가능한 상태인지 확인한다. 외부 공개 전 [접근 제어·세션 격리 검증](08-보안모니터링백업.md#공개-전-통과-기준)을 완료하고, 운영 DB에 표시·인용 권리가 확인된 설명서만 제공되는지 확인한다.
 
 ## 10. Mac CI runner로 이전
 
@@ -182,7 +187,7 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 ## 완료 조건
 
 - [x] MacBook 보유 확인
-- [ ] 보유 MacBook의 macOS·Xcode 호환성 확인 및 설치
+- [x] 보유 MacBook의 macOS·Xcode 호환성 확인 및 설치
 - [ ] 자체 장비 Release Archive·서명 성공
 - [ ] 제출용 Archive의 Xcode·Base SDK·iOS Deployment Target 확인
 - [ ] 서명 자산 복구 가능
