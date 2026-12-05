@@ -1,31 +1,19 @@
-# 프론트엔드 구조 (Frontend Architecture)
+# 프론트엔드 구조
 
-본 문서는 프로젝트의 프론트엔드 아키텍처 및 폴더 구조, 공통 UI 컴포넌트, 주요 기능(Feature) 모듈에 대해 설명합니다.
+Expo SDK 58과 React Native 0.88을 사용합니다. 모바일과 웹의 화면 경로는 Expo Router에서 관리합니다.
 
-## 1. 앱 라우팅 구조 (App Routing)
-Expo Router 기반의 파일 시스템 라우팅을 사용하고 있습니다.
+## 1. 앱 라우팅 구조
 
-- **`app/_layout.tsx`**: 루트 Stack 레이아웃입니다. StatusBar(`dark-content`), 헤더 숨김 처리, `GestureHandlerRootView`가 적용되어 있습니다.
-- **`app/(tabs)/_layout.tsx`**: 하단 3개의 탭(검색, AI 채팅, 메뉴)을 관리합니다.
-  - **`app/(tabs)/index.tsx`** → `SearchScreen` (검색 화면)
-  - **`app/(tabs)/chat.tsx`** → `ChatScreen` (AI 채팅 화면)
-  - **`app/(tabs)/menu.tsx`** → `MenuScreen` (메뉴 화면)
+- `app/_layout.tsx`는 Pretendard를 불러와 `ThemeProvider`와 헤더가 숨겨진 Stack을 렌더링합니다. 화면 모드에 따라 상태 표시줄 색을 바꿉니다.
+- `app/landing.tsx`는 서비스 소개 화면입니다. 앱에서 소개를 마치기 전이나, 웹의 첫 방문 또는 직전 활동 후 30일 이상 지나면 표시합니다.
+- `app/(tabs)/_layout.tsx`는 검색(`index`), AI 채팅(`chat`), 메뉴(`menu`), 설정(`settings`)의 탭 네 개를 관리합니다. 너비 1024 이상인 웹에서는 접을 수 있는 왼쪽 메뉴를, 그 외에는 하단 탭을 사용합니다.
 
-## 2. 디자인 시스템 및 테마 (Theme)
-`src/theme/` 디렉터리에 전역 디자인 토큰 및 색상 팔레트가 정의되어 있습니다.
+## 2. 테마와 반응형 레이아웃
 
-- **Colors (`colors.ts`)**
-  - Background: `#F3F6FA`
-  - Surface: `#FFFFFF`
-  - Primary: `#1D5F99`
-  - Text: `#142536`
-  - 기타: TextSecondary, Border, Success, Danger, Warning 등
-- **Tokens (`tokens.ts`)**
-  - **Spacing**: `xxs` ~ `xxxl`
-  - **Radii**: `xxs` ~ `pill`
-  - **Typography**: `display` ~ `caption`
-  - **Sizes**: `touchTarget` (44px), `contentMaxWidth` (760px)
-  - **Shadows**: 플랫폼별(iOS, Android) 그림자 스타일링 적용
+- `colors.ts`의 기본 팔레트는 라이트 모드에서 배경 `#FFFFFF`, 주요 강조색 `#222222`를, 다크 모드에서 배경 `#0F0F0F`, 주요 강조색 `#FFFFFF`를 사용합니다. iOS는 동적 색상, Android는 지원하는 항목의 플랫폼 색상, 웹은 CSS 변수를 사용합니다.
+- `ThemeProvider.tsx`는 시스템·라이트·다크 설정을 기기 저장소에 보관합니다.
+- `tokens.ts`는 간격, 모서리, 타이포그래피, 터치 영역(44), 콘텐츠 최대 너비(1080)를 정의합니다.
+- `responsive.ts`는 compact(480 미만), foldable(480~719), tablet(720~1023), desktop(1024 이상) 구간별로 여백과 글자 크기 배율을 정합니다.
 
 ## 3. 공통 UI 컴포넌트 (UI Components)
 `src/components/ui/`에 위치한 앱 전역에서 재사용되는 컴포넌트입니다.
@@ -41,12 +29,10 @@ Expo Router 기반의 파일 시스템 라우팅을 사용하고 있습니다.
 
 ### 3.2. Button
 - **역할**: 공통 동작 버튼
-- **Props**: `variant` ('primary' | 'secondary' | 'ghost' | 'link'), `size` ('sm' | 'md' | 'lg'), `loading` (boolean)
+- **Props**: 필수 `label`, 선택 `variant` ('primary' | 'secondary' | 'ghost' | 'link'), `size` ('sm' | 'md' | 'lg'), `loading` (boolean)
 - **사용 예시**:
   ```tsx
-  <Button variant="primary" size="lg" onPress={onSubmit} loading={isLoading}>
-    제출하기
-  </Button>
+  <Button label="제출하기" variant="primary" size="lg" onPress={onSubmit} loading={isLoading} />
   ```
 
 ### 3.3. IconButton
@@ -92,21 +78,21 @@ Expo Router 기반의 파일 시스템 라우팅을 사용하고 있습니다.
   ```
 
 ### 3.8. Screen
-- **역할**: 화면 최상위 컨테이너 (`SafeAreaView` 기반, max-width 760px)
-- **Props**: `scroll` (boolean)
+- **역할**: `SafeAreaView` 기반 화면 컨테이너. 콘텐츠 최대 너비는 1080입니다.
+- **Props**: 필수 `children`, 선택 `scroll` (boolean)
 - **사용 예시**:
   ```tsx
   <Screen scroll>
-    {/* 화면 내용 */}
+    <Text>화면 내용</Text>
   </Screen>
   ```
 
 ### 3.9. ScreenHeader
 - **역할**: 화면 상단 헤더
-- **Props**: `eyebrow`, `title`, `description`, `icon`, `action`
+- **Props**: 필수 `eyebrow`, `title`, `description`, `icon`, 선택 `action`
 - **사용 예시**:
   ```tsx
-  <ScreenHeader title="설정" description="앱 환경을 설정합니다." />
+  <ScreenHeader eyebrow="PREFERENCES" title="설정" description="화면 모드를 설정합니다." icon="settings-outline" />
   ```
 
 ### 3.10. SectionHeader
@@ -118,7 +104,7 @@ Expo Router 기반의 파일 시스템 라우팅을 사용하고 있습니다.
   ```
 
 ### 3.11. EmptyState
-- **역할**: 데이터가 없을 때 보여주는 빈 상태 뷰 (점선 아웃라인 스타일)
+- **역할**: 데이터가 없을 때 제목과 안내를 표시하는 공통 뷰
 - **Props**: `icon`, `title`, `description`
 - **사용 예시**:
   ```tsx
@@ -135,32 +121,26 @@ Expo Router 기반의 파일 시스템 라우팅을 사용하고 있습니다.
 
 ---
 
-## 4. 도메인별 기능 모듈 (Features)
+## 4. 화면별 동작
 
-### 4.1. Search (`src/features/search/`)
-- **`CategoryGrid.tsx`**: 대/중/소분류를 표시하는 2열 그리드 카테고리 카드 리스트입니다.
-- **`SearchPath.tsx`**: 검색 탐색 경로를 나타내는 브레드크럼 (Chip과 화살표 조합).
-- **`ManualList.tsx`**: 설명서 목록 카드. (카테고리 경로, 제품명, 제조사 뱃지, PDF 링크 포함)
-
-### 4.2. Chat (`src/features/chat/`)
-- **`types.ts`**: `ChatMessage` 타입 정의 (`id`, `role`, `text`, `citations`).
-- **`ChatComposer.tsx`**: 하단 질문 입력 영역. (Multiline `TextInput` + 전송 버튼)
-- **`ChatMessageList.tsx`**: 메시지 버블 리스트. 사용자/AI 스타일 분리, 출처 카드 및 PDF 링크 기능 포함.
-
-### 4.3. Menu (`src/features/menu/`)
-- **`MenuComponents.tsx`**:
-  - `AppSummaryCard`: 서비스 버전 및 상태 정보 표시.
-  - `MenuList`: 설정, 문의, 약관 등 하위 메뉴 리스트를 렌더링.
+| 화면 | 동작 |
+| --- | --- |
+| 검색 | 카테고리 트리와 라이브러리 통계를 조회합니다. 선택한 분류 또는 검색어에 맞게 설명서 목록을 요청하고, 받은 목록에서 제조사 필터를 구성합니다. 카드의 질문 버튼을 누르면 설명서 ID·제목·모델명이 채팅 화면으로 전달됩니다. |
+| AI 채팅 | `DeviceIntake`에서 기기 분류와 제품을 선택하거나 바로 질문할 수 있습니다. 선택한 설명서 ID를 질문에 포함합니다. `ChatComposer`가 입력을 받고 `ChatMessageList`가 답변과 출처를 표시합니다. |
+| 메뉴 | `AppSummaryCard`와 `MenuList`로 서비스와 라이브러리 현황을 보여줍니다. 설명서·제품군·청크 수는 API 응답을 사용합니다. 모델 이름과 연결 표시는 화면에 정의된 값이며 API 상태 검사는 별도로 합니다. |
+| 설정 | 기기 설정에 맞추거나 라이트·다크 모드를 지정하고, 서비스 소개를 다시 열 수 있습니다. |
 
 ---
 
-## 5. 라이브러리 및 데이터 (Lib & Data)
+## 5. API와 정적 카탈로그
 
-### 5.1. API 클라이언트 (`src/lib/api.ts`)
-- `EXPO_PUBLIC_API_URL` 환경변수를 기반으로 한 API 클라이언트.
-- 주요 기능: `askManualQuestion()` 메서드를 통해 `POST /api/chat/ask` API를 호출.
+`src/lib/api.ts`는 `EXPO_PUBLIC_API_URL`을 사용합니다. 값이 없으면 `http://localhost:4000`에 요청합니다.
 
-### 5.2. 정적 데이터 카탈로그 (`src/data/manualCatalog.ts`)
-- 타입 정의: `Manual`, `DetailCategory`, `SubCategory`, `MajorCategory`
-- 정적 카탈로그 데이터: 4대 대분류 (가전/디지털/TV음향/컴퓨터) 데이터를 제공.
-- 유틸리티 함수: `findManualById()`, `searchManuals()` 등을 통해 로컬 데이터 검색 지원.
+| 함수 | 경로 |
+| --- | --- |
+| `getCategories()` | `GET /api/categories` |
+| `getManuals()`, `searchDbManuals()` | `GET /api/manuals` |
+| `getLibraryStats()` | `GET /api/library-stats` |
+| `askManualQuestion()` | `POST /api/chat/ask` |
+
+검색과 메뉴의 데이터는 백엔드에서 가져옵니다. `src/data/manualCatalog.ts`의 정적 데이터와 검색 유틸리티는 별도로 남아 있습니다. 요청·응답 형식은 [백엔드 API](./backend-api.md)를 참고합니다.

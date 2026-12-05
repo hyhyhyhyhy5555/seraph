@@ -17,6 +17,8 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 
 보유 MacBook이 현재 제출에 필요한 Xcode를 지원하는지 먼저 확인한다. 모델을 확인하기 전 업그레이드나 신규 구매를 결정하지 않는다. 개발은 맥북, 상시 API·DB 운영은 Windows VM으로 역할을 나눈다.
 
+2026-12-05에 확인한 App Store Connect 기준으로 iOS 앱은 Xcode 26 이상과 iOS 26 이상 SDK로 빌드해야 한다. 최소 배포 대상 OS는 iOS 13 이상이며 Expo·React Native 요구에 따라 더 높을 수 있다. 제출 시점의 [Apple 제출 요건](https://developer.apple.com/support/upcoming-requirements/)을 다시 확인한다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
@@ -61,7 +63,7 @@ bundle ID·Team·App Store Connect 앱이 서로 일치해야 한다. 공개 버
 
 ## 4. 네이티브 프로젝트 생성
 
-API URL을 실제 HTTPS 주소로 설정한 뒤 생성한다.
+맥북 터미널의 저장소 루트에서 실제 HTTPS API 주소를 지정한 뒤 생성한다. 초기 설치 시험은 접근을 제한한 staging 주소를 사용한다. 스토어 제출용 빌드의 API 주소는 [공개 전 검증](05-네트워크와HTTPS.md#7-공개-검증)을 통과한 운영 주소로 바꾼다.
 
 ```bash
 export EXPO_PUBLIC_API_URL='https://<API_HOST>'
@@ -69,6 +71,8 @@ npx expo prebuild --platform ios
 ```
 
 생성된 `.xcworkspace` 이름을 확인한다. CocoaPods 프로젝트라면 `.xcodeproj` 대신 workspace를 연다. 필요하면 ios 디렉터리에서 프로젝트에 맞는 pod install 절차를 수행한다.
+
+생성된 앱 타깃의 Release Build Settings에서 Base SDK와 iOS Deployment Target을 확인한다. Xcode 버전, 사용한 SDK, 앱이 지원하는 최소 iOS 버전을 각각 기록한다.
 
 Android와 마찬가지로 generated native 관리 정책을 정한다. prebuild --clean으로 수동 signing·entitlement 수정이 사라질 수 있다. 재현 가능한 app config/plugin 또는 native 버전 관리를 선택한다.
 
@@ -108,15 +112,15 @@ iOS simulator 성공만으로 실기기·서명·스토어 준비가 끝나지 �
 
 터미널 환경변수가 GUI에서 실행된 Xcode에 자동 전달되지 않을 수 있다. Archive build script가 보는 EXPO_PUBLIC_API_URL을 별도로 설정하고 최종 앱의 실제 요청 주소를 검증한다. 비밀값은 앱 bundle에 넣지 않는다.
 
-향후 CLI 자동화 형태 예시:
+CLI 자동화는 맥북에서 실행한다. `SERAPH_IOS_WORKSPACE`, `SERAPH_IOS_SCHEME`, `SERAPH_IOS_ARCHIVE`에 workspace 경로, scheme 이름, 보호된 Archive 출력 경로를 지정한다.
 
 ```bash
 xcodebuild \
-  -workspace <IOS_WORKSPACE_PATH> \
-  -scheme <IOS_SCHEME> \
+  -workspace "${SERAPH_IOS_WORKSPACE:?Set the workspace path}" \
+  -scheme "${SERAPH_IOS_SCHEME:?Set the scheme name}" \
   -configuration Release \
   -destination 'generic/platform=iOS' \
-  -archivePath <PRIVATE_ARCHIVE_PATH> \
+  -archivePath "${SERAPH_IOS_ARCHIVE:?Set the archive path}" \
   archive
 ```
 
@@ -139,10 +143,10 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 준비할 것:
 
 - 앱 이름·부제·설명·키워드·카테고리
-- 지원 URL·개인정보처리방침 URL
+- [웹 호스트](05-네트워크와HTTPS.md#3-도메인-계획)에 게시한 지원 페이지와 개인정보처리방침의 외부 HTTPS URL
 - 요구되는 기기 크기의 실제 스크린샷·앱 아이콘
 - 연령 등급·콘텐츠 권리·배포 국가
-- App Privacy: 실제 수집·연결·추적 여부
+- App Privacy: 채팅·문의 저장과 [Gemini 전송](06-로컬AI와데이터.md)을 포함한 실제 수집·전송·보관 동작
 - 사용 SDK의 privacy manifest·required reason API 적용 여부
 - 로그인 필요 시 심사용 계정과 접근 설명
 - 계정 생성 기능이 있다면 삭제 기능 등 관련 심사 요구 검토
@@ -180,10 +184,11 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 - [x] MacBook 보유 확인
 - [ ] 보유 MacBook의 macOS·Xcode 호환성 확인 및 설치
 - [ ] 자체 장비 Release Archive·서명 성공
+- [ ] 제출용 Archive의 Xcode·Base SDK·iOS Deployment Target 확인
 - [ ] 서명 자산 복구 가능
 - [ ] TestFlight 실기기·Metro 없는 실행 성공
 - [ ] 실제 동작에 맞는 privacy·스토어 정보
 - [ ] 심사·공개 후 설치본 확인
 - [ ] 같은 Mac CI에서 다음 버전 재현
 
-참고: [Expo 로컬 릴리스 빌드](https://docs.expo.dev/guides/local-app-production/), [Apple 빌드 업로드](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), [App Privacy](https://developer.apple.com/app-store/app-privacy-details/), [제출 예정 요구 사항](https://developer.apple.com/news/upcoming-requirements/).
+참고: [Expo 로컬 릴리스 빌드](https://docs.expo.dev/guides/local-app-production/), [Apple 빌드 업로드](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/), [App Privacy](https://developer.apple.com/app-store/app-privacy-details/), [Apple 제출 요건](https://developer.apple.com/support/upcoming-requirements/).

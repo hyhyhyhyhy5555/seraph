@@ -1,76 +1,88 @@
-# Seraph 데이터 수집 파이프라인
+# 세라프 데이터 수집 파이프라인
 
-## 1. 개요
-외부 설명서 소스에서 데이터를 수집하고, RAG 검색이 가능한 형태로 가공하는 파이프라인입니다.
+설명서의 출처와 권리를 확인하고, 페이지·섹션·청크를 저장한 뒤 검색용 임베딩을 만듭니다.
 
-## 2. 전체 파이프라인 흐름
+## 수집과 적재 흐름
+
 ```mermaid
 flowchart TD
-    A[소스 등록] --> B[카테고리 수집]
-    B --> C[후보 수집]
-    C --> D[후보 승격]
-    D --> E[PDF/텍스트 적재]
-    E --> F[구조화]
-    F --> G[청킹]
-    G --> H[임베딩 생성]
+    A[외부 소스 등록] --> B[카테고리 메타데이터 수집]
+    B --> C[후보 매니페스트 적재]
+    C --> D[매핑이 확인된 후보의 메타데이터 등록]
+    D --> E[권리 확인]
+    U[사용자가 제공한 문서의 권리 확인] --> F[PDF 또는 텍스트 매니페스트 적재]
+    E --> F
+    F --> G[판본·페이지·섹션·청크 저장]
+    G --> H[대기 청크 임베딩]
 ```
 
-## 3. 데이터 거버넌스
-- `source_sites` 테이블로 외부 소스 관리
-- `rights_status`: `needs_permission` → `allowed`/`licensed`/`blocked`
-- `import_policy`: `metadata_only` → `licensed_full_text`/`official_full_text`/`blocked`
-- 권한 변경 시 `source_rights_events`에 이력 기록
-- `allowed` 또는 `licensed`로 변경 시 증빙 URL (`license_url` 또는 `permission_document_url`) 필수
+## 출처와 권리
 
-## 4. 수집 스크립트
+- 외부 소스는 `source_sites`에서 관리합니다. Manuall의 초기 설정은 `metadata_only`, `needs_permission`입니다. 이 단계에서는 카테고리와 URL 후보의 메타데이터만 등록합니다.
+- 제3자 본문을 적재하려면 매니페스트의 `rightsStatus`와 등록된 소스의 권리 상태가 각각 `allowed` 또는 `licensed`여야 합니다. 각 항목에 원 출처인 `sourceUrl`을 적고 실행 시 등록된 이름을 `--source`로 지정합니다. 실제 이용 범위가 증빙에 포함되는지 확인합니다.
+- 사용자가 권리를 확인해 제공한 자료는 `rightsStatus: "user_provided"`로 적재할 수 있습니다. 등록된 외부 소스 이름은 선택 사항입니다.
+- 소스의 권리 상태 변경은 `source_rights_events`에 기록합니다. `allowed` 또는 `licensed` 변경에는 `licenseUrl` 또는 `permissionDocumentUrl`이 필요합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
 
-### 4-1. 카테고리 수집 (`manuall.ts`)
-- Manuall KR 웹사이트에서 카테고리 메타데이터 수집
-- `source_categories` 테이블에 저장
-- `import_policy = 'metadata_only'`일 때만 동작
-- Cloudflare 차단 시 `import_jobs.status = 'blocked'`
-- 실행: `npm run import:manuall:categories [--dry-run]`
+## 실행 환경
 
-### 4-2. 설명서 후보 수집 (`manualCandidates.ts`)
-- JSON/JSONL 파일에서 후보 데이터 읽기
-- `manual_import_candidates` 테이블에 적재
-- 실행: `npm run import:manual-candidates -- --source="Manuall KR" --file=path`
+아래 명령은 저장소 루트의 터미널에서 실행합니다. 재현 검증에는 별도의 개발 DB를 사용합니다. 이 문서의 `--dry-run`은 각 명령이 처리할 대상을 확인하는 옵션으로, DB 연결이 필요하며 수집 작업 이력을 남깁니다.
 
-### 4-3. 후보 승격 (`promoteManualCandidates.ts`)
-- `discovered` 상태 + 카테고리 매핑 `confirmed` + 차단 아닌 후보 대상
-- `manuals` 테이블로 메타데이터 승격 (`ingestion_status = 'pending'`, `rights_status = 'unknown'`)
-- 본문은 권한 확보 전까지 적재하지 않음
-- 실행: `npm run import:manual-candidates:promote -- --source="Manuall KR" --limit=100`
+`--file`은 매니페스트 경로입니다. JSON은 항목 배열로, JSONL은 줄마다 JSON 객체 하나로 작성합니다.
 
-### 4-4. 텍스트 임포터 (`manualText.ts`)
-- JSON/JSONL 형식 페이지별 텍스트 데이터 처리
-- 트랜잭션으로 `manuals`, `manual_revisions`, `manual_pages`, `manual_sections`, `manual_chunks`, `manual_applicability`에 원자적 적재
-- 실행: `npm run import:manual-text -- --file=path`
+### 카테고리 수집
 
-### 4-5. PDF 임포터 (`manualPdf.ts`)
-- `pdftotext`/`pdfinfo` CLI로 텍스트/메타데이터 추출
-- SHA-256 해시 계산
-- `manualStructure.ts`로 구조화:
-  - 목차(TOC) 파싱 및 섹션 트리 구축
-  - 헤더/푸터 제거
-  - 콘텐츠 분류 (`overview`, `procedure`, `warning`, `note`, `troubleshooting`, `reference`)
-  - 시맨틱 청킹 (목표 450토큰, 최대 720토큰, 80토큰 오버랩)
-  - 임베딩 콘텐츠 생성 (제목 + 버전 + 목차 경로 접두사)
-- 실행: `npm run import:manual-pdf -- --file=path`
+`manuall.ts`는 Manuall 소스의 수집 정책이 `metadata_only`일 때 카테고리 메타데이터를 조회합니다. 차단되면 해당 작업을 `blocked`로 기록합니다.
 
-### 4-6. 임베딩 생성 (`embedManualChunks.ts`)
-- `embedding`이 없는 `manual_chunks` 배치 처리 (기본 64개)
-- OpenAI `text-embedding-3-large`, 1024차원
-- `--dry-run` 지원
-- 실행: `npm run embed:manual-chunks [--dry-run]`
+```bash
+npm run import:manuall:categories:dry
+npm run import:manuall:categories
+```
 
-## 5. 수집 작업 추적
-- `import_jobs` 테이블에 모든 수집 작업 이력 기록
-- `job_type`: `discover_categories`, `discover_manuals`, `ingest_pdf_text`, `sync_metadata`, `embed_manual_chunks`
-- `status`: `queued`, `running`, `succeeded`, `failed`, `blocked`
-- `found_count`, `imported_count`, `skipped_count` 통계 제공
+### 설명서 후보 적재·승격
 
-## 6. Manuall 데이터 수집 방침
-- 현재 Manuall은 `metadata_only`, `needs_permission` 상태
-- **허가 전**: 카테고리 및 URL 후보만 저장
-- **허가 후**: PDF 저장, 텍스트 추출, 청크/임베딩 생성 가능
+`manualCandidates.ts`는 후보 매니페스트를 읽어 `manual_import_candidates`에 URL과 메타데이터를 등록합니다. `promoteManualCandidates.ts`는 기본적으로 `discovered` 후보를 최대 100개 조회합니다. 상태는 `--status`, 조회 개수는 `--limit`으로 바꿀 수 있습니다. 조회 한도는 최대 1,000개입니다.
+
+```bash
+npm run import:manual-candidates -- --source="Manuall KR" --file=backend/examples/manual-candidates.sample.json --dry-run
+npm run import:manual-candidates:promote -- --source="Manuall KR" --dry-run
+```
+
+소스가 차단됐으면 작업을 중단합니다. 차단된 후보와 `confirmed` 카테고리 매핑을 찾지 못한 후보는 승격 대상에서 빠집니다. 승격 시 `manuals`에 메타데이터를 적재하며 새 설명서의 적재 상태는 `pending`입니다. 실제 쓰기 전에 처리 대상과 메타데이터를 확인한 뒤 `--dry-run`을 빼고 실행합니다.
+
+### 텍스트 적재
+
+`manualText.ts`는 매니페스트의 페이지별 본문을 읽고 설명서와 판본, 페이지, 섹션, 청크, 적용 모델을 트랜잭션으로 저장합니다.
+
+```bash
+npm run import:manual-text -- --file=backend/examples/manual-text.sample.json --dry-run
+```
+
+### PDF 적재
+
+Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.
+
+```bash
+pdfinfo -v
+pdftotext -v
+read -r -p 'PDF 매니페스트 경로: ' manifest_path
+npm run import:manual-pdf -- --file="$manifest_path" --dry-run
+```
+
+`manualPdf.ts`는 PDF의 SHA-256과 페이지 수를 확인하고, 페이지별 추출 텍스트를 구조화합니다. 목차·섹션 경계를 복원하고 경고·절차·참고 등을 나눕니다. 청크 목표는 450토큰이며 최대 720토큰, 겹침은 80토큰입니다. 임베딩 입력에는 제목·소프트웨어 버전·섹션 경로를 붙입니다.
+
+추출된 텍스트가 한 페이지에도 없으면 적재가 시작되기 전에 실패합니다. 페이지별 품질 기준과 OCR 대상 분류는 [DATA-03](agent/todo.md#-현재-최우선-개발-항목)에서 추적합니다.
+
+### 임베딩 생성
+
+`embedManualChunks.ts`는 기본적으로 임베딩이 없는 청크를 최대 1,000개 조회해 64개씩 처리합니다. `--limit`과 `--batch-size`로 조절할 수 있으며 상한은 각각 10,000과 256입니다. 필요하면 `--manual-id` 또는 `--revision-id`로 범위를 좁힙니다.
+
+```bash
+npm run embed:manual-chunks -- --dry-run
+npm run embed:manual-chunks
+```
+
+기본 모델은 `gemini-embedding-001`이며 저장 차원은 1024입니다. 실제 생성에는 `GEMINI_API_KEY`가 필요합니다. dry-run은 Gemini를 호출하거나 청크를 갱신하지 않고, `import_jobs`에 작업 이력을 기록합니다. 실데이터를 보낼 때는 출처 증빙과 외부 처리 범위를 확인합니다.
+
+## 작업 이력
+
+`import_jobs`에는 작업의 종류, 상태, 발견·적재·건너뜀 건수와 오류 정보가 기록됩니다. 종류와 상태는 [DB 스키마](database.md#enum-값-text-check-제약조건), 조회 방법은 [수집 작업 API](backend-api.md#get-apiimport-jobs)를 참고합니다. PDF 추출처럼 작업 행을 만들기 전에 실패하는 오류는 명령의 출력에서 확인합니다.

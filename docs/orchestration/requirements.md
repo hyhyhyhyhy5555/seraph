@@ -57,12 +57,9 @@
 
 ## 저장소에서 확인된 사실
 
-- 클라이언트는 Expo Web과 React Native가 코드를 공유한다.
-- 백엔드는 Express 5, PostgreSQL 17, pgvector 기반이다.
-- PDF 적재, 구조화, 청킹, Gemini 임베딩, 하이브리드 검색과 근거 기반 답변이 구현돼 있다.
+- 제품 구성과 RAG의 현재 동작은 [시스템 아키텍처](../architecture.md)에서 관리한다.
 - 프로젝트에는 Oh My Codex 역할 정의와 Codex hook 기능 설정이 존재한다.
 - 세라프 전용 개발 오케스트레이터와 LangChain/LangGraph 의존성은 없다.
-- 일부 아키텍처·RAG 문서는 실제 Gemini 구현보다 오래된 OpenAI 구성을 설명한다.
 
 ## 미결정 사항
 
