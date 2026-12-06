@@ -74,6 +74,21 @@ export type ManualSummary = {
   manufacturer: { id: string; name: string; slug: string } | null;
 };
 
+export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "category" | "manufacturer"> & {
+  summary: string | null;
+  sourceUrl: string | null;
+  pdfUrl: string | null;
+  aiStatus: "ready" | "pending" | "unavailable";
+  revisions: {
+    id: string;
+    versionLabel: string | null;
+    languageCode: string;
+    pageCount: number | null;
+    sourceUrl: string | null;
+    pdfUrl: string | null;
+  }[];
+};
+
 export type LibraryStats = {
   manualCount: number;
   chunkCount: number;
@@ -81,9 +96,15 @@ export type LibraryStats = {
   categoryCount: number;
 };
 
-async function getData<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`);
-  if (!response.ok) throw new Error(await response.text());
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { signal });
+  if (!response.ok) throw new ApiError(response.status, await response.text());
   const payload = (await response.json()) as { data: T };
   return payload.data;
 }
@@ -94,6 +115,10 @@ export function getCategories() {
 
 export function getManuals(categoryId: string) {
   return getData<ManualSummary[]>(`/api/manuals?categoryId=${encodeURIComponent(categoryId)}&limit=20`);
+}
+
+export function getManualOverview(id: string, signal?: AbortSignal): Promise<ManualOverview> {
+  return getData<ManualOverview>(`/api/manuals/${encodeURIComponent(id)}/overview`, signal);
 }
 
 export function searchDbManuals(params: {

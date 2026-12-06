@@ -100,6 +100,10 @@ const rightsStatusSchema = z.enum([
   "licensed",
   "blocked"
 ]);
+const publishedManualRights = ["allowed", "licensed"];
+const searchableManualRights = env.nodeEnv === "development"
+  ? [...publishedManualRights, "user_provided"]
+  : publishedManualRights;
 
 const app = express();
 
@@ -270,8 +274,10 @@ async function retrieveLexicalRagEvidence(
           manufacturers.name as "manufacturerName",
           categories.name as "categoryName",
           categories.slug_path as "categorySlugPath",
-          coalesce(manual_revisions.source_url, manuals.source_url) as "sourceUrl",
-          coalesce(manual_revisions.pdf_url, manuals.pdf_url) as "pdfUrl",
+          coalesce(manual_revisions.source_url,
+            case when $4::uuid is null and $5::uuid is null then manuals.source_url end) as "sourceUrl",
+          coalesce(manual_revisions.pdf_url,
+            case when $4::uuid is null and $5::uuid is null then manuals.pdf_url end) as "pdfUrl",
           manual_chunks.page_start as "pageStart",
           manual_chunks.page_end as "pageEnd",
           manual_chunks.content,
@@ -328,6 +334,10 @@ async function retrieveLexicalRagEvidence(
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
+          and (
+            ($4 is null and $5 is null) or
+            (manuals.rights_status = any($7::text[]) and manual_revisions.rights_status = any($7::text[]))
+          )
       )
       select
         "chunkId",
@@ -358,7 +368,8 @@ async function retrieveLexicalRagEvidence(
       terms,
       options.manualId ?? null,
       options.revisionId ?? null,
-      limit
+      limit,
+      searchableManualRights
     ]
   );
 
@@ -388,8 +399,10 @@ async function retrieveHybridRagEvidence(
           manufacturers.name as manufacturer_name,
           categories.name as category_name,
           categories.slug_path as category_slug_path,
-          coalesce(manual_revisions.source_url, manuals.source_url) as source_url,
-          coalesce(manual_revisions.pdf_url, manuals.pdf_url) as pdf_url,
+          coalesce(manual_revisions.source_url,
+            case when $5::uuid is null and $6::uuid is null then manuals.source_url end) as source_url,
+          coalesce(manual_revisions.pdf_url,
+            case when $5::uuid is null and $6::uuid is null then manuals.pdf_url end) as pdf_url,
           manual_chunks.page_start,
           manual_chunks.page_end,
           manual_chunks.content,
@@ -431,6 +444,10 @@ async function retrieveHybridRagEvidence(
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
+          and (
+            ($5 is null and $6 is null) or
+            (manuals.rights_status = any($8::text[]) and manual_revisions.rights_status = any($8::text[]))
+          )
       ),
       lexical as (
         select
@@ -492,7 +509,8 @@ async function retrieveHybridRagEvidence(
       toVectorLiteral(queryEmbedding),
       options.manualId ?? null,
       options.revisionId ?? null,
-      limit
+      limit,
+      searchableManualRights
     ]
   );
 
@@ -1234,11 +1252,34 @@ app.get(
   })
 );
 
-app.get(
-  "/api/manuals/:id",
-  asyncHandler(async (request, response) => {
-    const manualResult = await query(
-      `
+type ManualMetadata = {
+  id: string;
+  title: string;
+  modelName: string | null;
+  summary: string | null;
+  sourceUrl: string | null;
+  pdfUrl: string | null;
+  rightsStatus: string;
+  ingestionStatus: string;
+  category: { id: string; name: string; slugPath: string };
+  manufacturer: { id: string; name: string; slug: string } | null;
+};
+
+type ManualOverviewRevision = {
+  id: string;
+  versionLabel: string | null;
+  languageCode: string;
+  pageCount: number | null;
+  sourceUrl: string | null;
+  pdfUrl: string | null;
+  rightsStatus: string;
+  ingestionStatus: string;
+  hasChunks: boolean;
+};
+
+async function findManualMetadata(id: string) {
+  const result = await query<ManualMetadata>(
+    `
         select
           manuals.id,
           manuals.title,
@@ -1269,11 +1310,104 @@ app.get(
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
         where manuals.id = $1
+    `,
+    [id]
+  );
+
+  return result.rows[0];
+}
+
+function publishedManualUrl(value: string | null, rightsStatus: string) {
+  if (!value || !publishedManualRights.includes(rightsStatus)) return null;
+  const url = URL.parse(value);
+  return url && (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+    ? url.href
+    : null;
+}
+
+app.get(
+  "/api/manuals/:id/overview",
+  asyncHandler(async (request, response) => {
+    const id = z.uuid().parse(request.params.id);
+    const manual = await findManualMetadata(id);
+    if (!manual) {
+      response.status(404).json({ error: "Manual not found" });
+      return;
+    }
+
+    const { rows: revisions } = await query<ManualOverviewRevision>(
+      `
+        select
+          id,
+          version_label as "versionLabel",
+          language_code as "languageCode",
+          page_count as "pageCount",
+          source_url as "sourceUrl",
+          pdf_url as "pdfUrl",
+          rights_status as "rightsStatus",
+          ingestion_status as "ingestionStatus",
+          exists (
+            select 1 from manual_chunks
+            where manual_chunks.manual_id = $1 and manual_chunks.revision_id = manual_revisions.id
+          ) as "hasChunks"
+        from manual_revisions
+        where manual_id = $1
+        order by created_at desc, id asc
       `,
-      [request.params.id]
+      [id]
     );
 
-    if (manualResult.rowCount === 0) {
+    let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
+    if (searchableManualRights.includes(manual.rightsStatus)) {
+      const permitted = revisions.filter((revision) => searchableManualRights.includes(revision.rightsStatus));
+      if (permitted.some(({ ingestionStatus, hasChunks }) => hasChunks && ["parsed", "ready"].includes(ingestionStatus))) {
+        aiStatus = "ready";
+      } else if (
+        (revisions.length === 0 && ["pending", "processing"].includes(manual.ingestionStatus)) ||
+        permitted.some(({ ingestionStatus }) => ["pending", "processing", "parsed", "embedding"].includes(ingestionStatus))
+      ) {
+        aiStatus = "pending";
+      }
+    }
+
+    response.json({
+      data: {
+        id: manual.id,
+        title: manual.title,
+        modelName: manual.modelName,
+        summary: manual.summary,
+        category: manual.category,
+        manufacturer: manual.manufacturer && {
+          id: manual.manufacturer.id,
+          name: manual.manufacturer.name,
+          slug: manual.manufacturer.slug
+        },
+        // A parent URL can be retained from an older revision with different rights.
+        sourceUrl: revisions.length === 0 ? publishedManualUrl(manual.sourceUrl, manual.rightsStatus) : null,
+        pdfUrl: revisions.length === 0 ? publishedManualUrl(manual.pdfUrl, manual.rightsStatus) : null,
+        revisions: revisions.map((revision) => {
+          const rights = publishedManualRights.includes(manual.rightsStatus) ? revision.rightsStatus : manual.rightsStatus;
+          return {
+            id: revision.id,
+            versionLabel: revision.versionLabel,
+            languageCode: revision.languageCode,
+            pageCount: revision.pageCount,
+            sourceUrl: publishedManualUrl(revision.sourceUrl, rights),
+            pdfUrl: publishedManualUrl(revision.pdfUrl, rights)
+          };
+        }),
+        aiStatus
+      }
+    });
+  })
+);
+
+app.get(
+  "/api/manuals/:id",
+  asyncHandler(async (request, response) => {
+    const manual = await findManualMetadata(String(request.params.id));
+
+    if (!manual) {
       response.status(404).json({ error: "Manual not found" });
       return;
     }
@@ -1351,7 +1485,7 @@ app.get(
 
     response.json({
       data: {
-        ...manualResult.rows[0],
+        ...manual,
         revisions: revisionsResult.rows,
         pages: pagesResult.rows,
         chunks: chunksResult.rows

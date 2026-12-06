@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
 import { Badge, Button, Screen, ScreenHeader, Text } from "@/components/ui";
@@ -9,6 +9,7 @@ import { askManualQuestion, getLibraryStats, type ManualSummary } from "@/lib/ap
 const initialMessages: ChatMessage[] = [];
 
 export default function ChatScreen() {
+  const router = useRouter();
   const params = useLocalSearchParams<{ manualId?: string; manualTitle?: string; manualModel?: string }>();
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState("");
@@ -16,21 +17,44 @@ export default function ChatScreen() {
   const [isSending, setIsSending] = useState(false);
   const [selectedManual, setSelectedManual] = useState<ManualSummary>();
   const [chunkCount, setChunkCount] = useState<number>();
+  const activeConversation = useRef<{ manualId?: string }>({});
+
+  const selectManual = useCallback((manual?: ManualSummary) => {
+    if (activeConversation.current.manualId !== manual?.id) {
+      activeConversation.current = { manualId: manual?.id };
+      setMessages(initialMessages);
+      setInput("");
+      setSessionId(undefined);
+      setIsSending(false);
+    }
+    setSelectedManual(manual);
+  }, []);
 
   useEffect(() => {
     void getLibraryStats().then((stats) => setChunkCount(stats.embeddedChunkCount)).catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    if (!params.manualId || !params.manualTitle) return;
-    setSelectedManual({
+    if (!params.manualId || !params.manualTitle || activeConversation.current.manualId === params.manualId) return;
+    selectManual({
       id: params.manualId,
       title: params.manualTitle,
       modelName: params.manualModel || null,
       category: { id: "", name: "", slugPath: "" },
       manufacturer: null
     });
-  }, [params.manualId, params.manualModel, params.manualTitle]);
+  }, [params.manualId, params.manualModel, params.manualTitle, selectManual]);
+
+  function changeManual(manual?: ManualSummary) {
+    selectManual(manual);
+    if (params.manualId !== manual?.id) {
+      router.setParams({
+        manualId: manual?.id ?? "",
+        manualTitle: manual?.title ?? "",
+        manualModel: manual?.modelName ?? ""
+      });
+    }
+  }
 
   async function sendMessage() {
     const text = input.trim();
@@ -40,6 +64,7 @@ export default function ChatScreen() {
     }
 
     const timestamp = Date.now();
+    const conversation = activeConversation.current;
     setMessages((current) => [
       ...current,
       { id: `user-${timestamp}`, role: "user", text }
@@ -48,7 +73,8 @@ export default function ChatScreen() {
     setIsSending(true);
 
     try {
-      const result = await askManualQuestion({ question: text, sessionId, manualId: selectedManual?.id });
+      const result = await askManualQuestion({ question: text, sessionId, manualId: conversation.manualId });
+      if (activeConversation.current !== conversation) return;
       setSessionId(result.sessionId);
       setMessages((current) => [
         ...current,
@@ -60,6 +86,7 @@ export default function ChatScreen() {
         }
       ]);
     } catch {
+      if (activeConversation.current !== conversation) return;
       setMessages((current) => [
         ...current,
         {
@@ -69,7 +96,7 @@ export default function ChatScreen() {
         }
       ]);
     } finally {
-      setIsSending(false);
+      if (activeConversation.current === conversation) setIsSending(false);
     }
   }
 
@@ -86,17 +113,25 @@ export default function ChatScreen() {
           icon="sparkles-outline"
           action={chunkCount ? <Badge label={`${chunkCount.toLocaleString()}개 청크 연결됨`} tone="success" /> : undefined}
         />
+        {selectedManual ? (
+          <View style={styles.contextRow}>
+            <Text variant="caption" color="textSecondary">질문 대상</Text>
+            <Button
+              label={selectedManual.modelName || selectedManual.title}
+              accessibilityLabel={`${selectedManual.modelName || selectedManual.title} 질문 대상 해제`}
+              variant="secondary"
+              size="sm"
+              trailingIcon="close"
+              onPress={() => changeManual(undefined)}
+            />
+          </View>
+        ) : null}
         {messages.length === 0 ? (
           <DeviceIntake
             selectedManual={selectedManual}
-            onManualSelect={setSelectedManual}
+            onManualSelect={changeManual}
             onIssueSelect={(issue) => setInput(`${selectedManual?.modelName ?? selectedManual?.title ?? "이 기기"}에서 ${issue}`)}
           />
-        ) : selectedManual ? (
-          <View style={styles.contextRow}>
-            <Text variant="caption" color="textSecondary">질문 대상</Text>
-            <Button label={selectedManual.modelName || selectedManual.title} variant="secondary" size="sm" onPress={() => setSelectedManual(undefined)} />
-          </View>
         ) : null}
         <ChatMessageList messages={messages} isSending={isSending} />
         <ChatComposer

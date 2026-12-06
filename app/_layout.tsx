@@ -31,7 +31,7 @@ function AppNavigator() {
 
   useEffect(() => {
     if (!navigationState?.key || launchChecked) return;
-    if (pathname === "/landing") {
+    if (pathname === "/landing" || pathname === "/manual") {
       setLaunchChecked(true);
       return;
     }
@@ -55,6 +55,7 @@ function AppNavigator() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="manual" />
         <Stack.Screen name="landing" options={{ animation: "fade" }} />
       </Stack>
       {!launchChecked ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} /> : null}

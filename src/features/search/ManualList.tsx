@@ -1,4 +1,5 @@
-import { Linking, StyleSheet, View } from "react-native";
+import { Link } from "expo-router";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 
 import {
   Badge,
@@ -74,31 +75,33 @@ function ManualCard({ manual, onAskManual }: ManualCardProps) {
 
   return (
     <Card variant="outlined" padding="lg" style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.documentIcon}>
-          <Icon name="document-text-outline" color="primary" />
-        </View>
-        <View style={styles.headerCopy}>
-          <Text variant="caption" color="textSecondary" numberOfLines={1}>
-            {pathLabel}
-          </Text>
-          <Text variant="heading">{manual.title}</Text>
-        </View>
-        <Badge label={badgeLabel} tone={badgeTone} />
-      </View>
+      <Link href={{ pathname: "/manual", params: { id: manual.id } }} asChild>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`${manual.modelName ?? manual.title} 상세보기`}
+          style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+        >
+          <View style={styles.cardHeader}>
+            <View style={styles.documentIcon}>
+              <Icon name="document-text-outline" color="primary" />
+            </View>
+            <View style={styles.headerCopy}>
+              <Text variant="caption" color="textSecondary" numberOfLines={1}>{pathLabel}</Text>
+              <Text variant="heading">{manual.title}</Text>
+            </View>
+            <Badge label={badgeLabel} tone={badgeTone} />
+            <Icon name="chevron-forward" size="sm" color="textSecondary" />
+          </View>
+          {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
+          <View style={styles.model}>
+            <Icon name="hardware-chip-outline" size="sm" color="textTertiary" />
+            <Text variant="caption" color="textSecondary">{manual.modelName ?? "공용 모델"}</Text>
+          </View>
+        </Pressable>
+      </Link>
 
-      <Text color="textSecondary" style={styles.summary}>
-        {manual.summary?.trim() || "등록된 사용설명서 전문이 검색과 AI 근거 답변에 연결되어 있습니다."}
-      </Text>
-
-      <View style={styles.footer}>
-        <View style={styles.model}>
-          <Icon name="hardware-chip-outline" size="sm" color="textTertiary" />
-          <Text variant="caption" color="textSecondary">
-            {manual.modelName ?? "공용 모델"}
-          </Text>
-        </View>
-        <View style={styles.actions}>
+      {manual.sourceUrl || manual.pdfUrl || onAskManual ? (
+        <View style={styles.footer}>
           {manual.sourceUrl ? (
             <Button
               label="원문"
@@ -127,7 +130,7 @@ function ManualCard({ manual, onAskManual }: ManualCardProps) {
             />
           ) : null}
         </View>
-      </View>
+      ) : null}
     </Card>
   );
 }
@@ -162,8 +165,11 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     gap: spacing.xxs,
     minWidth: 0
   },
-  summary: {
-    marginTop: spacing.md
+  details: {
+    gap: spacing.sm
+  },
+  pressed: {
+    opacity: 0.75
   },
   footer: {
     alignItems: "center",
@@ -172,7 +178,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     marginTop: spacing.md,
     paddingTop: spacing.sm
   },
@@ -180,11 +186,5 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.xxs
-  },
-  actions: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs
   }
 }));
