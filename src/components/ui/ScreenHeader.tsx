@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
 
@@ -17,6 +17,7 @@ type ScreenHeaderProps = {
 };
 
 export function ScreenHeader({ action, description, eyebrow, icon, title }: ScreenHeaderProps) {
+  const styles = useStyles();
   const { isCompact, isFoldable } = useResponsiveLayout();
   const isNarrow = isCompact || isFoldable;
   return (
@@ -46,7 +47,7 @@ export function ScreenHeader({ action, description, eyebrow, icon, title }: Scre
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
@@ -117,4 +118,4 @@ const styles = StyleSheet.create({
   description: {
     maxWidth: 620
   }
-});
+}));

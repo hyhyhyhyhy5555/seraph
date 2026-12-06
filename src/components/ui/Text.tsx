@@ -5,7 +5,8 @@ import {
   type TextStyle
 } from "react-native";
 
-import { colors, type ColorToken } from "@/theme/colors";
+import type { ColorToken } from "@/theme/colors";
+import { useThemeColors } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { typography } from "@/theme/tokens";
 
@@ -22,6 +23,7 @@ export function Text({
   style,
   ...props
 }: TextProps) {
+  const colors = useThemeColors();
   const { fontScale } = useResponsiveLayout();
   const variantStyle = typography[variant];
   const fontFamily = variantStyle.fontWeight === "400"

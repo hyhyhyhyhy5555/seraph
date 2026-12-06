@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { useThemeColors } from "@/theme/ThemeProvider";
 import { radii, spacing } from "@/theme/tokens";
 
 import { Text } from "./Text";
@@ -13,17 +13,18 @@ type BadgeProps = {
 };
 
 const toneStyles = {
-  accent: { backgroundColor: colors.primarySoft, color: "primary" as const },
-  neutral: { backgroundColor: colors.surfaceSubtle, color: "textSecondary" as const },
-  success: { backgroundColor: colors.successSoft, color: "success" as const },
-  warning: { backgroundColor: colors.warningSoft, color: "warning" as const }
-};
+  accent: { backgroundColor: "primarySoft", color: "primary" },
+  neutral: { backgroundColor: "surfaceSubtle", color: "textSecondary" },
+  success: { backgroundColor: "successSoft", color: "success" },
+  warning: { backgroundColor: "warningSoft", color: "warning" }
+} as const;
 
 export function Badge({ label, tone = "accent" }: BadgeProps) {
+  const colors = useThemeColors();
   const toneStyle = toneStyles[tone];
 
   return (
-    <View style={[styles.base, { backgroundColor: toneStyle.backgroundColor }]}>
+    <View style={[styles.base, { backgroundColor: colors[toneStyle.backgroundColor] }]}>
       <Text variant="caption" color={toneStyle.color} style={styles.text}>
         {label}
       </Text>

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { sizes, spacing } from "@/theme/tokens";
 
@@ -26,6 +26,7 @@ export function Screen({
   keyboardShouldPersistTaps,
   scroll = false
 }: ScreenProps) {
+  const styles = useStyles();
   const { horizontalPadding, isCompact } = useResponsiveLayout();
   const responsiveContentStyle = {
     paddingHorizontal: horizontalPadding,
@@ -53,7 +54,7 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   safeArea: {
     backgroundColor: colors.background,
     flex: 1
@@ -73,4 +74,4 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingBottom: spacing.md
   }
-});
+}));

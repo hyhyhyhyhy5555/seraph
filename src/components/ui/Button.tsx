@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
 import { Icon, type IconName } from "./Icon";
@@ -22,30 +22,30 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
 
 const palette = {
   primary: {
-    background: colors.primary,
-    border: colors.primary,
-    text: "onPrimary" as const,
-    icon: "onPrimary" as const
+    background: "primary",
+    border: "primary",
+    text: "onPrimary",
+    icon: "onPrimary"
   },
   secondary: {
-    background: colors.surfaceRaised,
-    border: colors.borderStrong,
-    text: "text" as const,
-    icon: "primary" as const
+    background: "surfaceRaised",
+    border: "borderStrong",
+    text: "text",
+    icon: "primary"
   },
   ghost: {
     background: "transparent",
     border: "transparent",
-    text: "textSecondary" as const,
-    icon: "textSecondary" as const
+    text: "textSecondary",
+    icon: "textSecondary"
   },
   link: {
     background: "transparent",
     border: "transparent",
-    text: "primary" as const,
-    icon: "primary" as const
+    text: "primary",
+    icon: "primary"
   }
-};
+} as const;
 
 export function Button({
   label,
@@ -59,6 +59,7 @@ export function Button({
   style,
   ...props
 }: ButtonProps) {
+  const colors = useThemeColors();
   const isDisabled = disabled || loading;
   const variantPalette = palette[variant];
 
@@ -73,8 +74,8 @@ export function Button({
         styles.base,
         styles[size],
         {
-          backgroundColor: variantPalette.background,
-          borderColor: variantPalette.border
+          backgroundColor: variantPalette.background === "transparent" ? "transparent" : colors[variantPalette.background],
+          borderColor: variantPalette.border === "transparent" ? "transparent" : colors[variantPalette.border]
         },
         pressed && styles.pressed,
         isDisabled && styles.disabled,

@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Appearance, Platform, useColorScheme } from "react-native";
 
-import { webThemeColors, type ThemeColorScheme } from "./colors";
+import { themeColors, webThemeColors, type ThemeColorScheme, type ThemeColors } from "./colors";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -62,4 +62,17 @@ export function useTheme() {
   const value = useContext(ThemeContext);
   if (!value) throw new Error("useTheme must be used inside ThemeProvider");
   return value;
+}
+
+export function useThemeColors() {
+  return themeColors[useTheme().colorScheme];
+}
+
+export function createThemedStyles<T>(build: (colors: ThemeColors) => T) {
+  const light = build(themeColors.light);
+  const dark = themeColors.dark === themeColors.light ? light : build(themeColors.dark);
+
+  return function useThemedStyles() {
+    return useTheme().colorScheme === "dark" ? dark : light;
+  };
 }

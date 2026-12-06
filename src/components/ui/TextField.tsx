@@ -6,7 +6,7 @@ import {
   type TextInputProps
 } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing, typography } from "@/theme/tokens";
 
 import { Icon, type IconName } from "./Icon";
@@ -36,6 +36,8 @@ export function TextField({
   accessibilityLabel,
   ...props
 }: TextFieldProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   const [focused, setFocused] = useState(false);
 
   return (
@@ -83,7 +85,7 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   wrapper: {
     gap: spacing.xs
   },
@@ -132,4 +134,4 @@ const styles = StyleSheet.create({
     paddingTop: 11,
     textAlignVertical: "top"
   }
-});
+}));

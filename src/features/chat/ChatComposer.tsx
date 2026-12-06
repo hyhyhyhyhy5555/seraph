@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { IconButton, Text, TextField } from "@/components/ui";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 type ChatComposerProps = {
@@ -12,6 +12,7 @@ type ChatComposerProps = {
 };
 
 export function ChatComposer({ disabled, onChangeText, onSend, value }: ChatComposerProps) {
+  const styles = useStyles();
   const canSend = value.trim().length > 0 && !disabled;
 
   return (
@@ -40,7 +41,7 @@ export function ChatComposer({ disabled, onChangeText, onSend, value }: ChatComp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     backgroundColor: colors.surfaceRaised,
     borderColor: colors.border,
@@ -53,4 +54,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
     textAlign: "center"
   }
-});
+}));

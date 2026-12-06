@@ -4,7 +4,7 @@ import type { ScrollViewInstance } from "react-native";
 
 import { Button, Card, Icon, Text } from "@/components/ui";
 import type { RagCitation } from "@/lib/api";
-import { colors } from "@/theme/colors";
+import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, spacing } from "@/theme/tokens";
 
 import type { ChatMessage } from "./types";
@@ -15,6 +15,7 @@ type ChatMessageListProps = {
 };
 
 export function ChatMessageList({ isSending, messages }: ChatMessageListProps) {
+  const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   return (
@@ -36,6 +37,7 @@ export function ChatMessageList({ isSending, messages }: ChatMessageListProps) {
 }
 
 function MessageBubble({ message }: { message: ChatMessage }) {
+  const styles = useStyles();
   const isUser = message.role === "user";
 
   return (
@@ -60,6 +62,9 @@ function MessageBubble({ message }: { message: ChatMessage }) {
 }
 
 function LoadingMessage() {
+  const styles = useStyles();
+  const colors = useThemeColors();
+
   return (
     <View accessibilityLiveRegion="polite" style={styles.messageRow}>
       <View style={styles.avatar}>
@@ -74,6 +79,8 @@ function LoadingMessage() {
 }
 
 function CitationCard({ citation }: { citation: RagCitation }) {
+  const styles = useStyles();
+
   return (
     <Card padding="sm" variant="outlined" style={styles.citationCard}>
       <View style={styles.citationHeading}>
@@ -99,7 +106,7 @@ function CitationCard({ citation }: { citation: RagCitation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   scroll: {
     flex: 1
   },
@@ -166,4 +173,4 @@ const styles = StyleSheet.create({
   citationButton: {
     alignSelf: "flex-start"
   }
-});
+}));

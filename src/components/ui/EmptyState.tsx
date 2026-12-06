@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { radii, spacing } from "@/theme/tokens";
 
 import { Icon, type IconName } from "./Icon";
@@ -13,6 +13,7 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ description, icon = "file-tray-outline", title }: EmptyStateProps) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <View style={styles.iconFrame}>
@@ -30,7 +31,7 @@ export function EmptyState({ description, icon = "file-tray-outline", title }: E
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     alignItems: "center",
     backgroundColor: colors.surface,
@@ -56,4 +57,4 @@ const styles = StyleSheet.create({
   centered: {
     textAlign: "center"
   }
-});
+}));

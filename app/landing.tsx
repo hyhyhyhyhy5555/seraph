@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { Button, Icon, Text } from "@/components/ui";
 import { completeLanding } from "@/lib/launchPreferences";
 import { getLibraryStats, type LibraryStats } from "@/lib/api";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { getLayoutTier } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
@@ -17,6 +17,7 @@ const featureCopy = [
 ] as const;
 
 export default function LandingScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const { width, height } = useWindowDimensions();
   const tier = getLayoutTier(width);
@@ -120,10 +121,11 @@ export default function LandingScreen() {
 }
 
 function Metric({ value, label }: { value: string; label: string }) {
+  const styles = useStyles();
   return <View style={styles.metric}><Text variant="title">{value}</Text><Text variant="caption" color="textSecondary">{label}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
   page: { backgroundColor: colors.background },
   nav: { alignItems: "center", borderBottomColor: colors.border, borderBottomWidth: 1, flexDirection: "row", height: 68, justifyContent: "space-between", width: "100%" },
@@ -165,4 +167,4 @@ const styles = StyleSheet.create({
   ctaSection: { alignItems: "center", gap: spacing.xl, minHeight: 560, paddingHorizontal: spacing.xl, paddingVertical: 112 },
   ctaMark: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radii.md, height: 64, justifyContent: "center", width: 64 },
   ctaTitle: { maxWidth: 760, textAlign: "center" }
-});
+}));

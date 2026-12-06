@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors, type ColorToken } from "@/theme/colors";
+import type { ColorToken } from "@/theme/colors";
+import { useThemeColors } from "@/theme/ThemeProvider";
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 export type IconSize = "sm" | "md" | "lg" | "xl";
@@ -19,6 +20,7 @@ export type IconProps = {
 };
 
 export function Icon({ name, size = "md", color = "textSecondary" }: IconProps) {
+  const colors = useThemeColors();
   return (
     <Ionicons
       accessibilityElementsHidden

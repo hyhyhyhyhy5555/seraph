@@ -3,9 +3,11 @@ import { useState } from "react";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { Icon, IconButton, type IconName } from "@/components/ui";
-import { colors } from "@/theme/colors";
+import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes } from "@/theme/tokens";
 import { getLayoutTier } from "@/theme/responsive";
+
+export const unstable_settings = { initialRouteName: "index" };
 
 type TabIconProps = {
   focused: boolean;
@@ -14,11 +16,12 @@ type TabIconProps = {
 };
 
 function TabIcon({ focused, focusedName, name }: TabIconProps) {
+  const styles = useStyles();
   return (
     <View style={[styles.iconFrame, focused && styles.iconFrameFocused]}>
       <Icon
         name={focused ? focusedName : name}
-        size={focused ? 21 : 21}
+        size={21}
         color={focused ? "onPrimary" : "textTertiary"}
       />
     </View>
@@ -26,6 +29,8 @@ function TabIcon({ focused, focusedName, name }: TabIconProps) {
 }
 
 export default function TabsLayout() {
+  const colors = useThemeColors();
+  const styles = useStyles();
   const { width } = useWindowDimensions();
   const tier = getLayoutTier(width);
   const isWideWeb = Platform.OS === "web" && tier === "desktop";
@@ -50,26 +55,26 @@ export default function TabsLayout() {
       }}
       >
       <Tabs.Screen
-        name="index"
-        options={{
-          title: "검색",
-          tabBarAccessibilityLabel: "설명서 검색 탭",
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} name="search-outline" focusedName="search" />
-          )
-        }}
-      />
-      <Tabs.Screen
         name="chat"
         options={{
-          title: "AI 채팅",
-          tabBarAccessibilityLabel: "설명서 AI 채팅 탭",
+          title: "AI 검색",
+          tabBarAccessibilityLabel: "AI 검색 탭",
           tabBarIcon: ({ focused }) => (
             <TabIcon
               focused={focused}
               name="chatbubble-ellipses-outline"
               focusedName="chatbubble-ellipses"
             />
+          )
+        }}
+      />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "검색",
+          tabBarAccessibilityLabel: "설명서 검색 탭",
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} name="search-outline" focusedName="search" />
           )
         }}
       />
@@ -108,7 +113,7 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   shell: { flex: 1 },
   tabBar: {
     backgroundColor: colors.background,
@@ -147,14 +152,14 @@ const styles = StyleSheet.create({
   },
   iconFrame: {
     alignItems: "center",
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     height: 30,
     justifyContent: "center",
-    width: 44
+    width: 30
   },
   iconFrameFocused: {
     backgroundColor: colors.primary
   },
   railToggle: { left: 18, position: "absolute", top: 24, zIndex: 20 },
   railToggleCollapsed: { left: 20 }
-});
+}));

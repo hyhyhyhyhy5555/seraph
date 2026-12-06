@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { Badge, Card, Icon, Text, type IconName } from "@/components/ui";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { radii, spacing } from "@/theme/tokens";
 
 export type MenuItemData = {
@@ -13,6 +13,8 @@ export type MenuItemData = {
 };
 
 export function AppSummaryCard() {
+  const styles = useStyles();
+
   return (
     <Card variant="outlined" padding="lg" style={styles.summaryCard}>
       <View style={styles.summaryIcon}>
@@ -37,6 +39,8 @@ type MenuListProps = {
 };
 
 export function MenuList({ items }: MenuListProps) {
+  const styles = useStyles();
+
   return (
     <View style={styles.list}>
       {items.map((item) => (
@@ -61,7 +65,7 @@ export function MenuList({ items }: MenuListProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   summaryCard: {
     alignItems: "center",
     flexDirection: "row",
@@ -120,4 +124,4 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     minWidth: 0
   }
-});
+}));

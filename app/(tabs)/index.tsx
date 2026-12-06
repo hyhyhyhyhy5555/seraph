@@ -12,7 +12,7 @@ import {
   type LibraryStats,
   type ManualSummary
 } from "@/lib/api";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 const majorCategoryIcons: Record<string, IconName> = {
@@ -27,6 +27,7 @@ function getSubtreeManualCount(category: Category): number {
 }
 
 export default function SearchScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -322,6 +323,7 @@ export default function SearchScreen() {
 }
 
 function Metric({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.metric}>
       <Icon name={icon} size="sm" color="textSecondary" />
@@ -331,7 +333,7 @@ function Metric({ icon, label, value }: { icon: IconName; label: string; value: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   searchPanel: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -377,4 +379,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginTop: spacing.md
   }
-});
+}));

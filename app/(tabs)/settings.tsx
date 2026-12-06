@@ -2,8 +2,7 @@ import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon, Screen, ScreenHeader, Text } from "@/components/ui";
-import { colors } from "@/theme/colors";
-import { useTheme, type ThemePreference } from "@/theme/ThemeProvider";
+import { createThemedStyles, useTheme, type ThemePreference } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
 const themeOptions: { id: ThemePreference; label: string; description: string; icon: "phone-portrait-outline" | "sunny-outline" | "moon-outline" }[] = [
@@ -13,6 +12,7 @@ const themeOptions: { id: ThemePreference; label: string; description: string; i
 ];
 
 export default function SettingsScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const { preference, setPreference } = useTheme();
 
@@ -46,7 +46,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   section: { gap: spacing.md, marginBottom: spacing.xl },
   optionList: { gap: spacing.xs },
   option: { alignItems: "center", backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, flexDirection: "row", gap: spacing.sm, minHeight: 74, padding: spacing.md },
@@ -55,4 +55,4 @@ const styles = StyleSheet.create({
   iconFrameSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   optionCopy: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.72 }
-});
+}));

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet } from "react-native";
 import type { PressableProps } from "react-native";
 
-import { colors, type ColorToken } from "@/theme/colors";
+import type { ColorToken } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { radii, sizes } from "@/theme/tokens";
 
 import { Icon, type IconName, type IconSize } from "./Icon";
@@ -23,6 +24,7 @@ export function IconButton({
   disabled,
   ...props
 }: IconButtonProps) {
+  const styles = useStyles();
   const isDisabled = Boolean(disabled);
   const iconColor = color ?? (variant === "primary" ? "onPrimary" : "primary");
 
@@ -47,7 +49,7 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   base: {
     alignItems: "center",
     borderRadius: radii.md,
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.4
   }
-});
+}));

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
 import { Icon, type IconName } from "./Icon";
@@ -14,6 +14,7 @@ type ChipProps = {
 };
 
 export function Chip({ active = false, icon, label, onPress }: ChipProps) {
+  const styles = useStyles();
   const content = (
     <>
       {icon ? <Icon name={icon} size="sm" color={active ? "onPrimary" : "textSecondary"} /> : null}
@@ -39,7 +40,7 @@ export function Chip({ active = false, icon, label, onPress }: ChipProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   base: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -59,4 +60,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.68
   }
-});
+}));

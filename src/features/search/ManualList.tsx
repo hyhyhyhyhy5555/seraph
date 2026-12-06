@@ -10,7 +10,7 @@ import {
   Text
 } from "@/components/ui";
 import type { ManualSummary } from "@/lib/api";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 type ManualListProps = {
@@ -30,6 +30,8 @@ export function ManualList({
   onAskManual,
   title
 }: ManualListProps) {
+  const styles = useStyles();
+
   return (
     <View style={styles.section}>
       <SectionHeader title={title} count={manuals.length} />
@@ -56,6 +58,7 @@ type ManualCardProps = {
 };
 
 function ManualCard({ manual, onAskManual }: ManualCardProps) {
+  const styles = useStyles();
   const manufacturerLabel = manual.manufacturer?.name ?? "제조사 미상";
   const isSample = manual.sourceType === "sample";
   const isPending = manual.ingestionStatus === "pending";
@@ -129,7 +132,7 @@ function ManualCard({ manual, onAskManual }: ManualCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   section: {
     marginTop: spacing.xl
   },
@@ -184,4 +187,4 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.xs
   }
-});
+}));

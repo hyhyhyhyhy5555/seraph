@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { Icon, Text } from "@/components/ui";
 import { getCategories, getManuals, type Category, type ManualSummary } from "@/lib/api";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
@@ -16,6 +16,7 @@ type DeviceIntakeProps = {
 const issues = ["오류가 떠요", "사용 방법", "청소·관리", "부품·필터 교체"];
 
 export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: DeviceIntakeProps) {
+  const styles = useStyles();
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<Category>();
   const [manuals, setManuals] = useState<ManualSummary[]>([]);
@@ -95,6 +96,8 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
 }
 
 function ChoiceChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -107,7 +110,7 @@ function ChoiceChip({ label, selected, onPress }: { label: string; selected: boo
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   panel: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, marginBottom: spacing.md, padding: spacing.md },
   headingRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   stepBadge: { alignItems: "center", backgroundColor: colors.primary, borderRadius: radii.pill, height: 28, justifyContent: "center", width: 28 },
@@ -120,4 +123,4 @@ const styles = StyleSheet.create({
   choiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   choiceGridCompact: { flexDirection: "column" },
   skipRow: { alignItems: "center", flexDirection: "row", gap: spacing.xs }
-});
+}));

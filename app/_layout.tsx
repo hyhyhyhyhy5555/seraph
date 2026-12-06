@@ -3,8 +3,7 @@ import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
 import { StatusBar, StyleSheet, View } from "react-native";
 
-import { colors } from "@/theme/colors";
-import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
+import { ThemeProvider, useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { shouldShowLanding } from "@/lib/launchPreferences";
 
 export default function RootLayout() {
@@ -27,6 +26,7 @@ function AppNavigator() {
   const pathname = usePathname();
   const navigationState = useRootNavigationState();
   const { colorScheme } = useTheme();
+  const colors = useThemeColors();
   const [launchChecked, setLaunchChecked] = useState(false);
 
   useEffect(() => {

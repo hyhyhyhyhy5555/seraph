@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Card, Icon, SectionHeader, Text, type IconName } from "@/components/ui";
-import { colors } from "@/theme/colors";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { radii, spacing } from "@/theme/tokens";
 
 type NamedItem = {
@@ -24,6 +24,8 @@ export function CategoryGrid<T extends NamedItem>({
   onPress,
   title
 }: CategoryGridProps<T>) {
+  const styles = useStyles();
+
   return (
     <View style={styles.section}>
       <SectionHeader title={title} count={items.length} />
@@ -61,7 +63,7 @@ export function CategoryGrid<T extends NamedItem>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   section: {
     marginTop: spacing.xl
   },
@@ -99,4 +101,4 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     minWidth: 0
   }
-});
+}));

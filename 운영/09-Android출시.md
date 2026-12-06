@@ -54,9 +54,14 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 커밋 `858ab42`를 기준으로 Android 색상 수정이 포함된 격리 사본을 빌드했다. JDK 17과 Gradle 9.4.1에서 Release APK·AAB를 만들었다. 임시 패키지는 `com.example.seraph.preflight`, 앱 버전은 `0.1.0`, 버전 코드는 `1`이다. 매니페스트에서 최소 API 24와 대상 API 36을 확인했다.
 - bundletool로 AAB를 검증하고 APK·AAB 서명 검사를 통과했다. AAB의 `PAGE_ALIGNMENT_16K`와 APK의 16KB ZIP 정렬을 확인했다. 두 64비트 ABI의 네이티브 라이브러리는 각각 24개이며, ELF 로드 세그먼트 정렬 실패는 0건이었다. [Android 16KB 검사](https://developer.android.com/guide/practices/page-sizes)
 - Android 16의 4KB 에뮬레이터에는 Release APK를, 16KB 에뮬레이터에는 AAB에서 생성한 ARM64 분할 APK를 설치해 Metro 없이 실행했다. 밝은 모드에서 두 기기의 제목과 시작 버튼을 확인했고, 16KB 기기에서는 어두운 모드에서도 표시를 확인했다.
-- Android의 일부 시스템 색상 속성 때문에 첫 화면의 글자와 버튼이 보이지 않던 문제를 확인했다. Expo prebuild에서 공통 팔레트의 밝은·어두운 색상을 각각 Android 리소스로 생성해 수정했다. [공통 팔레트](../src/theme/palette.json) · [색상 리소스 플러그인](../plugins/withAndroidThemeColors.js)
-- 설정 화면을 연 상태에서 앱의 화면 모드를 바꾸면 기존 배경·텍스트 일부가 이전 색으로 남는다. 스토어 배포 전 전체 화면이 즉시 바뀌도록 수정하고 설정에서 두 방향 전환을 다시 검증한다.
+- Android의 일부 시스템 색상 속성 때문에 첫 화면의 글자와 버튼이 보이지 않던 문제를 Expo prebuild 색상 리소스로 수정했다. 이 방식에서는 설정에서 테마를 바꾼 뒤 기존 배경과 글자 일부가 이전 색으로 남았다.
 - 검증용 빌드는 Android 디버그 인증서로 서명했다. 영구 패키지명과 업로드 키로 다시 빌드한 뒤 Play 내부 테스트에서 실기기와 운영 HTTPS API 연결을 검증한다.
+
+### 2026-12-06 Android 테마 전환 검증
+
+- Android 화면과 공통 UI가 현재 테마의 색상 값을 직접 받아 갱신하도록 변경했다. Expo prebuild의 Android 색상 리소스 플러그인을 제거했다. [공통 팔레트](../src/theme/palette.json) · [테마 적용 코드](../src/theme/ThemeProvider.tsx)
+- Android 16 16KB 에뮬레이터에서 테스트 서명 Release APK를 실행했다. 설정에서 라이트 → 다크 → 라이트로 전환하며 배경, 제목, 옵션 카드, 탭 바의 색상을 확인했다. 두 전환 동안 프로세스와 Activity가 유지됐다.
+- 같은 앱에서 검색, AI 채팅, 메뉴, 랜딩의 제목과 배경을 두 모드로 확인했다. 전환 전에 입력한 검색어가 유지됐으며, 시스템 모드를 따를 때와 두 모드에서 앱을 처음 띄울 때도 올바른 색상이 적용됐다.
 
 ## 3. Expo prebuild 정책
 
