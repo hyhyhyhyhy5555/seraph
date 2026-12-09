@@ -96,15 +96,14 @@ async function finishImportJob(
 }
 
 async function loadPendingChunks(args: ReturnType<typeof parseArgs>) {
-  const params: unknown[] = [
-    env.geminiEmbeddingModel,
-    env.geminiEmbeddingDimensions
-  ];
+  const params: unknown[] = [];
   const filters = [
-    "manual_revisions.ingestion_status in ('parsed', 'embedding', 'ready')"
+    "manual_revisions.ingestion_status in ('parsed', 'embedding', 'ready')",
+    "manual_revisions.metadata -> 'allowExternalProcessing' is distinct from 'false'::jsonb"
   ];
 
   if (!args.force) {
+    params.push(env.geminiEmbeddingModel, env.geminiEmbeddingDimensions);
     filters.push(`(
       manual_chunks.embedding is null or
       manual_chunks.embedding_model is distinct from $1 or

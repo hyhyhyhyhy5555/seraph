@@ -72,6 +72,19 @@ npm run import:manual-pdf -- --file="$manifest_path" --dry-run
 
 추출된 텍스트가 한 페이지에도 없으면 적재가 시작되기 전에 실패합니다. 페이지별 품질 기준과 OCR 대상 분류는 [DATA-03](agent/todo.md#-현재-최우선-개발-항목)에서 추적합니다.
 
+#### 공개 라이선스 파일럿
+
+Arduino UNO R4 WiFi 핀 배치 안내는 원본 1쪽에 CC BY-SA 4.0이 표시돼 있습니다. 확인 범위는 2025-04-23 판본 `ABX00087-full-pinout.pdf`입니다. SHA-256은 `5c4dc5fcee15d3f870eb3a01f0c114993032f39e4d8facc52f84dd75d7ce26cc`입니다. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf#page=1) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+원본 파일을 `.local/manuals/arduino/ABX00087-full-pinout.pdf`에 두고 `Arduino ABX00087 Full Pinout` 소스를 원본 파일 URL로 등록합니다. 권리 변경 API에서 해당 PDF를 증빙 URL로, CC BY-SA 4.0을 라이선스 URL로 지정한 뒤 아래 명령을 실행합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights) · [판본 매니페스트](../backend/examples/manual-arduino-pinout.json)
+
+```bash
+npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=backend/examples/manual-arduino-pinout.json --dry-run
+npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=backend/examples/manual-arduino-pinout.json
+```
+
+`revisionMetadata.attribution`에는 제작자·라이선스·링크·발췌 고지를 저장합니다. 이 판본은 라이선스의 재허락 범위와 Google API의 제출 조건을 고려해 `allowExternalProcessing: false`로 적재했습니다. 이 설정이 있는 판본은 Gemini 임베딩 대상에서 제외되고, 채팅에서 해당 본문은 로컬 검색과 발췌에 사용합니다. [CC BY-SA 4.0 법률 문서](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) · [Google API 약관 제5조](https://developers.google.com/terms#b_submission_of_content)
+
 ### 임베딩 생성
 
 `embedManualChunks.ts`는 기본적으로 임베딩이 없는 청크를 최대 1,000개 조회해 64개씩 처리합니다. `--limit`과 `--batch-size`로 조절할 수 있으며 상한은 각각 10,000과 256입니다. 필요하면 `--manual-id` 또는 `--revision-id`로 범위를 좁힙니다.

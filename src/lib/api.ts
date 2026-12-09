@@ -2,6 +2,13 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export type ChatAnswerStatus = "answered" | "insufficient_evidence";
 
+export type ManualAttribution = {
+  creator: string;
+  licenseName: string;
+  licenseUrl: string;
+  notice?: string;
+};
+
 export type RagCitation = {
   chunkId: string;
   manualId: string;
@@ -18,6 +25,7 @@ export type RagCitation = {
   pdfUrl: string | null;
   score: number;
   excerpt: string;
+  attribution?: ManualAttribution | null;
 };
 
 type AskResponse = {
@@ -79,19 +87,22 @@ export type ManualSummary = {
   manufacturer: { id: string; name: string; slug: string } | null;
 };
 
+export type ManualOverviewRevision = {
+  id: string;
+  versionLabel: string | null;
+  languageCode: string;
+  pageCount: number | null;
+  sourceUrl: string | null;
+  pdfUrl: string | null;
+  attribution?: ManualAttribution | null;
+};
+
 export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "category" | "manufacturer"> & {
   summary: string | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
   aiStatus: "ready" | "pending" | "unavailable";
-  revisions: {
-    id: string;
-    versionLabel: string | null;
-    languageCode: string;
-    pageCount: number | null;
-    sourceUrl: string | null;
-    pdfUrl: string | null;
-  }[];
+  revisions: ManualOverviewRevision[];
 };
 
 export type LibraryStats = {

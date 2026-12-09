@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
+import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Icon, Text } from "@/components/ui";
 import type { RagCitation } from "@/lib/api";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
@@ -123,6 +124,7 @@ function CitationCard({ citation }: { citation: RagCitation }) {
           style={styles.citationButton}
         />
       ) : null}
+      <ManualSourceCredit attribution={citation.attribution} onOpen={openLink} />
       {linkError ? (
         <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">출처를 열 수 없습니다.</Text>
       ) : null}

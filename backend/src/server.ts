@@ -81,6 +81,8 @@ type RagEvidence = {
   categorySlugPath: string;
   sourceUrl: string | null;
   pdfUrl: string | null;
+  attribution: ManualAttribution | null;
+  localOnly: boolean;
   pageStart: number | null;
   pageEnd: number | null;
   content: string;
@@ -104,6 +106,21 @@ const publishedManualRights = ["allowed", "licensed"];
 const searchableManualRights = env.nodeEnv === "development"
   ? [...publishedManualRights, "user_provided"]
   : publishedManualRights;
+
+const manualAttributionSchema = z.object({
+  creator: z.string().trim().min(1).max(160),
+  licenseName: z.string().trim().min(1).max(120),
+  licenseUrl: z.url({ protocol: /^https$/ }).refine((value) => {
+    const url = new URL(value);
+    return !url.username && !url.password;
+  }),
+  notice: z.string().trim().min(1).max(500).optional()
+});
+type ManualAttribution = z.infer<typeof manualAttributionSchema>;
+
+function readManualAttribution(value: unknown) {
+  return manualAttributionSchema.safeParse(value).data ?? null;
+}
 
 const app = express();
 
@@ -300,6 +317,8 @@ async function retrieveLexicalRagEvidence(
             case when $4::uuid is null and $5::uuid is null then manuals.source_url end) as "sourceUrl",
           coalesce(manual_revisions.pdf_url,
             case when $4::uuid is null and $5::uuid is null then manuals.pdf_url end) as "pdfUrl",
+          manual_revisions.metadata -> 'attribution' as attribution,
+          (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as "localOnly",
           manual_chunks.page_start as "pageStart",
           manual_chunks.page_end as "pageEnd",
           manual_chunks.content,
@@ -374,6 +393,8 @@ async function retrieveLexicalRagEvidence(
         "categorySlugPath",
         "sourceUrl",
         "pdfUrl",
+        attribution,
+        "localOnly",
         "pageStart",
         "pageEnd",
         content,
@@ -395,7 +416,7 @@ async function retrieveLexicalRagEvidence(
     ]
   );
 
-  return result.rows;
+  return result.rows.map((item) => ({ ...item, attribution: readManualAttribution(item.attribution) }));
 }
 
 async function retrieveHybridRagEvidence(
@@ -423,6 +444,8 @@ async function retrieveHybridRagEvidence(
             case when $5::uuid is null and $6::uuid is null then manuals.source_url end) as source_url,
           coalesce(manual_revisions.pdf_url,
             case when $5::uuid is null and $6::uuid is null then manuals.pdf_url end) as pdf_url,
+          manual_revisions.metadata -> 'attribution' as attribution,
+          (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as local_only,
           manual_chunks.page_start,
           manual_chunks.page_end,
           manual_chunks.content,
@@ -513,6 +536,8 @@ async function retrieveHybridRagEvidence(
         eligible.category_slug_path as "categorySlugPath",
         eligible.source_url as "sourceUrl",
         eligible.pdf_url as "pdfUrl",
+        eligible.attribution,
+        eligible.local_only as "localOnly",
         eligible.page_start as "pageStart",
         eligible.page_end as "pageEnd",
         eligible.content,
@@ -537,7 +562,7 @@ async function retrieveHybridRagEvidence(
     ]
   );
 
-  return result.rows;
+  return result.rows.map((item) => ({ ...item, attribution: readManualAttribution(item.attribution) }));
 }
 
 async function retrieveRagEvidence(
@@ -587,8 +612,9 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
   let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`;
   let selectedEvidence = [primary];
 
-  if (isGenerationConfigured()) {
-    const context = evidence.map((item, index) => ({
+  if (isGenerationConfigured() && !primary.localOnly) {
+    const eligible = evidence.filter((item) => !item.localOnly);
+    const context = eligible.map((item, index) => ({
       number: index + 1,
       title: item.title,
       manufacturer: item.manufacturerName,
@@ -600,11 +626,11 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
       excerpt: item.content
     }));
     try {
-      const generated = await generateGroundedAnswer(JSON.stringify({ question, evidence: context }), evidence.length);
+      const generated = await generateGroundedAnswer(JSON.stringify({ question, evidence: context }), eligible.length);
       if (!generated) return insufficientEvidenceAnswer;
 
       answer = generated.answer;
-      selectedEvidence = generated.citationIndexes.map((index) => evidence[index - 1]);
+      selectedEvidence = generated.citationIndexes.map((index) => eligible[index - 1]);
     } catch (error) {
       console.warn(
         "Gemini answer generation failed; using retrieval-only fallback.",
@@ -628,6 +654,7 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
     pageEnd: item.pageEnd,
     sourceUrl: item.sourceUrl,
     pdfUrl: item.pdfUrl,
+    attribution: item.attribution,
     contentType: item.contentType,
     score: item.score,
     excerpt: item.content
@@ -1285,6 +1312,7 @@ type ManualOverviewRevision = {
   pageCount: number | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
+  attribution: unknown;
   rightsStatus: string;
   ingestionStatus: string;
   hasChunks: boolean;
@@ -1357,6 +1385,7 @@ app.get(
           page_count as "pageCount",
           source_url as "sourceUrl",
           pdf_url as "pdfUrl",
+          metadata -> 'attribution' as attribution,
           rights_status as "rightsStatus",
           ingestion_status as "ingestionStatus",
           exists (
@@ -1406,7 +1435,8 @@ app.get(
             languageCode: revision.languageCode,
             pageCount: revision.pageCount,
             sourceUrl: publishedManualUrl(revision.sourceUrl, rights),
-            pdfUrl: publishedManualUrl(revision.pdfUrl, rights)
+            pdfUrl: publishedManualUrl(revision.pdfUrl, rights),
+            attribution: publishedManualRights.includes(rights) ? readManualAttribution(revision.attribution) : null
           };
         }),
         aiStatus
@@ -1656,7 +1686,7 @@ app.post(
     response.json({
       data: {
         query: body.question,
-        evidence
+        evidence: evidence.map(({ localOnly, ...item }) => item)
       }
     });
   })

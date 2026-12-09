@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Arduino UNO R4 WiFi 핀 배치 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Arduino",
+    "modelName": "UNO R4 WiFi",
+    "languageCode": "en",
+    "sourceUrl": "https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf",
+    "pdfUrl": "https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf",
+    "pdfPath": ".local/manuals/arduino/ABX00087-full-pinout.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "UNO R4 WiFi 개발 보드의 커넥터, 핀 배치, LED 매트릭스를 확인할 수 있습니다.",
+    "revisionKey": "abx00087-pinout-2025-04-23",
+    "versionLabel": "2025-04-23",
+    "publishedAt": "2025-04-23",
+    "applicableModels": ["UNO R4 WiFi", "ABX00087"],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Arduino",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "PDF에서 텍스트를 추출하고 발췌했습니다. 발췌 내용도 같은 라이선스로 제공됩니다."
+      }
+    }
+  }
+]

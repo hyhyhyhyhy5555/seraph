@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
+import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, EmptyState, Screen, Text } from "@/components/ui";
 import { ApiError, getManualOverview, type ManualOverview } from "@/lib/api";
 import { spacing } from "@/theme/tokens";
@@ -120,6 +121,7 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
               {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
             </Text>
             <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
+            <ManualSourceCredit attribution={revision.attribution} onOpen={openLink} />
           </Card>
         ))}
         <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
