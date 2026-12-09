@@ -21,6 +21,8 @@ export type RagCitation = {
   categorySlugPath: string;
   pageStart: number | null;
   pageEnd: number | null;
+  sectionTitle?: string | null;
+  sectionUrl?: string | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
   score: number;

@@ -81,9 +81,23 @@ export const manualTextSchema = z.object({
   chunkerVersion: z.string().max(120).optional(),
   applicableModels: z.array(z.string().min(1).max(160)).default([]),
   revisionMetadata: z.record(z.string(), z.unknown()).default({}),
-  pages: z.array(pageSchema).min(1),
+  pages: z.array(pageSchema),
   sections: z.array(sectionSchema).default([]),
   chunks: z.array(chunkSchema).optional()
+}).superRefine((manual, context) => {
+  if (manual.pages.length > 0) return;
+
+  const sectionKeys = new Set(manual.sections.map((section) => section.sectionKey));
+  if (!manual.chunks?.length || manual.pageCount !== undefined ||
+      manual.sections.some((section) => section.pageStart != null || section.pageEnd != null) ||
+      manual.chunks.some((chunk) => !chunk.sectionKey || !sectionKeys.has(chunk.sectionKey) ||
+        chunk.pageStart != null || chunk.pageEnd != null)) {
+    context.addIssue({
+      code: "custom",
+      path: ["pages"],
+      message: "A manual without pages needs explicit section chunks and no page numbers."
+    });
+  }
 });
 
 export const manualTextsSchema = z.array(manualTextSchema);
@@ -492,7 +506,7 @@ async function upsertRevision(
     manual.rightsStatus,
     manual.fileSha256 ?? null,
     manual.fileSizeBytes ?? null,
-    manual.pageCount ?? manual.pages.length,
+    manual.pageCount ?? (manual.pages.length || null),
     manual.pdfCreatedAt ?? null,
     manual.pdfModifiedAt ?? null,
     manual.publishedAt ?? null,

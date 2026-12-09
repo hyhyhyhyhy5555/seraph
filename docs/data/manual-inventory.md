@@ -8,6 +8,7 @@
 
 - `실제 PDF`: 사용자 제공 PDF에서 페이지·청크를 생성하고 임베딩까지 완료한 매뉴얼
 - `공개 라이선스 PDF`: 제작자가 공개 라이선스를 표시한 원본에서 페이지·청크를 적재한 매뉴얼
+- `공개 라이선스 웹 문서`: 공개 라이선스를 확인한 섹션을 텍스트로 적재한 매뉴얼
 - `사용자 제공 샘플`: 테스트용 텍스트 또는 PDF를 적재한 매뉴얼
 - `샘플`: 제품 UI와 RAG 동작 확인을 위한 짧은 샘플 데이터
 - `대기`: 메타데이터만 등록됐으며 페이지·청크·임베딩이 없는 항목
@@ -520,6 +521,11 @@
   - 판본: `2025-04-23`, 개발 DB 적재: 2026-12-09 KST
   - 상태: 키워드 검색 및 채팅 발췌 가능. 외부 모델 전송 제외
   - 페이지/청크: 4쪽 / 4개. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- `공개 라이선스 웹 문서` **Raspberry Pi 5 시작 안내**
+  - 제조사/모델: `Raspberry Pi` / `Raspberry Pi 5`
+  - 판본: Git `743d086`, 개발 DB 적재: 2026-12-09 KST
+  - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 로컬 모델 답변 및 섹션 인용 검증
+  - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/)
 
 ## 3.1 노트북
 

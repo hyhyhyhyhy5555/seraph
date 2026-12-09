@@ -240,7 +240,7 @@ DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레�
 
 `score`는 키워드 검색에서는 정수이며 하이브리드 검색에서는 PostgreSQL `numeric` 값이 문자열로 전달됩니다. 검색 경로마다 점수 척도가 다릅니다.
 
-검색 근거와 채팅 인용에서 `attribution`은 판본의 출처 표기와 같은 형식을 사용합니다.
+검색 근거와 채팅 인용에서 `attribution`은 판본의 출처 표기와 같은 형식을 사용합니다. 구간 정보가 있는 경우 `sectionTitle`과 `sectionUrl`에 섹션 이름과 원문 링크가 들어갑니다. 웹 설명서처럼 페이지가 없는 경우 `pageStart`, `pageEnd`, 상세의 `pageCount`는 `null`입니다.
 
 ### `POST /api/chat/ask`
 
@@ -255,7 +255,7 @@ DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레�
 
 `201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다.
 
-- `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 생성 키가 없거나 생성 요청에 실패하면 첫 근거의 발췌문과 그 출처를 반환합니다.
+- `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 사용할 수 있는 모델이 없거나 생성 요청에 실패하면 첫 근거의 발췌문과 그 출처를 반환합니다.
 - `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
 ```json

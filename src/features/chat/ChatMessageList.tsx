@@ -87,14 +87,20 @@ function CitationCard({ citation }: { citation: RagCitation }) {
   const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
     ? `${pageStart}–${pageEnd}`
     : pageStart ?? pageEnd;
+  const sectionTitle = citation.sectionTitle?.trim();
+  const location = pageRange != null ? `${pageRange}쪽` : sectionTitle && `섹션 ${sectionTitle}`;
   const details = [
-    pageRange != null ? `${pageRange}쪽` : null,
+    location,
     citation.manufacturerName,
     citation.modelName,
     citation.versionLabel,
     citation.softwareVersion && citation.softwareVersion !== citation.versionLabel ? `소프트웨어 ${citation.softwareVersion}` : null
   ].filter(Boolean).join(" · ");
-  const linkUrl = [citation.pdfUrl, citation.sourceUrl].find((url) => url && /^https?:\/\//i.test(url));
+  const pdfLink = { url: citation.pdfUrl, label: "근거 PDF 열기" };
+  const sectionLink = { url: citation.sectionUrl, label: "인용 섹션 열기" };
+  const sourceLink = { url: citation.sourceUrl, label: "설명서 출처 열기" };
+  const links = pageRange != null ? [pdfLink, sectionLink, sourceLink] : [sectionLink, pdfLink, sourceLink];
+  const { url: linkUrl, label: linkLabel } = links.find(({ url }) => url && /^https?:\/\//i.test(url)) ?? {};
 
   async function openLink(url: string) {
     setLinkError(false);
@@ -114,9 +120,9 @@ function CitationCard({ citation }: { citation: RagCitation }) {
         </Text>
       </View>
       {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
-      {linkUrl ? (
+      {linkUrl && linkLabel ? (
         <Button
-          label={linkUrl === citation.pdfUrl ? "근거 PDF 열기" : "설명서 출처 열기"}
+          label={linkLabel}
           variant="link"
           size="sm"
           trailingIcon="open-outline"

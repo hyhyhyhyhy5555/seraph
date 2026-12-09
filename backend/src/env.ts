@@ -66,5 +66,8 @@ export const env = {
   geminiGenerationModel:
     process.env.GEMINI_GENERATION_MODEL?.trim() || "gemini-3.8-flash",
   geminiRequestTimeoutMs: toNumber(process.env.GEMINI_REQUEST_TIMEOUT_MS, 30_000),
-  geminiMaxOutputTokens: toNumber(process.env.GEMINI_MAX_OUTPUT_TOKENS, 1200)
+  geminiMaxOutputTokens: toNumber(process.env.GEMINI_MAX_OUTPUT_TOKENS, 1200),
+  localGenerationModel: process.env.LOCAL_GENERATION_MODEL?.trim() || undefined,
+  localGenerationPort: toNumber(process.env.LOCAL_GENERATION_PORT, 11434),
+  localGenerationTimeoutMs: toNumber(process.env.LOCAL_GENERATION_TIMEOUT_MS, 45_000)
 };

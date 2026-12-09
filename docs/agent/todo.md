@@ -57,7 +57,7 @@ TODO 수정 시 아래 규칙만 지킨다.
 
 | 상태 | 우선순위 | ID | 항목 | 내용 | 생성일자 | 최종 편집일자 |
 | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
-| 🔄 | **P1** | `DATA-08` | RAG 검색 단계 무관 질의 오탐 억제 및 제조사 확장 | [30문항 재검증](../data/rag-evaluation-2026-12-05.md#2026-12-09-검색인용-재검증)에서 범위 밖 근거 0건과 하이브리드 기대 쪽 포함 23/27을 확인했다. Arduino `ABX00087`은 4쪽·4청크와 원문·라이선스 표기를 등록했다. 외부 처리 제외 판본의 로컬 임베딩·생성 검증과 Raspberry Pi 5 문서의 섹션 단위 적재가 남았다. [등록 인벤토리](../data/manual-inventory.md#3-컴퓨터주변기기) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/) | 2026-11-23 | 2026-12-09 |
+| 🔄 | **P1** | `DATA-08` | RAG 검색 단계 무관 질의 오탐 억제 및 제조사 확장 | [30문항 재검증](../data/rag-evaluation-2026-12-05.md#2026-12-09-검색인용-재검증)에서 범위 밖 근거 0건과 하이브리드 기대 쪽 포함 23/27을 확인했다. Arduino `ABX00087` 4쪽과 Raspberry Pi 5 웹 문서 2개 섹션을 등록했다. 맥북의 로컬 답변·보류·장애 폴백을 확인했다. 외부 처리 제외 판본의 로컬 임베딩이 남았다. [등록 인벤토리](../data/manual-inventory.md#3-컴퓨터주변기기) · [맥북 검증](../../운영/06-로컬AI와데이터.md#맥북-로컬-답변-생성) | 2026-11-23 | 2026-12-09 |
 | 🔄 | **P1** | `UI-01` | KREAM 기반 `DESIGN.md` 공식 채택 및 shim 3종 설치 | 어디서: 프로젝트 루트 `DESIGN.md`, `.omd/system/*`, `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/omd-design.mdc`. 무엇을: KREAM 무채색 테마 기반 Core v2 리뷰 프리뷰(`review-kream`, Portable Core 14/14 PASS)를 소유자 승인 후 컴파일·원자적 채택·검증하고 에이전트 shim 3종을 동기화한다. 왜: 이후 모든 UI 작업이 단일 디자인 계약(`DESIGN.md` + `.omd/system/graph.json`)을 기준으로 일관되게 유지되도록 하기 위해서. 현재: KREAM UI 코드 반영 및 리뷰 프리뷰 생성 완료, 소유자 승인 대기. DoD: `approve-review → compile → adopt → validate-project-design-system` 통과 및 shim 3종·`.omd/sync.lock.json` 생성 완료. | 2026-11-23 | 2026-11-23 |
 
 맥북 Compose 검증은 [빈 DB 초기화](../../운영/12-작업기록과점검표.md#2026-12-09-빈-db와-compose-재생성-검증)와 [실제 개발 DB 재생성·휴대폰 LAN 접속](../../운영/12-작업기록과점검표.md#2026-12-09-실제-개발-db-재생성과-휴대폰-lan-검증)에 기록했다.

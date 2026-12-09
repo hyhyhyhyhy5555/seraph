@@ -57,6 +57,15 @@ npm run import:manual-candidates:promote -- --source="Manuall KR" --dry-run
 npm run import:manual-text -- --file=backend/examples/manual-text.sample.json --dry-run
 ```
 
+웹 설명서에 쪽수가 없으면 `pages`를 빈 배열로 두고 `pageCount`를 생략합니다. `chunks`의 각 항목을 `sections`의 `sectionKey`와 연결하고 양쪽의 쪽 번호 필드를 비웁니다. `sections[].metadata.sourceUrl`에는 원문 섹션 링크를 넣습니다. [Raspberry Pi 5 매니페스트](../backend/examples/manual-raspberry-pi-5.json)
+
+Raspberry Pi 5 시작 안내는 커밋 `743d086`의 전원 공급과 Imager 설치 두 섹션을 한국어로 요약했습니다. `Raspberry Pi 5 Getting started` 소스에 이 범위와 CC BY-SA 4.0 증빙을 등록한 뒤 적재합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install)
+
+```bash
+npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=backend/examples/manual-raspberry-pi-5.json --dry-run
+npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=backend/examples/manual-raspberry-pi-5.json
+```
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.
@@ -83,7 +92,7 @@ npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=back
 npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=backend/examples/manual-arduino-pinout.json
 ```
 
-`revisionMetadata.attribution`에는 제작자·라이선스·링크·발췌 고지를 저장합니다. 이 판본은 라이선스의 재허락 범위와 Google API의 제출 조건을 고려해 `allowExternalProcessing: false`로 적재했습니다. 이 설정이 있는 판본은 Gemini 임베딩 대상에서 제외되고, 채팅에서 해당 본문은 로컬 검색과 발췌에 사용합니다. [CC BY-SA 4.0 법률 문서](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) · [Google API 약관 제5조](https://developers.google.com/terms#b_submission_of_content)
+`revisionMetadata.attribution`에는 제작자·라이선스·링크·발췌 고지를 저장합니다. 이 판본은 라이선스의 재허락 범위와 Google API의 제출 조건을 고려해 `allowExternalProcessing: false`로 적재했습니다. 이 설정이 있는 판본은 Gemini 임베딩과 생성 입력에서 제외됩니다. 채팅은 로컬 모델로 답변하거나 근거 발췌문을 반환합니다. [CC BY-SA 4.0 법률 문서](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) · [Google API 약관 제5조](https://developers.google.com/terms#b_submission_of_content)
 
 ### 임베딩 생성
 

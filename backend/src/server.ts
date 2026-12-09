@@ -15,6 +15,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
+import { generateLocalAnswer } from "./localGeneration";
 
 type CategoryRow = {
   id: string;
@@ -85,6 +86,8 @@ type RagEvidence = {
   localOnly: boolean;
   pageStart: number | null;
   pageEnd: number | null;
+  sectionTitle: string | null;
+  sectionUrl: string | null;
   content: string;
   contentType: string;
   score: number | string;
@@ -321,6 +324,8 @@ async function retrieveLexicalRagEvidence(
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as "localOnly",
           manual_chunks.page_start as "pageStart",
           manual_chunks.page_end as "pageEnd",
+          manual_sections.title as "sectionTitle",
+          manual_sections.metadata ->> 'sourceUrl' as "sectionUrl",
           manual_chunks.content,
           manual_chunks.content_type as "contentType",
           (
@@ -369,6 +374,8 @@ async function retrieveLexicalRagEvidence(
           )::int as metadata_score
         from manual_chunks
         join manual_revisions on manual_revisions.id = manual_chunks.revision_id
+        left join manual_sections on manual_sections.id = manual_chunks.section_id
+          and manual_sections.revision_id = manual_chunks.revision_id
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
@@ -397,6 +404,8 @@ async function retrieveLexicalRagEvidence(
         "localOnly",
         "pageStart",
         "pageEnd",
+        "sectionTitle",
+        "sectionUrl",
         content,
         "contentType",
         (content_score + metadata_score) as score
@@ -416,7 +425,7 @@ async function retrieveLexicalRagEvidence(
     ]
   );
 
-  return result.rows.map((item) => ({ ...item, attribution: readManualAttribution(item.attribution) }));
+  return result.rows.map(readRagEvidence);
 }
 
 async function retrieveHybridRagEvidence(
@@ -448,6 +457,8 @@ async function retrieveHybridRagEvidence(
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as local_only,
           manual_chunks.page_start,
           manual_chunks.page_end,
+          manual_sections.title as section_title,
+          manual_sections.metadata ->> 'sourceUrl' as section_url,
           manual_chunks.content,
           manual_chunks.content_type,
           manual_chunks.embedding,
@@ -481,6 +492,8 @@ async function retrieveHybridRagEvidence(
           )::int as lexical_score
         from manual_chunks
         join manual_revisions on manual_revisions.id = manual_chunks.revision_id
+        left join manual_sections on manual_sections.id = manual_chunks.section_id
+          and manual_sections.revision_id = manual_chunks.revision_id
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
@@ -540,6 +553,8 @@ async function retrieveHybridRagEvidence(
         eligible.local_only as "localOnly",
         eligible.page_start as "pageStart",
         eligible.page_end as "pageEnd",
+        eligible.section_title as "sectionTitle",
+        eligible.section_url as "sectionUrl",
         eligible.content,
         eligible.content_type as "contentType",
         fused.score
@@ -562,7 +577,25 @@ async function retrieveHybridRagEvidence(
     ]
   );
 
-  return result.rows.map((item) => ({ ...item, attribution: readManualAttribution(item.attribution) }));
+  return result.rows.map(readRagEvidence);
+}
+
+function readRagEvidence(item: RagEvidence) {
+  return { ...item, attribution: readManualAttribution(item.attribution), sectionUrl: webUrl(item.sectionUrl) };
+}
+
+async function hasLocalOnlyRevision({ manualId, revisionId }: RagSearchOptions) {
+  if (!manualId && !revisionId) return false;
+
+  const { rowCount } = await query(
+    `select 1 from manual_revisions
+     where ($1::uuid is null or manual_id = $1)
+       and ($2::uuid is null or id = $2)
+       and metadata -> 'allowExternalProcessing' = 'false'::jsonb
+     limit 1`,
+    [manualId ?? null, revisionId ?? null]
+  );
+  return rowCount === 1;
 }
 
 async function retrieveRagEvidence(
@@ -575,7 +608,7 @@ async function retrieveRagEvidence(
     return [];
   }
 
-  if (isEmbeddingConfigured()) {
+  if (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(options))) {
     try {
       const [queryEmbedding] = await createEmbeddings(
         [question],
@@ -612,8 +645,10 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
   let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`;
   let selectedEvidence = [primary];
 
-  if (isGenerationConfigured() && !primary.localOnly) {
-    const eligible = evidence.filter((item) => !item.localOnly);
+  const useGemini = isGenerationConfigured() && !primary.localOnly;
+  const generate = useGemini ? generateGroundedAnswer : env.localGenerationModel ? generateLocalAnswer : null;
+  if (generate) {
+    const eligible = useGemini ? evidence.filter((item) => !item.localOnly) : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,
       title: item.title,
@@ -623,17 +658,18 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
       softwareVersion: item.softwareVersion,
       pageStart: item.pageStart,
       pageEnd: item.pageEnd,
+      section: item.sectionTitle,
       excerpt: item.content
     }));
     try {
-      const generated = await generateGroundedAnswer(JSON.stringify({ question, evidence: context }), eligible.length);
+      const generated = await generate(JSON.stringify({ question, evidence: context }), eligible.length);
       if (!generated) return insufficientEvidenceAnswer;
 
       answer = generated.answer;
       selectedEvidence = generated.citationIndexes.map((index) => eligible[index - 1]);
     } catch (error) {
       console.warn(
-        "Gemini answer generation failed; using retrieval-only fallback.",
+        "Answer generation failed; using retrieval-only fallback.",
         error instanceof Error ? error.message : error
       );
     }
@@ -652,6 +688,8 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
     categorySlugPath: item.categorySlugPath,
     pageStart: item.pageStart,
     pageEnd: item.pageEnd,
+    sectionTitle: item.sectionTitle,
+    sectionUrl: item.sectionUrl,
     sourceUrl: item.sourceUrl,
     pdfUrl: item.pdfUrl,
     attribution: item.attribution,
@@ -1358,12 +1396,16 @@ async function findManualMetadata(id: string) {
   return result.rows[0];
 }
 
-function publishedManualUrl(value: string | null, rightsStatus: string) {
-  if (!value || !publishedManualRights.includes(rightsStatus)) return null;
+function webUrl(value: string | null) {
+  if (!value) return null;
   const url = URL.parse(value);
   return url && (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
     ? url.href
     : null;
+}
+
+function publishedManualUrl(value: string | null, rightsStatus: string) {
+  return publishedManualRights.includes(rightsStatus) ? webUrl(value) : null;
 }
 
 app.get(
