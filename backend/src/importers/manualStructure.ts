@@ -477,7 +477,7 @@ export function structureManualPdf(input: {
     const paragraphs = pageParagraphs(rawText, pageNumber);
     const textContent = paragraphs.join("\n\n");
     const isEmbeddable =
-      pageNumber >= firstContentPage && textContent.trim().length > 0;
+      pageNumber >= firstContentPage && /[\p{L}\p{N}]/u.test(textContent);
     const nonEmptyLineCount = cleanPageLines(rawText, pageNumber).filter((line) =>
       line.trim()
     ).length;

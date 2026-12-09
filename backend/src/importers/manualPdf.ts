@@ -10,6 +10,7 @@ import { closePool } from "../db";
 import {
   MANUAL_CHUNKER_VERSION,
   PDF_PARSER_VERSION,
+  normalizePageText,
   structureManualPdf
 } from "./manualStructure";
 import {
@@ -45,6 +46,30 @@ const manualPdfSchema = z.object({
 
 const manualPdfsSchema = z.array(manualPdfSchema);
 type ManualPdfInput = z.infer<typeof manualPdfSchema>;
+
+type PageQuality = {
+  pageNumber: number;
+  textCharacters: number;
+  damagedCharacters: number;
+  damagedRatio: number;
+  privateUseCharacters: number;
+  possibleTable: boolean;
+};
+
+type PdfQualityReport = {
+  pdfPath: string;
+  status: "ready" | "needs_ocr" | "failed";
+  reason?: string;
+  detail?: string;
+  expectedPageCount?: number;
+  extractedPageCount?: number;
+  textPageCount?: number;
+  textCoverage?: number;
+  possibleTablePageCount?: number;
+  sectionCount?: number;
+  warningChunkCount?: number;
+  pages?: PageQuality[];
+};
 
 function parseArgs() {
   const fileArg = process.argv.find((arg) => arg.startsWith("--file="));
@@ -126,6 +151,7 @@ async function inspectPdf(pdfPath: string, pdfinfoPath: string) {
     fileSha256: createHash("sha256").update(file).digest("hex"),
     fileSizeBytes: fileStats.size,
     pageCount,
+    diagnostic: pdfInfoResult.stderr.trim(),
     pdfCreatedAt: toIsoDate(pdfInfo.get("CreationDate")),
     pdfModifiedAt: toIsoDate(pdfInfo.get("ModDate")),
     metadata: {
@@ -141,47 +167,89 @@ async function inspectPdf(pdfPath: string, pdfinfoPath: string) {
 
 async function extractRawPages(
   absolutePdfPath: string,
-  pageCount: number,
   pdftotextPath: string
 ) {
-  const { stdout } = await execFileAsync(
+  const { stdout, stderr } = await execFileAsync(
     pdftotextPath,
     ["-layout", absolutePdfPath, "-"],
     {
       maxBuffer: 50 * 1024 * 1024
     }
   );
-  const extracted = stdout.split("\f");
-  const rawPages = Array.from(
-    { length: pageCount },
-    (_, index) => extracted[index] ?? ""
-  );
+  const rawPages = stdout.split("\f");
+  if (rawPages.at(-1) === "") rawPages.pop();
 
-  if (!rawPages.some((page) => page.trim())) {
-    throw new Error(`No extractable text found in PDF: ${absolutePdfPath}`);
-  }
+  return { rawPages, diagnostic: stderr.trim() };
+}
 
-  return rawPages;
+function assessPage(rawText: string, text: string, pageNumber: number): PageQuality {
+  const textCharacters = text.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+  const damagedCharacters = text.match(/[\u0000-\u0008\u000B\u000E-\u001F\u007F-\u009F\uFFFD]/gu)?.length ?? 0;
+  const visibleCharacters = text.match(/\S/gu)?.length ?? 0;
+  return {
+    pageNumber,
+    textCharacters,
+    damagedCharacters,
+    damagedRatio: visibleCharacters > 0 ? damagedCharacters / visibleCharacters : 0,
+    privateUseCharacters: text.match(/\p{Co}/gu)?.length ?? 0,
+    possibleTable: /\S[ \t]{3,}\S/u.test(rawText)
+  };
 }
 
 async function toManualTextInput(
   input: ManualPdfInput,
   pdftotextPath: string,
   pdfinfoPath: string
-): Promise<ManualTextInput> {
+): Promise<{ report: PdfQualityReport; manual?: ManualTextInput }> {
   const inspection = await inspectPdf(input.pdfPath, pdfinfoPath);
-  const rawPages = await extractRawPages(
-    inspection.absolutePdfPath,
-    inspection.pageCount,
-    pdftotextPath
-  );
+  const { rawPages, diagnostic } = await extractRawPages(inspection.absolutePdfPath, pdftotextPath);
+  const textLayers = rawPages.map((text, index) => normalizePageText(text, index + 1));
+  const pages = rawPages.map((raw, index) => assessPage(raw, textLayers[index], index + 1));
+  const nonEmptyLayers = textLayers.filter((_, index) => pages[index].textCharacters > 0);
+  const textPageCount = nonEmptyLayers.length;
+  const textCoverage = Math.min(textPageCount, inspection.pageCount) / inspection.pageCount;
+  const possibleTablePageCount = pages.filter((page) => page.possibleTable).length;
+  const diagnostics = [inspection.diagnostic, diagnostic].filter(Boolean).join("\n");
+  const report: PdfQualityReport = {
+    pdfPath: inspection.absolutePdfPath,
+    status: "ready",
+    detail: diagnostics.slice(0, 500) || undefined,
+    expectedPageCount: inspection.pageCount,
+    extractedPageCount: rawPages.length,
+    textPageCount,
+    textCoverage,
+    possibleTablePageCount,
+    pages
+  };
+  if (/\bSyntax Error:/i.test(diagnostics)) {
+    return { report: { ...report, status: "failed", reason: "extraction_failed" } };
+  }
+  if (rawPages.length !== inspection.pageCount) {
+    return { report: { ...report, status: "failed", reason: "page_count_mismatch" } };
+  }
+  if (pages.some((page) => page.damagedCharacters >= 3 && page.damagedRatio >= 0.05)) {
+    return { report: { ...report, status: "failed", reason: "damaged_text" } };
+  }
+  // Selectable headers can remain on a scan that has no searchable body.
+  const repeatedShortLayer = textPageCount > 1 && nonEmptyLayers[0].length <= 80 &&
+    !nonEmptyLayers[0].includes("\n") && nonEmptyLayers.every((text) => text === nonEmptyLayers[0]);
+  if (textPageCount === 0 || repeatedShortLayer) {
+    return { report: { ...report, status: "needs_ocr", reason: "insufficient_text" } };
+  }
+
   const structured = structureManualPdf({
     rawPages,
     documentTitle: input.title,
     softwareVersion: input.softwareVersion
   });
+  const sectionCount = structured.sections.length;
+  const warningChunkCount = structured.chunks.filter((chunk) => chunk.contentType === "warning").length;
+  const structuredReport = { ...report, sectionCount, warningChunkCount };
+  if (structured.chunks.length === 0) {
+    return { report: { ...structuredReport, status: "failed", reason: "no_searchable_chunks" } };
+  }
 
-  return manualTextSchema.parse({
+  const manual = manualTextSchema.parse({
     title: input.title,
     categorySlugPath: input.categorySlugPath,
     manufacturerName: input.manufacturerName,
@@ -208,12 +276,22 @@ async function toManualTextInput(
     revisionMetadata: {
       ...input.revisionMetadata,
       ...inspection.metadata,
-      firstContentPage: structured.firstContentPage
+      firstContentPage: structured.firstContentPage,
+      pdfQuality: { textPageCount, textCoverage, possibleTablePageCount, sectionCount, warningChunkCount }
     },
-    pages: structured.pages,
+    pages: structured.pages.map((page, index) => ({
+      ...page,
+      layoutMetadata: {
+        ...page.layoutMetadata,
+        needsVisualReview: page.layoutMetadata.needsVisualReview === true ||
+          pages[index].textCharacters === 0 || pages[index].privateUseCharacters > 0,
+        pdfQuality: pages[index]
+      }
+    })),
     sections: structured.sections,
     chunks: structured.chunks
   });
+  return { report: structuredReport, manual };
 }
 
 async function main() {
@@ -227,11 +305,28 @@ async function main() {
   const content = await readFile(filePath, "utf8");
   const pdfInputs = parseInput(content);
   const manuals: ManualTextInput[] = [];
+  const qualityReports: PdfQualityReport[] = [];
 
   for (const pdfInput of pdfInputs) {
-    manuals.push(
-      await toManualTextInput(pdfInput, pdftotextPath, pdfinfoPath)
-    );
+    try {
+      const { report, manual } = await toManualTextInput(pdfInput, pdftotextPath, pdfinfoPath);
+      qualityReports.push(report);
+      if (manual) manuals.push(manual);
+    } catch (error) {
+      qualityReports.push({
+        pdfPath: resolve(pdfInput.pdfPath),
+        status: "failed",
+        reason: "extraction_failed",
+        detail: (error instanceof Error ? error.message : String(error)).slice(0, 500)
+      });
+    }
+  }
+
+  const ocrRequired = qualityReports.filter((report) => report.status === "needs_ocr").map((report) => report.pdfPath);
+  if (manuals.length !== pdfInputs.length) {
+    console.log(JSON.stringify({ qualityReports, ocrRequired }, null, 2));
+    process.exitCode = 1;
+    return;
   }
 
   const result = await importManualTexts(
@@ -247,7 +342,9 @@ async function main() {
         ...result,
         extractedPdfCount: pdfInputs.length,
         parserVersion: PDF_PARSER_VERSION,
-        chunkerVersion: MANUAL_CHUNKER_VERSION
+        chunkerVersion: MANUAL_CHUNKER_VERSION,
+        qualityReports,
+        ocrRequired
       },
       null,
       2
