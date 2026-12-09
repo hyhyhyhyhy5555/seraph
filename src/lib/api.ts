@@ -1,9 +1,13 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
+export type ChatAnswerStatus = "answered" | "insufficient_evidence";
+
 export type RagCitation = {
   chunkId: string;
   manualId: string;
   title: string;
+  versionLabel?: string | null;
+  softwareVersion?: string | null;
   manufacturerName: string | null;
   modelName: string | null;
   categoryName: string;
@@ -20,6 +24,7 @@ type AskResponse = {
   data: {
     sessionId: string;
     answer: string;
+    answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
   };
 };

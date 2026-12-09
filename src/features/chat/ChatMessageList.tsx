@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
@@ -39,6 +39,7 @@ export function ChatMessageList({ isSending, messages }: ChatMessageListProps) {
 function MessageBubble({ message }: { message: ChatMessage }) {
   const styles = useStyles();
   const isUser = message.role === "user";
+  const citations = !isUser && message.answerStatus !== "insufficient_evidence" ? message.citations : undefined;
 
   return (
     <View style={[styles.messageRow, isUser && styles.userMessageRow]}>
@@ -49,9 +50,9 @@ function MessageBubble({ message }: { message: ChatMessage }) {
       ) : null}
       <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
         <Text color={isUser ? "onPrimary" : "text"}>{message.text}</Text>
-        {message.citations?.length ? (
+        {citations?.length ? (
           <View style={styles.citationList}>
-            {message.citations.map((citation) => (
+            {citations.map((citation) => (
               <CitationCard citation={citation} key={citation.chunkId} />
             ))}
           </View>
@@ -80,6 +81,28 @@ function LoadingMessage() {
 
 function CitationCard({ citation }: { citation: RagCitation }) {
   const styles = useStyles();
+  const [linkError, setLinkError] = useState(false);
+  const { pageStart, pageEnd } = citation;
+  const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
+    ? `${pageStart}–${pageEnd}`
+    : pageStart ?? pageEnd;
+  const details = [
+    pageRange != null ? `${pageRange}쪽` : null,
+    citation.manufacturerName,
+    citation.modelName,
+    citation.versionLabel,
+    citation.softwareVersion && citation.softwareVersion !== citation.versionLabel ? `소프트웨어 ${citation.softwareVersion}` : null
+  ].filter(Boolean).join(" · ");
+  const linkUrl = [citation.pdfUrl, citation.sourceUrl].find((url) => url && /^https?:\/\//i.test(url));
+
+  async function openLink(url: string) {
+    setLinkError(false);
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setLinkError(true);
+    }
+  }
 
   return (
     <Card padding="sm" variant="outlined" style={styles.citationCard}>
@@ -89,18 +112,19 @@ function CitationCard({ citation }: { citation: RagCitation }) {
           {citation.title}
         </Text>
       </View>
-      <Text variant="caption" color="textSecondary">
-        {citation.manufacturerName ?? "제조사 미상"} · {citation.categoryName} · 점수 {citation.score}
-      </Text>
-      {citation.pdfUrl ? (
+      {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
+      {linkUrl ? (
         <Button
-          label="근거 PDF 열기"
+          label={linkUrl === citation.pdfUrl ? "근거 PDF 열기" : "설명서 출처 열기"}
           variant="link"
           size="sm"
           trailingIcon="open-outline"
-          onPress={() => void Linking.openURL(citation.pdfUrl!)}
+          onPress={() => void openLink(linkUrl)}
           style={styles.citationButton}
         />
+      ) : null}
+      {linkError ? (
+        <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">출처를 열 수 없습니다.</Text>
       ) : null}
     </Card>
   );
@@ -137,6 +161,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   bubble: {
     borderRadius: radii.lg,
+    flexShrink: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm
   },

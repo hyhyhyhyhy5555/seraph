@@ -82,6 +82,7 @@ export default function ChatScreen() {
           id: `assistant-${timestamp}`,
           role: "assistant",
           text: result.answer,
+          answerStatus: result.answerStatus,
           citations: result.citations
         }
       ]);

@@ -209,7 +209,7 @@ DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레�
 }
 ```
 
-`200`의 `data`에는 질문 원문인 `query`와 근거 배열인 `evidence`가 들어갑니다. 검색 결과가 없으면 `evidence`는 빈 배열입니다.
+`200`의 `data`에는 질문 원문인 `query`와 근거 배열인 `evidence`가 들어갑니다. 질문과 연결되는 근거가 없으면 `evidence`는 빈 배열입니다. 운영 환경에서는 설명서와 판본 모두 권리 상태가 `allowed` 또는 `licensed`인 근거만 검색합니다. 개발 환경에서는 `user_provided`도 포함합니다.
 
 ```json
 {
@@ -251,13 +251,17 @@ DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레�
 }
 ```
 
-`201`의 `data`에는 `sessionId`, `answer`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하되 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다.
+`201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다.
+
+- `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 생성 키가 없거나 생성 요청에 실패하면 첫 근거의 발췌문과 그 출처를 반환합니다.
+- `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
 ```json
 {
   "data": {
     "sessionId": "a1234567-b234-4567-8abc-123456789005",
-    "answer": "질문과 연결되는 근거를 찾지 못했습니다.",
+    "answer": "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
+    "answerStatus": "insufficient_evidence",
     "citations": [],
     "messages": [
       {
@@ -272,7 +276,7 @@ DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레�
         "id": "a1234567-b234-4567-8abc-123456789007",
         "sessionId": "a1234567-b234-4567-8abc-123456789005",
         "role": "assistant",
-        "content": "질문과 연결되는 근거를 찾지 못했습니다.",
+        "content": "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
         "citations": [],
         "createdAt": "2026-11-23T00:00:01.000Z"
       }

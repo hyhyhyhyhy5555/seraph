@@ -85,7 +85,7 @@ type RagEvidence = {
   pageEnd: number | null;
   content: string;
   contentType: string;
-  score: number;
+  score: number | string;
 };
 
 const importPolicySchema = z.enum([
@@ -237,6 +237,13 @@ function extractSearchTerms(question: string) {
     "있어",
     "있나요",
     "되나요",
+    "무엇인가요",
+    "보여줘",
+    "보여",
+    "주세요",
+    "현재",
+    "지금",
+    "오늘",
     "please"
   ]);
 
@@ -251,15 +258,30 @@ type RagSearchOptions = {
   revisionId?: string;
 };
 
+const liveCommerceQuestion = /(?:현재|오늘|지금|실시간).*(?:판매\s*가|할인|사은품)|구매[가-힣]*\s+(?:[가-힣]+\s+){0,4}혜택|최저가/u;
+const maxSemanticDistance = 0.287;
+const maxSemanticDistanceWithKeywordMatch = 0.315;
+
+const topicTermsQuery = `
+  select
+    count(*) as term_count,
+    coalesce(bool_or(manual_chunks.content ilike '%' || term || '%'), false) as body_match
+  from unnest($3::text[]) as term
+  where term ~ '[[:alpha:]]' and length(term) >= 2
+    and concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)
+      not ilike '%' || term || '%'
+`;
+
+function literalSearchPattern(question: string) {
+  return `%${question.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
 async function retrieveLexicalRagEvidence(
   question: string,
+  terms: string[],
   limit = 5,
   options: RagSearchOptions = {}
 ) {
-  const terms = extractSearchTerms(question);
-  const searchText = terms.length > 0 ? terms.join(" ") : question;
-  const exactPattern = `%${question}%`;
-
   const result = await query<RagEvidence>(
     `
       with ranked_chunks as (
@@ -331,13 +353,13 @@ async function retrieveLexicalRagEvidence(
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
+        cross join lateral (${topicTermsQuery}) as topic
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
-          and (
-            ($4 is null and $5 is null) or
-            (manuals.rights_status = any($7::text[]) and manual_revisions.rights_status = any($7::text[]))
-          )
+          and manuals.rights_status = any($7::text[])
+          and manual_revisions.rights_status = any($7::text[])
+          and topic.body_match
       )
       select
         "chunkId",
@@ -363,8 +385,8 @@ async function retrieveLexicalRagEvidence(
       limit $6
     `,
     [
-      searchText,
-      exactPattern,
+      terms.join(" "),
+      literalSearchPattern(question),
       terms,
       options.manualId ?? null,
       options.revisionId ?? null,
@@ -378,13 +400,11 @@ async function retrieveLexicalRagEvidence(
 
 async function retrieveHybridRagEvidence(
   question: string,
+  terms: string[],
   queryEmbedding: number[],
   limit: number,
   options: RagSearchOptions
 ) {
-  const terms = extractSearchTerms(question);
-  const searchText = terms.length > 0 ? terms.join(" ") : question;
-  const exactPattern = `%${question}%`;
   const result = await query<RagEvidence>(
     `
       with eligible as (
@@ -407,8 +427,8 @@ async function retrieveHybridRagEvidence(
           manual_chunks.page_end,
           manual_chunks.content,
           manual_chunks.content_type,
-          manual_chunks.search_vector,
           manual_chunks.embedding,
+          topic.body_match,
           (
             case
               when manual_chunks.search_vector @@ plainto_tsquery('simple', $1) then 16
@@ -441,13 +461,13 @@ async function retrieveHybridRagEvidence(
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
+        cross join lateral (${topicTermsQuery}) as topic
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
-          and (
-            ($5 is null and $6 is null) or
-            (manuals.rights_status = any($8::text[]) and manual_revisions.rights_status = any($8::text[]))
-          )
+          and manuals.rights_status = any($8::text[])
+          and manual_revisions.rights_status = any($8::text[])
+          and topic.term_count > 0
       ),
       lexical as (
         select
@@ -456,7 +476,7 @@ async function retrieveHybridRagEvidence(
             order by lexical_score desc, page_start asc nulls last
           ) as lexical_rank
         from eligible
-        where lexical_score > 0
+        where body_match and lexical_score > 0
         order by lexical_score desc, page_start asc nulls last
         limit 30
       ),
@@ -468,6 +488,7 @@ async function retrieveHybridRagEvidence(
           ) as semantic_rank
         from eligible
         where embedding is not null
+          and embedding <=> $4::vector(1024) <= case when body_match then $10 else $9 end::double precision
         order by embedding <=> $4::vector(1024)
         limit 30
       ),
@@ -503,14 +524,16 @@ async function retrieveHybridRagEvidence(
       limit $7
     `,
     [
-      searchText,
-      exactPattern,
+      terms.join(" "),
+      literalSearchPattern(question),
       terms,
       toVectorLiteral(queryEmbedding),
       options.manualId ?? null,
       options.revisionId ?? null,
       limit,
-      searchableManualRights
+      searchableManualRights,
+      maxSemanticDistance,
+      maxSemanticDistanceWithKeywordMatch
     ]
   );
 
@@ -522,6 +545,11 @@ async function retrieveRagEvidence(
   limit = 5,
   options: RagSearchOptions = {}
 ) {
+  const terms = extractSearchTerms(question);
+  if (!terms.length || liveCommerceQuestion.test(question)) {
+    return [];
+  }
+
   if (isEmbeddingConfigured()) {
     try {
       const [queryEmbedding] = await createEmbeddings(
@@ -530,6 +558,7 @@ async function retrieveRagEvidence(
       );
       return await retrieveHybridRagEvidence(
         question,
+        terms,
         queryEmbedding,
         limit,
         options
@@ -542,57 +571,40 @@ async function retrieveRagEvidence(
     }
   }
 
-  return retrieveLexicalRagEvidence(question, limit, options);
+  return retrieveLexicalRagEvidence(question, terms, limit, options);
 }
 
+const insufficientEvidenceAnswer = {
+  answerStatus: "insufficient_evidence",
+  answer: "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
+  citations: []
+} as const;
+
 async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
-  if (evidence.length === 0) {
-    return {
-      answer:
-        "현재 더미 설명서에서는 질문과 직접 연결되는 내용을 찾지 못했습니다. 제품명, 제조사, 모델명, 증상을 더 구체적으로 입력하면 검색 범위를 좁힐 수 있습니다.",
-      citations: []
-    };
-  }
-
   const primary = evidence[0];
-  const pageText =
-    primary.pageStart && primary.pageEnd
-      ? primary.pageStart === primary.pageEnd
-        ? `${primary.pageStart}페이지`
-        : `${primary.pageStart}-${primary.pageEnd}페이지`
-      : "페이지 정보 없음";
+  if (!primary) return insufficientEvidenceAnswer;
 
-  let answer = [
-    `${primary.title} 기준으로 보면, 관련 내용은 다음과 같습니다.`,
-    "",
-    primary.content,
-    "",
-    `출처: ${primary.manufacturerName ?? "제조사 미상"} · ${primary.categoryName} · ${pageText}`
-  ].join("\n");
+  let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`;
+  let selectedEvidence = [primary];
 
   if (isGenerationConfigured()) {
-    const context = evidence
-      .map((item, index) => {
-        const pages =
-          item.pageStart && item.pageEnd
-            ? item.pageStart === item.pageEnd
-              ? `${item.pageStart}`
-              : `${item.pageStart}-${item.pageEnd}`
-            : "알 수 없음";
-        return [
-          `[${index + 1}] ${item.title}`,
-          `제조사: ${item.manufacturerName ?? "알 수 없음"}`,
-          `모델: ${item.modelName ?? "알 수 없음"}`,
-          `페이지: ${pages}`,
-          item.content
-        ].join("\n");
-      })
-      .join("\n\n");
-
+    const context = evidence.map((item, index) => ({
+      number: index + 1,
+      title: item.title,
+      manufacturer: item.manufacturerName,
+      model: item.modelName,
+      version: item.versionLabel,
+      softwareVersion: item.softwareVersion,
+      pageStart: item.pageStart,
+      pageEnd: item.pageEnd,
+      excerpt: item.content
+    }));
     try {
-      answer = await generateGroundedAnswer(
-        `질문:\n${question}\n\n설명서 근거:\n${context}`
-      );
+      const generated = await generateGroundedAnswer(JSON.stringify({ question, evidence: context }), evidence.length);
+      if (!generated) return insufficientEvidenceAnswer;
+
+      answer = generated.answer;
+      selectedEvidence = generated.citationIndexes.map((index) => evidence[index - 1]);
     } catch (error) {
       console.warn(
         "Gemini answer generation failed; using retrieval-only fallback.",
@@ -601,7 +613,7 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
     }
   }
 
-  const citations = evidence.map((item) => ({
+  const citations = selectedEvidence.map((item) => ({
     chunkId: item.chunkId,
     manualId: item.manualId,
     revisionId: item.revisionId,
@@ -622,6 +634,7 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
   }));
 
   return {
+    answerStatus: "answered" as const,
     answer,
     citations
   };
@@ -1680,6 +1693,7 @@ app.post(
       data: {
         sessionId,
         answer: ragResponse.answer,
+        answerStatus: ragResponse.answerStatus,
         citations: ragResponse.citations,
         messages: [userMessage, assistantMessage]
       }
@@ -1704,7 +1718,7 @@ async function insertChatMessage(
   sessionId: string,
   role: "user" | "assistant" | "system",
   content: string,
-  citations: unknown[]
+  citations: readonly unknown[]
 ) {
   const result = await query(
     `
