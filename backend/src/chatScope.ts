@@ -1,4 +1,5 @@
 import { catalogComparison, matchesCatalogVersion } from "./catalogRagScope";
+import { modelKey } from "./modelIdentity";
 
 type ManualOption = {
   manualId: string;
@@ -10,10 +11,6 @@ type ManualOption = {
 };
 
 type Comparison = NonNullable<ReturnType<typeof catalogComparison>>;
-
-function modelKey(name: string) {
-  return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-}
 
 function comparisonOptions(requested: Comparison, options: ManualOption[], manualId?: string) {
   const optionModel = (option: ManualOption) => modelKey(option.modelName ?? "");

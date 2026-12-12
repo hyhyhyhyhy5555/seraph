@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { PDF_PARSER_VERSION } from "../src/manualParserVersion.ts";
+import { modelKeySql } from "../src/modelIdentity.ts";
 
 const id = "f2919534-329a-40be-b182-6880b1704ade";
 const revisionId = "abaea5f0-4b61-4133-b019-c346cbe8fbd8";
@@ -134,7 +135,8 @@ function runRoute({
         aliasLookups++;
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
         assert.deepEqual(params, [manualId, aliasScope.value.trim(), aliasScope.revisionId ?? null, rights, ["parsed", "ready"]]);
-        assert.match(sql, /where manuals\.id = \$1\s+and lower\(applicable\.model_name\) = lower\(\$2\)\s+and \(\$3::uuid is null or revision\.id = \$3\)/);
+        assert.match(sql, /where manuals\.id = \$1[\s\S]*and \(\$3::uuid is null or revision\.id = \$3\)/);
+        assert.ok(sql.includes(${JSON.stringify(`${modelKeySql("applicable.model_name")} = ${modelKeySql("$2")}`)}));
         assert.match(sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
         return { rows: aliasScope.revisions.map((id) => ({ id })) };
       }
@@ -248,18 +250,38 @@ test("catalog pages ready model matches by exact model, recency, title and ID", 
     requestQuery: { q: "  ABX_0087  ", limit: "7", offset: "6", aiReady: "true", categoryId, manufacturerId }
   });
 
-  assert.deepEqual(params, [7, 6, ["allowed", "licensed"], ["parsed", "ready"], "ABX_0087", "%ABX_0087%", categoryId, manufacturerId]);
+  assert.deepEqual(params, [7, 6, ["allowed", "licensed"], ["parsed", "ready"], "ABX_0087", "%ABX\\_0087%", categoryId, manufacturerId]);
   assert.deepEqual(data, []);
-  assert.match(sql, /select revision\.manual_id, min\(applicable\.model_name collate "C"\) as model_name\s+from manual_applicability applicable/);
-  assert.match(sql, /case when lower\(manuals\.model_name\) is distinct from lower\(\$5\) then model_alias\.model_name end as "matchedModelName"/);
-  assert.match(sql, /lower\(applicable\.model_name\) = lower\(\$5\)/);
+  assert.match(sql, /select revision\.manual_id, min\(applicable\.model_name collate "C"\) as model_name,\s+bool_or/);
+  const model = modelKeySql("manuals.model_name");
+  const search = modelKeySql("$5");
+  assert.ok(sql.includes(`case when ${model} is distinct from ${search} then model_alias.model_name end as "matchedModelName"`));
+  assert.ok(sql.includes(`${modelKeySql("applicable.model_name")} = ${search}`));
   assert.match(sql, /model_alias on model_alias\.manual_id = manuals\.id and manuals\.rights_status = any\(\$3::text\[\]\)/);
   assert.match(sql, /where manuals\.rights_status = any\(\$3::text\[\]\) and exists \(\s*select 1 from manual_revisions revision\s*where revision\.manual_id = manuals\.id and revision\.rights_status = any\(\$3::text\[\]\)/);
   assert.match(sql, /revision\.ingestion_status = any\(\$4::text\[\]\)\s+and exists \(\s*select 1 from manual_chunks\s+where manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
   assert.match(sql, /select id from categories where id = \$7/);
   assert.match(sql, /manuals\.manufacturer_id = \$8/);
-  assert.match(sql, /order by case when lower\(manuals\.model_name\) = lower\(\$5\) or model_alias\.manual_id is not null then 0 else 1 end, manuals\.updated_at desc, manuals\.title asc, manuals\.id asc\s+limit \$1 offset \$2/);
+  assert.ok(sql.includes(`order by case when ${model} = ${search} or model_alias.manual_id is not null then 0 else 1 end, manuals.updated_at desc, manuals.title asc, manuals.id asc`));
   assert.doesNotMatch(sql, /ABX_0087/);
+});
+
+test("catalog sends normalized model text to lookup without dropping distinguishing punctuation", () => {
+  const { params } = runRoute({ route: "/api/manuals", rows: [],
+    requestQuery: { q: "　ＬＥＭＰ１４‑ｂ　", aiReady: "true" } });
+  assert.deepEqual(params.slice(4), ["LEMP14-b", "%LEMP14-b%"]);
+});
+
+test("catalog readiness follows a matched alias and the ready filter cannot include its pending revision", () => {
+  const q = "MODEL‑B";
+  const rows = [{ title: "Manual for several models", matchedModelName: "MODEL-B", rightsStatus: "licensed",
+    hasRevisions: true, aiStatus: "pending" }];
+  const { sql, data } = runRoute({ route: "/api/manuals", rows, environment: "production", requestQuery: { q } });
+  assert.match(sql, /when case [\s\S]+? end is not null then case\s+when model_alias\.has_ready_revision then 'ready'\s+when model_alias\.has_pending_revision then 'pending'/);
+  assert.deepEqual(data.map(({ aiStatus, matchedModelName }) => [aiStatus, matchedModelName]), [["pending", "MODEL-B"]]);
+
+  const ready = runRoute({ route: "/api/manuals", rows: [], environment: "production", requestQuery: { q, aiReady: "true" } });
+  assert.match(ready.sql, /then model_alias\.model_name end is null or model_alias\.has_ready_revision/);
 });
 
 test("catalog enables ready filtering only for scalar true and uses zero for invalid offsets", () => {
@@ -267,8 +289,10 @@ test("catalog enables ready filtering only for scalar true and uses zero for inv
     const { sql, params } = runRoute({
       route: "/api/manuals", rows: [], requestQuery: { offset, aiReady: ["true"] }
     });
-    assert.deepEqual(params, [30, 0]);
-    assert.doesNotMatch(sql, /manual_applicability|rights_status = any/);
+    assert.deepEqual(params, [30, 0, ["allowed", "licensed", "user_provided"], ["parsed", "ready"],
+      ["pending", "processing", "parsed", "embedding"], ["pending", "processing"]]);
+    assert.doesNotMatch(sql, /manual_applicability|where manuals\.rights_status = any/);
+    assert.match(sql, /end as "aiStatus"/);
     assert.match(sql, /order by manuals\.updated_at desc, manuals\.title asc, manuals\.id asc\s+limit \$1 offset \$2/);
   }
 
@@ -277,7 +301,28 @@ test("catalog enables ready filtering only for scalar true and uses zero for inv
   });
   assert.deepEqual(params, [30, 0, ["allowed", "licensed", "user_provided"], ["parsed", "ready"]]);
   assert.match(sql, /where manuals\.rights_status = any\(\$3::text\[\]\)/);
+  assert.match(sql, /'ready'::text as "aiStatus"/);
   assert.doesNotMatch(sql, /manual_applicability/);
+});
+
+test("catalog projects readiness with parent rights, eligible revisions, chunks and the unversioned pending rule", () => {
+  const rows = [
+    { title: "Ready", rightsStatus: "licensed", hasRevisions: true, aiStatus: "ready" },
+    { title: "Pending", rightsStatus: "allowed", hasRevisions: false, aiStatus: "pending" },
+    { title: "Unavailable", rightsStatus: "user_provided", hasRevisions: true, aiStatus: "unavailable" }
+  ];
+  const { sql, params, data } = runRoute({
+    route: "/api/manuals", rows, environment: "production", requestQuery: {}
+  });
+  assert.deepEqual(params, [30, 0, ["allowed", "licensed"], ["parsed", "ready"],
+    ["pending", "processing", "parsed", "embedding"], ["pending", "processing"]]);
+  assert.match(sql, /when not \(manuals\.rights_status = any\(\$3::text\[\]\)\) then 'unavailable'/);
+  assert.match(sql, /revision\.rights_status = any\(\$3::text\[\]\)\s+and revision\.ingestion_status = any\(\$4::text\[\]\)/);
+  assert.match(sql, /where manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id\s+\)\s+\) then 'ready'/);
+  assert.match(sql, /revision\.rights_status = any\(\$3::text\[\]\)\s+and revision\.ingestion_status = any\(\$5::text\[\]\)/);
+  assert.match(sql, /manuals\.ingestion_status = any\(\$6::text\[\]\) and not exists \(select 1 from manual_revisions where manual_id = manuals\.id\)\) then 'pending'/);
+  assert.deepEqual(data.map(({ aiStatus }) => aiStatus), rows.map(({ aiStatus }) => aiStatus));
+  assert.ok(data.every((entry) => !Object.hasOwn(entry, "hasRevisions")));
 });
 
 for (const hybrid of [false, true]) {

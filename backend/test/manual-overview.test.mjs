@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { modelKeySql } from "../src/modelIdentity.ts";
 
 const attribution = { creator: "제작자", licenseName: "CC BY-SA 4.0", licenseUrl: "https://example.test/license" };
 const manual = {
@@ -29,6 +30,7 @@ function requestOverview(nodeEnv, fixtureManual, fixtureRevisions, requestQuery 
   const script = String.raw`
     const assert = require("node:assert/strict");
     const { Pool } = require("pg");
+    const { modelKey } = require("./backend/src/modelIdentity.ts");
     const express = require("express");
     const manual = ${JSON.stringify(fixtureManual)};
     const revisions = ${JSON.stringify(fixtureRevisions)};
@@ -59,14 +61,14 @@ function requestOverview(nodeEnv, fixtureManual, fixtureRevisions, requestQuery 
       if (alias) {
         assert.deepEqual(params, [manual.id, alias, rights]);
         assert.match(sql, /applicable\.revision_id = manual_revisions\.id/);
-        assert.match(sql, /lower\(applicable\.model_name\) = lower\(\$2\)/);
+        assert.ok(sql.includes(${JSON.stringify(`${modelKeySql("applicable.model_name")} = ${modelKeySql("$2")}`)}));
         assert.match(sql, /manual_revisions\.rights_status = any\(\$3::text\[\]\)/);
         assert.match(sql, /manuals\.id = \$1 and manuals\.rights_status = any\(\$3::text\[\]\)/);
         if (!rights.includes(currentParentRights)) return { rows: [] };
       }
       const rows = revisions.flatMap(({ aliases = [], ...revision }) => {
         if (!alias) return [{ ...revision, matchedModelName: null }];
-        const matchedModelName = aliases.find((name) => name.toLowerCase() === alias.toLowerCase());
+        const matchedModelName = aliases.find((name) => modelKey(name) === modelKey(alias));
         return matchedModelName && rights.includes(revision.rightsStatus) ? [{ ...revision, matchedModelName }] : [];
       });
       return { rows };

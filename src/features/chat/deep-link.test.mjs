@@ -334,6 +334,93 @@ test("a compatible edition and its confirmed alias persist across chat turns", a
   ]);
 });
 
+const readyEditions = [
+  { id: "korean", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "ko", pageCount: 12 },
+  { id: "english", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "en", pageCount: 16 }
+];
+
+test("chooses a ready edition before the first send without changing the draft or verified model", async (t) => {
+  const { view, lookups, questions } = fixture(t, { manualId: "a", modelAlias: "alt-08" }, () => ({
+    sessionId: "session", sessionToken, answer: "답변", citations: []
+  }));
+  view();
+  lookups[0].resolve({ ...overview("a", "공용 설명서", [
+    ...readyEditions, { id: "pending", aiStatus: "pending", versionLabel: "Rev. 3" }
+  ]), matchedModelName: "ALT-08" });
+  await tick();
+
+  const header = () => find(view(), "ChatMessageList").header;
+  const choice = (label) => find(header(), "Chip", (props) => props.label === label);
+  const composer = () => find(view(), "ChatComposer");
+  composer().onChangeText("검색어를 입력했어요");
+  find(view(), "View", (props) => props.onLayout).onLayout({ nativeEvent: { layout: { height: 350 } } });
+  const disclosure = find(header(), "Button", (props) => props.label === "판본 선택");
+  assert.equal(disclosure["aria-expanded"], false);
+  disclosure.onPress();
+  assert.equal(find(header(), "Button", (props) => props.label === "판본 선택")["aria-expanded"], true);
+  assert.ok(choice("전체 판본").active);
+  const korean = "Rev. 2 · iOS 7.1 · 한국어 · 12쪽";
+  const english = "Rev. 2 · iOS 7.1 · 영어 · 16쪽";
+  assert.ok(choice(korean));
+  assert.ok(choice(english));
+  assert.equal(choice("Rev. 3"), undefined);
+  assert.equal(find(header(), "ChatComposer"), undefined);
+
+  choice(korean).onPress();
+  assert.ok(choice(korean).active);
+  choice("전체 판본").onPress();
+  assert.ok(choice("전체 판본").active);
+  choice(english).onPress();
+  const stalePick = choice(korean).onPress;
+  assert.ok(choice(english).active);
+  assert.equal(composer().value, "검색어를 입력했어요");
+  assert.equal(questions.length, 0);
+  assert.equal(lookups.length, 1);
+
+  composer().onSend();
+  await tick();
+  assert.equal(find(header(), "Button", (props) => props.label === "판본 변경"), undefined);
+  stalePick();
+  compose(view, "후속 질문");
+  await tick();
+  find(header(), "Button", (props) => props.label === "새 대화").onPress();
+  assert.ok(find(header(), "Button", (props) => props.label === "판본 변경"));
+  compose(view, "새 질문");
+  assert.deepEqual(questions.map(({ question, manualId, modelAlias, revisionId, sessionId }) =>
+    [question, manualId, modelAlias, revisionId, sessionId]), [
+    ["검색어를 입력했어요", "a", "ALT-08", "english", undefined],
+    ["후속 질문", "a", "ALT-08", "english", "session"],
+    ["새 질문", "a", "ALT-08", "english", undefined]
+  ]);
+});
+
+test("keeps all editions as the default and honors single ready editions and pinned links", async (t) => {
+  const { view, lookups, questions, navigate } = fixture(t, { manualId: "a" });
+  view();
+  lookups[0].resolve(overview("a", "공용 설명서", readyEditions));
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "판본 선택"));
+  compose(view);
+  assert.equal(questions[0].revisionId, undefined);
+
+  navigate({ manualId: "b" });
+  view();
+  lookups[1].resolve(overview("b", "단일 판본", [readyEditions[0]]));
+  await tick();
+  assert.equal(find(view(), "Button", (props) => props.label === "판본 선택"), undefined);
+  compose(view);
+  assert.equal(questions[1].manualId, "b");
+  assert.equal(questions[1].revisionId, undefined);
+
+  navigate({ manualId: "a", revisionId: "korean" });
+  view();
+  lookups[2].resolve(overview("a", "공용 설명서", readyEditions));
+  await tick();
+  assert.equal(find(view(), "Button", (props) => props.label === "판본 선택"), undefined);
+  compose(view);
+  assert.equal(questions[2].revisionId, "korean");
+});
+
 test("detail displays the confirmed model and keeps it on both chat links", async (t) => {
   const { lookups, routes, view } = fixture(t, { id: "a", modelAlias: "  alt-08  " }, undefined, detailPath);
   view();

@@ -2,10 +2,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
-import { Button, Icon, Screen, Text } from "@/components/ui";
+import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
 
@@ -13,9 +13,11 @@ const initialMessages: ChatMessage[] = [];
 
 type Conversation = {
   linkKey?: string;
+  edition?: ChatManualOption;
   revision?: ChatManualOption;
   session?: { id: string; token?: string };
   sessionUnavailable?: boolean;
+  hasQuestion?: boolean;
   sending?: boolean;
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
 };
@@ -34,6 +36,23 @@ const linkedTargetMessage = {
   unavailable: "이 설명서로는 지금 질문할 수 없어요.",
   error: "링크의 설명서를 불러오지 못했어요."
 };
+
+function manualOption(manual: ManualOverview, revision: ManualOverviewRevision): ChatManualOption {
+  return {
+    manualId: manual.id,
+    revisionId: revision.id,
+    title: manual.title,
+    modelName: manual.modelName,
+    versionLabel: revision.versionLabel,
+    softwareVersion: revision.softwareVersion
+  };
+}
+
+function editionLabel(revision: ManualOverviewRevision) {
+  const language = revision.languageCode === "ko" ? "한국어" : revision.languageCode === "en" ? "영어" : revision.languageCode;
+  return [...new Set([revision.versionLabel, revision.softwareVersion, language, revision.pageCount && `${revision.pageCount}쪽`])]
+    .filter(Boolean).join(" · ") || "판본";
+}
 
 export default function ChatScreen() {
   const router = useRouter();
@@ -55,14 +74,16 @@ export default function ChatScreen() {
   const [isSending, setIsSending] = useState(false);
   const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
+  const [editionsOpen, setEditionsOpen] = useState(false);
   const activeConversation = useRef<Conversation>({ linkKey });
   const messageCounter = useRef(0);
 
-  const resetConversation = useCallback((key?: string) => {
-    activeConversation.current = { linkKey: key };
+  const resetConversation = useCallback((key?: string, edition?: ChatManualOption) => {
+    activeConversation.current = { linkKey: key, edition };
     setMessages(initialMessages);
     setInput("");
-    setSelectedRevision(undefined);
+    setSelectedRevision(edition);
+    setEditionsOpen(false);
     setIsSending(false);
     setRetryTurn(undefined);
   }, []);
@@ -96,14 +117,7 @@ export default function ChatScreen() {
         key: linkKey,
         status: "ready",
         manual,
-        revision: revision && {
-          manualId: manual.id,
-          revisionId: revision.id,
-          title: manual.title,
-          modelName: manual.modelName,
-          versionLabel: revision.versionLabel,
-          softwareVersion: revision.softwareVersion
-        }
+        revision: revision && manualOption(manual, revision)
       });
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return;
@@ -117,7 +131,7 @@ export default function ChatScreen() {
   function changeManual(manual?: ManualSummary) {
     const nextAlias = manual?.matchedModelName ?? undefined;
     if (manualId === manual?.id && revisionId === undefined && modelAlias === nextAlias) {
-      if (activeConversation.current.revision) resetConversation(linkKey);
+      if (activeConversation.current.revision || activeConversation.current.edition) resetConversation(linkKey);
       return;
     }
     resetConversation();
@@ -132,9 +146,10 @@ export default function ChatScreen() {
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
 
     const id = retryId ?? choice?.messageId ?? `assistant-${++messageCounter.current}`;
-    const revision = choice?.option ?? conversation.revision ?? readyTarget?.revision;
+    const revision = choice?.option ?? conversation.revision ?? conversation.edition ?? readyTarget?.revision;
     conversation.sending = true;
     if (!choice && !retryId) {
+      conversation.hasQuestion = true;
       conversation.clarification = undefined;
       const userMessage: ChatMessage = { id: `user-${messageCounter.current}`, role: "user", text: question };
       setMessages((current) => [...current, userMessage]);
@@ -213,10 +228,29 @@ export default function ChatScreen() {
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
   const selectedModel = selectedAlias || selectedManual?.modelName || selectedManual?.title;
-  const scopeLabel = displayedRevision ? chatManualLabel({
+  const readyEditions = selectedManual?.revisions.filter((revision) => revision.aiStatus === "ready") ?? [];
+  const labels = readyEditions.map(editionLabel);
+  const editionChoices = readyEditions.map((revision, index) => ({
+    revision,
+    label: labels.indexOf(labels[index]) === labels.lastIndexOf(labels[index]) ? labels[index] : `${labels[index]} · 판본 ${index + 1}`
+  }));
+  const selectedEditionId = activeConversation.current.edition?.revisionId;
+  const displayedEdition = selectedEditionId && displayedRevision?.revisionId === selectedEditionId
+    ? editionChoices.find(({ revision }) => revision.id === selectedEditionId) : undefined;
+  const scopeLabel = displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
     ...displayedRevision,
     modelName: selectedAlias ?? displayedRevision.modelName
   }) : selectedModel;
+  const canChooseEdition = revisionId === undefined && editionChoices.length > 1 && messages.length === 0;
+
+  function selectEdition(revision?: ManualOverviewRevision) {
+    const conversation = activeConversation.current;
+    if (!canChooseEdition || !selectedManual || conversation.linkKey !== linkKey || conversation.hasQuestion) return;
+    const edition = revision && manualOption(selectedManual, revision);
+    conversation.edition = edition;
+    setSelectedRevision(edition);
+  }
+
   const latestMessage = messages.at(-1);
   const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
     latestMessage?.answerStatus === "insufficient_evidence" && !latestMessage.clarification;
@@ -236,7 +270,7 @@ export default function ChatScreen() {
             accessibilityHint="현재 대화를 비우고 새로 시작합니다."
             variant="secondary"
             size="sm"
-            onPress={() => resetConversation(linkKey)}
+            onPress={() => resetConversation(linkKey, activeConversation.current.edition)}
           />
         ) : null}
       </View>
@@ -252,6 +286,16 @@ export default function ChatScreen() {
             onPress={() => changeManual(undefined)}
             style={styles.scopeButton}
           />
+          {canChooseEdition ? (
+            <Button
+              label={displayedEdition ? "판본 변경" : "판본 선택"}
+              variant="link"
+              size="sm"
+              aria-expanded={editionsOpen}
+              trailingIcon={editionsOpen ? "chevron-up" : "chevron-down"}
+              onPress={() => setEditionsOpen((open) => !open)}
+            />
+          ) : null}
         </View>
       ) : null}
       {scopeBlocked ? (
@@ -301,6 +345,19 @@ export default function ChatScreen() {
             header={scrollControls || showIntake ? (
               <>
                 {scrollControls ? controls : null}
+                {canChooseEdition && editionsOpen ? (
+                  <View style={styles.editionChoices}>
+                    <Chip label="전체 판본" active={!displayedEdition} onPress={() => selectEdition()} />
+                    {editionChoices.map(({ revision, label }) => (
+                      <Chip
+                        key={revision.id}
+                        label={label}
+                        active={displayedEdition?.revision.id === revision.id}
+                        onPress={() => selectEdition(revision)}
+                      />
+                    ))}
+                  </View>
+                ) : null}
                 {showIntake ? (
                   <DeviceIntake
                     short={short}
@@ -343,6 +400,7 @@ const styles = StyleSheet.create({
   title: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   status: { gap: spacing.sm, paddingVertical: spacing.md },
   statusActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  contextRow: { alignItems: "flex-start", marginBottom: spacing.xs },
+  contextRow: { alignItems: "flex-start", flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginBottom: spacing.xs },
+  editionChoices: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   scopeButton: { maxWidth: "100%" }
 });

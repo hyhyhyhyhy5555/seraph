@@ -233,8 +233,8 @@ test("preserves punctuation in known hardware variants and retains their longest
 });
 
 test("distinguishes a literal plus suffix from the base model in questions and follow-ups", () => {
-  for (const suffix of ["+", "＋"]) {
-    const question = `Raspberry Pi 500${suffix}에서 키보드 조명을 어떻게 바꾸나요?`;
+  for (const label of ["Raspberry Pi 500+", "Raspberry Pi 500＋", "Ｒａｓｐｂｅｒｒｙ　Ｐｉ　５００＋"]) {
+    const question = `${label}에서 키보드 조명을 어떻게 바꾸나요?`;
     const keys = catalogModelKeys(question);
     assert.ok(keys.includes("raspberry pi 500+"));
     assert.ok(!keys.includes("raspberry pi 500"));
@@ -258,6 +258,19 @@ test("distinguishes a literal plus suffix from the base model in questions and f
   assert.deepEqual(inferCatalogRagScope(comparison, records)?.comparisonRevisions, [["pi500"], ["pi500plus"]]);
   assert.equal(catalogComparison(comparison)?.multipleNumberedModels, true);
   assert.ok(catalogComparison(comparison)?.models.has("raspberry pi 500+"));
+});
+
+test("matches a typographic hyphen in a model code without choosing its base variant", () => {
+  const lemurRecords = [
+    { alias: "lemp14", product: "lemp14", revisionId: "14-inch", versions: [] },
+    { alias: "lemp14-b", product: "lemp14-b", revisionId: "16-inch", versions: [] }
+  ];
+  for (const label of ["lemp14-b", "lemp14‐b", "ｌｅｍｐ１４‑ｂ"]) {
+    const question = `${label}에서 키보드 조명을 어떻게 바꾸나요?`;
+    assert.ok(catalogModelKeys(question).includes("lemp14-b"));
+    assert.ok(!catalogModelKeys(question).includes("lemp14"));
+    assert.deepEqual(inferCatalogRagScope(question, lemurRecords)?.revisionIds, ["16-inch"]);
+  }
 });
 
 test("uses the exact OS version even with a Korean particle and removes it from the topic", () => {

@@ -82,6 +82,9 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
     ? `${manual.manufacturer.name} · ${manual.category.name}`
     : manual.category.name;
   const modelLabel = manual.matchedModelName ?? manual.modelName;
+  const ask = manual.aiStatus === "ready" ? onAskManual : undefined;
+  const aiStatusLabel = onAskManual && (manual.aiStatus === "pending" ? "AI 질문 준비 중"
+    : manual.aiStatus === "unavailable" ? "AI 질문 이용 불가" : undefined);
 
   return (
     <Card variant="outlined" padding="md" style={[styles.card, twoColumns && styles.half]}>
@@ -113,7 +116,7 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
         </Pressable>
       </Link>
 
-      {manual.sourceUrl || manual.pdfUrl || onAskManual ? (
+      {manual.sourceUrl || manual.pdfUrl || ask || aiStatusLabel ? (
         <View style={styles.footer}>
           {manual.sourceUrl ? (
             <Button
@@ -133,15 +136,15 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
               onPress={() => void Linking.openURL(manual.pdfUrl!)}
             />
           ) : null}
-          {onAskManual ? (
+          {ask ? (
             <Button
               label="AI 질문"
               variant="primary"
               size="sm"
               leadingIcon="sparkles-outline"
-              onPress={() => onAskManual(manual)}
+              onPress={() => ask(manual)}
             />
-          ) : null}
+          ) : aiStatusLabel ? <Text variant="caption" color="textSecondary">{aiStatusLabel}</Text> : null}
         </View>
       ) : null}
     </Card>

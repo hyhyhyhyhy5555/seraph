@@ -19,6 +19,12 @@ test("overview preserves alias punctuation and accepts only a confirmed alias sc
 
   await getManualOverview("manual");
   assert.equal(new URL(fetch.mock.calls.at(-1).arguments[0]).search, "");
+
+  data = { id: "manual", matchedModelName: "PI 500+" };
+  await getManualOverview("manual", undefined, "Ｐｉ　５００＋");
+  data = { id: "manual", matchedModelName: "lemp14-b" };
+  assert.equal((await getManualOverview("manual", undefined, "ＬＥＭＰ１４‑ｂ")).matchedModelName, "lemp14-b");
+  await assert.rejects(getManualOverview("manual", undefined, "lemp14"), { status: 404 });
 });
 
 test("chat transport sends the continuation capability only in the authorization header", async (t) => {

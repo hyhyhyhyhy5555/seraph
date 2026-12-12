@@ -25,7 +25,8 @@ import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
-import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
+import { developmentManualRights, pendingManualStatuses, pendingRevisionStatuses, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
+import { modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
 
 type CategoryRow = {
@@ -319,22 +320,22 @@ async function findCatalogRagScope(question: string, previousQuestions: readonly
 
   const matchingModels = query<CatalogModelCandidate>(`
     with matching_models as (
-      select id as manual_id, lower(regexp_replace(btrim(model_name), '[[:space:]]+', ' ', 'g')) as alias
+      select id as manual_id, ${modelKeySql("model_name")} as alias
       from manuals
-      where lower(regexp_replace(btrim(model_name), '[[:space:]]+', ' ', 'g')) = any($1::text[])
+      where ${modelKeySql("model_name")} = any($1::text[])
     ), matched_revisions as (
       select matching_models.manual_id, r.id as revision_id, matching_models.alias, a.software_version
       from matching_models
       left join manual_revisions r on r.manual_id = matching_models.manual_id
       left join manual_applicability a on a.revision_id = r.id
       union all
-      select r.manual_id, r.id, lower(regexp_replace(btrim(a.model_name), '[[:space:]]+', ' ', 'g')), a.software_version
+      select r.manual_id, r.id, ${modelKeySql("a.model_name")}, a.software_version
       from manual_applicability a
       join manual_revisions r on r.id = a.revision_id
-      where lower(regexp_replace(btrim(a.model_name), '[[:space:]]+', ' ', 'g')) = any($1::text[])
+      where ${modelKeySql("a.model_name")} = any($1::text[])
     )
     select distinct matched_revisions.alias,
-      concat_ws(':', m.manufacturer_id, lower(regexp_replace(btrim(coalesce(m.model_name, m.title)), '[[:space:]]+', ' ', 'g'))) as product,
+      concat_ws(':', m.manufacturer_id, ${modelKeySql("coalesce(m.model_name, m.title)")}) as product,
       case when m.rights_status = any($2::text[]) and r.rights_status = any($2::text[])
         and r.ingestion_status in ('parsed', 'ready') then r.id end as "revisionId",
       array[r.software_version, r.version_label, matched_revisions.software_version] as versions
@@ -1541,7 +1542,7 @@ app.get(
 app.get(
   "/api/manuals",
   asyncHandler(async (request, response) => {
-    const search = typeof request.query.q === "string" ? request.query.q.trim() : "";
+    const search = typeof request.query.q === "string" ? normalizeModelPunctuation(request.query.q).trim().replace(/\s+/gu, " ") : "";
     const categoryId =
       typeof request.query.categoryId === "string" ? request.query.categoryId : "";
     const manufacturerId =
@@ -1554,53 +1555,45 @@ app.get(
     const offset = Number.isSafeInteger(parsedOffset) ? parsedOffset : 0;
     const aiReady = request.query.aiReady === "true";
 
-    const params: unknown[] = [limit, offset];
+    const params: unknown[] = [limit, offset, searchableManualRights, searchableRevisionStatuses];
     const filters: string[] = [];
-    let aliasJoin = "";
     let matchOrder = "";
     let matchedModelName = "null::text";
+    let searchKey: string | undefined;
 
-    if (search || aiReady) {
-      params.push(searchableManualRights, searchableRevisionStatuses);
-      const rightsParam = `$${params.length - 1}::text[]`;
-      const statusesParam = `$${params.length}::text[]`;
-      const searchableManual = `manuals.rights_status = any(${rightsParam})`;
-      const searchableRevision = searchableRevisionFilter(rightsParam, statusesParam);
+    const rightsParam = "$3::text[]";
+    const searchableManual = `manuals.rights_status = any(${rightsParam})`;
+    const searchableRevision = searchableRevisionFilter(rightsParam, "$4::text[]");
+    const hasRevisions = "exists (select 1 from manual_revisions where manual_id = manuals.id)";
+    const hasSearchableRevision = `exists (
+      select 1 from manual_revisions revision
+      where revision.manual_id = manuals.id and ${searchableRevision}
+    )`;
 
-      if (aiReady) {
-        filters.push(searchableManual, `exists (
-          select 1 from manual_revisions revision
-          where revision.manual_id = manuals.id and ${searchableRevision}
-        )`);
+    if (aiReady) filters.push(searchableManual, hasSearchableRevision);
+
+    if (search) {
+      params.push(search, literalSearchPattern(search));
+      const textParam = `$${params.length - 1}`;
+      const likeParam = `$${params.length}`;
+      searchKey = modelKeySql(textParam);
+      const storedModelKey = modelKeySql("manuals.model_name");
+      const exactModel = `${storedModelKey} = ${searchKey} or model_alias.manual_id is not null`;
+      matchOrder = `case when ${exactModel} then 0 else 1 end, `;
+      if (search.length <= maxModelAliasLength) {
+        matchedModelName = `case when ${storedModelKey} is distinct from ${searchKey} then model_alias.model_name end`;
+        if (aiReady) filters.push(`(${matchedModelName} is null or model_alias.has_ready_revision)`);
       }
 
-      if (search) {
-        params.push(search, `%${search}%`);
-        const textParam = `$${params.length - 1}`;
-        const likeParam = `$${params.length}`;
-        const exactModel = `lower(manuals.model_name) = lower(${textParam}) or model_alias.manual_id is not null`;
-        aliasJoin = `left join (
-          select revision.manual_id, min(applicable.model_name collate "C") as model_name
-          from manual_applicability applicable
-          join manual_revisions revision on revision.id = applicable.revision_id
-          where lower(applicable.model_name) = lower(${textParam}) and ${searchableRevision}
-          group by revision.manual_id
-        ) model_alias on model_alias.manual_id = manuals.id and ${searchableManual}`;
-        matchOrder = `case when ${exactModel} then 0 else 1 end, `;
-        if (search.length <= maxModelAliasLength) {
-          matchedModelName = `case when lower(manuals.model_name) is distinct from lower(${textParam}) then model_alias.model_name end`;
-        }
-
-        filters.push(`(
-          ${exactModel} or
-          manuals.search_vector @@ plainto_tsquery('simple', ${textParam}) or
-          manuals.title ilike ${likeParam} or
-          coalesce(manuals.model_name, '') ilike ${likeParam} or
-          coalesce(manuals.summary, '') ilike ${likeParam} or
-          coalesce(manufacturers.name, '') ilike ${likeParam} or
-          categories.name ilike ${likeParam}
-        )`);
-      }
+      filters.push(`(
+        ${exactModel} or
+        manuals.search_vector @@ plainto_tsquery('simple', ${textParam}) or
+        manuals.title ilike ${likeParam} or
+        coalesce(manuals.model_name, '') ilike ${likeParam} or
+        coalesce(manuals.summary, '') ilike ${likeParam} or
+        coalesce(manufacturers.name, '') ilike ${likeParam} or
+        categories.name ilike ${likeParam}
+      )`);
     }
 
     if (categoryId) {
@@ -1613,9 +1606,45 @@ app.get(
       filters.push(`manuals.manufacturer_id = $${params.length}`);
     }
 
+    let aiStatus = "'ready'::text";
+    let aliasPendingColumn = "";
+    if (!aiReady) {
+      params.push(pendingRevisionStatuses, pendingManualStatuses);
+      const pendingRevisionParam = `$${params.length - 1}::text[]`;
+      const pendingManualParam = `$${params.length}::text[]`;
+      aliasPendingColumn = `, bool_or(revision.ingestion_status = any(${pendingRevisionParam})) as has_pending_revision`;
+      const scopedAliasStatus = searchKey && matchedModelName !== "null::text" ? `
+        when ${matchedModelName} is not null then case
+          when model_alias.has_ready_revision then 'ready'
+          when model_alias.has_pending_revision then 'pending'
+          else 'unavailable'
+        end` : "";
+      aiStatus = `case
+        when not (${searchableManual}) then 'unavailable'${scopedAliasStatus}
+        when ${hasSearchableRevision} then 'ready'
+        when exists (
+          select 1 from manual_revisions revision
+          where revision.manual_id = manuals.id
+            and revision.rights_status = any(${rightsParam})
+            and revision.ingestion_status = any(${pendingRevisionParam})
+        ) or (manuals.ingestion_status = any(${pendingManualParam}) and not ${hasRevisions}) then 'pending'
+        else 'unavailable'
+      end`;
+    }
+
+    const aliasJoin = searchKey ? `left join (
+      select revision.manual_id, min(applicable.model_name collate "C") as model_name,
+        bool_or(${searchableRevision}) as has_ready_revision${aliasPendingColumn}
+      from manual_applicability applicable
+      join manual_revisions revision on revision.id = applicable.revision_id
+      where ${modelKeySql("applicable.model_name")} = ${searchKey}
+        and revision.rights_status = any(${rightsParam})
+      group by revision.manual_id
+    ) model_alias on model_alias.manual_id = manuals.id and ${searchableManual}` : "";
+
     const where = filters.length > 0 ? `where ${filters.join(" and ")}` : "";
 
-    const result = await query<{ sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean }>(
+    const result = await query<{ sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean; aiStatus: "ready" | "pending" | "unavailable" }>(
       `
         select
           manuals.id,
@@ -1625,7 +1654,8 @@ app.get(
           manuals.language_code as "languageCode",
           manuals.source_url as "sourceUrl",
           manuals.pdf_url as "pdfUrl",
-          exists (select 1 from manual_revisions where manual_id = manuals.id) as "hasRevisions",
+          ${hasRevisions} as "hasRevisions",
+          ${aiStatus} as "aiStatus",
           manuals.source_type as "sourceType",
           manuals.ingestion_status as "ingestionStatus",
           manuals.rights_status as "rightsStatus",
@@ -1774,7 +1804,7 @@ app.get(
           select min(applicable.model_name collate "C") as model_name
           from manual_applicability applicable
           where applicable.revision_id = manual_revisions.id
-            and lower(applicable.model_name) = lower($2)
+            and ${modelKeySql("applicable.model_name")} = ${modelKeySql("$2")}
         ) model_alias on true
         where manual_id = $1
           and ($2::text is null or (
@@ -1801,7 +1831,7 @@ app.get(
       if (canSearchManual && searchableManualRights.includes(revision.rightsStatus)) {
         if (revision.hasChunks && searchableRevisionStatuses.includes(revision.ingestionStatus)) {
           aiStatus = "ready";
-        } else if (["pending", "processing", "parsed", "embedding"].includes(revision.ingestionStatus)) {
+        } else if (pendingRevisionStatuses.includes(revision.ingestionStatus)) {
           aiStatus = "pending";
         }
       }
@@ -1824,7 +1854,7 @@ app.get(
     if (revisions.some((revision) => revision.aiStatus === "ready")) {
       aiStatus = "ready";
     } else if (revisions.some((revision) => revision.aiStatus === "pending") ||
-      (canSearchManual && revisions.length === 0 && ["pending", "processing"].includes(manual.ingestionStatus))) {
+      (canSearchManual && revisions.length === 0 && pendingManualStatuses.includes(manual.ingestionStatus))) {
       aiStatus = "pending";
     }
 
@@ -2124,7 +2154,7 @@ async function findManualAliasRevisions(manualId: string, modelAlias: string, re
     join manual_revisions revision on revision.id = applicable.revision_id
     join manuals on manuals.id = revision.manual_id
     where manuals.id = $1
-      and lower(applicable.model_name) = lower($2)
+      and ${modelKeySql("applicable.model_name")} = ${modelKeySql("$2")}
       and ($3::uuid is null or revision.id = $3)
       and manuals.rights_status = any($4::text[])
       and ${searchableRevisionFilter("$4::text[]", "$5::text[]")}

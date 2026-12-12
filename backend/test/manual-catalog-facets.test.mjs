@@ -34,7 +34,7 @@ test("category facets count the whole subtree and validate the category before q
     const queries = [];
     Pool.prototype.query = async (sql, params) => {
       queries.push({ sql, params });
-      if (params.length === 3) return { rows: [] };
+      if (sql.includes('as "aiStatus"')) return { rows: [] };
       assert.equal(params.length, 1);
       return { rows: [params[0] === categoryId ? data : { total: 0, manufacturers: [] }] };
     };
@@ -70,7 +70,8 @@ test("category facets count the whole subtree and validate the category before q
       assert.deepEqual(await request("/api/manuals", { categoryId, limit: "20", offset: "20" }), {
         status: 200, body: { data: [] }
       });
-      assert.deepEqual(queries[1].params, [20, 20, categoryId]);
+      assert.deepEqual(queries[1].params, [20, 20, ["allowed", "licensed"], ["parsed", "ready"], categoryId,
+        ["pending", "processing", "parsed", "embedding"], ["pending", "processing"]]);
       assert.match(queries[1].sql, subtree);
 
       assert.deepEqual(await request(facets, { categoryId: missingCategoryId }), {

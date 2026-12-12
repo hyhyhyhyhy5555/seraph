@@ -1,5 +1,6 @@
 import { query } from "./db";
 import { publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
+import { modelKeySql } from "./modelIdentity";
 
 type ManualRequestGroupStatus = "needs_details" | "missing" | "pending" | "ambiguous" | "ready";
 
@@ -26,7 +27,7 @@ function reviewedGroupsSql(selectedGroup = false) {
       select id, product_name, manufacturer_name, model_name, status, created_at,
         ${normalizedKey("product_name")} as product_key,
         ${normalizedKey("manufacturer_name")} as manufacturer_key,
-        ${normalizedKey("model_name")} as model_key
+        nullif(${modelKeySql("model_name")}, '') as model_key
       from manual_requests
       where status in ('open', 'searching')
     ), grouped as (
@@ -61,11 +62,11 @@ function reviewedGroupsSql(selectedGroup = false) {
           left join manual_revisions revision on revision.manual_id = manual.id
           where ${normalizedKey("manufacturer.name")} = grouped.manufacturer_key
             and (
-              ${normalizedKey("manual.model_name")} = grouped.model_key
+              ${modelKeySql("manual.model_name")} = grouped.model_key
               or exists (
                 select 1 from manual_applicability applicable
                 where applicable.revision_id = revision.id
-                  and ${normalizedKey("applicable.model_name")} = grouped.model_key
+                  and ${modelKeySql("applicable.model_name")} = grouped.model_key
               )
             )
           group by manual.id
@@ -123,10 +124,10 @@ export async function markManualRequestGroupAdded(requestId: string, manualId: s
     from reviewed join selected on selected.id = reviewed.request_id
     where reviewed.review_status = 'ready' and reviewed.manual_id = $4::uuid
       and ${normalizedKey("selected.manufacturer_name")} = reviewed.manufacturer_key
-      and ${normalizedKey("selected.model_name")} = reviewed.model_key
+      and ${modelKeySql("selected.model_name")} = reviewed.model_key
       and request.status in ('open', 'searching')
       and ${normalizedKey("request.manufacturer_name")} = reviewed.manufacturer_key
-      and ${normalizedKey("request.model_name")} = reviewed.model_key
+      and ${modelKeySql("request.model_name")} = reviewed.model_key
   `, [publishedManualRights, searchableRevisionStatuses, requestId, manualId]);
 
   return { updatedCount: rowCount ?? 0 };

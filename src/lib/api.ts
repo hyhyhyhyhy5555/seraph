@@ -97,6 +97,8 @@ export type ManualManufacturerFacets = {
   manufacturers: { id: string; name: string; count: number }[];
 };
 
+export type ManualAiStatus = "ready" | "pending" | "unavailable";
+
 export type ManualSummary = {
   id: string;
   title: string;
@@ -108,6 +110,7 @@ export type ManualSummary = {
   sourceType?: string | null;
   ingestionStatus?: string | null;
   rightsStatus?: string | null;
+  aiStatus?: ManualAiStatus;
   summary?: string | null;
   category: { id: string; name: string; slugPath: string };
   manufacturer: { id: string; name: string; slug: string } | null;
@@ -122,14 +125,14 @@ export type ManualOverviewRevision = {
   sourceUrl: string | null;
   pdfUrl: string | null;
   attribution?: ManualAttribution | null;
-  aiStatus: "ready" | "pending" | "unavailable";
+  aiStatus: ManualAiStatus;
 };
 
 export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "matchedModelName" | "category" | "manufacturer"> & {
   summary: string | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
-  aiStatus: "ready" | "pending" | "unavailable";
+  aiStatus: ManualAiStatus;
   revisions: ManualOverviewRevision[];
 };
 
@@ -175,11 +178,15 @@ export function parseManualModelAlias(value?: string | string[]) {
   return alias.length > 0 && alias.length <= 160 ? alias : null;
 }
 
+function modelIdentity(value: string) {
+  return value.normalize("NFKC").replace(/[\u2010\u2011]/g, "-").trim().replace(/\s+/gu, " ").toLowerCase();
+}
+
 export async function getManualOverview(id: string, signal?: AbortSignal, modelAlias?: string): Promise<ManualOverview> {
   const query = modelAlias === undefined ? "" : `?modelAlias=${encodeURIComponent(modelAlias)}`;
   const manual = await getData<ManualOverview>(`/api/manuals/${encodeURIComponent(id)}/overview${query}`, signal);
   if (modelAlias !== undefined && (typeof manual.matchedModelName !== "string" ||
-    manual.matchedModelName.toLowerCase() !== modelAlias.toLowerCase())) {
+    modelIdentity(manual.matchedModelName) !== modelIdentity(modelAlias))) {
     throw new ApiError(404, "설명서 모델을 확인할 수 없습니다.");
   }
   return manual;

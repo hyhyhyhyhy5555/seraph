@@ -54,7 +54,9 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 선택 쿼리에는 `q`(전문 검색과 제목·모델명·요약·제조사·카테고리 이름 부분 일치), `categoryId`(선택 카테고리와 하위 카테고리), `manufacturerId`, `limit`, `offset`, `aiReady`가 있습니다. `limit`은 기본 30, 최대 100입니다. `offset`은 건너뛸 결과 수이며 0 이상의 안전한 정수가 아니면 0을 사용합니다.
 
-`q`가 모델명이나 질문 가능한 판본의 등록 별칭과 대소문자 구분 없이 정확히 일치하면 먼저 표시합니다. 기본 정렬은 최근 갱신순, 제목순, ID순입니다. `matchedModelName`은 대표 모델명과 다른 등록 별칭에 정확히 일치했을 때 그 별칭을 반환하며, 다른 결과는 `null`을 반환합니다. `aiReady=true`는 설명서와 판본의 검색 권한을 모두 충족하고, `parsed` 또는 `ready` 상태의 판본에 검색할 청크가 있는 설명서만 반환합니다. `GET /api/manuals?q=ABX00087&aiReady=true&limit=7&offset=6`처럼 지정할 수 있습니다.
+`q`가 모델명이나 이용 가능한 판본의 등록 별칭과 정확히 일치하면 먼저 표시합니다. 비교할 때 대소문자, 전각 문자, 연속 공백과 일반·줄바꿈 방지 하이픈을 정규화합니다. `500`과 `500+`는 서로 다른 모델로 비교합니다. 기본 정렬은 최근 갱신순, 제목순, ID순입니다. `matchedModelName`은 대표 모델명과 다른 등록 별칭에 일치했을 때 카탈로그에 저장된 별칭을 반환합니다.
+
+`aiStatus`는 `ready`, `pending`, `unavailable` 중 하나입니다. 등록 별칭이 일치하면 그 별칭의 적용 판본만 확인합니다. `aiReady=true`는 설명서와 판본의 검색 권한을 모두 충족하고, `parsed` 또는 `ready` 상태의 판본에 검색할 청크가 있는 설명서만 반환합니다. `GET /api/manuals?q=ABX00087&aiReady=true&limit=7&offset=6`처럼 지정할 수 있습니다.
 
 ```json
 {
@@ -68,6 +70,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
     "pdfUrl": null,
     "sourceType": "user_upload",
     "ingestionStatus": "ready",
+    "aiStatus": "unavailable",
     "rightsStatus": "user_provided",
     "summary": "샘플 세탁기의 관리 절차",
     "category": {

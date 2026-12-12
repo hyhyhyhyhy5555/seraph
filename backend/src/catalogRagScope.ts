@@ -1,3 +1,5 @@
+import { modelKey, normalizeModelPunctuation } from "./modelIdentity";
+
 export type CatalogModelCandidate = {
   alias: string;
   product: string;
@@ -131,10 +133,6 @@ function catalogMentions(text: string): Mention[] {
 const numberedIdentifier = /\d+[a-z0-9]*(?:[./_-][a-z0-9]+)*\+?/;
 const numberedModelName = new RegExp(`^(\\p{L}[^0-9]*?)(${numberedIdentifier.source})(?=\\s|$)`, "u");
 
-function normalizedModelText(text: string) {
-  return text.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-}
-
 function numberedModelParts(label: string) {
   const match = numberedModelName.exec(label);
   if (!match) return undefined;
@@ -158,20 +156,20 @@ export function hasGroundedModelIdentifiers(
   resolvedAlias?: string
 ) {
   if (catalogComparison(question)) return true;
-  const modelNames = new Set(cited.flatMap(({ modelName }) => modelName ? [normalizedModelText(modelName)] : []));
+  const modelNames = new Set(cited.flatMap(({ modelName }) => modelName ? [modelKey(modelName)] : []));
   if (modelNames.size !== 1) return true;
   const model = numberedModelParts([...modelNames][0]);
   if (!model) return true;
 
-  const alias = resolvedAlias ? numberedModelParts(normalizedModelText(resolvedAlias)) : undefined;
-  const excerpts = cited.map(({ content }) => normalizedModelText(content));
+  const alias = resolvedAlias ? numberedModelParts(modelKey(resolvedAlias)) : undefined;
+  const excerpts = cited.map(({ content }) => modelKey(content));
   const allowed = new Set([model.identifier, ...excerpts.flatMap((excerpt) => identifiersInFamily(excerpt, model.family))]);
   if (alias?.family === model.family) allowed.add(alias.identifier);
-  const normalizedAnswer = normalizedModelText(answer);
+  const normalizedAnswer = modelKey(answer);
   if (identifiersInFamily(normalizedAnswer, model.family).some((identifier) => !allowed.has(identifier))) return false;
 
   // Only infer a translated family when the question opens with a Korean name and the cited model's exact number.
-  const alternate = alias ?? modelMentions(normalizedModelText(question), false, true)
+  const alternate = alias ?? modelMentions(modelKey(question), false, true)
     .filter(({ start }) => start === 0)
     .map(({ key }) => numberedModelParts(key))
     .find((parts) => parts?.identifier === model.identifier && /^[가-힣]{2,}$/.test(parts.family));
@@ -183,12 +181,12 @@ export function hasGroundedModelIdentifiers(
 }
 
 export function catalogModelKeys(question: string): string[] {
-  const text = question.normalize("NFKC");
+  const text = normalizeModelPunctuation(question);
   return comparison.test(text) ? [] : [...new Set(catalogMentions(text).map((mention) => mention.key))];
 }
 
 export function catalogComparison(question: string) {
-  const text = question.normalize("NFKC");
+  const text = normalizeModelPunctuation(question);
   const versions = new Set(versionMentions(text).map((mention) => mention.key));
   if (!comparison.test(text) && versions.size < 2) return undefined;
   const models = new Set(catalogMentions(text).map((mention) => mention.key));
@@ -355,7 +353,7 @@ export function inferCatalogRagScope(
   previousQuestions: readonly string[] = [],
   catalogLabels: readonly string[] = []
 ): CatalogRagScope | undefined {
-  const text = question.normalize("NFKC");
+  const text = normalizeModelPunctuation(question);
   const byAlias = new Map<string, CatalogModelCandidate[]>();
   for (const record of records) {
     const group = byAlias.get(record.alias) ?? [];
@@ -382,7 +380,7 @@ export function inferCatalogRagScope(
   const currentVersions = versionMentions(text);
   let followUpVersions = currentVersions;
   for (const previous of previousQuestions) {
-    const earlier = previous.normalize("NFKC");
+    const earlier = normalizeModelPunctuation(previous);
     const inherited = resolveScope(earlier, byAlias, followUpVersions);
     if (inherited) {
       return {
