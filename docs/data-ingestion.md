@@ -4,7 +4,7 @@
 
 ## 수집과 적재 흐름
 
-새로 찾은 설명서와 권리 검토 결과는 [매뉴얼 인벤토리의 수집 후보 표](data/manual-inventory.md#수집-후보와-권리-검토)에 기록합니다. 개발 DB에 적재하면 같은 인벤토리의 해당 카테고리에 판본과 임베딩 상태를 갱신합니다.
+새로 찾은 설명서와 권리 검토 결과는 [매뉴얼 인벤토리의 수집 후보 표](data/manual-inventory.md#수집-후보와-권리-검토)에 기록합니다. 개발 DB에 적재하면 같은 인벤토리의 해당 카테고리에 판본과 임베딩 상태를 기록하고, `npm run inventory:manuals -- --write`로 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
 
 ```mermaid
 flowchart TD

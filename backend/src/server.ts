@@ -23,6 +23,7 @@ import { hasGroundedElectricalValues } from "./groundedAnswer";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
+import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
 import { createRequestLimit } from "./requestLimit";
 
 type CategoryRow = {
@@ -114,11 +115,9 @@ const rightsStatusSchema = z.enum([
   "licensed",
   "blocked"
 ]);
-const publishedManualRights = ["allowed", "licensed"];
 const searchableManualRights = env.nodeEnv === "development"
-  ? [...publishedManualRights, "user_provided"]
+  ? developmentManualRights
   : publishedManualRights;
-const searchableRevisionStatuses = ["parsed", "ready"];
 const maxModelAliasLength = 160;
 
 const manualAttributionSchema = z.object({
@@ -1399,15 +1398,6 @@ app.get(
     response.json({ data: result.rows });
   })
 );
-
-function searchableRevisionFilter(rightsParam: string, statusesParam: string) {
-  return `revision.rights_status = any(${rightsParam})
-    and revision.ingestion_status = any(${statusesParam})
-    and exists (
-      select 1 from manual_chunks
-      where manual_chunks.manual_id = revision.manual_id and manual_chunks.revision_id = revision.id
-    )`;
-}
 
 app.get(
   "/api/manuals",

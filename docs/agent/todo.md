@@ -1,6 +1,6 @@
 # TODO
 
-> 마지막 업데이트: 2026-12-09 KST
+> 마지막 업데이트: 2026-12-12 KST
 
 ## 📌 에이전트 프롬프트 블록 (여기는 프롬프트)
 
@@ -52,7 +52,7 @@ TODO 수정 시 아래 규칙만 지킨다.
 
 ## 🎯 현재 최우선 개발 항목
 
-> 2026-12-12 KST 기준 개발 DB에 설명서 **193개**와 청크 **10,273개**가 있다. Gemini 벡터 10,253개와 이용 범위를 확인한 로컬 벡터 10,260개가 각각 저장돼 있다. [매뉴얼 인벤토리](../data/manual-inventory.md#전체-현황)
+> 현재 설명서·판본·청크 수와 개발·공개 환경의 질문 가능 현황은 [매뉴얼 인벤토리의 개발 DB 집계](../data/manual-inventory.md#개발-db-집계)에서 확인한다.
 > 화면의 다음 우선 항목은 `UI-01`이다. 그램의 로컬 임베딩과 모델 장애 확인은 `OPS-09`·`OPS-10`·`TEST-06`에서 추적한다.
 
 | 상태 | 우선순위 | ID | 항목 | 내용 | 생성일자 | 최종 편집일자 |
@@ -113,7 +113,7 @@ MacBook M5에서 LG FX4VC 설명서 MFL71836006 Rev.02의 48쪽과 동일한 14�
 | 상태 | 역할 | ID | 항목 | 내용 | 생성일자 | 최종 편집일자 |
 | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
 | ⬜ | **앱 공통** | `APP-01` | 앱 ID·버전·API 환경 확정 | 어디서: 맥북 app config. 무엇을: Android package·iOS bundle ID·버전 증가·실제 API 주소를 확정한다. 왜: 출시 앱 식별과 운영 서버 연결을 보장하기 위해서. DoD: release에 localhost/placeholder 없음, EXPO_PUBLIC 변수에 secret 없음, build 번호 중복 없음. | 2026-10-30 | 2026-10-30 |
-| ⬜ | **Android** | `APP-02` | 맥북 signed AAB 빌드 | 맥북에서 임시 패키지와 테스트 서명으로 Release APK·AAB를 빌드했다. 대상 API 36, 16KB 정렬, 4KB APK와 16KB AAB 분할 APK 설치·첫 화면을 확인했다. [실행 중 테마 전환](../../운영/09-Android출시.md#2026-12-06-android-테마-전환-검증)을 수정해 Release APK에서 재시작 없이 양방향 전환을 확인했다. 영구 패키지와 Play 업로드 키·해시·버전·키 복구 사본을 확인한다. | 2026-10-30 | 2026-12-06 |
+| ⬜ | **Android** | `APP-02` | 맥북 signed AAB 빌드 | 맥북에서 임시 패키지와 테스트 서명으로 Release APK·AAB를 빌드했다. 대상 API 36, 16KB 정렬, 4KB APK와 16KB AAB 분할 APK 설치·첫 화면을 확인했다. Release APK에서 재시작 없는 [테마 전환](../../운영/09-Android출시.md#2026-12-06-android-테마-전환-검증)과 [검색·탭·전송 아이콘 및 별칭 질문 전송](../../운영/09-Android출시.md#2026-12-12-android-채팅-아이콘-검증)을 확인했다. 영구 패키지와 Play 업로드 키·해시·버전·키 복구 사본을 확인한다. | 2026-10-30 | 2026-12-12 |
 | ⬜ | **Android 출시** | `APP-03` | Play 테스트·심사·공개 | 어디서: Play Console. 무엇을: 계정 확인·internal/closed test·계정별 production 요건·스토어 자료를 준비한다. 왜: 실제 스토어 출시까지 완료하기 위해서. DoD: 해당 계정의 테스트 요구 충족·심사 승인·공개 설치본 확인. | 2026-10-30 | 2026-10-30 |
 | ⬜ | **iOS** | `APP-04` | 맥북 Release Archive·서명 | 어디서: 맥북 Xcode. 무엇을: 호환 Xcode·Apple Team·certificate/private key·profile·Archive 설정을 준비한다. 왜: 자체 장비에서 iOS 배포본을 만들기 위해서. DoD: release Archive·validation·업로드 성공, 서명 자산 복구 가능. [10 단계](../../운영/10-iOS출시.md). | 2026-10-30 | 2026-10-30 |
 | ⬜ | **iOS 출시** | `APP-05` | TestFlight·심사·공개 | 어디서: App Store Connect. 무엇을: TestFlight·privacy·스크린샷·심사 접근 안내·공개 설정을 준비한다. 왜: App Store에서 설치 가능한 상태를 만들기 위해서. DoD: 실기기 TestFlight 검증·심사 승인·공개 설치본 확인. | 2026-10-30 | 2026-10-30 |
