@@ -2,7 +2,7 @@
 
 ## 목표
 
-DB는 영구 저장하고 API는 교체 가능한 컨테이너로 만든다. 이 문서의 YAML은 앞으로 작성할 배포 파일의 예시다. 아직 실제 배포가 구현된 상태는 아니다. 처음에는 `seraph-staging`에서 전 과정을 검증한다.
+DB는 영구 저장하고 API는 교체 가능한 컨테이너로 만든다. 마이그레이션 CLI와 Job 템플릿은 저장소에 있다. DB와 API 선언 예시를 실제 환경 값으로 채워 `seraph-staging`에서 전 과정을 검증한다.
 
 ## 1. 먼저 정할 값
 
@@ -30,9 +30,13 @@ kubectl -n seraph-staging create secret generic seraph-db-admin \
   --from-file=POSTGRES_PASSWORD="${DB_PASSWORD_FILE:?비밀번호 파일 경로를 지정하세요}"
 kubectl -n seraph-staging create secret generic seraph-api-env \
   --from-env-file="${API_ENV_FILE:?API 환경 파일 경로를 지정하세요}"
+kubectl -n seraph-staging create secret generic seraph-migration-env \
+  --from-env-file="${MIGRATION_ENV_FILE:?마이그레이션 환경 파일 경로를 지정하세요}"
 ```
 
 DB 리소스는 `seraph-db-admin`의 두 키를 참조한다. 별도 DB 앱 역할을 만든 뒤 API 파일의 `PGHOST=seraph-postgres`, `PGPORT=5432`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 해당 환경에 맞춘다. 현재 백엔드는 개별 PG 변수를 지원한다. [K3s 설치 단계](03-쿠버네티스구축.md#2-단일-서버-설치)에서 Secret 저장 시 암호화 상태를 확인하고 역할별 접근 권한을 제한한다.
+
+마이그레이션 환경 파일에는 명시적인 관리자 접속 URI를 `MIGRATION_DATABASE_URL`로 넣는다. 이 주소는 staging DB 서비스와 초기화·변경 권한이 있는 역할을 가리킨다. 앱 실행 환경과는 다른 Secret을 써서 마이그레이션 Pod에만 주입한다.
 
 ## 3. DB 리소스 설계
 
@@ -49,73 +53,54 @@ PVC와 StatefulSet의 파일은 별도 관리한다. StatefulSet 삭제와 PVC �
 
 ## 4. 최초 스키마와 이후 마이그레이션
 
-초기 staging에서는 **빈 DB를 기동한 후 별도 마이그레이션 작업으로 001~011을 적용한다.** 이 SQL 묶음은 Compose 개발용 initdb에도 쓰이므로 DB마다 초기 적용 경로를 하나만 선택한다. 초기화 두 경로의 `001`~`009` 검증 결과는 작업 기록에 남아 있다. 운영 Job 구현은 TODO의 `OPS-06`에서 추적한다. [빈 DB 적용 기록](12-작업기록과점검표.md#2026-12-09-빈-db와-compose-재생성-검증)
+마이그레이션 실행기는 한 DB 연결의 advisory lock을 확보하고 `db/migrations`의 연속된 버전을 순서대로 처리한다. 파일명, SHA-256, 적용 시각과 기존 이력 등록 여부를 `public.schema_migrations`에 저장한다. 이력과 파일이 일치하는 버전은 건너뛴다. 파일별 SQL과 기록을 한 트랜잭션에서 적용하며, 한 파일이 실패하면 그 파일을 롤백하고 이후 파일 적용을 중단한다. 새 파일에는 트랜잭션 안에서 실행할 수 있는 SQL을 넣는다. [실행기](../backend/src/migrate.ts) · [PostgreSQL 잠금](https://www.postgresql.org/docs/17/explicit-locking.html#ADVISORY-LOCKS)
 
-현재 SQL은 모든 파일의 재실행 안전성이 보장된 마이그레이션 도구가 아니다. 다음 구현이 먼저 필요하다.
+### 새 DB에서 시작
 
-1. schema_migrations에 파일명·checksum·적용 시간 저장.
-2. DB advisory lock 등으로 동시에 두 배포가 migration하지 못하게 함.
-3. 이미 적용된 파일은 건너뛰고 checksum이 달라지면 중단.
-4. 새 SQL 파일만 오름차순으로 적용.
-5. 트랜잭션 가능 SQL과 별도 실행이 필요한 SQL 구분.
-6. 실패한 파일을 성공 처리하지 않음.
-7. 빈 DB·기존 DB 양쪽에서 검증.
+새 staging DB는 SQL 자동 초기화 없이 기동하고 Job에서 `001`부터 적용한다. 배포할 이미지에 같은 커밋의 실행기와 SQL 파일이 함께 들어 있는지 확인한다. 개발 Compose는 첫 볼륨 기동 시 initdb로 SQL을 적용하므로, Compose에서 초기화한 개발 DB는 아래 기존 DB 절차를 따른다. [Compose 기준선](02-컨테이너기준선.md)
 
-아래 수동 예시는 **완전히 새 staging DB에 한 번만** 사용한다. 배포할 커밋의 `001`~`011` SQL을 VM의 관리 디렉터리로 전달한다. 그램 Ubuntu VM에서 `MIGRATIONS_DIR`에 해당 디렉터리를, `DB_ADMIN_USER`에 초기 DB 관리자 역할 이름을 지정한다. `seraph-postgres-0`에 로컬 소켓으로 접속할 수 있는지 먼저 확인한다.
+맥북에서 빈 DB에 실행할 때는 저장소 루트에서 아래 명령을 시작하고 준비한 `MIGRATION_DATABASE_URL`을 입력한다.
 
 ```bash
 (
   set -eu
-  : "${MIGRATIONS_DIR:?SQL 디렉터리를 지정하세요}" "${DB_ADMIN_USER:?DB 관리자 역할 이름을 지정하세요}"
-  set -- "$MIGRATIONS_DIR"/00[1-9]_*.sql "$MIGRATIONS_DIR"/01[01]_*.sql
-  if [ "$#" -ne 11 ] || [ ! -f "${11}" ]; then
-    printf '001~011 SQL 파일 11개를 확인하세요.\n' >&2
-    exit 1
-  fi
-
-  for sql_file in "$@"; do
-    if kubectl -n seraph-staging exec -i seraph-postgres-0 -- \
-      psql -X -v ON_ERROR_STOP=1 --single-transaction --file=- \
-        -U "$DB_ADMIN_USER" -d seraph < "$sql_file"; then
-      printf '적용 완료: %s\n' "${sql_file##*/}"
-    else
-      status=$?
-      printf '적용 실패: %s (종료 코드 %s)\n' "${sql_file##*/}" "$status" >&2
-      exit "$status"
-    fi
-  done
+  read -rs MIGRATION_DATABASE_URL
+  export MIGRATION_DATABASE_URL
+  npm run db:migrate
 )
 ```
 
-이 예시는 각 파일을 별도 트랜잭션으로 적용한다. 실패한 파일은 롤백되며 앞서 성공한 파일은 남는다. 실패 시 마지막 적용 완료 파일, 로그, 실제 스키마를 대조한다. 검증을 처음부터 반복할 때는 새 격리 DB를 사용한다. 이후 트랜잭션 밖에서 실행해야 하는 SQL은 별도 실행 단위로 다룬다.
+### 기존 DB 이력 등록
 
-### 기존 DB에 로컬 임베딩 테이블 추가
+initdb 또는 수동 SQL로 구성한 DB는 백업과 복원 가능 여부를 확인하고, 적용 기록으로 마지막 버전을 판단한다. 아래 옵션을 최초 한 번 지정하면 확인한 버전까지 `adopted`로 기록하고 이후 파일만 실행한다. 스키마 검사는 필수 구조와 상위 버전의 흔적을 확인한다. 과거에 실행한 SQL과 전체 스키마의 일치 여부는 기존 배포 증적에서 확인한다.
 
-`009`까지 적용한 기존 DB에서는 백업과 복원 가능 여부를 확인한 뒤 `010_local_manual_embeddings.sql`을 적용하고 다음 절의 `011`로 진행한다. `010`은 로컬 벡터용 테이블과 인덱스를 추가한다. 아래는 저장소 루트에서 실행하는 개발 Compose 예시다. staging에서는 같은 파일을 위의 `kubectl exec` 방식으로 대상 DB에 전달한다. API에 로컬 임베딩을 설정하면 `/health`가 `local_manual_embeddings` 테이블도 확인한다. [마이그레이션](../db/migrations/010_local_manual_embeddings.sql) · [로컬 모델 설정](06-로컬AI와데이터.md#2-로컬-임베딩-설정)
+| 확인한 기존 버전 | 최초 실행 옵션 | 이력 등록 뒤 현재 적용할 파일 |
+| --- | --- | --- |
+| `009` | `--baseline=009` | 로컬 임베딩 테이블 `010`, 채팅 세션 소유 열 `011` |
+| `010` | `--baseline=010` | 채팅 세션 소유 열 `011` |
+| `011` | `--baseline=011` | 현재 없음 |
 
-```bash
-docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 --single-transaction \
-  -U seraph -d seraph --file=- < db/migrations/010_local_manual_embeddings.sql
-docker compose exec -T postgres psql -X -U seraph -d seraph \
-  -c "SELECT to_regclass('public.local_manual_embeddings');"
-```
+예를 들어 `010`을 확인했다면 맥북에서는 `npm run db:migrate -- --baseline=010`, Job에서는 컨테이너 인자에 `--baseline=010`을 지정한다. 이력이 등록되면 다음 실행에 기본 명령을 사용한다. 기존 대화 행은 `011` 적용 뒤에도 보존되며, 새 API에서 이전 토큰 없는 대화는 새로 시작한다. [채팅 API](../docs/backend-api.md#post-apichatask)
 
-### 기존 DB에 채팅 세션 소유 토큰 열 추가
+### K3s 마이그레이션 Job
 
-`010`까지 적용한 DB는 현재 볼륨을 유지하고, 백업과 복원 가능 여부를 확인한 뒤 새 API를 기동하기 전에 `011_chat_session_owner_token.sql`만 적용한다. 이 파일은 `chat_sessions`에 NULL을 허용하는 `owner_token_hash` 열을 추가한다. 기존 세션과 메시지 행은 보존된다. 이전에 토큰 없이 사용하던 클라이언트는 공개 API에서 새 대화를 시작해야 한다. [마이그레이션 011](../db/migrations/011_chat_session_owner_token.sql)
-
-아래는 저장소 루트에서 실행하는 개발 Compose 예시다. staging에서는 같은 SQL 파일을 위의 `kubectl exec` 방식으로 대상 DB에 전달한다.
+[Job 템플릿](../deploy/k3s/migration-job.yaml)의 이미지 값을 맥북에서 빌드해 검증한 digest로 바꾼 사본을 준비한다. 기존 DB를 최초 등록할 때는 위 표의 옵션도 추가한다. 그램에서 대상 namespace와 DB 주소를 확인한 뒤 Job을 실행하고, 완료를 확인한 다음 API를 배포한다.
 
 ```bash
-docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 --single-transaction \
-  -U seraph -d seraph --file=- < db/migrations/011_chat_session_owner_token.sql
-docker compose exec -T postgres psql -X -U seraph -d seraph \
-  -c "SELECT data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'chat_sessions' AND column_name = 'owner_token_hash';"
+(
+  set -eu
+  job=$(kubectl -n seraph-staging create -f "${SERAPH_MIGRATION_JOB_FILE:?Job 파일을 지정하세요}" -o name)
+  if kubectl -n seraph-staging wait --for=condition=complete --timeout=16m "$job"; then
+    kubectl -n seraph-staging logs "$job"
+  else
+    kubectl -n seraph-staging describe "$job"
+    kubectl -n seraph-staging logs "$job" || true
+    exit 1
+  fi
+)
 ```
 
-조회 결과가 `bytea`, `YES`인지 확인한다. 새 API를 기동한 뒤 `/health`가 `200`을 반환하는지 확인한다.
-
-운영에는 이력·checksum·동시 실행 잠금을 갖춘 Job이 필요하다. `002`에는 운영에 넣을 기준 카테고리와 개발용 샘플이 섞여 있으므로 운영 초기화에서 무엇을 넣을지 Job 구현 시 분리한다. 실제 Job은 `OPS-06`에서 추적한다.
+실패한 경우 Job 로그에서 첫 실패 파일과 SQLSTATE를 확인하고 `schema_migrations`의 마지막 행과 대조한다. 원인을 해결한 뒤 새 Job을 실행한다. 이력 등록이 이미 성공했다면 기본 명령을 사용한다. `002`에 포함된 개발용 샘플은 운영 공개 목록에서 제외하는지 확인한다. 실제 그램 Job 검증은 [OPS-06](../docs/agent/todo.md)에 남아 있다.
 
 ## 5. API 구성
 
@@ -234,7 +219,7 @@ spec:
 
 1. namespace → Secret·ConfigMap → DB Service·StatefulSet·PVC 순으로 적용한다.
 2. DB가 Ready인지, 최종 TCP 서버에 해당 환경의 DB 역할로 접속해 SQL을 실행할 수 있는지 확인한다.
-3. 실습은 위 빈 DB 절차, 반복 배포는 `OPS-06`의 migration Job을 사용한다. SQL 적용 이력과 [필수 테이블·확장 조회](02-컨테이너기준선.md#3-실행과-기본-검사) 결과를 확인한다.
+3. 마이그레이션 Job 완료 후 SQL 적용 이력과 [필수 테이블·확장 조회](02-컨테이너기준선.md#3-실행과-기본-검사) 결과를 확인한다.
 4. DB 앱 계정 최소 권한 확인.
 5. API Service·Deployment 적용.
 6. rollout 상태 확인 후 port-forward로 테스트.
@@ -283,7 +268,8 @@ kubectl -n seraph-staging get events --sort-by=.lastTimestamp
 
 - [ ] DB는 ClusterIP 내부 접속만 허용
 - [ ] API·migration 계정 분리 및 권한 확인
-- [ ] schema migration 이력·checksum·동시 실행 잠금 구현
+- [x] 마이그레이션 이력·체크섬·동시 실행 잠금의 맥북 PostgreSQL 검증
+- [ ] 그램 staging에서 마이그레이션 Job 실행과 API 배포 순서 확인
 - [ ] /live와 /health probe 분리
 - [ ] Pod 재생성 후 데이터 유지
 - [ ] staging/prod 격리 확인

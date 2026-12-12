@@ -89,7 +89,7 @@ MacBook M5에서 LG FX4VC 설명서 MFL71836006 Rev.02의 48쪽과 동일한 14�
 | ⬜ | **운영** | `OPS-03` | 단일 노드 K3s 구축 | 어디서: 그램 Ubuntu VM. 무엇을: 고정 버전 K3s·namespace·스토리지를 구성한다. 왜: API·DB를 Kubernetes로 운영하기 위해서. DoD: node Ready·시스템 Pod·StorageClass 정상, 관리자 kubeconfig 보호, 관리 포트 WAN 차단. [03 단계](../../운영/03-쿠버네티스구축.md). | 2026-10-30 | 2026-10-30 |
 | ⬜ | **개발·배포** | `OPS-04` | 서버 이미지 생성·전달 | 어디서: 맥북 → 그램. 무엇을: 맥북에서 linux/amd64 이미지를 빌드해 archive 또는 자체 Registry로 전달한다. 왜: CPU 아키텍처 차이와 서버 빌드 부하를 피하기 위해서. DoD: 대상 platform 확인·고정 태그/digest 기록·그램 import/pull 성공, 그램 소스 빌드 없음. | 2026-10-30 | 2026-10-30 |
 | ⬜ | **DB** | `OPS-05` | PostgreSQL 영구 저장·계정 분리 | 어디서: 그램 K3s. 무엇을: StatefulSet·PVC·내부 Service·Secret과 앱/관리 계정을 구성한다. 왜: 데이터 보존과 최소 권한을 확보하기 위해서. DoD: DB 외부 포트 차단·앱 계정 권한 검증·PVC 보존 동작 기록. [04 단계](../../운영/04-DB와API배포.md). | 2026-10-30 | 2026-10-30 |
-| ⬜ | **DB·개발** | `OPS-06` | migration 이력 관리 | 어디서: 맥북 코드·그램 migration Job. 무엇을: 적용 이력·checksum·동시 실행 잠금·실패 처리를 구현한다. 왜: initdb만으로 기존 운영 DB를 갱신할 수 없기 때문. DoD: 빈 DB와 기존 DB 양쪽에서 누락 없이 적용되고 재실행 시 중복 SQL을 적용하지 않음. | 2026-10-30 | 2026-10-30 |
+| 🔄 | **DB·개발** | `OPS-06` | migration 이력 관리 | 맥북 PostgreSQL에서 빈 DB, `009`·`010`·`011` 기존 DB, 재실행, 체크섬 불일치, 동시 실행과 롤백을 검증했다. 실제 개발 DB의 이력 11건을 등록하고 기존 데이터 해시가 일치함을 확인했다. 새 AMD64 이미지에서도 마이그레이션과 API 기동을 확인했다. 그램 staging에서 관리자 Secret·DB 접속과 Job 완료 뒤 API 기동을 확인한다. [검증 기록](../../운영/12-작업기록과점검표.md#2026-12-12-마이그레이션-실행기-검증) | 2026-10-30 | 2026-12-12 |
 | ⬜ | **배포** | `OPS-07` | API 선언·probe 구성 | 어디서: 맥북 infra 파일·그램 K3s. 무엇을: Deployment·Service·ConfigMap·Secret·resource limit을 준비한다. 왜: 교체 가능한 API를 배포하기 위해서. DoD: /live liveness·/health readiness 분리, staging/prod DB와 설정 격리, rollout 정상. | 2026-10-30 | 2026-10-30 |
 
 ### 네트워크·로컬 AI·CI·보안

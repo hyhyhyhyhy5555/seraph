@@ -29,7 +29,7 @@ erDiagram
     source_categories ||--o{ category_source_mappings : "1:N (CASCADE)"
 ```
 
-## 테이블 목록 (총 18개)
+## 애플리케이션 테이블 (18개)
 
 ### 핵심 및 설명서 데이터
 1. **categories**: 내부 카테고리 트리 
@@ -73,6 +73,10 @@ erDiagram
    - `uuid` PK, `source_site_id` FK CASCADE, `source_category_id` FK, `manual_id` FK, `candidate_status` CHECK, `rights_status` CHECK, `import_mode` CHECK
 18. **source_rights_events**: 권한 변경 이력 
    - `uuid` PK, `source_site_id` FK CASCADE, `previous/new import_policy`, `previous/new rights_status`, `license_url`, `reason`
+
+## 마이그레이션 이력
+
+`public.schema_migrations`는 마이그레이션 실행기가 관리합니다. 버전마다 `version`, `filename`, `checksum`, `applied_at`, `adopted`를 기록합니다. `checksum`은 SQL 파일의 SHA-256입니다. 기존 DB에서 이력에 올린 버전은 `adopted`가 `true`로 저장되며, `applied_at`은 등록 시각입니다. [마이그레이션 절차](../운영/04-DB와API배포.md#4-최초-스키마와-이후-마이그레이션)
 
 ## 주요 인덱스
 - **HNSW**: `manual_chunks.embedding` (`vector_cosine_ops`, `WHERE embedding IS NOT NULL`)
