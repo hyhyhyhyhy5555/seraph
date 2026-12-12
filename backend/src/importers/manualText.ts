@@ -808,9 +808,10 @@ async function replaceRevisionContent(
 async function markCandidateImported(
   client: PoolClient,
   manual: ManualTextInput,
-  manualId: string
+  manualId: string,
+  sourceSiteId: string | undefined
 ) {
-  if (!manual.sourceUrl) {
+  if (!manual.sourceUrl || !sourceSiteId) {
     return;
   }
 
@@ -827,8 +828,9 @@ async function markCandidateImported(
         rights_status = $3,
         text_ingested_at = now()
       where source_manual_url = $1
+        and source_site_id = $4
     `,
-    [manual.sourceUrl, manualId, rightsStatus]
+    [manual.sourceUrl, manualId, rightsStatus, sourceSiteId]
   );
 }
 
@@ -866,7 +868,7 @@ export async function importManualTexts(
           revisionId,
           manual
         );
-        await markCandidateImported(client, manual, manualId);
+        await markCandidateImported(client, manual, manualId, sourceSite?.id);
 
         pageCount += counts.pageCount;
         sectionCount += counts.sectionCount;
