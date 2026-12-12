@@ -1,0 +1,58 @@
+[
+  {
+    "title": "LulzBot TAZ SideKick 289·747 사용 설명서",
+    "categorySlugPath": "computer/printer",
+    "manufacturerName": "LulzBot",
+    "modelName": "LulzBot TAZ SideKick",
+    "languageCode": "en",
+    "sourceUrl": "https://lulzbot.com/legacy-printers/sidekick-289",
+    "pdfUrl": "https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf",
+    "pdfPath": ".local/manuals/lulzbot/SK_User_Guide.pdf",
+    "expectedSha256": "9ef45d18ff84f91cee609b584bac2a16299b00cb321474e771c2f520ffaf55b6",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "TAZ SideKick 289·747 3D 프린터의 조작, Cura와 SD 카드 인쇄, 툴헤드별 필라멘트, 유지보수와 문제 해결을 안내합니다.",
+    "revisionKey": "sidekick-user-guide-v1.2-2022-02-09",
+    "versionLabel": "v1.2 · 2022-02-09",
+    "publishedAt": "2022-02-09",
+    "applicableModels": [
+      "TAZ SideKick 289",
+      "LulzBot TAZ SideKick 289",
+      "TAZ SideKick 747",
+      "LulzBot TAZ SideKick 747"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4",
+      "rightsReviewedAt": "2026-12-12",
+      "attribution": {
+        "creator": "LulzBot",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "LulzBot 2022. 공식 PDF를 발췌했으며 60·61·67쪽은 한국어로 요약했습니다. 발췌와 요약은 CC BY-SA 4.0으로 제공합니다. LulzBot®은 FAME 3D, LLC의 등록 상표입니다."
+      }
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 60,
+        "contentType": "procedure",
+        "content": "TAZ SideKick에서 컴퓨터와 USB 연결 없이 인쇄하려면 gLCD와 SD 카드가 필요합니다. Cura에서 모델을 슬라이싱한 뒤 Save to Removable Drive로 .gcode 파일을 SD 카드에 저장합니다. 카드를 gLCD 왼쪽 슬롯에 넣고 Main Menu에서 Print from Media를 연 다음 인쇄할 모델을 선택합니다."
+      },
+      {
+        "pageNumber": 61,
+        "contentType": "procedure",
+        "content": "Cura의 Manual Control에서 Connect를 눌러 TAZ SideKick과 연결합니다. 연결되면 상단 USB 상태 표시가 USB device available에서 Connected via USB로 바뀝니다. 핫엔드와 프린트 베드의 현재 온도도 표시됩니다."
+      },
+      {
+        "pageNumber": 61,
+        "contentType": "reference",
+        "content": "인쇄를 시작하면 TAZ SideKick은 프린트 베드의 높이 지도를 만들기 위해 여러 지점을 자동으로 탐침 측정합니다. TAZ SideKick 289는 9개 지점에서 측정하고 TAZ SideKick 747은 16개 지점에서 측정합니다."
+      },
+      {
+        "pageNumber": 67,
+        "contentType": "reference",
+        "content": "TAZ SideKick에 장착한 SK175 툴헤드는 지름 1.75 mm 필라멘트를 사용합니다. SK285 툴헤드는 지름 2.85 mm 필라멘트를 사용합니다. 두 툴헤드의 노즐 지름은 0.5 mm입니다."
+      }
+    ]
+  }
+]

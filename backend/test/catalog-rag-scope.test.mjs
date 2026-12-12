@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogModelKeys, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogModelKeys, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -11,6 +11,9 @@ const records = [
   { alias: "abx00087", product: "uno r4 wifi", revisionId: "arduino", versions: [] },
   { alias: "r4 wifi", product: "some other model", revisionId: "short-alias", versions: [] },
   { alias: "raspberry pi 5", product: "raspberry pi 5", revisionId: "pi", versions: [] },
+  { alias: "raspberry pi 500", product: "raspberry pi 500", revisionId: "pi500", versions: [] },
+  { alias: "raspberry pi 500+", product: "raspberry pi 500+", revisionId: "pi500plus", versions: [] },
+  { alias: "pi 500", product: "raspberry pi 500", revisionId: "pi500", versions: [] },
   { alias: "ipad 2", product: "ipad 2", revisionId: "ios61", versions: ["iOS 6.1 소프트웨어용"] },
   { alias: "ipad 2", product: "ipad 2", revisionId: "ios611", versions: ["iOS 6.1.1"] },
   { alias: "ipad 2", product: "ipad 2", revisionId: "ios610", versions: ["iOS 6.10"] },
@@ -68,6 +71,33 @@ test("preserves punctuation in known hardware variants and retains their longest
     revisionIds: ["powerbook-12"],
     topic: "전원 연결"
   });
+});
+
+test("distinguishes a literal plus suffix from the base model in questions and follow-ups", () => {
+  for (const suffix of ["+", "＋"]) {
+    const question = `Raspberry Pi 500${suffix}에서 키보드 조명을 어떻게 바꾸나요?`;
+    const keys = catalogModelKeys(question);
+    assert.ok(keys.includes("raspberry pi 500+"));
+    assert.ok(!keys.includes("raspberry pi 500"));
+    assert.deepEqual(inferCatalogRagScope(question, records), {
+      revisionIds: ["pi500plus"],
+      topic: "키보드 조명을 어떻게 바꾸나요?"
+    });
+    assert.deepEqual(inferCatalogRagScope("키캡도 바꿀 수 있나요?", records, [question]), {
+      revisionIds: ["pi500plus"],
+      topic: "키캡도 바꿀 수 있나요?"
+    });
+  }
+  assert.deepEqual(inferCatalogRagScope("Raspberry Pi 500의 전원 키는 어디에 있나요?", records), {
+    revisionIds: ["pi500"],
+    topic: "전원 키는 어디에 있나요?"
+  });
+  assert.deepEqual(inferCatalogRagScope("Pi 500의 전원 키는 어디에 있나요?", records)?.revisionIds, ["pi500"]);
+
+  const comparison = "Raspberry Pi 500과 Raspberry Pi 500+ 비교";
+  assert.equal(inferCatalogRagScope(comparison, records), undefined);
+  assert.equal(catalogComparison(comparison)?.multipleNumberedModels, true);
+  assert.ok(catalogComparison(comparison)?.models.has("raspberry pi 500+"));
 });
 
 test("uses the exact OS version even with a Korean particle and removes it from the topic", () => {
@@ -168,9 +198,9 @@ test("searches alphanumeric identifiers without a trailing Korean particle", () 
     ["Spotlight", "USB", "dE1", "Spotlight검색", "Spotlight", "설정"]);
 });
 
-test("strips a topic or object particle from longer Hangul terms when the syllables agree", () => {
-  assert.deepEqual(["스피커는", "스피커를", "전원선은", "전원선을"].map(stripSearchTermParticle),
-    ["스피커", "스피커", "전원선", "전원선"]);
+test("strips topic and object particles when the syllables agree, including short objects", () => {
+  assert.deepEqual(["스피커는", "스피커를", "전원선은", "전원선을", "밝기를", "전원을"].map(stripSearchTermParticle),
+    ["스피커", "스피커", "전원선", "전원선", "밝기", "전원"]);
   assert.deepEqual(["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"].map(stripSearchTermParticle),
     ["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"]);
 });

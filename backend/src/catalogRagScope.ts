@@ -24,7 +24,7 @@ function modelMentions(text: string, includeNamedPhrases = false): Mention[] {
   if (text.length > 1500) return [];
 
   const versions = versionMentions(text);
-  const words = Array.from(text.matchAll(/[a-z0-9]+(?:[./_-][a-z0-9]+)*/gi));
+  const words = Array.from(text.matchAll(/[a-z0-9]+(?:[./_-][a-z0-9]+)*(?:\+(?![a-z0-9]))?/gi));
   const mentions: Mention[] = [];
 
   for (let first = 0; first < words.length; first++) {
@@ -83,11 +83,12 @@ export function stripIdentifierParticle(term: string) {
 }
 
 export function stripSearchTermParticle(term: string) {
-  const match = /^([가-힣]{3,})([은는을를])$/u.exec(term);
+  const match = /^([가-힣]{2,})([은는을를])$/u.exec(term);
   if (!match) return stripIdentifierParticle(term);
   if (term.endsWith("하는")) return term;
 
   const [, stem, particle] = match;
+  if (stem.length === 2 && (particle === "은" || particle === "는")) return term;
   // Hangul syllables without a final consonant start each group of 28 code points.
   const hasFinalConsonant = (stem.charCodeAt(stem.length - 1) - 0xac00) % 28 !== 0;
   const requiresFinalConsonant = particle === "은" || particle === "을";

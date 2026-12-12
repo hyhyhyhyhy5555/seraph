@@ -84,6 +84,20 @@ npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=b
 npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=backend/examples/manual-raspberry-pi-5.json
 ```
 
+#### Raspberry Pi 키보드 컴퓨터
+
+공식 `Keyboard computers` 웹 문서의 Git 판본 `743d086`에서 400·500·500+의 구간을 모델별로 한국어로 요약했습니다. 각 모델의 공식 구간을 별도 소스로 등록합니다. `500`과 `500+`는 별개 모델이며 `500 Plus`는 `500+`의 검색 별칭입니다. 요약은 CC BY-SA 4.0을 적용하고 로컬 모델로 처리합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [고정 판본](https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc)
+
+| 등록명 (`--source`) | 공식 출처 | 매니페스트 |
+| --- | --- | --- |
+| Raspberry Pi 400 키보드 컴퓨터 사용 안내 | [400](https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi400) | [400](../backend/examples/manual-raspberry-pi-400.json) |
+| Raspberry Pi 500 키보드 컴퓨터 사용 안내 | [500](https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi500) | [500](../backend/examples/manual-raspberry-pi-500.json) |
+| Raspberry Pi 500+ 키보드 컴퓨터 사용 안내 | [500+](https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi500plus) | [500+](../backend/examples/manual-raspberry-pi-500-plus.json) |
+
+등록한 이름으로 `import:manual-text`를 실행하고 새 판본 ID를 지정해 로컬 임베딩합니다.
+
+#### Seeed Studio Wio Terminal
+
 Seeed Studio Wio Terminal 시작 안내는 커밋 `448cd6d`의 컴퓨터 연결과 부트로더 진입 두 본문 섹션을 한국어로 요약했습니다. `Seeed Studio Wio Terminal Getting Started` 소스에 원문 URL과 CC BY-SA 4.0 증빙을 등록하고 [출처 권리 변경 API](backend-api.md#patch-apisource-sitesidrights)로 확인된 범위를 기록한 뒤 적재합니다. 본문과 요약은 로컬 모델로 처리합니다. [공식 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images) · [고정 판본의 증빙](https://github.com/Seeed-Studio/wiki-documents/blob/448cd6db42a78cff2428a20bb9dec3fc9dbf2ed8/sites/en/docs/License.md#L40-L50)
 
 ```bash
@@ -132,6 +146,17 @@ npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=back
 ```
 
 `revisionMetadata.attribution`에는 제작자·라이선스·링크·발췌 고지를 저장합니다. 이 판본은 라이선스의 재허락 범위와 Google API의 제출 조건을 고려해 `allowExternalProcessing: false`로 적재했습니다. 이 설정이 있는 판본은 Gemini 임베딩과 생성 입력에서 제외됩니다. 채팅은 로컬 모델로 답변하거나 근거 발췌문을 반환합니다. [CC BY-SA 4.0 법률 문서](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) · [Google API 약관 제5조](https://developers.google.com/terms#b_submission_of_content)
+
+#### LulzBot TAZ SideKick 3D 프린터
+
+TAZ SideKick 289와 747은 매니페스트 한 건에 적용 모델로 등록합니다. 확인한 PDF는 100쪽의 `v1.2 · 2022-02-09` 판본입니다. 물리 4쪽의 CC BY-SA 4.0 표기와 문서 이용 조건을 확인했습니다. 원본을 `.local/manuals/lulzbot/SK_User_Guide.pdf`에 저장합니다. 적재기는 원본 SHA-256을 매니페스트의 `expectedSha256`과 대조한 뒤 60·61·67쪽의 한국어 요약을 원문 청크와 함께 저장합니다. 인용 링크는 PDF의 물리 쪽에 연결됩니다. [공식 모델 안내](https://lulzbot.com/legacy-printers/sidekick-289) · [PDF 권리 표시](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4) · [매니페스트](../backend/examples/manual-lulzbot-taz-sidekick.json)
+
+`LulzBot TAZ SideKick 289·747 사용 설명서`를 소스 이름으로 등록하고 [출처와 권리](#출처와-권리)의 절차를 적용합니다. 적재 후 새 판본만 로컬에서 임베딩합니다.
+
+```sh
+npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json --dry-run
+npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json
+```
 
 ### 임베딩 생성
 

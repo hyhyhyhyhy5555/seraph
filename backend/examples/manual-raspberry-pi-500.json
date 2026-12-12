@@ -1,0 +1,109 @@
+[
+  {
+    "title": "Raspberry Pi 500 키보드 컴퓨터 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi 500",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi500",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Raspberry Pi 500의 전원 버튼, 키트의 부팅 카드, 기본 키보드와 저장 장치를 안내합니다.",
+    "revisionKey": "raspberry-pi-500-keyboard-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi 500",
+      "Pi 500"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Keyboard computers 문서의 모델별 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-key",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전용 전원 키와 첫 부팅",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#step3-power",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L232-L244"
+        }
+      },
+      {
+        "sectionKey": "kit-media",
+        "level": 1,
+        "ordinal": 1,
+        "title": "키트에 포함된 microSD 카드",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi500",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L143-L158"
+        }
+      },
+      {
+        "sectionKey": "prepare-media",
+        "level": 1,
+        "ordinal": 2,
+        "title": "처음 부팅할 microSD 카드 준비",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#step1-bootmedia",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L206-L215"
+        }
+      },
+      {
+        "sectionKey": "base-keyboard",
+        "level": 1,
+        "ordinal": 3,
+        "title": "기본 키보드와 백라이트",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#advanced-led",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L461-L472"
+        }
+      },
+      {
+        "sectionKey": "base-storage",
+        "level": 1,
+        "ordinal": 4,
+        "title": "메모리와 저장 장치",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#specifications",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L60-L104"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-key",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500은 전원을 연결하면 상태 표시 LED가 켜지고 부팅합니다. 이후 키보드 오른쪽 위에 있는 전용 전원 버튼으로 켜거나 끌 수 있습니다."
+      },
+      {
+        "sectionKey": "kit-media",
+        "contentType": "reference",
+        "content": "Raspberry Pi 500 키트에는 Raspberry Pi OS가 미리 설치된 32 GB A2 등급 microSD 카드가 들어 있습니다. 키트에는 USB 마우스, micro-HDMI 케이블과 27 W USB-C 전원 공급 장치도 포함됩니다."
+      },
+      {
+        "sectionKey": "prepare-media",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500 단품에서 준비된 microSD 카드가 없다면 Raspberry Pi Imager로 카드에 Raspberry Pi OS를 설치합니다. 운영 체제가 미리 기록된 키트의 microSD 카드를 쓰는 경우에는 이 단계를 건너뛸 수 있습니다."
+      },
+      {
+        "sectionKey": "base-keyboard",
+        "contentType": "reference",
+        "content": "기본 모델인 Raspberry Pi 500은 키보드 백라이트를 지원하지 않습니다. 제조사 설명서의 고급 LED 설정은 백라이트 키가 달린 Raspberry Pi 500+ 전용입니다."
+      },
+      {
+        "sectionKey": "base-storage",
+        "contentType": "reference",
+        "content": "Raspberry Pi 500의 메모리는 8 GB이고 부팅용 저장 장치를 연결하는 microSD 카드 슬롯이 있습니다. 공식 사양의 내장 M.2 SSD는 500+에만 기재돼 있습니다."
+      }
+    ]
+  }
+]

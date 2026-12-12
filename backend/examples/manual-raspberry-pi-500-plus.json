@@ -1,0 +1,126 @@
+[
+  {
+    "title": "Raspberry Pi 500+ 키보드 컴퓨터 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi 500+",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi500plus",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Raspberry Pi 500+의 첫 부팅, 교체 가능한 M.2 SSD와 키보드 조명 단축키를 안내합니다.",
+    "revisionKey": "raspberry-pi-500-plus-keyboard-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi 500+",
+      "Pi 500+",
+      "Pi 500 Plus",
+      "Raspberry Pi 500 Plus"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Keyboard computers 문서의 모델별 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-key",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전용 전원 키와 첫 부팅",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#step3-power",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L232-L244"
+        }
+      },
+      {
+        "sectionKey": "preinstalled-ssd",
+        "level": 1,
+        "ordinal": 1,
+        "title": "내장 SSD에서 첫 부팅",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#getting-started",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L178-L187"
+        }
+      },
+      {
+        "sectionKey": "plus-storage",
+        "level": 1,
+        "ordinal": 2,
+        "title": "메모리와 기본 저장 용량",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#specifications",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L60-L104"
+        }
+      },
+      {
+        "sectionKey": "ssd-formats",
+        "level": 1,
+        "ordinal": 3,
+        "title": "교체용 M.2 SSD 규격",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#replace-m2",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L276-L279"
+        }
+      },
+      {
+        "sectionKey": "backlight-brightness",
+        "level": 1,
+        "ordinal": 4,
+        "title": "백라이트 밝기와 색상 단축키",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#backlight-controls",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L411-L419"
+        }
+      },
+      {
+        "sectionKey": "backlight-preset",
+        "level": 1,
+        "ordinal": 5,
+        "title": "백라이트 프리셋 바꾸기",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#choose-presets",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L372-L385"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-key",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500+에 전원을 연결하면 키보드 조명이 켜지고 부팅합니다. 이후 키보드 오른쪽 위에 있는 전용 전원 버튼으로 켜거나 끌 수 있습니다."
+      },
+      {
+        "sectionKey": "preinstalled-ssd",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500+는 Raspberry Pi OS가 설치된 내장 M.2 SSD를 사용합니다. 기본 SSD에서 시작한다면 microSD 부팅 카드를 별도로 준비할 필요가 없으므로 화면과 마우스 연결 단계부터 진행합니다."
+      },
+      {
+        "sectionKey": "plus-storage",
+        "contentType": "reference",
+        "content": "Raspberry Pi 500+에는 16 GB 메모리와 256 GB 내장 M.2 SSD가 있습니다. 별도의 microSD 카드 슬롯도 있습니다."
+      },
+      {
+        "sectionKey": "ssd-formats",
+        "contentType": "reference",
+        "content": "Raspberry Pi 500+의 M.2 슬롯에는 M 키 규격의 장치를 꽂을 수 있습니다. 지원되는 길이 규격은 2230, 2242, 2260, 2280입니다."
+      },
+      {
+        "sectionKey": "backlight-brightness",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500+의 키보드 백라이트 밝기는 Fn + F5로 낮추고 Fn + F6으로 높입니다. 색상을 바꿀 수 있는 조명 프리셋에서는 Fn + F3으로 다음 색상, Fn + Shift + F3으로 이전 색상을 선택합니다."
+      },
+      {
+        "sectionKey": "backlight-preset",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 500+에는 저장된 조명 프리셋이 7개 있습니다. Fn + F4로 다음 프리셋을 선택하고 Fn + Shift + F4로 이전 프리셋으로 돌아갑니다. 기본 프리셋은 대부분의 백라이트가 꺼져 있습니다."
+      }
+    ]
+  }
+]

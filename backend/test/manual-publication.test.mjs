@@ -48,6 +48,7 @@ function runRoute({
     let handler;
     let catalogQuery;
     let aliasLookups = 0;
+    let retrievals = 0;
     for (const method of ["get", "post"]) {
       const register = express.application[method];
       express.application[method] = function (path, ...handlers) {
@@ -98,27 +99,29 @@ function runRoute({
         return { rows };
       }
 
-      assert.match(sql, hybrid ? /with eligible as/ : /with ranked_chunks as/);
+      const hybridRetrieval = hybrid && retrievals === 0;
+      retrievals++;
+      assert.match(sql, hybridRetrieval ? /with eligible as/ : /with ranked_chunks as/);
       assert.match(sql, /manual_revisions\.manual_id = manual_chunks\.manual_id/);
       assert.doesNotMatch(sql, /manuals\.(source_url|pdf_url)/);
       assert.match(sql, /manuals\.rights_status = any/);
       assert.match(sql, /manual_revisions\.rights_status = any/);
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
-      assert.match(sql, hybrid ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
+      assert.match(sql, hybridRetrieval ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
       if (expectedTerms) {
         assert.deepEqual(params[2], expectedTerms.shift());
-        assert.deepEqual(params.slice(hybrid ? 4 : 3, hybrid ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
-        if (catalogRows) assert.deepEqual(params[hybrid ? 10 : 7], [revisionId]);
-        if (expectedTerms.length) return { rows: [] };
+        assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
+        if (catalogRows) assert.deepEqual(params[hybridRetrieval ? 10 : 7], [revisionId]);
       }
-      const rights = params[hybrid ? 7 : 6];
+      const rights = params[hybridRetrieval ? 7 : 6];
       assert.deepEqual(rights, environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"]);
       if (aliasScope) {
         assert.ok(aliasScope.revisions.length > 0, "an unmatched alias must skip retrieval");
-        assert.deepEqual(params[hybrid ? 10 : 7], aliasScope.revisions);
-        assert.deepEqual(params.slice(hybrid ? 4 : 3, hybrid ? 6 : 5), [manualId, aliasScope.revisionId ?? null]);
+        assert.deepEqual(params[hybridRetrieval ? 10 : 7], aliasScope.revisions);
+        assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), [manualId, aliasScope.revisionId ?? null]);
       }
+      if (expectedTerms?.length) return { rows: [] };
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
         (!aliasScope || aliasScope.revisions.includes(row.revisionId))) };
     };
@@ -308,20 +311,39 @@ test("scoped lexical search retries with the speaker noun after an empty first p
   assert.equal(result.evidence[0].chunkId, evidence.chunkId);
 });
 
-test("scoped lexical search preserves evidence from original terms", () => {
-  const result = runRoute({
-    route: "/api/rag/search",
-    rows: [{ ...evidence, pageStart: 16 }],
-    question: "본체 외부와 출수구를 어떻게 청소하나요?",
-    expectedTerms: [["본체", "외부와", "출수구를", "청소하나요"]]
-  });
-  assert.equal(result.evidence[0].pageStart, 16);
+test("scoped lexical and hybrid searches preserve evidence from original terms", () => {
+  for (const hybrid of [false, true]) {
+    const result = runRoute({
+      route: "/api/rag/search",
+      hybrid,
+      rows: [{ ...evidence, pageStart: 16 }],
+      question: "본체 외부와 출수구를 어떻게 청소하나요?",
+      expectedTerms: [["본체", "외부와", "출수구를", "청소하나요"]]
+    });
+    assert.equal(result.evidence[0].pageStart, 16);
+  }
 });
 
-test("empty hybrid or unscoped results and unchanged terms do not trigger a second pass", () => {
+test("scoped chat retries an empty hybrid search with a two-syllable Korean object noun", () => {
+  const result = runRoute({
+    route: "/api/chat/ask",
+    hybrid: true,
+    generation: "local",
+    generationResult: { answer: "Fn + F5로 밝기를 낮춥니다.", citationIndexes: [1] },
+    rows: [{ ...evidence, sectionUrl: "https://example.test/guide#backlight-controls", content: "백라이트 밝기는 Fn + F5로 낮추고 Fn + F6으로 높입니다." }],
+    question: "그럼 밝기를 낮추려면요?",
+    expectedTerms: [["그럼", "밝기를", "낮추려면요"], ["그럼", "밝기", "낮추려면요"]]
+  });
+  assert.equal(result.answerStatus, "answered");
+  assert.equal(result.answer, "Fn + F5로 밝기를 낮춥니다.");
+  assert.equal(result.citations[0].sectionUrl, "https://example.test/guide#backlight-controls");
+});
+
+test("unscoped results and unchanged terms do not trigger a second pass", () => {
   for (const { hybrid = false, scoped = true, question, term } of [
-    { hybrid: true, question: "스피커는", term: "스피커는" },
+    { hybrid: true, scoped: false, question: "스피커는", term: "스피커는" },
     { scoped: false, question: "스피커는", term: "스피커는" },
+    { hybrid: true, question: "스피커", term: "스피커" },
     { question: "스피커", term: "스피커" }
   ]) {
     const result = runRoute({ route: "/api/rag/search", rows: [], hybrid, scoped, question, expectedTerms: [[term]] });

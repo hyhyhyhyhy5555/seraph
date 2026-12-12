@@ -730,6 +730,7 @@ async function retrieveRagEvidence(
 
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : options;
 
+  let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();
   if (localProfile || (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(scope)))) {
     try {
@@ -738,7 +739,7 @@ async function retrieveRagEvidence(
         [question],
         "RETRIEVAL_QUERY"
       );
-      return await retrieveHybridRagEvidence(
+      evidence = await retrieveHybridRagEvidence(
         question,
         terms,
         queryEmbedding,
@@ -754,13 +755,13 @@ async function retrieveRagEvidence(
     }
   }
 
-  const lexicalEvidence = await retrieveLexicalRagEvidence(question, terms, limit, scope);
-  if (lexicalEvidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
-    return lexicalEvidence;
+  evidence ??= await retrieveLexicalRagEvidence(question, terms, limit, scope);
+  if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
+    return evidence;
   }
 
   const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return lexicalEvidence;
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return evidence;
   return retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope);
 }
 

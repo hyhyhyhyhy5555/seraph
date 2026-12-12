@@ -106,21 +106,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-12 16:29:24 KST
+조회 시각 2026-12-12 16:43:31 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 193개 |
-| 등록 판본 | 193개 |
+| 등록 설명서 | 197개 |
+| 등록 판본 | 197개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 186개 |
-| 개발 환경에서 질문 가능한 판본 | 186개 |
-| 공개 환경에서 질문 가능한 설명서 | 8개 |
-| 공개 환경에서 질문 가능한 판본 | 8개 |
-| 전체 청크 | 10,273개 |
+| 개발 환경에서 질문 가능한 설명서 | 190개 |
+| 개발 환경에서 질문 가능한 판본 | 190개 |
+| 공개 환경에서 질문 가능한 설명서 | 12개 |
+| 공개 환경에서 질문 가능한 판본 | 12개 |
+| 전체 청크 | 10,347개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,260개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 186개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,334개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 190개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -587,6 +587,9 @@ npm run inventory:manuals -- --write
   - 판본: Git `743d086`, 개발 DB 적재: 2026-12-09 KST
   - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 개발 DB 로컬 벡터와 섹션 인용 확인
   - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/)
+- `공개 라이선스 웹 문서` **Raspberry Pi 400·500·500+ 키보드 컴퓨터 사용 안내**
+  - Git `743d086`을 기준으로 모델을 세 판본으로 등록했습니다. 400은 4개, 500은 5개, 500+는 6개 구간을 한국어로 요약했습니다. [모델별 원문과 매니페스트](../data-ingestion.md#raspberry-pi-키보드-컴퓨터)
+  - 2026-12-12 개발 DB에서 각 판본과 로컬 벡터를 확인했습니다. 전원 단축키, 부팅 저장 장치, 500+ 백라이트 단축키를 해당 모델의 공식 구간에서 인용합니다. [채팅 평가](rag-evaluation-2026-12-05.md#2026-12-12-키보드-컴퓨터와-3d-프린터)
 - `공개 라이선스 웹 문서` **Wio Terminal 시작 안내**
   - 제조사/모델: `Seeed Studio` / `Wio Terminal`
   - 판본: Git `448cd6d`, 개발 DB 적재: 2026-12-12 KST
@@ -609,7 +612,9 @@ npm run inventory:manuals -- --write
 
 ## 3.2 프린터
 
-- 등록 제품 없음
+- `공개 라이선스 PDF` **LulzBot TAZ SideKick 289·747 사용 설명서**
+  - 두 모델이 공용 판본 `v1.2 · 2022-02-09`를 씁니다. 원본 PDF 100쪽 중 83쪽에 검색용 텍스트가 있으며, 추출 청크 55개와 한국어 요약 청크 4개를 로컬에서 임베딩했습니다.
+  - 2026-12-12 개발 DB에서 두 모델 별칭이 같은 판본에 연결되고 SD 인쇄·USB 연결·자동 측정·필라멘트 규격의 근거가 PDF 물리 쪽을 여는 것을 확인했습니다. [공식 PDF의 이용 조건](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4) · [매니페스트](../../backend/examples/manual-lulzbot-taz-sidekick.json)
 
 # 4. TV/음향
 

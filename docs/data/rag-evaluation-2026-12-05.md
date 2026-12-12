@@ -195,3 +195,20 @@ Android 16KB 에뮬레이터의 약 411dp 화면에서 모의 API로 후보 두 
 로컬 모델은 구체적인 경로와 선택지를 답하도록 설정했다. A3은 같은 판본의 구간을 전달한 첫 요청에서 보류했고, 첫 구간만 전달한 재시도에서 두 단자를 답했다. 전원 업데이트 경고 문항은 경고 발췌와 원문 출처를 그대로 반환했다. [재시도와 검증 규칙](../rag-pipeline.md#4-답변과-폴백)
 
 키워드 검색·발췌와 로컬 하이브리드·생성 모두 20/20이었다. 로컬 답변 시간 중앙값은 이번 실행에서 1.526초였으며, 이전 20문항 실행에서는 1.026초였다. 별도의 기존 30문항 검색 검증은 문항별 판정이 유지됐다. 기대 쪽 포함은 각각 20/27과 23/27이며 범위 밖 3건은 두 경로 모두 근거가 비어 있었다.
+
+## 2026-12-12 키보드 컴퓨터와 3D 프린터
+
+Raspberry Pi 400·500·500+의 한국어 웹 안내와 LulzBot TAZ SideKick 289·747의 영문 공용 PDF를 개발 DB에 추가했다. 새 청크 74개는 Qwen3 Embedding으로 임베딩했다. 기존 Gemini 벡터 10,253개의 집계 해시는 유지됐다. 평가 답변은 맥북의 Qwen3 4B로 생성했다. [모델별 출처와 적재 절차](../data-ingestion.md#raspberry-pi-키보드-컴퓨터) · [SideKick 원문과 적재 절차](../data-ingestion.md#lulzbot-taz-sidekick-3d-프린터)
+
+격리 DB의 운영 설정에서 Raspberry Pi 11문항을 평가했다. 답변 가능 10건 모두 올바른 모델과 원문 구간을 인용했고, 키캡 하나의 무게를 묻는 범위 밖 질문은 인용 없이 보류했다. 생성 답변의 시간 중앙값은 2.038초였다. 개발 DB에서도 500+로 백라이트 밝기를 높이는 질문에 이어 모델명 없이 낮추는 방법을 물었을 때, 같은 구간을 근거로 각각 `Fn + F6`과 `Fn + F5`를 확인했다.
+
+SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4문항 중 USB 상태와 모델별 자동 측정은 원하는 61쪽을 인용하지 못했다. 파일 해시와 쪽수를 검증해 60·61·67쪽의 한국어 요약 청크 네 개를 추가했다. 원문 100쪽과 추출 청크 55개의 내용 해시는 유지됐다. 초기에 사용한 4문항과 표현을 바꾼 2문항 모두 기대 답변과 PDF 쪽을 확인했다.
+
+| 문항 | 확인된 답 | 인용 |
+| --- | --- | --- |
+| USB 연결 없이 SD 카드로 인쇄 | gLCD와 SD 카드 준비, Cura에서 파일 저장, `Print from Media`에서 선택 | [60쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=60) |
+| Cura 연결 후 USB 상태 표시 | `USB device available`에서 `Connected via USB`로 바뀜 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |
+| 289·747의 자동 베드 측정 지점 수 | 289는 9지점, 747은 16지점 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |
+| SK175·SK285 필라멘트 지름 | 각각 1.75 mm, 2.85 mm | [67쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=67) |
+| 747이 플랫폼 높이 지도를 만들 때 확인하는 위치 수 | 16지점 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |
+| 상단 표시줄에서 289 연결 성공 확인 | `Connected via USB` 확인 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |

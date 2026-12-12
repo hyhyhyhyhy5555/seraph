@@ -14,12 +14,18 @@ import {
   structureManualPdf
 } from "./manualStructure";
 import {
+  chunkSchema,
   importManualTexts,
   manualTextSchema,
   type ManualTextInput
 } from "./manualText";
 
 const execFileAsync = promisify(execFile);
+
+const pdfPageNoteSchema = chunkSchema.pick({ contentType: true }).extend({
+  pageNumber: z.number().int().positive(),
+  content: z.string().trim().min(1).max(2_000)
+});
 
 const manualPdfSchema = z.object({
   title: z.string().min(1).max(240),
@@ -30,6 +36,8 @@ const manualPdfSchema = z.object({
   sourceUrl: z.string().url().optional(),
   pdfUrl: z.string().url().optional(),
   pdfPath: z.string().min(1),
+  expectedSha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  pageNotes: z.array(pdfPageNoteSchema).default([]),
   storagePath: z.string().min(1).optional(),
   sourceType: z
     .enum(["official", "partner", "user_upload", "sample"])
@@ -42,6 +50,9 @@ const manualPdfSchema = z.object({
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   applicableModels: z.array(z.string().min(1).max(160)).default([]),
   revisionMetadata: z.record(z.string(), z.unknown()).default({})
+}).refine(({ pageNotes, expectedSha256 }) => pageNotes.length === 0 || expectedSha256 !== undefined, {
+  path: ["expectedSha256"],
+  message: "PDF page notes require an expected SHA-256."
 });
 
 const manualPdfsSchema = z.array(manualPdfSchema);
@@ -68,6 +79,7 @@ type PdfQualityReport = {
   possibleTablePageCount?: number;
   sectionCount?: number;
   warningChunkCount?: number;
+  pageNoteCount?: number;
   pages?: PageQuality[];
 };
 
@@ -202,6 +214,19 @@ async function toManualTextInput(
   pdfinfoPath: string
 ): Promise<{ report: PdfQualityReport; manual?: ManualTextInput }> {
   const inspection = await inspectPdf(input.pdfPath, pdfinfoPath);
+  if (input.expectedSha256 && input.expectedSha256 !== inspection.fileSha256) {
+    return { report: { pdfPath: inspection.absolutePdfPath, status: "failed", reason: "source_hash_mismatch" } };
+  }
+  const outOfRange = input.pageNotes.find((note) => note.pageNumber > inspection.pageCount);
+  if (outOfRange) {
+    return { report: {
+      pdfPath: inspection.absolutePdfPath,
+      status: "failed",
+      reason: "page_note_out_of_range",
+      detail: `Page ${outOfRange.pageNumber} is outside this ${inspection.pageCount}-page PDF.`,
+      expectedPageCount: inspection.pageCount
+    } };
+  }
   const { rawPages, diagnostic } = await extractRawPages(inspection.absolutePdfPath, pdftotextPath);
   const textLayers = rawPages.map((text, index) => normalizePageText(text, index + 1));
   const pages = rawPages.map((raw, index) => assessPage(raw, textLayers[index], index + 1));
@@ -243,8 +268,17 @@ async function toManualTextInput(
     softwareVersion: input.softwareVersion
   });
   const sectionCount = structured.sections.length;
-  const warningChunkCount = structured.chunks.filter((chunk) => chunk.contentType === "warning").length;
-  const structuredReport = { ...report, sectionCount, warningChunkCount };
+  const noteChunks = input.pageNotes.map(({ pageNumber, content, contentType }) => ({
+    pageStart: pageNumber,
+    pageEnd: pageNumber,
+    content,
+    contentType,
+    metadata: { pdfPageNote: true }
+  }));
+  const chunks = [...structured.chunks, ...noteChunks];
+  const warningChunkCount = chunks.filter((chunk) => chunk.contentType === "warning").length;
+  const pageNoteCount = noteChunks.length || undefined;
+  const structuredReport = { ...report, sectionCount, warningChunkCount, pageNoteCount };
   if (structured.chunks.length === 0) {
     return { report: { ...structuredReport, status: "failed", reason: "no_searchable_chunks" } };
   }
@@ -277,7 +311,7 @@ async function toManualTextInput(
       ...input.revisionMetadata,
       ...inspection.metadata,
       firstContentPage: structured.firstContentPage,
-      pdfQuality: { textPageCount, textCoverage, possibleTablePageCount, sectionCount, warningChunkCount }
+      pdfQuality: { textPageCount, textCoverage, possibleTablePageCount, sectionCount, warningChunkCount, pageNoteCount }
     },
     pages: structured.pages.map((page, index) => ({
       ...page,
@@ -289,7 +323,7 @@ async function toManualTextInput(
       }
     })),
     sections: structured.sections,
-    chunks: structured.chunks
+    chunks
   });
   return { report: structuredReport, manual };
 }

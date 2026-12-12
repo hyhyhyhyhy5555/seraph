@@ -1,0 +1,94 @@
+[
+  {
+    "title": "Raspberry Pi 400 키보드 컴퓨터 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi 400",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi400",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Raspberry Pi 400의 전원 키 조합, 키트의 부팅 카드와 모니터 연결을 안내합니다.",
+    "revisionKey": "raspberry-pi-400-keyboard-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi 400",
+      "Pi 400"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Keyboard computers 문서의 모델별 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-key",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전원 단축키와 첫 부팅",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#step3-power",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L232-L244"
+        }
+      },
+      {
+        "sectionKey": "kit-media",
+        "level": 1,
+        "ordinal": 1,
+        "title": "키트에 포함된 운영 체제 카드",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#rpi400",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L126-L142"
+        }
+      },
+      {
+        "sectionKey": "prepare-media",
+        "level": 1,
+        "ordinal": 2,
+        "title": "키트 없이 부팅 카드 준비",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#step1-bootmedia",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L206-L215"
+        }
+      },
+      {
+        "sectionKey": "display-ports",
+        "level": 1,
+        "ordinal": 3,
+        "title": "모니터 출력과 주사율",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/computers/keyboard-computers.html#specifications",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc#L71-L75"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-key",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 400은 전원을 연결하면 부팅합니다. 이후 키보드의 Fn + F10을 눌러 전원을 켜거나 끌 수 있습니다. 처음 부팅할 때는 완료까지 60~90초 걸릴 수 있습니다."
+      },
+      {
+        "sectionKey": "kit-media",
+        "contentType": "reference",
+        "content": "Raspberry Pi 400 키트에는 Raspberry Pi OS가 기록된 16 GB microSD 카드가 포함됩니다. 키트에는 15 W USB-C 전원 공급 장치와 USB 마우스, micro-HDMI 케이블도 들어 있습니다."
+      },
+      {
+        "sectionKey": "prepare-media",
+        "contentType": "procedure",
+        "content": "Raspberry Pi 400 단품으로 시작할 때는 별도 컴퓨터에서 Raspberry Pi Imager로 microSD 카드에 Raspberry Pi OS를 기록합니다. 기록이 끝나면 카드를 안전하게 꺼내 키보드 컴퓨터 뒷면의 microSD 슬롯에 꽂습니다."
+      },
+      {
+        "sectionKey": "display-ports",
+        "contentType": "reference",
+        "content": "Raspberry Pi 400에는 micro-HDMI 출력이 두 개 있습니다. 4K 모니터 하나는 60 Hz, 4K 모니터 두 대를 함께 쓰면 각각 30 Hz로 출력할 수 있습니다."
+      }
+    ]
+  }
+]
