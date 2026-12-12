@@ -37,23 +37,25 @@ const physicalPdf = {
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
-  applicability, recentQuestions, pdfPages
+  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds
 }) {
   const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages };
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
     const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-      catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages } = ${JSON.stringify(options)};
+      catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
+      expectedRevisionIds } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
     const sessionToken = "A".repeat(43);
     let handler;
     let catalogQuery;
+    let catalogLookups = 0;
     let aliasLookups = 0;
     let pageReads = 0;
     let retrievals = 0;
@@ -108,7 +110,12 @@ function runRoute({
         assert.deepEqual(params, [manualId]);
         return { rows: recentQuestions.map((content) => ({ content })) };
       }
-      if (catalogRows && sql.includes("with matching_models as")) return { rows: catalogRows };
+      if (sql.includes("with matching_models as")) {
+        assert.equal(scoped, false, "explicit selectors must bypass catalog inference");
+        catalogLookups++;
+        if (expectedCatalogAlias) assert.ok(params[0].includes(expectedCatalogAlias));
+        return { rows: (catalogRows ?? []).filter(({ alias }) => params[0].includes(alias)) };
+      }
       if (recentQuestions && sql.includes("labels where strpos")) {
         assert.deepEqual(params, [[question, ...recentQuestions].join("\n").normalize("NFKC").toLowerCase()]);
         return { rows: [] };
@@ -161,9 +168,11 @@ function runRoute({
       }
       if (expectedTerms?.length) return { rows: [] };
       const limit = params[hybridRetrieval ? 6 : 5];
+      const revisionIds = params[hybridRetrieval ? 10 : 7];
       if (expectedLimit) assert.equal(limit, expectedLimit);
+      if (expectedRevisionIds) assert.deepEqual(new Set(revisionIds), new Set(expectedRevisionIds));
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
-        (!aliasScope || aliasScope.revisions.includes(row.revisionId))).slice(0, limit) };
+        (!revisionIds || revisionIds.includes(row.revisionId))).slice(0, limit) };
     };
 
     require("./backend/src/server.ts");
@@ -175,6 +184,7 @@ function runRoute({
       body: { question, ...selector, ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
+        if (expectedCatalogAlias) assert.ok(catalogLookups > 0);
         if (aliasScope) assert.equal(aliasLookups, 1);
         if (pdfPages !== undefined) data.pageReads = pageReads;
         if (requestQuery) console.log(JSON.stringify({ data, ...catalogQuery }));
@@ -401,6 +411,113 @@ test("a known catalog product can retry within its eligible revision only", () =
   assert.equal(eligible.evidence[0].chunkId, evidence.chunkId);
   const unavailable = runRoute({ ...options, catalogRows: [{ ...candidate, revisionId: null }], expectedTerms: [] });
   assert.deepEqual(unavailable.evidence, []);
+});
+
+const lipSyncGuide = {
+  ...physicalPdf,
+  title: "LipSync User Guide",
+  modelName: "LipSync",
+  content: "조이스틱의 인터페이스 케이블을 허브의 JOY 포트에 꽂습니다.",
+  pageStart: 11,
+  pageEnd: 11
+};
+const lipSyncCandidate = { alias: "lipsync", product: "lipsync", revisionId, versions: [] };
+const lipSyncRequest = {
+  route: "/api/chat/ask", scoped: false, generation: "local", environment: "production",
+  question: "LipSync 인터페이스 케이블을 어느 포트에 꽂나요?",
+  catalogRows: [lipSyncCandidate], expectedCatalogAlias: lipSyncCandidate.alias,
+  generationResult: { answer: "JOY 포트에 꽂습니다.", citationIndexes: [1] }
+};
+
+test("chat scopes a single named model and cites its physical page even with competing search results", () => {
+  const unrelated = { ...evidence, revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554", score: 2 };
+  const answer = runRoute({ ...lipSyncRequest, rows: [unrelated, lipSyncGuide], hybrid: true });
+  assert.equal(answer.answerStatus, "answered");
+  assert.match(answer.answer, /JOY/);
+  assert.deepEqual(answer.citations.map(({ revisionId, pdfPageUrl }) => [revisionId, pdfPageUrl]),
+    [[revisionId, `${lipSyncGuide.pdfUrl}#page=11`]]);
+});
+
+test("chat skips retrieval and generation for an unsupported named variant", () => {
+  const answer = runRoute({ ...lipSyncRequest, question: "LipSync Classic 인터페이스 케이블을 어느 포트에 꽂나요?",
+    rows: [lipSyncGuide], expectedTerms: [], expectedCatalogAlias: undefined });
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
+});
+
+test("an unavailable named revision does not reopen chat search across the catalog", () => {
+  const answer = runRoute({ ...lipSyncRequest, catalogRows: [{ ...lipSyncCandidate, revisionId: null }],
+    rows: [evidence], expectedTerms: [] });
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
+});
+
+test("chat keeps the selected manual and revision when the question names another model", () => {
+  const answer = runRoute({ ...lipSyncRequest, scoped: true, expectedCatalogAlias: undefined,
+    catalogRows: [{ ...lipSyncCandidate, revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554" }], rows: [evidence],
+    generationResult: { answer: generatedAnswer, citationIndexes: [1] } });
+  assert.equal(answer.answerStatus, "answered");
+  assert.equal(answer.answer, generatedAnswer);
+  assert.deepEqual(answer.citations.map(({ revisionId }) => revisionId), [revisionId]);
+});
+
+const wioGuide = {
+  ...evidence,
+  chunkId: "wio-port",
+  manualId: "509cdcd7-2ff5-4671-a855-9ac9121b9905",
+  revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554",
+  title: "Wio Terminal User Guide",
+  modelName: "Wio Terminal",
+  content: "Wio Terminal을 컴퓨터에 USB-C 포트로 연결합니다."
+};
+const portComparison = {
+  ...lipSyncRequest,
+  question: "LipSync와 Wio Terminal의 연결 포트를 비교해 주세요.",
+  catalogRows: [lipSyncCandidate, { alias: "wio terminal", product: "wio terminal", revisionId: wioGuide.revisionId, versions: [] }],
+  expectedRevisionIds: [lipSyncGuide.revisionId, wioGuide.revisionId]
+};
+
+test("chat compares two named products within their eligible revisions and cites both", () => {
+  const generated = { answer: "LipSync는 JOY 포트, Wio Terminal은 USB-C 포트를 사용합니다.", citationIndexes: [1, 2] };
+  const unrelated = { ...evidence, revisionId: "9f3ed056-cb52-4c40-aee5-faf763b5a23b", score: 2 };
+  const answer = runRoute({ ...portComparison, rows: [unrelated, lipSyncGuide, wioGuide], generationResult: generated });
+  assert.equal(answer.answerStatus, "answered");
+  assert.equal(answer.answer, generated.answer);
+  assert.deepEqual(new Set(answer.citations.map(({ revisionId }) => revisionId)), new Set(portComparison.expectedRevisionIds));
+});
+
+test("chat skips generation when a named comparison finds evidence for only one side", () => {
+  const answer = runRoute({ ...portComparison, rows: [lipSyncGuide] });
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
+});
+
+test("chat retains both source excerpts when generation cites only one named product", () => {
+  const answer = runRoute({ ...portComparison, rows: [lipSyncGuide, wioGuide] });
+  assert.equal(answer.answerStatus, "answered");
+  assert.equal(answer.generationRequests.length, 1);
+  assert.ok(answer.answer.includes(lipSyncGuide.content));
+  assert.ok(answer.answer.includes(wioGuide.content));
+  assert.deepEqual(new Set(answer.citations.map(({ revisionId }) => revisionId)), new Set(portComparison.expectedRevisionIds));
+});
+
+test("chat does not send an incomplete comparison to Gemini when one product is local-only", () => {
+  const shareable = { ...wioGuide, localOnly: false };
+  const answer = runRoute({ ...portComparison, generation: "gemini", rows: [shareable, lipSyncGuide] });
+  assert.equal(answer.answerStatus, "answered");
+  assert.deepEqual(answer.generationRequests, []);
+  assert.deepEqual(new Set(answer.citations.map(({ revisionId }) => revisionId)), new Set(portComparison.expectedRevisionIds));
+});
+
+test("chat rejects a comparison against an unregistered qualifier of a known product", () => {
+  const answer = runRoute({ ...lipSyncRequest, question: "LipSync vs LipSync V7 연결 포트 비교", rows: [lipSyncGuide],
+    expectedCatalogAlias: undefined });
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
 });
 
 test("production excludes uploaded evidence and chat citations use the same link boundary", () => {

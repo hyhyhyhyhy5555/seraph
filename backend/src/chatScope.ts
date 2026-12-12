@@ -38,6 +38,21 @@ function matchesOptionVersion(option: ManualOption, versions: ReadonlySet<string
   return matchesCatalogVersion(option.softwareVersion, versions) || matchesCatalogVersion(option.versionLabel, versions);
 }
 
+export function selectCatalogComparisonEvidence<T extends { revisionId: string }>(groups: string[][], evidence: T[], limit: number) {
+  if (groups.length > limit) return [];
+  const selected = new Set<T>();
+  for (const revisions of groups) {
+    const first = evidence.find(({ revisionId }) => revisions.includes(revisionId));
+    if (!first) return [];
+    selected.add(first);
+  }
+  for (const item of evidence) {
+    if (selected.size >= limit) break;
+    selected.add(item);
+  }
+  return evidence.filter((item) => selected.has(item));
+}
+
 export function planSharedModelEvidence<T extends ManualOption & { content: string }>(
   requested: Comparison,
   evidence: T[],

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { catalogComparison } from "../src/catalogRagScope.ts";
-import { planChatEvidence } from "../src/chatScope.ts";
+import { planChatEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
 
 function planQuestion(question, evidence, manualId) {
   return planChatEvidence(catalogComparison(question), evidence, manualId);
@@ -17,6 +17,15 @@ const ipad61 = excerpt("ipad-a", "rev-61", "iPad 2", "iOS 6.1");
 const ipad71 = excerpt("ipad-b", "rev-71", "iPad 2", "iOS 7.1");
 const mac = excerpt("mac", "rev-mac", "MacBook Pro 13");
 const iphone = excerpt("iphone", "rev-iphone", "iPhone 3GS", "iOS 6.1");
+
+test("bounds the comparison prompt while retaining the first result for each product", () => {
+  const ranked = [0, 1, 2, 3, 4, 5].map((index) => ({ ...ipad61, chunkId: `ipad-${index}` }));
+  const groups = [[ipad61.revisionId, ipad71.revisionId], [mac.revisionId]];
+  const evidence = [...ranked, mac];
+  assert.deepEqual(selectCatalogComparisonEvidence(groups, evidence, 5), [...ranked.slice(0, 4), mac]);
+  assert.deepEqual(selectCatalogComparisonEvidence(groups, ranked, 5), []);
+  assert.deepEqual(selectCatalogComparisonEvidence(groups, evidence, 1), []);
+});
 
 test("one revision keeps all its chunks available to generation", () => {
   const evidence = [ipad61, { ...ipad61, chunkId: "rev-61-2" }];

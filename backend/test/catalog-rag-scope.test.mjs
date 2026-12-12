@@ -35,13 +35,91 @@ const localizedRecords = [
   { alias: "리브렘5", product: "librem 5", revisionId: "librem5", versions: [] }
 ];
 
+const singleNameRecords = [
+  ...localizedRecords,
+  { alias: "lipsync", product: "lipsync", revisionId: "lipsync-v4", versions: [] },
+  { alias: "립싱크", product: "lipsync", revisionId: "lipsync-v4", versions: [] },
+  { alias: "lipsync v4", product: "lipsync", revisionId: "lipsync-v4", versions: [] },
+  { alias: "makers making change lipsync", product: "lipsync", revisionId: "lipsync-v4", versions: [] },
+  { alias: "mochi", product: "mochi", revisionId: "mochi", versions: [] }
+];
+
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {
   assert.ok(catalogModelKeys("Arduino UNO R4 WiFi의 Qwiic 커넥터").includes("uno r4 wifi"));
   assert.ok(catalogModelKeys("FX4VC에서 탈수 중 헹굼이 반복돼요").includes("fx4vc"));
   assert.ok(catalogModelKeys("Raspberry Pi 5로 어떤 주변기기를 연결하나요?").includes("raspberry pi 5"));
   assert.ok(catalogModelKeys("iPad 20은 어떤 앱을 설치하나요?").includes("ipad 20"));
   assert.ok(!catalogModelKeys("iPad 20은 어떤 앱을 설치하나요?").includes("ipad 2"));
-  assert.deepEqual(catalogModelKeys("5 V 전원 공급 장치를 사용하세요"), []);
+  const voltageQuestion = "5 V 전원 공급 장치를 사용하세요";
+  assert.ok(!catalogModelKeys(voltageQuestion).some((key) => /5|^v$/.test(key)));
+  assert.equal(inferCatalogRagScope(voltageQuestion, records), undefined);
+});
+
+test("matches an exact standalone model in Latin script or Korean with particles", () => {
+  for (const question of ["LipSync 포트는요?", "ＬＩＰＳＹＮＣ로 포트는요?", "립싱크의 포트는요?", "립싱크에서는 포트는요?"]) {
+    assert.deepEqual(inferCatalogRagScope(question, singleNameRecords), { revisionIds: ["lipsync-v4"], topic: "포트는요?" }, question);
+  }
+  assert.deepEqual(inferCatalogRagScope("립싱크는어떻게 켜나요?", singleNameRecords), {
+    revisionIds: ["lipsync-v4"], topic: "어떻게 켜나요?"
+  });
+  assert.deepEqual(inferCatalogRagScope("Where is LipSync’s port?", singleNameRecords), {
+    revisionIds: ["lipsync-v4"], topic: "Where is port?"
+  });
+  for (const question of ["MiniLipSync 포트는요?", "My LipSyncClassic connection", "5LipSync 연결", "미립싱크 포트는요?"]) {
+    assert.equal(inferCatalogRagScope(question, singleNameRecords), undefined, question);
+  }
+});
+
+test("selects an exact longer alias and holds if the requested model qualifier is unavailable", () => {
+  const question = "LipSync V4에서는 포트를 어디에 꽂나요?";
+  assert.deepEqual(inferCatalogRagScope(question, singleNameRecords), {
+    revisionIds: ["lipsync-v4"], topic: "포트를 어디에 꽂나요?"
+  });
+  const newer = [...singleNameRecords, { alias: "lipsync classic", product: "lipsync classic", revisionId: "classic", versions: [] }];
+  assert.deepEqual(inferCatalogRagScope("LipSync Classic 포트는요?", newer)?.revisionIds, ["classic"]);
+  for (const unsupported of ["LipSync Classic 연결", "Makers Making Change LipSync Classic 포트", "립싱크 클래식에서 사용법",
+    "LipSync V5 연결", "LipSync 5 연결", "LipSync-Pro 포트", "LipSync+ 포트", "LipSync.9 포트", "LipSync Gen 5 포트"]) {
+    assert.deepEqual(inferCatalogRagScope(unsupported, singleNameRecords, [question])?.revisionIds, [], unsupported);
+    assert.deepEqual(inferCatalogRagScope("포트는요?", singleNameRecords, [unsupported, question])?.revisionIds, [], unsupported);
+  }
+  for (const topic of ["5초 동안 누르면 되나요?", "5 V 어댑터로 연결해도 되나요?", "프로필 설정은 어디 있나요?",
+    "Bluetooth 장치 이름은요?", "2개 버튼으로 설정", "3번 눌러요?", "100% 충전법"]) {
+    assert.deepEqual(inferCatalogRagScope(`LipSync ${topic}`, singleNameRecords), { revisionIds: ["lipsync-v4"], topic }, topic);
+  }
+  assert.deepEqual(inferCatalogRagScope("Raspberry Pi 5 2개의 USB 장치 연결", singleNameRecords)?.revisionIds, ["pi"]);
+});
+
+test("retains an unambiguous named context and checks complete product identity", () => {
+  const history = ["LipSync의 포트는 어느 쪽에 있나요?"];
+  const question = "연결 방법도 알려줘";
+  assert.deepEqual(inferCatalogRagScope(question, singleNameRecords, history), {
+    revisionIds: ["lipsync-v4"], topic: question, previousQuestion: history[0]
+  });
+  assert.deepEqual(inferCatalogRagScope("Mochi는 어떻게 연결하나요?", singleNameRecords, history)?.revisionIds, ["mochi"]);
+  for (const multiple of ["LipSync와 Wio Terminal의 포트", "LipSync와Wio Terminal의 포트", "LipSync랑Mochi 포트",
+    "LipSync + Wio Terminal 포트"]) {
+    assert.equal(inferCatalogRagScope(multiple, singleNameRecords, history), undefined, multiple);
+    assert.equal(inferCatalogRagScope(question, singleNameRecords, [multiple, ...history]), undefined, multiple);
+  }
+  assert.equal(inferCatalogRagScope(history[0], [...singleNameRecords,
+    { alias: "lipsync", product: "other", revisionId: "other", versions: [] }]), undefined);
+  assert.deepEqual(inferCatalogRagScope(history[0], [...singleNameRecords,
+    { alias: "lipsync", product: "lipsync", revisionId: null, versions: [] },
+    { alias: "lipsync", product: "lipsync", revisionId: "lipsync-v1", versions: [] }])?.revisionIds, ["lipsync-v4", "lipsync-v1"]);
+});
+
+test("explicit comparisons keep only confirmed products and never inherit the comparison as one model", () => {
+  const history = ["FX4VC 전원을 켜는 법"];
+  const comparison = "LipSync vs Wio Terminal 포트 비교";
+  assert.deepEqual(inferCatalogRagScope(comparison, singleNameRecords, history)?.comparisonRevisions, [["lipsync-v4"], ["wio"]]);
+  assert.equal(inferCatalogRagScope("연결 방법은요?", singleNameRecords, [comparison, ...history]), undefined);
+  assert.deepEqual(inferCatalogRagScope("LipSync USB Mouse와 Bluetooth 차이", singleNameRecords)?.revisionIds, ["lipsync-v4"]);
+  assert.deepEqual(inferCatalogRagScope("LipSync USB Mouse vs Bluetooth 차이", singleNameRecords)?.revisionIds, ["lipsync-v4"]);
+  assert.deepEqual(inferCatalogRagScope("LipSync vs LipSync V7 포트 비교", singleNameRecords)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("LipSync vs SIP Mouse 비교", singleNameRecords)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("LipSync vs Wio Terminal vs SIP Mouse 비교", singleNameRecords)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("LipSync와 SIP Mouse의 포트를 비교해 주세요", singleNameRecords)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("LipSync와 WW90T 연결 방법 비교", singleNameRecords)?.revisionIds, []);
 });
 
 test("matches exactly registered numbered Korean and mixed-script aliases beside particles", () => {
@@ -69,7 +147,10 @@ test("retains the Korean model for topical follow-ups and avoids guessing across
   assert.deepEqual(inferCatalogRagScope("리브렘 16은 어느 포트로 충전하나요?", localizedRecords, history), {
     revisionIds: ["librem16"], topic: "어느 포트로 충전하나요?"
   });
-  for (const question of ["리브렘 99 충전 방법", "리브렘 5와 리브렘 16 비교", "리브렘 5와 리브렘 16 충전 방법"]) {
+  const comparison = "리브렘 5와 리브렘 16 비교";
+  assert.deepEqual(inferCatalogRagScope(comparison, localizedRecords, history)?.comparisonRevisions, [["librem5"], ["librem16"]]);
+  assert.equal(inferCatalogRagScope(topic, localizedRecords, [comparison, ...history]), undefined);
+  for (const question of ["리브렘 99 충전 방법", "리브렘 5와 리브렘 16 충전 방법"]) {
     assert.equal(inferCatalogRagScope(question, localizedRecords, history), undefined, question);
     assert.equal(inferCatalogRagScope(topic, localizedRecords, [question, ...history]), undefined, question);
   }
@@ -174,7 +255,7 @@ test("distinguishes a literal plus suffix from the base model in questions and f
   assert.deepEqual(inferCatalogRagScope("Pi 500의 전원 키는 어디에 있나요?", records)?.revisionIds, ["pi500"]);
 
   const comparison = "Raspberry Pi 500과 Raspberry Pi 500+ 비교";
-  assert.equal(inferCatalogRagScope(comparison, records), undefined);
+  assert.deepEqual(inferCatalogRagScope(comparison, records)?.comparisonRevisions, [["pi500"], ["pi500plus"]]);
   assert.equal(catalogComparison(comparison)?.multipleNumberedModels, true);
   assert.ok(catalogComparison(comparison)?.models.has("raspberry pi 500+"));
 });
@@ -202,17 +283,17 @@ test("does not pick one version when the question names multiple versions of the
   assert.equal(scope?.topic, "iOS 6.1에서 iOS 7.1로 업데이트하려면?");
 });
 
-test("leaves generic questions, comparisons, and multiple or ambiguous models unscoped", () => {
+test("leaves generic questions and ambiguous models unscoped, and holds explicit comparisons with unknown sides", () => {
   for (const question of [
     "전원을 어떻게 연결하나요?",
     "Orange Pi 5 설정 방법",
-    "Raspberry Pi 5와 Orange Pi 5 비교",
-    "Raspberry Pi 5 vs. Orange Pi 5",
     "FX4VC와 Raspberry Pi 5 전원 사용법",
     "A2629 저장 용량 알려줘"
   ]) {
     assert.equal(inferCatalogRagScope(question, records), undefined, question);
   }
+  assert.deepEqual(inferCatalogRagScope("Raspberry Pi 5와 Orange Pi 5 비교", records)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("Raspberry Pi 5 vs. Orange Pi 5", records)?.revisionIds, []);
   assert.deepEqual(catalogModelKeys("Raspberry Pi 5 versus Orange Pi 5"), []);
 });
 
@@ -253,7 +334,10 @@ test("a newly named product takes priority and becomes the next question's scope
 });
 
 test("does not inherit across a comparison or a possibly different model", () => {
-  for (const change of ["다른 제품에서 검색은 어떻게 해?", "Orange Pi 5 설정", "FX4VC와 Raspberry Pi 5 비교", "A2629 설정",
+  const comparison = "FX4VC와 Raspberry Pi 5 비교";
+  assert.deepEqual(inferCatalogRagScope(comparison, records, [ios61Question])?.comparisonRevisions, [["fx4vc"], ["pi"]]);
+  assert.equal(inferCatalogRagScope(followUp, records, [comparison, ios61Question]), undefined);
+  for (const change of ["다른 제품에서 검색은 어떻게 해?", "Orange Pi 5 설정", "A2629 설정",
     "iOS 6.1과 iOS 7.1의 Spotlight 여는 순서를 각각 알려줘"]) {
     assert.equal(inferCatalogRagScope(change, records, [ios61Question]), undefined, change);
     assert.equal(inferCatalogRagScope(followUp, records, [change, ios61Question]), undefined, change);

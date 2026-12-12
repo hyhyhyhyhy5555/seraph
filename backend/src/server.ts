@@ -10,7 +10,7 @@ import express, {
 import { z } from "zod";
 
 import { catalogComparison, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
-import { planChatEvidence, planSharedModelEvidence } from "./chatScope";
+import { planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -313,7 +313,7 @@ type RagSearchOptions = {
 
 async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
   const questions = [question, ...previousQuestions];
-  const keys = [...new Set(questions.flatMap(catalogModelKeys))];
+  const keys = [...new Set([...questions.flatMap(catalogModelKeys), ...(catalogComparison(question)?.models ?? [])])];
   if (!keys.length) return undefined;
 
   const matchingModels = query<CatalogModelCandidate>(`
@@ -333,7 +333,7 @@ async function findCatalogRagScope(question: string, previousQuestions: readonly
       where lower(regexp_replace(btrim(a.model_name), '[[:space:]]+', ' ', 'g')) = any($1::text[])
     )
     select distinct matched_revisions.alias,
-      lower(regexp_replace(btrim(coalesce(m.model_name, m.title)), '[[:space:]]+', ' ', 'g')) as product,
+      concat_ws(':', m.manufacturer_id, lower(regexp_replace(btrim(coalesce(m.model_name, m.title)), '[[:space:]]+', ' ', 'g'))) as product,
       case when m.rights_status = any($2::text[]) and r.rights_status = any($2::text[])
         and r.ingestion_status in ('parsed', 'ready') then r.id end as "revisionId",
       array[r.software_version, r.version_label, matched_revisions.software_version] as versions
@@ -722,7 +722,7 @@ async function retrieveRagEvidence(
   limit = 5,
   options: RagSearchOptions = {},
   previousQuestions: readonly string[] = []
-): Promise<{ evidence: RagEvidence[]; previousQuestion?: string }> {
+): Promise<{ evidence: RagEvidence[]; previousQuestion?: string; comparisonRevisions?: string[][] }> {
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
   const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
@@ -758,14 +758,14 @@ async function retrieveRagEvidence(
   }
 
   evidence ??= await retrieveLexicalRagEvidence(question, terms, limit, scope);
-  const previousQuestion = catalogScope?.previousQuestion;
+  const { previousQuestion, comparisonRevisions } = catalogScope ?? {};
   if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
-    return { evidence, previousQuestion };
+    return { evidence, previousQuestion, comparisonRevisions };
   }
 
   const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion };
-  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope), previousQuestion };
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonRevisions };
+  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope), previousQuestion, comparisonRevisions };
 }
 
 const insufficientEvidence = {
@@ -852,10 +852,11 @@ async function buildRagAnswer(
   let answer = `${copy.excerpt(primary.title)}\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
   let generatedCitation: { answer: string; quotes?: ReadonlyMap<string, string> } | undefined;
 
-  const useGemini = isGenerationConfigured() && !primary.localOnly;
+  const shareable = evidence.filter((item) => !item.localOnly);
+  const useGemini = isGenerationConfigured() && !primary.localOnly && (!coversBothModels || coversBothModels(shareable));
   // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
   if ((useGemini || env.localGenerationModel) && primary.contentType !== "warning") {
-    const eligible = useGemini ? evidence.filter((item) => !item.localOnly) : evidence;
+    const eligible = useGemini ? shareable : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,
       title: item.title,
@@ -2153,20 +2154,25 @@ app.post(
       : undefined;
     const comparison = catalogComparison(body.question);
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
-    const { evidence, previousQuestion } = await retrieveRagEvidence(body.question, sharedRequest ? maxRagEvidence : defaultRagEvidenceLimit, {
+    const { evidence, previousQuestion, comparisonRevisions } = await retrieveRagEvidence(body.question, comparison ? maxRagEvidence : defaultRagEvidenceLimit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds
     }, previousQuestions);
-    const plan = planChatEvidence(comparison, evidence.slice(0, defaultRagEvidenceLimit), body.manualId);
-    const sharedComparison = sharedRequest && !plan.evidence?.length ? await findSharedModelComparison(sharedRequest, evidence) : undefined;
+    const coversCatalogComparison = comparisonRevisions && ((items: RagEvidence[]) => comparisonRevisions.every((revisions) =>
+      items.some(({ revisionId }) => revisions.includes(revisionId))));
+    const plan = comparisonRevisions
+      ? { evidence: selectCatalogComparisonEvidence(comparisonRevisions, evidence, defaultRagEvidenceLimit) }
+      : planChatEvidence(comparison, evidence.slice(0, defaultRagEvidenceLimit), body.manualId);
+    const sharedComparison = !coversCatalogComparison && sharedRequest && !plan.evidence?.length
+      ? await findSharedModelComparison(sharedRequest, evidence) : undefined;
     const copy = getChatAnswerCopy(body.question);
     const ragResponse = plan.clarification && !sharedComparison ? {
       ...insufficientEvidence,
       answer: copy.choose,
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? plan.evidence ?? [], copy, {
-      previousQuestion, modelAlias: body.modelAlias, coversBothModels: sharedComparison?.coversBothModels
+      previousQuestion, modelAlias: body.modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels
     });
 
     let sessionToken: string | undefined;

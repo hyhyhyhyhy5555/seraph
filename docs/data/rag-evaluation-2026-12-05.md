@@ -268,7 +268,7 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 
 외부 AI를 비활성화한 운영 설정의 격리 PostgreSQL과 로컬 Qwen3에서 11문항을 확인했다. 답변 가능 10건에서 판본, 답변과 인용 위치가 모두 일치했고 범위 밖 1건은 인용 없이 보류했다. 카탈로그에서 `입력 장치` 하위 분류의 LipSync를 확인했고, System76의 네 모델 코드가 각각 해당 계열 판본을 선택했다.
 
-기존 설명서가 포함된 개발 DB에서 같은 11문항 중 10개를 통과했다. 판본을 선택하지 않고 `LipSync`만 입력한 한 문항은 Wio Terminal과 Turris Omnia 근거도 검색해 제품·판본 선택 안내를 표시했다. `LipSync V4`를 명시해 같은 질문을 추가로 보냈을 때 `JOY`와 PDF 11쪽을 반환했다. 숫자 없는 단일 모델명 추론은 `DATA-10`에서 추적한다. [개발 TODO](../agent/todo.md#-현재-최우선-개발-항목)
+기존 설명서가 포함된 개발 DB에서 같은 11문항 중 10개를 통과했다. 판본을 선택하지 않고 `LipSync`만 입력한 한 문항은 Wio Terminal과 Turris Omnia 근거도 검색해 제품·판본 선택 안내를 표시했다. `LipSync V4`를 명시해 같은 질문을 추가로 보냈을 때 `JOY`와 PDF 11쪽을 반환했다. [DATA-10 수정과 재검증](#2026-12-12-단일-모델명과-비교-근거)
 
 | 질문 범위 | 확인한 답과 위치 |
 | --- | --- |
@@ -277,3 +277,17 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 | LipSync Bluetooth 이름과 메뉴 버튼 | `LS_<Device-ID>`의 ID는 영숫자 8자리이며, 인용 범위 17–19쪽에서 17쪽을 직접 열었다. `Next`로 다음 메뉴 이동, `Sel`로 현재 항목 선택. [17쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=17) · [30쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=30) |
 | System76 `lemp13-b` 전원 LED와 키보드 백라이트 | 노란색이 계속 켜지면 전원이 꺼진 상태에서 충전 중. 백라이트는 `Fn+F4`. [전원 LED](https://system76.com/tech-docs/models/lemp13/external-overview/#led-indicators) · [단축키](https://system76.com/tech-docs/models/lemp13/external-overview/#keyboard-shortcuts) |
 | System76 `lemp14`·`lemp14-b` 백라이트와 화면 밝기 | 14인치 백라이트는 `Fn+F4`, 16인치 백라이트는 `Fn+*`·`Fn+-`·`Fn++`. 화면 밝기는 `Fn+F8`·`Fn+F9`. [14인치](https://system76.com/tech-docs/models/lemp14/external-overview/#14-model-lemp14-only) · [16인치](https://system76.com/tech-docs/models/lemp14/external-overview/#16-model-lemp14-b-only) · [공통 단축키](https://system76.com/tech-docs/models/lemp14/external-overview/#both-models) |
+
+## 2026-12-12 단일 모델명과 비교 근거
+
+개발 DB의 설명서 205개와 청크 10,430개를 복제한 격리 DB에 이전 API(`f18f587`)와 수정 API를 연결해서 로컬 Qwen3로 비교했다. 이전 API는 `LipSync 조이스틱의 인터페이스 케이블을 허브의 어느 포트에 꽂나요?`에 LipSync와 Turris Omnia의 근거를 함께 검색해 제품 선택으로 돌아갔다.
+
+| 확인 항목 | 수정 결과 |
+| --- | --- |
+| 설명서 선택 없이 입력한 `LipSync`, `립싱크`, `립싱크의`, 영어 문장 속 `LipSync` | 모두 LipSync 판본에서 `JOY`로 답하고 PDF 11쪽을 열었다. 기존 Chrome 프로필에서도 `립싱크의`로 질문해 뷰어의 11/51쪽을 확인했다. |
+| 같은 대화에서 USB 준비 상태를 묻고 `lemp14-b`로 제품 전환 | LipSync의 `Ready for use`와 PDF 15쪽을 인용했고, 제품 전환 뒤에는 16인치 모델의 백라이트 단축키 구간만 인용했다. |
+| `LipSync Classic`, `립싱크 클래식`, `LipSync V7` | 검색과 채팅에서 근거를 반환하지 않았다. 미등록 변형을 물은 뒤 이어서 기능만 질문해도 이전 등록 판본을 가져오지 않았다. |
+| LipSync와 16인치 Lemur Pro 표시등 비교 | LipSync의 모드 표시등과 Lemur의 충전·상태 표시등에 답하며 두 공식 근거를 인용했다. 생성 답변에서 Lemur의 노란색 표시 조건 중 전원 꺼짐이 생략됐다. [LipSync PDF 14쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=14) · [System76 표시등](https://system76.com/tech-docs/models/lemp14/external-overview/#led-indicators) |
+| LipSync와 미등록 V7 비교, 두 제품의 키보드 백라이트 비교 | 미등록 모델 비교와 한쪽 설명서에서만 관련 정보를 찾은 비교 모두 인용 없이 보류했다. |
+
+기존 카메라·Purism 평가 20문항과 System76·LipSync 평가 11문항을 같은 복제본에서 다시 통과했다. System76·LipSync 평가에는 직전 개발 DB에서 제품 선택으로 돌아갔던 `LipSync` 단일 모델명 질문이 포함됐다.

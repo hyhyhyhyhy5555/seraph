@@ -5,12 +5,22 @@ export type CatalogModelCandidate = {
   versions: (string | null)[];
 };
 
+type CatalogRagScope = {
+  revisionIds: string[];
+  topic: string;
+  previousQuestion?: string;
+  comparisonRevisions?: string[][];
+};
+
 type Mention = { key: string; start: number; end: number };
 
 const comparison = /비교(?!적)|차이|대비|\b(?:vs|versus|compare|comparison|difference)\b/i;
+const comparisonJoin = /\b(?:vs|versus|and)\b\.?|(?:와|과|이랑|랑)(?=\s|\p{Script=Latin})/iu;
 const productSwitch = /다른\s*(?:기기|제품|모델|설명서)|\b(?:another|different)\s+(?:device|product|model|manual)\b/i;
 const technicalCode = /\b[a-z]{1,3}\d{1,2}(?=\s*(?:오류|에러|코드|핀|\b(?:error|code|pin)\b))|(?:오류\s*코드|에러\s*코드|\berror\s+code)\s*[a-z]{1,3}\d{1,2}\b/gi;
-const koreanParticle = /^(?:에서부터|으로부터|에서는|에서의|에게서|으로는|까지는|이라면|이라고|와는|과는|에서|에게|에는|으로|까지|부터|처럼|보다|은|는|이|가|에|의|을|를|와|과|로|도|만)(?![\p{L}\p{N}])/u;
+const koreanParticles = "에서부터|으로부터|에서는|에서의|에게서|으로는|까지는|이라면|이라고|이랑|와는|과는|에서|에게|에는|으로|까지|부터|처럼|보다|은|는|이|가|에|의|을|를|와|과|랑|로|도|만";
+const koreanParticle = new RegExp(`^(?:${koreanParticles})(?![\\p{L}\\p{N}])`, "u");
+const catalogParticle = new RegExp(`^(?:${koreanParticles})(?=[\\p{Script=Latin}]|어떻게|어느|어디|무엇|뭐|언제|왜|몇|(?![\\p{L}\\p{N}]))`, "u");
 
 function versionMentions(text: string): Mention[] {
   return Array.from(text.matchAll(/\b(i(?:pad|phone\s+)?os)\s*(?:버전\s*)?(\d+(?:\.\d+)*)(?![a-z0-9_-]|\.\d)/gi), (match) => ({
@@ -81,8 +91,41 @@ function modelMentions(text: string, includeNamedPhrases = false, localized = fa
   return mentions;
 }
 
+const connectionTerms = new Set(["bluetooth", "displayport", "ethernet", "hdmi", "usb", "wi-fi", "wifi"]);
+const compactProductJoin = /(?:와|과|이랑|랑)$/u;
+
+function namedModelMentions(text: string): Mention[] {
+  if (text.length > 1500) return [];
+
+  const versions = versionMentions(text);
+  const mentions: Mention[] = [];
+  for (const word of text.matchAll(/(?<![\p{M}\p{N}_+-]|[\p{L}\p{N}]\.)((?<!\p{Script=Latin})\p{Script=Latin}[\p{Script=Latin}\p{M}]{2,}|(?<![가-힣])[가-힣]{3,})(?:[-_]\p{Script=Latin}+)*/gu)) {
+    const start = word.index;
+    const end = start + word[0].length;
+    const suffix = text.slice(end);
+    if (/\p{L}/u.test(text[start - 1] ?? "") && !compactProductJoin.test(text.slice(0, start))) continue;
+    if (versions.some((version) => version.start < end && start < version.end)) continue;
+
+    const base = word[1];
+    const ends = /^\p{L}/u.test(suffix) && !catalogParticle.test(suffix) ? [] : [end, start + base.length];
+    if (/^[가-힣]/.test(base)) {
+      for (let offset = 3; offset < base.length; offset++) {
+        if (!catalogParticle.test(text.slice(start + offset))) continue;
+        ends.push(start + offset);
+        break;
+      }
+    }
+
+    for (const candidateEnd of new Set(ends)) {
+      const key = text.slice(start, candidateEnd).toLowerCase();
+      if (!connectionTerms.has(key)) mentions.push({ key, start, end: candidateEnd });
+    }
+  }
+  return mentions;
+}
+
 function catalogMentions(text: string): Mention[] {
-  return [...modelMentions(text, true), ...modelMentions(text, false, true)];
+  return [...modelMentions(text, true), ...modelMentions(text, false, true), ...namedModelMentions(text)];
 }
 
 const numberedIdentifier = /\d+[a-z0-9]*(?:[./_-][a-z0-9]+)*\+?/;
@@ -148,8 +191,8 @@ export function catalogComparison(question: string) {
   const text = question.normalize("NFKC");
   const versions = new Set(versionMentions(text).map((mention) => mention.key));
   if (!comparison.test(text) && versions.size < 2) return undefined;
-  const models = new Set(modelMentions(text, true).map((mention) => mention.key));
-  const numberedModelGroups = text.split(/\b(?:vs|versus|and)\b\.?|(?:와|과)(?=\s)/i)
+  const models = new Set(catalogMentions(text).map((mention) => mention.key));
+  const numberedModelGroups = text.split(comparisonJoin)
     .map((part) => new Set(modelMentions(part).map(({ key }) => key)))
     .filter((group) => group.size > 0);
   return { models, versions, numberedModelGroups, multipleNumberedModels: numberedModelGroups.length > 1 };
@@ -184,24 +227,84 @@ function topicWithoutMentions(question: string, mentions: Mention[]) {
   const pieces: string[] = [];
   for (const mention of mentions.sort((left, right) => left.start - right.start)) {
     if (mention.start > end) pieces.push(question.slice(end, mention.start));
-    const particleLength = question.slice(mention.end).match(koreanParticle)?.[0].length ?? 0;
+    const suffix = question.slice(mention.end);
+    const particleLength = (suffix.match(catalogParticle) ?? suffix.match(/^['’]s\b/i))?.[0].length ?? 0;
     end = Math.max(end, mention.end + particleLength);
   }
   pieces.push(question.slice(end));
   return pieces.join(" ").trim().replace(/\s+/g, " ");
 }
 
-function resolveScope(text: string, byAlias: Map<string, CatalogModelCandidate[]>, followUpVersions: Mention[] = []) {
-  if (comparison.test(text)) return undefined;
+const attachedModelQualifier = /^(?:\+|[-_][\p{L}\p{N}]|[./]\d)/u;
+const numberedModelQualifier = /^\s*(?:(?:v(?:er(?:sion)?)?|rev(?:ision)?|gen(?:eration)?|mk)\.?\s*|버전\s*)?\d/iu;
+const namedModelQualifier = /^\s+(?:classic|mini|pro|max|lite|plus|ultra|se|클래식|미니|프로|맥스|라이트|플러스|울트라)/iu;
+const adjacentMeasurement = /^\s*\d+(?:[.,]\d+)?\s*(?:(?:seconds?|minutes?|hours?|times?|volts?|watts?|v|mv|ma|a|w|mm|cm|gb|tb)(?![a-z0-9])|%|초|분|시간|개|번|회|대|단계|쪽|장|칸|자리|볼트|와트|밀리미터|센티미터|기가바이트|퍼센트)/iu;
+
+function hasUnmatchedModelQualifier(text: string, mention: Mention) {
+  const suffix = text.slice(mention.end);
+  if (attachedModelQualifier.test(suffix)) return true;
+  if (numberedModelQualifier.test(suffix)) return !adjacentMeasurement.test(suffix);
+  const label = suffix.match(namedModelQualifier);
+  if (!label) return false;
+  const afterLabel = suffix.slice(label[0].length);
+  return !/^[\p{L}\p{N}]/u.test(afterLabel) || catalogParticle.test(afterLabel);
+}
+
+function matchCatalogModels(text: string, byAlias: ReadonlyMap<string, CatalogModelCandidate[]>) {
   const matches = catalogMentions(text)
     .filter((mention) => byAlias.has(mention.key))
     .sort((left, right) => left.start - right.start || right.end - left.end);
   let widestEnd = 0;
-  const models = matches.filter((mention) => {
+  return matches.filter((mention) => {
     if (mention.end <= widestEnd) return false;
     widestEnd = mention.end;
     return true;
   });
+}
+
+function resolveProductComparison(text: string, byAlias: ReadonlyMap<string, CatalogModelCandidate[]>): CatalogRagScope | undefined {
+  const models = matchCatalogModels(text, byAlias);
+  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention))) return { revisionIds: [], topic: text };
+
+  const joins = [...text.matchAll(new RegExp(comparisonJoin.source, "giu"))]
+    .filter(({ index }) => !models.some(({ start, end }) => index > start && index < end));
+  if (joins.length) {
+    const edges = [...joins.map(({ index }) => index), text.length];
+    const sides = edges.map((end, index) => text.slice(index ? joins[index - 1].index + joins[index - 1][0].length : 0, end).trim());
+    const sideModels = sides.map((side) => matchCatalogModels(side, byAlias));
+    const namesAnOperand = sideModels.some((mentions, index) => mentions.some(({ start, end }) =>
+      (index > 0 && start === 0) || (index < sides.length - 1 && end === sides[index].length)));
+    if (namesAnOperand && sideModels.some((mentions) => !mentions.length)) return { revisionIds: [], topic: text };
+  }
+
+  const versions = versionMentions(text);
+  const requestedVersions = new Set(versions.map(({ key }) => key));
+  if (requestedVersions.size > 1) return undefined;
+
+  const revisionsByProduct = new Map<string, Set<string>>();
+  for (const { key } of models) {
+    const candidates = byAlias.get(key)!;
+    const products = new Set(candidates.map(({ product }) => product));
+    if (products.size !== 1) return undefined;
+    const product = candidates[0].product;
+    const revisions = revisionsByProduct.get(product) ?? new Set<string>();
+    for (const { revisionId, versions: labels } of candidates) {
+      if (revisionId && (!requestedVersions.size || labels.some((label) => matchesCatalogVersion(label, requestedVersions)))) revisions.add(revisionId);
+    }
+    revisionsByProduct.set(product, revisions);
+  }
+  const comparisonRevisions = [...revisionsByProduct.values()].map((revisions) => [...revisions]);
+  const topic = topicWithoutMentions(text, [...models, ...versions]);
+  if (models.length === 1) return { revisionIds: comparisonRevisions.flat(), topic };
+  if (comparisonRevisions.length < 2) return undefined;
+  if (comparisonRevisions.some((revisions) => !revisions.length)) return { revisionIds: [], topic: text };
+  return { revisionIds: comparisonRevisions.flat(), comparisonRevisions, topic };
+}
+
+function resolveScope(text: string, byAlias: Map<string, CatalogModelCandidate[]>, followUpVersions: Mention[] = []) {
+  if (comparison.test(text)) return undefined;
+  const models = matchCatalogModels(text, byAlias);
+  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention))) return { revisionIds: [], topic: text };
   const candidates = models.flatMap((mention) => byAlias.get(mention.key) ?? []);
   if (new Set(candidates.map((record) => record.product)).size !== 1) return undefined;
 
@@ -251,7 +354,7 @@ export function inferCatalogRagScope(
   records: readonly CatalogModelCandidate[],
   previousQuestions: readonly string[] = [],
   catalogLabels: readonly string[] = []
-): { revisionIds: string[]; topic: string; previousQuestion?: string } | undefined {
+): CatalogRagScope | undefined {
   const text = question.normalize("NFKC");
   const byAlias = new Map<string, CatalogModelCandidate[]>();
   for (const record of records) {
@@ -260,6 +363,7 @@ export function inferCatalogRagScope(
     byAlias.set(record.alias, group);
   }
 
+  if (comparison.test(text)) return resolveProductComparison(text, byAlias);
   const explicit = resolveScope(text, byAlias);
   if (explicit || !previousQuestions.length) return explicit;
 

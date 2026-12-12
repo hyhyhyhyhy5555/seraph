@@ -77,6 +77,10 @@ test("chat capabilities are stored as digests and checked before history, retrie
       operations.push("read history");
       return { rows: [] };
     }
+    if (sql.includes("with matching_models as")) {
+      operations.push("look up models");
+      return { rows: [] };
+    }
     if (sql.includes("with ranked_chunks as")) {
       operations.push("retrieve evidence");
       return { rows: [] };
@@ -125,7 +129,7 @@ test("chat capabilities are stored as digests and checked before history, retrie
   assert.equal(continued.headers["Cache-Control"], "no-store");
   assert.equal(continued.body.data.sessionId, firstId);
   assert.equal(Object.hasOwn(continued.body.data, "sessionToken"), false);
-  assert.deepEqual(operations, ["check owner", "read history", "retrieve evidence", "write user", "write assistant"]);
+  assert.deepEqual(operations, ["check owner", "read history", "look up models", "retrieve evidence", "write user", "write assistant"]);
 });
 
 test("readiness requires the session ownership column and masks a missing migration", async (t) => {
