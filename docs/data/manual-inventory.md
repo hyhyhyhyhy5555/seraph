@@ -74,7 +74,7 @@
 
 ## 전체 현황
 
-2026-12-12 개발 DB에서 설명서 187개와 청크 10,259개를 확인했다. 기존 Gemini 벡터 10,253개와 이용 범위를 확인한 180개 판본의 로컬 벡터 10,246개가 저장돼 있다. 아래 표는 2026-11-22 적재 당시의 스냅샷이다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략)
+2026-12-12 개발 DB에서 설명서 188개와 청크 10,261개를 확인했다. 기존 Gemini 벡터 10,253개와 이용 범위를 확인한 181개 판본의 로컬 벡터 10,248개가 저장돼 있다. 아래 표는 2026-11-22 적재 당시의 스냅샷이다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략) · [Wio Terminal 적재](#3-컴퓨터주변기기)
 
 | 구분 | 수량 |
 | --- | ---: |
@@ -528,6 +528,11 @@
   - 판본: Git `743d086`, 개발 DB 적재: 2026-12-09 KST
   - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 개발 DB 로컬 벡터와 섹션 인용 확인
   - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/)
+- `공개 라이선스 웹 문서` **Wio Terminal 시작 안내**
+  - 제조사/모델: `Seeed Studio` / `Wio Terminal`
+  - 판본: Git `448cd6d`, 개발 DB 적재: 2026-12-12 KST
+  - 상태: 컴퓨터 연결과 부트로더 진입의 한국어 요약 2개 섹션·2개 청크. 키워드 검색과 로컬 벡터·생성 답변에서 섹션 링크 및 CC BY-SA 4.0 출처를 확인했다.
+  - 원문과 라이선스. [컴퓨터 연결](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#hardware) · [부트로더 진입](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#enter-bootloader) · [Seeed Studio 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images)
 
 ## 3.1 노트북
 

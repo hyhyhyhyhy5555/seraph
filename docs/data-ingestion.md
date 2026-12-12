@@ -66,6 +66,13 @@ npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=b
 npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=backend/examples/manual-raspberry-pi-5.json
 ```
 
+Seeed Studio Wio Terminal 시작 안내는 커밋 `448cd6d`의 컴퓨터 연결과 부트로더 진입 두 본문 섹션을 한국어로 요약했습니다. `Seeed Studio Wio Terminal Getting Started` 소스에 원문 URL과 CC BY-SA 4.0 증빙을 등록하고 [출처 권리 변경 API](backend-api.md#patch-apisource-sitesidrights)로 확인된 범위를 기록한 뒤 적재합니다. 본문과 요약은 로컬 모델로 처리합니다. [공식 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images) · [고정 판본의 증빙](https://github.com/Seeed-Studio/wiki-documents/blob/448cd6db42a78cff2428a20bb9dec3fc9dbf2ed8/sites/en/docs/License.md#L40-L50)
+
+```bash
+npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Started' --file=backend/examples/manual-wio-terminal.json --dry-run
+npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Started' --file=backend/examples/manual-wio-terminal.json
+```
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.
