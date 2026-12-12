@@ -22,7 +22,9 @@ export default function ManualRequestScreen() {
   const sending = state.status === "sending";
   const destination = params.returnTo === "chat" ? "/chat" : params.returnTo === "menu" ? "/menu" : "/";
   const backLabel = destination === "/chat" ? "채팅으로 돌아가기" : destination === "/menu" ? "메뉴로 돌아가기" : "검색으로 돌아가기";
-  const returnToSource = () => router.dismissTo(destination);
+  const returnToSource = () => params.returnTo === undefined && router.canGoBack()
+    ? router.back()
+    : router.dismissTo(destination);
 
   async function submit() {
     if (submitted.current || !productName.trim()) return;

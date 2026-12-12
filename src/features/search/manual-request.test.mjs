@@ -28,7 +28,8 @@ test("request transport sends only trimmed product fields and omits empty option
 test("keeps the draft on 429, prevents a duplicate submission and provides an explicit return after success", async (t) => {
   const pending = [];
   const fetch = t.mock.method(globalThis, "fetch", () => new Promise((resolve) => pending.push(resolve)));
-  const { render, routes } = fixture(t, { productName: " X1 " });
+  const searchRoute = "/search?q=X1";
+  const { render, routes } = fixture(t, { productName: " X1 " }, searchRoute);
   let view = render();
   assert.equal(find(view, "TextField", "제품명 (필수)").value, "X1");
   find(view, "TextField", "제조사 (선택)").onChangeText("제조사");
@@ -60,11 +61,24 @@ test("keeps the draft on 429, prevents a duplicate submission and provides an ex
   assert.equal(find(view, "Text", "설명서 요청을 접수했어요").accessibilityLiveRegion, "polite");
   assert.equal(find(view, "Button", "요청 보내기"), undefined);
   find(view, "Button", "검색으로 돌아가기").onPress();
+  assert.deepEqual(routes, [searchRoute]);
+});
+
+test("cancelling a request returns to its previous search route", (t) => {
+  const searchRoute = "/search?product=printer";
+  const { render, routes } = fixture(t, { productName: "프린터" }, searchRoute);
+  find(render(), "Button", "검색으로 돌아가기").onPress();
+  assert.deepEqual(routes, [searchRoute]);
+});
+
+test("a direct request with no history falls back to home", (t) => {
+  const { render, routes } = fixture(t, {});
+  find(render(), "Button", "검색으로 돌아가기").onPress();
   assert.deepEqual(routes, ["/"]);
 });
 
 test("a chat request starts with a blank form and returns to chat on cancel", (t) => {
-  const { render, routes } = fixture(t, { returnTo: "chat" });
+  const { render, routes } = fixture(t, { returnTo: "chat" }, "/search?q=X1");
   const view = render();
 
   assert.equal(find(view, "TextField", "제품명 (필수)").value, "");
@@ -86,12 +100,12 @@ test("a successful chat request returns to chat", async (t) => {
 });
 
 test("an ambiguous return parameter uses the search destination", (t) => {
-  const { render, routes } = fixture(t, { returnTo: ["chat", "search"] });
+  const { render, routes } = fixture(t, { returnTo: ["chat", "search"] }, "/chat");
   find(render(), "Button", "검색으로 돌아가기").onPress();
   assert.deepEqual(routes, ["/"]);
 });
 
-function fixture(t, params) {
+function fixture(t, params, previousRoute) {
   const state = [];
   const routes = [];
   let cursor = 0;
@@ -113,7 +127,11 @@ function fixture(t, params) {
     if (module === "react/jsx-runtime") return { jsx: element, jsxs: element };
     if (module === "expo-router") return {
       useLocalSearchParams: () => params,
-      useRouter: () => ({ dismissTo: (href) => routes.push(href) })
+      useRouter: () => ({
+        canGoBack: () => previousRoute !== undefined,
+        back: () => routes.push(previousRoute),
+        dismissTo: (href) => routes.push(href)
+      })
     };
     if (module === "react-native") return {
       Keyboard: { dismiss() {} },
