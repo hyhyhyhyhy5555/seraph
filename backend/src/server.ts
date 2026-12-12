@@ -7,7 +7,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogModelKeys, inferCatalogRagScope, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -16,6 +16,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
+import { hasGroundedElectricalValues } from "./groundedAnswer";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
 
@@ -237,7 +238,7 @@ function extractSearchTerms(question: string) {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .map((term) => term.trim())
+    .map(stripIdentifierParticle)
     .filter(Boolean);
 
   const stopWords = new Set([
@@ -281,11 +282,12 @@ type RagSearchOptions = {
   revisionIds?: string[];
 };
 
-async function findCatalogRagScope(question: string) {
-  const keys = catalogModelKeys(question);
+async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
+  const questions = [question, ...previousQuestions];
+  const keys = [...new Set(questions.flatMap(catalogModelKeys))];
   if (!keys.length) return undefined;
 
-  const { rows } = await query<CatalogModelCandidate>(`
+  const matchingModels = query<CatalogModelCandidate>(`
     with matching_models as (
       select id as manual_id, lower(regexp_replace(btrim(model_name), '[[:space:]]+', ' ', 'g')) as alias
       from manuals
@@ -310,7 +312,15 @@ async function findCatalogRagScope(question: string) {
     join manuals m on m.id = matched_revisions.manual_id
     left join manual_revisions r on r.id = matched_revisions.revision_id
   `, [keys, searchableManualRights]);
-  return inferCatalogRagScope(question, rows);
+  const catalogLabels = previousQuestions.length ? query<{ name: string }>(`
+    select name from (
+      select name from manufacturers
+      union select slug as name from manufacturers
+      union select name from categories where depth > 1
+    ) labels where strpos($1, lower(name)) > 0
+  `, [questions.join("\n").normalize("NFKC").toLowerCase()]) : undefined;
+  const [models, labels] = await Promise.all([matchingModels, catalogLabels]);
+  return inferCatalogRagScope(question, models.rows, previousQuestions, labels?.rows.map((row) => row.name));
 }
 
 const liveCommerceQuestion = /(?:현재|오늘|지금|실시간).*(?:판매\s*가|할인|사은품)|구매[가-힣]*\s+(?:[가-힣]+\s+){0,4}혜택|최저가/u;
@@ -652,11 +662,12 @@ async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSe
 async function retrieveRagEvidence(
   question: string,
   limit = 5,
-  options: RagSearchOptions = {}
+  options: RagSearchOptions = {},
+  previousQuestions: readonly string[] = []
 ) {
   if (liveCommerceQuestion.test(question)) return [];
 
-  const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question);
+  const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
   const terms = extractSearchTerms(catalogScope?.topic ?? question);
   if (!terms.length || catalogScope?.revisionIds.length === 0) return [];
 
@@ -722,8 +733,11 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
       const generated = await generate(JSON.stringify({ question, evidence: context }), eligible.length);
       if (!generated) return insufficientEvidenceAnswer;
 
-      answer = generated.answer;
-      selectedEvidence = generated.citationIndexes.map((index) => eligible[index - 1]);
+      const cited = generated.citationIndexes.map((index) => eligible[index - 1]);
+      if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content))) {
+        answer = generated.answer;
+        selectedEvidence = cited;
+      }
     } catch (error) {
       console.warn(
         "Answer generation failed; using retrieval-only fallback.",
@@ -1813,10 +1827,13 @@ app.post(
   asyncHandler(async (request, response) => {
     const body = askSchema.parse(request.body);
     const sessionId = body.sessionId ?? (await createChatSession(body.clientId));
+    const previousQuestions = body.sessionId && !body.manualId && !body.revisionId
+      ? await readRecentChatQuestions(body.sessionId)
+      : [];
     const evidence = await retrieveRagEvidence(body.question, 5, {
       manualId: body.manualId,
       revisionId: body.revisionId
-    });
+    }, previousQuestions);
     const ragResponse = await buildRagAnswer(body.question, evidence);
 
     const userMessage = await insertChatMessage(sessionId, "user", body.question, []);
@@ -1838,6 +1855,16 @@ app.post(
     });
   })
 );
+
+async function readRecentChatQuestions(sessionId: string) {
+  const { rows } = await query<{ content: string }>(`
+    select content from chat_messages
+    where session_id = $1 and role = 'user'
+    order by created_at desc, id desc
+    limit 8
+  `, [sessionId]);
+  return rows.map((row) => row.content);
+}
 
 async function createChatSession(clientId?: string) {
   const result = await query<{ id: string }>(

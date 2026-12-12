@@ -19,16 +19,20 @@ export default function ChatScreen() {
   const [chunkCount, setChunkCount] = useState<number>();
   const activeConversation = useRef<{ manualId?: string }>({});
 
+  const resetConversation = useCallback((manualId?: string) => {
+    activeConversation.current = { manualId };
+    setMessages(initialMessages);
+    setInput("");
+    setSessionId(undefined);
+    setIsSending(false);
+  }, []);
+
   const selectManual = useCallback((manual?: ManualSummary) => {
     if (activeConversation.current.manualId !== manual?.id) {
-      activeConversation.current = { manualId: manual?.id };
-      setMessages(initialMessages);
-      setInput("");
-      setSessionId(undefined);
-      setIsSending(false);
+      resetConversation(manual?.id);
     }
     setSelectedManual(manual);
-  }, []);
+  }, [resetConversation]);
 
   useEffect(() => {
     void getLibraryStats().then((stats) => setChunkCount(stats.embeddedChunkCount)).catch(() => undefined);
@@ -93,7 +97,7 @@ export default function ChatScreen() {
         {
           id: `assistant-error-${timestamp}`,
           role: "assistant",
-          text: "백엔드 RAG 서버에 연결하지 못했습니다. npm run db:start와 npm run backend:dev가 실행 중인지 확인해주세요."
+          text: "답변을 불러오지 못했어요. 잠시 후 다시 질문해 주세요."
         }
       ]);
     } finally {
@@ -112,7 +116,17 @@ export default function ChatScreen() {
           title="답보다 근거가 먼저입니다."
           description="등록된 매뉴얼 조각을 검색하고, 답변마다 확인할 수 있는 출처를 붙입니다."
           icon="sparkles-outline"
-          action={chunkCount ? <Badge label={`${chunkCount.toLocaleString()}개 청크 연결됨`} tone="success" /> : undefined}
+          action={messages.length > 0 ? (
+            <Button
+              label="새 대화"
+              accessibilityHint="현재 대화를 비우고 새로 시작합니다."
+              variant="secondary"
+              size="sm"
+              onPress={() => resetConversation(activeConversation.current.manualId)}
+            />
+          ) : chunkCount ? (
+            <Badge label={`${chunkCount.toLocaleString()}개 청크 연결됨`} tone="success" />
+          ) : undefined}
         />
         {selectedManual ? (
           <View style={styles.contextRow}>

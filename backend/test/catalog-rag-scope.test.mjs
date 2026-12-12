@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogModelKeys, inferCatalogRagScope } = await import("../src/catalogRagScope.ts");
+const { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
+  { alias: "rh10wtw", product: "lg rh10wtw", revisionId: "dryer", versions: [] },
   { alias: "uno r4 wifi", product: "uno r4 wifi", revisionId: "arduino", versions: [] },
   { alias: "abx00087", product: "uno r4 wifi", revisionId: "arduino", versions: [] },
   { alias: "r4 wifi", product: "some other model", revisionId: "short-alias", versions: [] },
@@ -101,4 +102,59 @@ test("skips inference for long questions rather than selecting from a truncated 
   const question = "FX4VC " + "문장 ".repeat(500) + "Raspberry Pi 5";
   assert.deepEqual(catalogModelKeys(question), []);
   assert.equal(inferCatalogRagScope(question, records), undefined);
+});
+
+const ios61Question = "iPad 2 iOS 6.1에서 Spotlight를 어떻게 열어?";
+const followUp = "Spotlight에서 앱은 어떻게 검색해?";
+
+test("keeps the last named product and revision across topical follow-up questions", () => {
+  assert.deepEqual(inferCatalogRagScope(followUp, records, ["앱도 찾을 수 있어?", ios61Question]), {
+    revisionIds: ["ios61"],
+    topic: followUp
+  });
+  assert.equal(inferCatalogRagScope(followUp, records), undefined);
+});
+
+test("a version-only follow-up changes the revision of the same product", () => {
+  const changeVersion = "iOS 7.1에서는 Spotlight를 어떻게 열어?";
+  assert.deepEqual(inferCatalogRagScope(changeVersion, records, [ios61Question]), {
+    revisionIds: ["ios71"],
+    topic: "Spotlight를 어떻게 열어?"
+  });
+  assert.deepEqual(inferCatalogRagScope(followUp, records, [changeVersion, ios61Question]).revisionIds, ["ios71"]);
+  assert.deepEqual(inferCatalogRagScope("iOS 99에서는 Spotlight를 어떻게 열어?", records, [ios61Question]).revisionIds, []);
+});
+
+test("a newly named product takes priority and becomes the next question's scope", () => {
+  const changeProduct = "Raspberry Pi 5 전원은 어떻게 연결해?";
+  assert.deepEqual(inferCatalogRagScope(changeProduct, records, [ios61Question]).revisionIds, ["pi"]);
+  assert.deepEqual(inferCatalogRagScope("전원은 어디에 꽂아?", records, [changeProduct, ios61Question]).revisionIds, ["pi"]);
+});
+
+test("does not inherit across a comparison or a possibly different model", () => {
+  for (const change of ["다른 제품에서 검색은 어떻게 해?", "Orange Pi 5 설정", "FX4VC와 Raspberry Pi 5 비교", "A2629 설정",
+    "iOS 6.1과 iOS 7.1의 Spotlight 여는 순서를 각각 알려줘"]) {
+    assert.equal(inferCatalogRagScope(change, records, [ios61Question]), undefined, change);
+    assert.equal(inferCatalogRagScope(followUp, records, [change, ios61Question]), undefined, change);
+  }
+});
+
+test("treats a short code in an error question as a topic within the same product", () => {
+  for (const question of ["dE1 오류가 뜨면 어떻게 해요?", "오류 코드 dE1은 무엇인가요?"]) {
+    assert.deepEqual(inferCatalogRagScope(question, records, ["RH10WTW 전원을 켜는 법"])?.revisionIds, ["dryer"]);
+  }
+});
+
+test("does not inherit when the question names a manufacturer or device category", () => {
+  const history = ["RH10WTW 전원을 켜는 법"];
+  const labels = ["삼성", "세탁기", "LG", "A+B"];
+  for (const question of ["삼성 세탁기는 어떻게 켜요?", "세탁기에서는 어떻게 해요?", "삼성에서 검색해 줘", "A+B 전원 켜기"]) {
+    assert.equal(inferCatalogRagScope(question, records, history, labels), undefined, question);
+  }
+  assert.deepEqual(inferCatalogRagScope("ABLG 전원 켜기", records, history, labels)?.revisionIds, ["dryer"]);
+});
+
+test("searches alphanumeric identifiers without a trailing Korean particle", () => {
+  assert.deepEqual(["Spotlight에서", "USB를", "dE1은", "Spotlight검색", "Spotlight", "설정"].map(stripIdentifierParticle),
+    ["Spotlight", "USB", "dE1", "Spotlight검색", "Spotlight", "설정"]);
 });

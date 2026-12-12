@@ -8,6 +8,8 @@ export type CatalogModelCandidate = {
 type Mention = { key: string; start: number; end: number };
 
 const comparison = /비교(?!적)|차이|대비|\b(?:vs|versus|compare|comparison|difference)\b/i;
+const productSwitch = /다른\s*(?:기기|제품|모델|설명서)|\b(?:another|different)\s+(?:device|product|model|manual)\b/i;
+const technicalCode = /\b[a-z]{1,3}\d{1,2}(?=\s*(?:오류|에러|코드|핀|\b(?:error|code|pin)\b))|(?:오류\s*코드|에러\s*코드|\berror\s+code)\s*[a-z]{1,3}\d{1,2}\b/gi;
 const koreanParticle = /^(?:에서부터|으로부터|에서는|에서의|에게서|으로는|까지는|이라면|이라고|와는|과는|에서|에게|에는|으로|까지|부터|처럼|보다|은|는|이|가|에|의|을|를|와|과|로|도|만)(?![\p{L}\p{N}])/u;
 
 function versionMentions(text: string): Mention[] {
@@ -58,6 +60,13 @@ export function catalogModelKeys(question: string): string[] {
   return [...new Set(modelMentions(question.normalize("NFKC")).map((mention) => mention.key))];
 }
 
+export function stripIdentifierParticle(term: string) {
+  const identifier = /^[a-z0-9]+/i.exec(term)?.[0];
+  if (!identifier) return term;
+  const suffix = term.slice(identifier.length);
+  return koreanParticle.exec(suffix)?.[0] === suffix ? identifier : term;
+}
+
 function topicWithoutMentions(question: string, mentions: Mention[]) {
   let end = 0;
   const pieces: string[] = [];
@@ -70,18 +79,7 @@ function topicWithoutMentions(question: string, mentions: Mention[]) {
   return pieces.join(" ").trim().replace(/\s+/g, " ");
 }
 
-export function inferCatalogRagScope(
-  question: string,
-  records: readonly CatalogModelCandidate[]
-): { revisionIds: string[]; topic: string } | undefined {
-  const text = question.normalize("NFKC");
-  const byAlias = new Map<string, CatalogModelCandidate[]>();
-  for (const record of records) {
-    const group = byAlias.get(record.alias) ?? [];
-    group.push(record);
-    byAlias.set(record.alias, group);
-  }
-
+function resolveScope(text: string, byAlias: Map<string, CatalogModelCandidate[]>, followUpVersions: Mention[] = []) {
   const matches = modelMentions(text)
     .filter((mention) => byAlias.has(mention.key))
     .sort((left, right) => left.start - right.start || right.end - left.end);
@@ -95,7 +93,8 @@ export function inferCatalogRagScope(
   if (new Set(candidates.map((record) => record.product)).size !== 1) return undefined;
 
   const versions = versionMentions(text);
-  const version = new Set(versions.map((mention) => mention.key)).size === 1 ? versions[0].key : undefined;
+  const requested = followUpVersions.length ? followUpVersions : versions;
+  const version = new Set(requested.map((mention) => mention.key)).size === 1 ? requested[0].key : undefined;
   const revisionIds = new Set<string>();
   for (const record of candidates) {
     if (!record.revisionId) continue;
@@ -105,4 +104,58 @@ export function inferCatalogRagScope(
   }
 
   return { revisionIds: [...revisionIds], topic: topicWithoutMentions(text, version ? [...models, ...versions] : models) };
+}
+
+function startsIndependentScope(text: string, catalogLabels: RegExp | undefined) {
+  if (text.length > 1500 || comparison.test(text) || productSwitch.test(text)) return true;
+  if (new Set(versionMentions(text).map((mention) => mention.key)).size > 1) return true;
+  if (modelMentions(text.replace(technicalCode, " ")).length > 0) return true;
+  if (!catalogLabels) return false;
+
+  for (const match of text.matchAll(catalogLabels)) {
+    const remaining = text.slice(match.index + match[0].length);
+    if (!/^[\p{L}\p{N}]/u.test(remaining) || koreanParticle.test(remaining)) return true;
+  }
+  return false;
+}
+
+export function inferCatalogRagScope(
+  question: string,
+  records: readonly CatalogModelCandidate[],
+  previousQuestions: readonly string[] = [],
+  catalogLabels: readonly string[] = []
+): { revisionIds: string[]; topic: string } | undefined {
+  const text = question.normalize("NFKC");
+  const byAlias = new Map<string, CatalogModelCandidate[]>();
+  for (const record of records) {
+    const group = byAlias.get(record.alias) ?? [];
+    group.push(record);
+    byAlias.set(record.alias, group);
+  }
+
+  const explicit = resolveScope(text, byAlias);
+  if (explicit || !previousQuestions.length) return explicit;
+
+  const labels = catalogLabels.map((label) => label.normalize("NFKC").trim())
+    .filter((label) => label.length > 1)
+    .sort((left, right) => right.length - left.length)
+    .map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const catalogLabel = labels.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${labels.join("|")})`, "giu") : undefined;
+  if (startsIndependentScope(text, catalogLabel)) return undefined;
+
+  const currentVersions = versionMentions(text);
+  let followUpVersions = currentVersions;
+  for (const previous of previousQuestions) {
+    const earlier = previous.normalize("NFKC");
+    const inherited = resolveScope(earlier, byAlias, followUpVersions);
+    if (inherited) {
+      return {
+        revisionIds: inherited.revisionIds,
+        topic: topicWithoutMentions(text, currentVersions)
+      };
+    }
+    if (startsIndependentScope(earlier, catalogLabel)) return undefined;
+    if (!followUpVersions.length) followUpVersions = versionMentions(earlier);
+  }
+  return undefined;
 }
