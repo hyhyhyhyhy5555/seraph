@@ -39,7 +39,7 @@ backend/src/
 ├── embeddings.ts        # Gemini 임베딩
 ├── gemini.ts            # Gemini 답변 생성
 └── importers/           # 수집·색인 명령
-db/migrations/           # SQL 초기화 파일 001~010
+db/migrations/           # SQL 초기화 파일 001~011
 .github/workflows/       # CI, 릴리스 산출물
 docker-compose.yml       # 로컬 API·DB
 ```

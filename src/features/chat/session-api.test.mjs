@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { ApiError, askManualQuestion } from "../../lib/api.ts";
+
+test("chat transport sends the continuation capability only in the authorization header", async (t) => {
+  const token = "fixture-capability";
+  const answer = { sessionId: "session", answer: "답변", citations: [] };
+  const fetch = t.mock.method(globalThis, "fetch", async (_url, { headers }) => {
+    const data = headers.Authorization ? answer : { ...answer, sessionToken: token };
+    return Response.json({ data });
+  });
+
+  const firstTurn = await askManualQuestion({ question: "첫 질문", sessionToken: token });
+  assert.equal(firstTurn.sessionToken, token);
+  const followUp = await askManualQuestion({ question: "후속 질문", sessionId: firstTurn.sessionId, sessionToken: firstTurn.sessionToken });
+  assert.equal(followUp.sessionToken, undefined);
+
+  const [[firstUrl, firstRequest], [followUpUrl, followUpRequest]] = fetch.mock.calls.map(({ arguments: args }) => args);
+  assert.equal(firstUrl, followUpUrl);
+  assert.equal(new URL(firstUrl).pathname, "/api/chat/ask");
+  assert.equal(new URL(firstUrl).search, "");
+  assert.equal(firstRequest.headers.Authorization, undefined);
+  assert.deepEqual(JSON.parse(firstRequest.body), { question: "첫 질문" });
+  assert.equal(followUpRequest.headers.Authorization, `Bearer ${token}`);
+  assert.deepEqual(JSON.parse(followUpRequest.body), { question: "후속 질문", sessionId: "session" });
+});
+
+test("chat transport exposes a typed 404 without retaining server error text", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ error: "Chat session not found" }, { status: 404 }));
+
+  await assert.rejects(askManualQuestion({ question: "후속 질문", sessionId: "session" }), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 404);
+    assert.equal(error.message, "RAG 질문 요청에 실패했습니다.");
+    return true;
+  });
+});

@@ -44,6 +44,7 @@ export type RagCitation = {
 type AskResponse = {
   data: {
     sessionId: string;
+    sessionToken?: string;
     answer: string;
     answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
@@ -51,23 +52,24 @@ type AskResponse = {
   };
 };
 
-export async function askManualQuestion(params: {
+export async function askManualQuestion({ sessionToken, ...params }: {
   question: string;
   sessionId?: string;
+  sessionToken?: string;
   manualId?: string;
   revisionId?: string;
 }) {
   const response = await fetch(`${API_URL}/api/chat/ask`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      ...(params.sessionId && sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {})
     },
     body: JSON.stringify(params)
   });
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || "RAG 질문 요청에 실패했습니다.");
+    throw new ApiError(response.status, "RAG 질문 요청에 실패했습니다.");
   }
 
   const payload = (await response.json()) as AskResponse;

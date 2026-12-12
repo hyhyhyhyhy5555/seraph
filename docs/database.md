@@ -51,7 +51,8 @@ erDiagram
 
 ### 채팅 및 요청
 9. **chat_sessions**: 채팅 세션 
-   - `uuid` PK, `title`, `client_id`
+   - `uuid` PK, `title`, `client_id`, `owner_token_hash` (NULL을 허용하는 `bytea`)
+   - 공개 질문 API에서 만든 세션에는 소유 토큰의 32바이트 SHA-256 해시를 저장합니다. `011` 적용 전 세션과 메시지는 보존되며, 소유 토큰 해시가 없는 세션은 공개 질문 API에서 이어갈 수 없습니다. [마이그레이션 011](../db/migrations/011_chat_session_owner_token.sql)
 10. **chat_messages**: 채팅 메시지 
    - `uuid` PK, `session_id` FK CASCADE, `role` CHECK, `content`, `citations` jsonb
 11. **contact_requests**: 문의 

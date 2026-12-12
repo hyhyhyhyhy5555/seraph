@@ -14,13 +14,13 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 
 ### `GET /health`
 
-기본 설정에서는 DB에 `select 1`을 실행합니다. 로컬 임베딩을 설정하면 마이그레이션 `010`이 만드는 테이블과 필드를 조회합니다. 준비가 완료되면 `200`을 반환합니다.
+DB에 연결해 마이그레이션 `011`이 추가하는 `chat_sessions.owner_token_hash`를 확인합니다. 로컬 임베딩을 설정한 경우 마이그레이션 `010`이 만드는 테이블과 필드도 조회합니다. 준비가 완료되면 `200`을 반환합니다.
 
 ```json
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
 ```
 
-DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`, `message`는 `"Database unavailable"`입니다. 위 로컬 진단 조건을 충족하는 요청에는 DB 오류 메시지가 포함될 수 있습니다.
+DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`, `message`는 `"Database unavailable"`입니다. 위 로컬 진단 조건을 충족하는 요청에는 DB 오류 메시지가 포함될 수 있습니다.
 
 ### `GET /api/library-stats`
 
@@ -256,7 +256,11 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 
 `question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 사용해 최대 5개 근거로 답변합니다.
 
-같은 `sessionId`의 후속 질문에서 제품명이 생략되면 최근 사용자 질문 최대 8개에서 확인된 제품·판본을 이어받습니다. 같은 제품의 새 OS 버전을 명시하면 해당 판본을 찾습니다. 요청에서 명시한 설명서 ID, 판본 ID 또는 제품명은 우선 적용됩니다. 제품을 바꾸거나 여러 대상을 비교하는 질문은 새 범위로 검색합니다. 이전 질문은 범위 확인에만 쓰고 모델에는 이번 질문과 새로 찾은 근거를 보냅니다.
+새 세션의 `201` 응답에는 `data.sessionId`와 `data.sessionToken`이 함께 들어갑니다. 토큰은 32바이트 난수를 base64url로 인코딩한 43자 문자열이며, 생성할 때 한 번만 반환합니다. 앱은 현재 대화 메모리에만 토큰을 보관합니다. 새 대화를 시작하거나 웹을 새로고침하거나 앱을 재시작한 뒤 첫 질문을 보내면 새 세션이 생성됩니다.
+
+후속 질문의 본문에 같은 `sessionId`를 보내고 요청에 `Authorization: Bearer <sessionToken>` 헤더를 설정합니다. UUID 형식이 올바른 `sessionId`로 요청할 때 토큰이 없거나 형식이 잘못됐거나 일치하지 않으면 `404`와 `{"error":"Chat session not found"}`를 반환합니다. 세션을 찾을 수 없거나 기존 세션에 소유 토큰이 없는 경우에도 응답은 같습니다. UUID 형식 오류는 기존 입력 검증대로 `400`을 반환합니다. 채팅 결과 응답에는 `Cache-Control: no-store`가 설정됩니다.
+
+인증된 후속 질문에서 제품명이 생략되면 최근 사용자 질문 최대 8개에서 확인된 제품·판본을 이어받습니다. 같은 제품의 새 OS 버전을 명시하면 해당 판본을 찾습니다. 요청에서 명시한 설명서 ID, 판본 ID 또는 제품명은 우선 적용됩니다. 제품을 바꾸거나 여러 대상을 비교하는 질문은 새 범위로 검색합니다. 이전 질문은 범위 확인에만 쓰고 모델에는 이번 질문과 새로 찾은 근거를 보냅니다.
 
 ```json
 {
@@ -265,17 +269,20 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 }
 ```
 
-`201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다.
+`201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다. 후속 응답에는 `sessionToken` 필드가 없습니다.
 
 - `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 사용할 수 있는 모델이 없거나 생성 요청에 실패했거나 생성한 전기 단위 수치를 인용문에서 확인할 수 없으면 첫 근거의 발췌문과 그 출처를 반환합니다.
 - `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
-검색 근거가 여러 제품 또는 판본에 걸쳐 대상을 고를 수 없으면 `insufficient_evidence`와 함께 `clarification.options`를 반환합니다. 상위 검색 근거에서 최대 4개의 설명서·판본을 고르며 각 선택지에는 `manualId`, `revisionId`, `title`, `modelName`, `versionLabel`, `softwareVersion`이 있습니다. 같은 질문과 `sessionId`에 선택한 `manualId`와 `revisionId`를 보내면 그 판본으로 답변합니다. 질문에 비교 대상 제품 또는 같은 제품의 여러 OS 판본이 명시됐고 해당 근거가 함께 검색되면 그 근거로 비교 답변을 생성합니다.
+검색 근거가 여러 제품 또는 판본에 걸쳐 대상을 고를 수 없으면 `insufficient_evidence`와 함께 `clarification.options`를 반환합니다. 상위 검색 근거에서 최대 4개의 설명서·판본을 고르며 각 선택지에는 `manualId`, `revisionId`, `title`, `modelName`, `versionLabel`, `softwareVersion`이 있습니다. 같은 질문과 `sessionId`에 선택한 `manualId`, `revisionId`를 담고 기존 토큰을 헤더로 보내면 그 판본으로 답변합니다. 질문에 비교 대상 제품 또는 같은 제품의 여러 OS 판본이 명시됐고 해당 근거가 함께 검색되면 그 근거로 비교 답변을 생성합니다.
+
+다음은 새 세션을 만든 응답 예시입니다. `<sessionToken>`은 응답에서 받은 실제 토큰을 의미합니다.
 
 ```json
 {
   "data": {
     "sessionId": "a1234567-b234-4567-8abc-123456789005",
+    "sessionToken": "<sessionToken>",
     "answer": "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
     "answerStatus": "insufficient_evidence",
     "citations": [],

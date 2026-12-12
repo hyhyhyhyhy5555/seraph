@@ -75,7 +75,7 @@ function runRoute({ route, rows, hybrid = false, environment = "development" }) 
     require("./backend/src/server.ts");
     assert.equal(typeof handler, "function");
     handler({ query: {}, body: { question: "How do I start it?", manualId, revisionId } },
-      { status() { return this; }, json: (result) => console.log(JSON.stringify(result.data)) },
+      { set() {}, status() { return this; }, json: (result) => console.log(JSON.stringify(result.data)) },
       (error) => { console.error(error); process.exitCode = 1; });
   `;
   const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {

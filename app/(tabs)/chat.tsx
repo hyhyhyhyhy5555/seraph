@@ -12,7 +12,8 @@ const initialMessages: ChatMessage[] = [];
 type Conversation = {
   linkKey?: string;
   revision?: ChatManualOption;
-  sessionId?: string;
+  session?: { id: string; token?: string };
+  sessionUnavailable?: boolean;
   sending?: boolean;
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
 };
@@ -119,7 +120,7 @@ export default function ChatScreen() {
 
   async function requestAnswer(question: string, choice?: { messageId: string; option: ChatManualOption }) {
     const conversation = activeConversation.current;
-    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending) return;
+    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable) return;
     const pending = conversation.clarification;
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
 
@@ -137,13 +138,14 @@ export default function ChatScreen() {
     try {
       const result = await askManualQuestion({
         question,
-        sessionId: conversation.sessionId,
+        sessionId: conversation.session?.id,
+        sessionToken: conversation.session?.token,
         manualId: revision?.manualId ?? readyTarget?.manual.id,
         revisionId: revision?.revisionId
       });
       if (activeConversation.current !== conversation) return;
       const clarification = result.clarification?.options.length ? result.clarification : undefined;
-      conversation.sessionId = result.sessionId;
+      conversation.session ??= { id: result.sessionId, token: result.sessionToken };
       conversation.clarification = clarification && { messageId: id, question, options: clarification.options };
       if (choice && !clarification) {
         conversation.revision = choice.option;
@@ -161,8 +163,18 @@ export default function ChatScreen() {
       setMessages((current) => choice
         ? current.map((item) => item.id === id ? message : item)
         : [...current, message]);
-    } catch {
+    } catch (error) {
       if (activeConversation.current !== conversation) return;
+      if (conversation.session && error instanceof ApiError && error.status === 404) {
+        conversation.session = undefined;
+        conversation.sessionUnavailable = true;
+        conversation.clarification = undefined;
+        const message: ChatMessage = { id, role: "assistant", text: "이 대화를 이어갈 수 없어요. 새 대화를 시작해 주세요." };
+        setMessages((current) => choice
+          ? current.map((item) => item.id === id ? message : item)
+          : [...current, message]);
+        return;
+      }
       setMessages((current) => choice
         ? current.map((item) => item.id === id ? { ...item, clarificationFailed: true } : item)
         : [...current, {
@@ -244,7 +256,7 @@ export default function ChatScreen() {
           />
         ) : null}
         <ChatMessageList messages={messages} isSending={isSending} onClarificationSelect={chooseManualOption} />
-        {!scopeBlocked ? (
+        {!scopeBlocked && !activeConversation.current.sessionUnavailable ? (
           <ChatComposer
             value={input}
             disabled={isSending}

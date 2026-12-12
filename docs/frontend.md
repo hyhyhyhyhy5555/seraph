@@ -148,3 +148,5 @@ Expo SDK 58과 React Native 0.88을 사용합니다. 모바일과 웹의 화면 
 검색과 메뉴의 데이터는 백엔드에서 가져옵니다. `src/data/manualCatalog.ts`의 정적 데이터와 검색 유틸리티는 별도로 남아 있습니다. 요청·응답 형식은 [백엔드 API](./backend-api.md)를 참고합니다.
 
 웹에서는 `/chat?manualId=<설명서 UUID>&revisionId=<판본 UUID>`, 설치된 앱에서는 `seraph://chat?manualId=<설명서 UUID>&revisionId=<판본 UUID>`로 채팅을 엽니다. `revisionId`를 생략하면 해당 설명서를 대상으로 질문합니다. 제품명과 판본을 표시할 때는 상세 API 응답을 사용합니다.
+
+채팅은 세션 ID와 소유 토큰을 현재 화면의 대화 메모리에 보관합니다. 판본 선택과 후속 질문은 토큰을 `Authorization` 헤더로 전달합니다. 사용자가 새 대화를 시작하거나 설명서 링크를 바꾸면 세션을 초기화합니다. 세션을 이어갈 수 없으면 **새 대화**를 안내합니다.

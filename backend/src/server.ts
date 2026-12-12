@@ -1,3 +1,5 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+
 import cors from "cors";
 import express, {
   type NextFunction,
@@ -825,9 +827,10 @@ app.get(
     const startedAt = Date.now();
 
     try {
-      await query(getLocalEmbeddingProfile()
-        ? "select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0"
-        : "select 1 as ok");
+      await query("select owner_token_hash from chat_sessions limit 0");
+      if (getLocalEmbeddingProfile()) {
+        await query("select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0");
+      }
 
       response.json({
         ok: true,
@@ -1884,10 +1887,16 @@ const askSchema = z.object({
 app.post(
   "/api/chat/ask",
   asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
     const body = askSchema.parse(request.body);
-    const sessionId = body.sessionId ?? (await createChatSession(body.clientId));
-    const previousQuestions = body.sessionId && !body.manualId && !body.revisionId
-      ? await readRecentChatQuestions(body.sessionId)
+    let sessionId = body.sessionId;
+    if (sessionId && !await ownsChatSession(sessionId, request.headers.authorization)) {
+      response.status(404).json({ error: "Chat session not found" });
+      return;
+    }
+
+    const previousQuestions = sessionId && !body.manualId && !body.revisionId
+      ? await readRecentChatQuestions(sessionId)
       : [];
     const evidence = await retrieveRagEvidence(body.question, 5, {
       manualId: body.manualId,
@@ -1900,6 +1909,13 @@ app.post(
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, plan.evidence);
 
+    let sessionToken: string | undefined;
+    if (!sessionId) {
+      const session = await createChatSession(body.clientId);
+      sessionId = session.id;
+      sessionToken = session.token;
+    }
+
     const userMessage = await insertChatMessage(sessionId, "user", body.question, []);
     const assistantMessage = await insertChatMessage(
       sessionId,
@@ -1911,12 +1927,30 @@ app.post(
     response.status(201).json({
       data: {
         sessionId,
+        ...(sessionToken && { sessionToken }),
         ...ragResponse,
         messages: [userMessage, assistantMessage]
       }
     });
   })
 );
+
+function hashChatSessionToken(token: string) {
+  return createHash("sha256").update(token).digest();
+}
+
+async function ownsChatSession(sessionId: string, authorization?: string) {
+  const token = authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1];
+  if (!token) return false;
+
+  const { rows } = await query<{ owner_token_hash: Buffer | null }>(
+    "select owner_token_hash from chat_sessions where id = $1",
+    [sessionId]
+  );
+  const storedHash = rows[0]?.owner_token_hash;
+  const tokenHash = hashChatSessionToken(token);
+  return Buffer.isBuffer(storedHash) && storedHash.length === tokenHash.length && timingSafeEqual(storedHash, tokenHash);
+}
 
 async function readRecentChatQuestions(sessionId: string) {
   const { rows } = await query<{ content: string }>(`
@@ -1929,16 +1963,17 @@ async function readRecentChatQuestions(sessionId: string) {
 }
 
 async function createChatSession(clientId?: string) {
+  const token = randomBytes(32).toString("base64url");
   const result = await query<{ id: string }>(
     `
-      insert into chat_sessions (title, client_id)
-      values ($1, $2)
+      insert into chat_sessions (title, client_id, owner_token_hash)
+      values ($1, $2, $3)
       returning id
     `,
-    ["새 설명서 질문", clientId ?? null]
+    ["새 설명서 질문", clientId ?? null, hashChatSessionToken(token)]
   );
 
-  return result.rows[0].id;
+  return { id: result.rows[0].id, token };
 }
 
 async function insertChatMessage(

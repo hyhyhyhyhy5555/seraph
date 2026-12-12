@@ -22,7 +22,7 @@ docker compose config --quiet
 docker compose up --build
 ```
 
-기본 API 주소는 `http://localhost:4000`입니다. `/live`는 API 생존 상태, `/health`는 DB 연결 상태를 확인합니다. SQL 마이그레이션과 실제 조회는 별도로 검증합니다.
+기본 API 주소는 `http://localhost:4000`입니다. `/live`는 API 생존 상태, `/health`는 DB 연결과 필요한 스키마를 확인합니다. 기존 DB 볼륨으로 새 API를 기동하기 전에 마이그레이션 `011`까지 적용합니다. [기존 DB 적용 절차](../운영/04-DB와API배포.md#기존-db에-채팅-세션-소유-토큰-열-추가)
 
 ## 3. 그램 자체 운영
 

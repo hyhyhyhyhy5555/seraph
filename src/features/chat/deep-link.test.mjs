@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const screenPath = require.resolve("../../../app/(tabs)/chat.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture(t, initialParams) {
+function fixture(t, initialParams, answerQuestion) {
   let params = initialParams;
   let cursor;
   let dirty;
@@ -85,6 +85,7 @@ function fixture(t, initialParams) {
       getManualOverview: (id, signal) => new Promise((resolve, reject) => lookups.push({ id, signal, resolve, reject })),
       askManualQuestion: async (request) => {
         questions.push(request);
+        if (answerQuestion) return answerQuestion(request, questions.length, ApiError);
         return { sessionId: "session", answer: "답변", citations: [] };
       }
     };
@@ -197,4 +198,100 @@ test("rejects duplicate IDs and retries a catalog selection that fails to load",
 
   compose(view);
   assert.equal(questions[0].manualId, "a");
+});
+
+const sessionToken = "fixture-capability";
+const manualOption = { manualId: "a", revisionId: "ready", title: "iPad 2" };
+
+function pickRevision(view) {
+  const list = find(view(), "ChatMessageList");
+  const clarification = list.messages.at(-1);
+  list.onClarificationSelect(clarification.id, clarification.clarification.options[0]);
+}
+
+test("retains the first capability across clarification and follow-up, and clears it on reset or navigation", async (t) => {
+  const { lookups, questions, view, navigate } = fixture(t, {}, (_request, turn) => ({
+    sessionId: "session",
+    ...(turn === 1 && { sessionToken, clarification: { options: [manualOption] } }),
+    ...(turn === 4 && { sessionToken: "new-capability" }),
+    answer: "답변",
+    citations: []
+  }));
+
+  compose(view);
+  await tick();
+  pickRevision(view);
+  await tick();
+  compose(view, "다른 질문");
+  await tick();
+  assert.deepEqual(questions.map(({ sessionId, sessionToken, revisionId }) => [sessionId, sessionToken, revisionId]), [
+    [undefined, undefined, undefined], ["session", sessionToken, "ready"], ["session", sessionToken, "ready"]
+  ]);
+  assert.doesNotMatch(JSON.stringify(find(view(), "ChatMessageList").messages), /fixture-capability/);
+
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  compose(view);
+  await tick();
+  navigate({ manualId: "b" });
+  view();
+  lookups[0].resolve(overview("b", "새 설명서"));
+  await tick();
+  compose(view);
+  assert.deepEqual(questions.slice(3).map(({ sessionId, sessionToken, manualId }) => [sessionId, sessionToken, manualId]), [
+    [undefined, undefined, undefined], [undefined, undefined, "b"]
+  ]);
+});
+
+test("a denied clarification removes retry controls and requires an explicit new conversation", async (t) => {
+  const { questions, view } = fixture(t, {}, (_request, turn, ApiError) => {
+    if (turn === 2) throw new ApiError(503);
+    if (turn === 3) throw new ApiError(404);
+    return { sessionId: "session", sessionToken, answer: "답변", citations: [], clarification: { options: [manualOption] } };
+  });
+
+  compose(view);
+  await tick();
+  pickRevision(view);
+  await tick();
+  assert.equal(find(view(), "ChatMessageList").messages.at(-1).clarificationFailed, true);
+  const list = find(view(), "ChatMessageList");
+  const clarification = list.messages.at(-1);
+  find(view(), "ChatComposer").onChangeText("보내지 않을 질문");
+  const staleSend = find(view(), "ChatComposer").onSend;
+  pickRevision(view);
+  await tick();
+  const denied = find(view(), "ChatMessageList").messages.at(-1);
+  assert.match(denied.text, /새 대화/);
+  assert.equal(denied.clarification, undefined);
+  assert.equal(denied.clarificationFailed, undefined);
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.deepEqual(questions.slice(1).map((question) => question.sessionToken), [sessionToken, sessionToken]);
+
+  list.onClarificationSelect(clarification.id, manualOption);
+  staleSend();
+  assert.equal(questions.length, 3);
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  compose(view);
+  assert.equal(questions.length, 4);
+  assert.equal(questions[3].sessionId, undefined);
+  assert.equal(questions[3].sessionToken, undefined);
+});
+
+test("a denied follow-up on a legacy conversation shows new chat guidance", async (t) => {
+  const { questions, view } = fixture(t, {}, (_request, turn, ApiError) => {
+    if (turn === 3) throw new ApiError(404);
+    return { sessionId: "legacy", answer: "답변", citations: [] };
+  });
+
+  compose(view);
+  await tick();
+  compose(view, "이전 서버의 후속 질문");
+  await tick();
+  assert.equal(find(view(), "ChatMessageList").messages.at(-1).text, "답변");
+  compose(view, "업데이트 후 후속 질문");
+  await tick();
+  assert.equal(questions[2].sessionId, "legacy");
+  assert.equal(questions[2].sessionToken, undefined);
+  assert.match(find(view(), "ChatMessageList").messages.at(-1).text, /새 대화/);
+  assert.equal(find(view(), "ChatComposer"), undefined);
 });
