@@ -246,6 +246,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
       "categorySlugPath": "appliances/washer",
       "sourceUrl": null,
       "pdfUrl": null,
+      "pdfPageUrl": null,
       "pageStart": 3,
       "pageEnd": 3,
       "content": "필터를 분리한 뒤 이물질을 제거합니다.",
@@ -259,6 +260,8 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 `score`는 키워드 검색에서는 정수이며 하이브리드 검색에서는 PostgreSQL `numeric` 값이 문자열로 전달됩니다. 검색 경로마다 점수 척도가 다릅니다.
 
 검색 근거와 채팅 인용은 설명서와 판본이 모두 `allowed` 또는 `licensed`일 때 해당 판본과 구간의 링크와 판본의 `attribution`을 반환합니다. 링크는 사용자 정보가 없는 유효한 HTTP·HTTPS 주소로 제한합니다. 조건을 충족하지 않는 링크와 출처 표기는 `null`입니다. 개발 환경의 `user_provided` 발췌문은 같은 검색 조건에서 계속 조회할 수 있습니다. `sectionTitle`은 섹션 이름을 나타냅니다. 웹 설명서처럼 페이지가 없는 경우 `pageStart`, `pageEnd`, 상세의 `pageCount`는 `null`입니다.
+
+`pdfPageUrl`은 PDF 파서가 파일 내 쪽수를 확인했고 공개 가능한 `pdfUrl`에 기존 위치 지정이 없을 때 제공됩니다. PDF 링크에 `#page=N`으로 인용 시작 쪽을 지정합니다. 그 외에는 `null`입니다. [PDF 위치 지정 규격](https://www.rfc-editor.org/rfc/rfc8118.html#section-3)
 
 ### `POST /api/chat/ask`
 

@@ -20,6 +20,13 @@ type ChatMessageListProps = {
 export function ChatMessageList({ isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
+
+  function scrollToLatestMessage() {
+    if (lastAutoScroll.current?.messages === messages && lastAutoScroll.current.isSending === isSending) return;
+    lastAutoScroll.current = { messages, isSending };
+    scrollRef.current?.scrollToEnd({ animated: true });
+  }
 
   return (
     <ScrollView
@@ -27,7 +34,7 @@ export function ChatMessageList({ isSending, messages, onClarificationSelect, on
       contentContainerStyle={styles.content}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
-      onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+      onContentSizeChange={scrollToLatestMessage}
       showsVerticalScrollIndicator={false}
       style={styles.scroll}
     >
@@ -144,6 +151,9 @@ function LoadingMessage() {
 function CitationCard({ citation }: { citation: RagCitation }) {
   const styles = useStyles();
   const [linkError, setLinkError] = useState(false);
+  const [excerptExpanded, setExcerptExpanded] = useState(false);
+  const excerpt = citation.excerpt?.trim();
+  const excerptLabel = excerptExpanded ? "근거 발췌 접기" : "근거 발췌 보기";
   const { pageStart, pageEnd } = citation;
   const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
     ? `${pageStart}–${pageEnd}`
@@ -157,10 +167,11 @@ function CitationCard({ citation }: { citation: RagCitation }) {
     citation.versionLabel,
     citation.softwareVersion && citation.softwareVersion !== citation.versionLabel ? `소프트웨어 ${citation.softwareVersion}` : null
   ].filter(Boolean).join(" · ");
+  const pdfPageLink = { url: citation.pdfPageUrl, label: "인용 쪽 PDF 열기" };
   const pdfLink = { url: citation.pdfUrl, label: "근거 PDF 열기" };
   const sectionLink = { url: citation.sectionUrl, label: "인용 섹션 열기" };
   const sourceLink = { url: citation.sourceUrl, label: "설명서 출처 열기" };
-  const links = pageRange != null ? [pdfLink, sectionLink, sourceLink] : [sectionLink, pdfLink, sourceLink];
+  const links = pageRange != null ? [pdfPageLink, pdfLink, sectionLink, sourceLink] : [sectionLink, pdfLink, sourceLink];
   const { url: linkUrl, label: linkLabel } = links.find(({ url }) => url && /^https?:\/\//i.test(url)) ?? {};
 
   async function openLink(url: string) {
@@ -181,6 +192,22 @@ function CitationCard({ citation }: { citation: RagCitation }) {
         </Text>
       </View>
       {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
+      {excerpt ? (
+        <Button
+          accessibilityActions={[{ name: excerptExpanded ? "collapse" : "expand", label: excerptLabel }]}
+          aria-expanded={excerptExpanded}
+          label={excerptLabel}
+          size="sm"
+          trailingIcon={excerptExpanded ? "chevron-up" : "chevron-down"}
+          variant="link"
+          onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+            if (actionName === "expand" || actionName === "collapse") setExcerptExpanded(actionName === "expand");
+          }}
+          onPress={() => setExcerptExpanded((current) => !current)}
+          style={styles.citationButton}
+        />
+      ) : null}
+      {excerptExpanded && excerpt ? <Text selectable>{excerpt}</Text> : null}
       {linkUrl && linkLabel ? (
         <Button
           label={linkLabel}

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
+import { PDF_PARSER_VERSION } from "../src/manualParserVersion.ts";
+
 const id = "f2919534-329a-40be-b182-6880b1704ade";
 const revisionId = "abaea5f0-4b61-4133-b019-c346cbe8fbd8";
 const publishedLinks = {
@@ -23,6 +25,13 @@ const evidence = {
   localOnly: true
 };
 const generatedAnswer = "Press the start button.";
+const physicalPdf = {
+  ...evidence,
+  parserVersion: PDF_PARSER_VERSION,
+  pdfUrl: `${publishedLinks.pdfUrl}?lang=ko`,
+  pageStart: 4,
+  pageEnd: 5
+};
 
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
@@ -85,6 +94,7 @@ function runRoute({
       assert.match(sql, /manual_revisions\.rights_status = any/);
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
+      assert.match(sql, hybrid ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
       if (expectedTerms) {
         assert.deepEqual(params[2], expectedTerms.shift());
         assert.deepEqual(params.slice(hybrid ? 4 : 3, hybrid ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
@@ -170,6 +180,28 @@ for (const hybrid of [false, true]) {
     assert.ok(result.slice(3).every((entry) => entry.attribution === null));
     assert.ok(result.every((entry) => entry.content === evidence.content && !Object.hasOwn(entry, "manualRightsStatus") && !Object.hasOwn(entry, "revisionRightsStatus")));
   });
+
+  test(`${hybrid ? "hybrid" : "lexical"} RAG builds a page link only from a published PDF with physical pagination`, () => {
+    const anchoredPdf = `${physicalPdf.pdfUrl}#nameddest=startup`;
+    const rows = [
+      physicalPdf,
+      { ...physicalPdf, parserVersion: "legacy" },
+      { ...physicalPdf, pageStart: null },
+      { ...physicalPdf, pageStart: 0 },
+      { ...physicalPdf, pageStart: 2.5 },
+      { ...physicalPdf, pageStart: Number.MAX_SAFE_INTEGER + 1 },
+      { ...physicalPdf, pdfUrl: anchoredPdf },
+      { ...physicalPdf, pdfUrl: null },
+      { ...physicalPdf, pdfUrl: "https://example-user@example.test/guide.pdf" },
+      { ...physicalPdf, manualRightsStatus: "user_provided" },
+      { ...physicalPdf, revisionRightsStatus: "user_provided" }
+    ];
+    const result = runRoute({ route: "/api/rag/search", rows, hybrid }).evidence;
+    assert.deepEqual(result.map(({ pdfPageUrl }) => pdfPageUrl), [`${physicalPdf.pdfUrl}#page=4`, ...rows.slice(1).map(() => null)]);
+    assert.equal(result[0].pdfUrl, physicalPdf.pdfUrl);
+    assert.equal(result[6].pdfUrl, anchoredPdf);
+    assert.ok(result.every((entry) => !Object.hasOwn(entry, "parserVersion")));
+  });
 }
 
 test("scoped lexical search retries with the speaker noun after an empty first pass", () => {
@@ -216,13 +248,23 @@ test("a known catalog product can retry within its eligible revision only", () =
 });
 
 test("production excludes uploaded evidence and chat citations use the same link boundary", () => {
-  const upload = { ...evidence, manualRightsStatus: "user_provided" };
+  const upload = { ...physicalPdf, manualRightsStatus: "user_provided" };
   const production = runRoute({ route: "/api/rag/search", rows: [upload], environment: "production" });
   assert.deepEqual(production.evidence, []);
   const answer = runRoute({ route: "/api/chat/ask", rows: [upload] });
   assert.equal(answer.citations.length, 1);
   for (const key of Object.keys(publishedLinks)) assert.equal(answer.citations[0][key], null);
+  assert.equal(answer.citations[0].pdfPageUrl, null);
   assert.equal(answer.citations[0].excerpt, evidence.content);
+});
+
+test("chat citations include the published PDF page link and preserve the original URL", () => {
+  const answer = runRoute({ route: "/api/chat/ask", rows: [physicalPdf], environment: "production" });
+  const [citation] = answer.citations;
+  assert.equal(citation.pdfUrl, physicalPdf.pdfUrl);
+  assert.equal(citation.pdfPageUrl, `${physicalPdf.pdfUrl}#page=4`);
+  assert.equal(citation.excerpt, physicalPdf.content);
+  assert.ok(!Object.hasOwn(citation, "parserVersion"));
 });
 
 for (const generation of ["gemini", "local"]) {

@@ -1,0 +1,182 @@
+import assert from "node:assert/strict";
+import { createRequire, Module } from "node:module";
+import { test } from "node:test";
+
+const require = createRequire(import.meta.url);
+const listPath = require.resolve("./ChatMessageList.tsx");
+const buttonPath = require.resolve("../../components/ui/Button.tsx");
+const excerpt = "전원 버튼을 3초간 누르세요.\n\n표시등이 켜지면 손을 떼세요.";
+const attribution = {
+  creator: "Fixture Author",
+  licenseName: "CC BY-SA 4.0",
+  licenseUrl: "https://example.test/license"
+};
+const citation = {
+  chunkId: "chunk-id",
+  manualId: "manual-id",
+  title: "Fixture 설명서",
+  manufacturerName: "Fixture",
+  modelName: "QA-101",
+  categoryName: "가전",
+  categorySlugPath: "appliances",
+  pageStart: 7,
+  pageEnd: 8,
+  sectionTitle: "전원 켜기",
+  sectionUrl: null,
+  sourceUrl: "https://example.test/manual",
+  pdfUrl: "https://example.test/manual.pdf?lang=ko",
+  pdfPageUrl: "https://example.test/manual.pdf?lang=ko#page=7",
+  score: 20,
+  excerpt,
+  attribution
+};
+
+function assistantMessage(citations, answerStatus = "answered") {
+  return { id: "answer", role: "assistant", text: "질문에 대한 답변", answerStatus, citations };
+}
+
+function fixture(t) {
+  const state = [];
+  const opened = [];
+  const scrolls = [];
+  let cursor = 0;
+
+  function element(type, props) {
+    if (typeof type === "function") return type(props);
+    if (type === "ScrollView") props.ref.current = { scrollToEnd: (options) => scrolls.push(options) };
+    return { type, props };
+  }
+
+  const load = Module._load;
+  t.mock.method(Module, "_load", function (name, ...args) {
+    if (name === "react") return {
+      useRef(initial) {
+        return state[cursor++] ??= { current: initial };
+      },
+      useState(initial) {
+        const index = cursor++;
+        if (index >= state.length) state[index] = initial;
+        return [state[index], (update) => {
+          state[index] = typeof update === "function" ? update(state[index]) : update;
+        }];
+      }
+    };
+    if (name === "react/jsx-runtime") return { jsx: element, jsxs: element };
+    if (name === "react-native") return {
+      ActivityIndicator: "ActivityIndicator",
+      Linking: { openURL: async (url) => opened.push(url) },
+      Platform: { select: (options) => options.default },
+      Pressable: "Pressable",
+      ScrollView: "ScrollView",
+      StyleSheet: { create: (style) => style },
+      View: "View"
+    };
+    if (name === "@/components/ui") return { Button: require(buttonPath).Button, Card: "Card", Icon: "Icon", Text: "Text" };
+    if (name === "@/components/ManualSourceCredit") return { ManualSourceCredit: "ManualSourceCredit" };
+    if (name === "@/theme/ThemeProvider") return {
+      createThemedStyles: (create) => () => create({}),
+      useThemeColors: () => ({})
+    };
+    if (args[0]?.filename === buttonPath && name === "./Text") return { Text: "Text" };
+    if (args[0]?.filename === buttonPath && name === "./Icon") return { Icon: "Icon" };
+    return load.call(this, name, ...args);
+  });
+
+  delete require.cache[listPath];
+  delete require.cache[buttonPath];
+  t.after(() => {
+    delete require.cache[listPath];
+    delete require.cache[buttonPath];
+  });
+  const { ChatMessageList } = require(listPath);
+
+  return {
+    opened,
+    scrolls,
+    render(messages, isSending = false) {
+      cursor = 0;
+      return ChatMessageList({ messages, isSending });
+    }
+  };
+}
+
+function find(tree, type, predicate = () => true) {
+  if (Array.isArray(tree)) return tree.map((child) => find(child, type, predicate)).find(Boolean);
+  if (!tree?.props) return undefined;
+  if (tree.type === type && predicate(tree.props)) return tree.props;
+  return find(tree.props.children, type, predicate);
+}
+
+function button(tree, label) {
+  return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
+}
+
+test("citation expands selectable text without scrolling the chat and collapses it again", (t) => {
+  const { render, scrolls } = fixture(t);
+  const messages = [assistantMessage([citation])];
+  let view = render(messages);
+  view.props.onContentSizeChange();
+
+  assert.equal(button(view, "근거 발췌 보기")["aria-expanded"], false);
+  assert.equal(find(view, "Text", (props) => props.children === excerpt), undefined);
+  assert.deepEqual(find(view, "ManualSourceCredit").attribution, attribution);
+  button(view, "근거 발췌 보기").onPress();
+
+  view = render(messages);
+  view.props.onContentSizeChange();
+  assert.equal(button(view, "근거 발췌 접기")["aria-expanded"], true);
+  assert.equal(find(view, "Text", (props) => props.children === excerpt).selectable, true);
+  button(view, "근거 발췌 접기").onPress();
+
+  view = render(messages);
+  view.props.onContentSizeChange();
+  assert.equal(button(view, "근거 발췌 보기")["aria-expanded"], false);
+  assert.equal(find(view, "Text", (props) => props.children === excerpt), undefined);
+  assert.deepEqual(scrolls, [{ animated: true }]);
+
+  assert.equal(button(view, "근거 발췌 보기").accessibilityActions[0].name, "expand");
+  button(view, "근거 발췌 보기").onAccessibilityAction({ nativeEvent: { actionName: "expand" } });
+  view = render(messages);
+  assert.equal(button(view, "근거 발췌 접기")["aria-expanded"], true);
+  assert.equal(button(view, "근거 발췌 접기").accessibilityActions[0].name, "collapse");
+  button(view, "근거 발췌 접기").onAccessibilityAction({ nativeEvent: { actionName: "collapse" } });
+  assert.equal(button(render(messages), "근거 발췌 보기")["aria-expanded"], false);
+
+  render(messages, true).props.onContentSizeChange();
+  render([...messages, { id: "follow-up", role: "user", text: "추가 질문" }], true).props.onContentSizeChange();
+  assert.equal(scrolls.length, 3);
+});
+
+test("citation opens the positioned PDF and falls back to published PDF, section or source links", (t) => {
+  const { opened, render } = fixture(t);
+  const sectionUrl = "https://example.test/html#power-on";
+  const cases = [
+    [citation, "인용 쪽 PDF 열기", citation.pdfPageUrl],
+    [{ ...citation, pdfPageUrl: undefined }, "근거 PDF 열기", citation.pdfUrl],
+    [{ ...citation, pageStart: null, pageEnd: null, sectionUrl }, "인용 섹션 열기", sectionUrl],
+    [{ ...citation, pdfPageUrl: "file:///manual.pdf", pdfUrl: null }, "설명서 출처 열기", citation.sourceUrl]
+  ];
+
+  for (const [item, label] of cases) {
+    button(render([assistantMessage([item])]), label).onPress();
+  }
+  assert.deepEqual(opened, cases.map(([, , url]) => url));
+});
+
+test("empty excerpts and unavailable links hide their actions while credit remains", (t) => {
+  const { opened, render } = fixture(t);
+  const view = render([assistantMessage([{
+    ...citation,
+    excerpt: " \n\t ",
+    pdfPageUrl: null,
+    pdfUrl: null,
+    sourceUrl: null
+  }])]);
+
+  assert.equal(find(view, "Pressable"), undefined);
+  assert.deepEqual(find(view, "ManualSourceCredit").attribution, attribution);
+  assert.deepEqual(opened, []);
+
+  const noEvidence = render([assistantMessage([citation], "insufficient_evidence")]);
+  assert.equal(find(noEvidence, "Card"), undefined);
+});

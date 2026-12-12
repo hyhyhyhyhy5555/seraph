@@ -36,6 +36,7 @@ export type RagCitation = {
   sectionUrl?: string | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
+  pdfPageUrl?: string | null;
   score: number;
   excerpt: string;
   attribution?: ManualAttribution | null;

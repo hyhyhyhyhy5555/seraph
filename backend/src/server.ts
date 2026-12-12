@@ -22,6 +22,7 @@ import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
 import { hasGroundedElectricalValues } from "./groundedAnswer";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
+import { PDF_PARSER_VERSION } from "./manualParserVersion";
 import { createRequestLimit } from "./requestLimit";
 
 type CategoryRow = {
@@ -89,6 +90,7 @@ type RagEvidence = {
   categorySlugPath: string;
   sourceUrl: string | null;
   pdfUrl: string | null;
+  pdfPageUrl: string | null;
   attribution: ManualAttribution | null;
   localOnly: boolean;
   pageStart: number | null;
@@ -367,8 +369,9 @@ function literalSearchPattern(question: string) {
   return `%${question.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
-type RagEvidenceRow = Omit<RagEvidence, "attribution"> & {
+type RagEvidenceRow = Omit<RagEvidence, "attribution" | "pdfPageUrl"> & {
   attribution: unknown;
+  parserVersion: string | null;
   manualRightsStatus: string;
   revisionRightsStatus: string;
 };
@@ -395,6 +398,7 @@ async function retrieveLexicalRagEvidence(
           categories.slug_path as "categorySlugPath",
           manual_revisions.source_url as "sourceUrl",
           manual_revisions.pdf_url as "pdfUrl",
+          manual_revisions.parser_version as "parserVersion",
           manuals.rights_status as "manualRightsStatus",
           manual_revisions.rights_status as "revisionRightsStatus",
           manual_revisions.metadata -> 'attribution' as attribution,
@@ -479,6 +483,7 @@ async function retrieveLexicalRagEvidence(
         "categorySlugPath",
         "sourceUrl",
         "pdfUrl",
+        "parserVersion",
         "manualRightsStatus",
         "revisionRightsStatus",
         attribution,
@@ -540,6 +545,7 @@ async function retrieveHybridRagEvidence(
           categories.slug_path as category_slug_path,
           manual_revisions.source_url,
           manual_revisions.pdf_url,
+          manual_revisions.parser_version,
           manuals.rights_status as manual_rights_status,
           manual_revisions.rights_status as revision_rights_status,
           manual_revisions.metadata -> 'attribution' as attribution,
@@ -641,6 +647,7 @@ async function retrieveHybridRagEvidence(
         eligible.category_slug_path as "categorySlugPath",
         eligible.source_url as "sourceUrl",
         eligible.pdf_url as "pdfUrl",
+        eligible.parser_version as "parserVersion",
         eligible.manual_rights_status as "manualRightsStatus",
         eligible.revision_rights_status as "revisionRightsStatus",
         eligible.attribution,
@@ -676,12 +683,17 @@ async function retrieveHybridRagEvidence(
   return result.rows.map(readRagEvidence);
 }
 
-function readRagEvidence({ manualRightsStatus, revisionRightsStatus, ...item }: RagEvidenceRow): RagEvidence {
+function readRagEvidence({ manualRightsStatus, revisionRightsStatus, parserVersion, ...item }: RagEvidenceRow): RagEvidence {
   const rights = publishedManualRights.includes(manualRightsStatus) ? revisionRightsStatus : manualRightsStatus;
+  const pdfUrl = publishedManualUrl(item.pdfUrl, rights);
+  const { pageStart } = item;
+  const hasPhysicalPage = parserVersion === PDF_PARSER_VERSION &&
+    pageStart !== null && pageStart > 0 && Number.isSafeInteger(pageStart);
   return {
     ...item,
     sourceUrl: publishedManualUrl(item.sourceUrl, rights),
-    pdfUrl: publishedManualUrl(item.pdfUrl, rights),
+    pdfUrl,
+    pdfPageUrl: pdfUrl && hasPhysicalPage && !pdfUrl.includes("#") ? `${pdfUrl}#page=${pageStart}` : null,
     sectionUrl: publishedManualUrl(item.sectionUrl, rights),
     attribution: publishedManualRights.includes(rights) ? readManualAttribution(item.attribution) : null
   };
@@ -823,6 +835,7 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
     sectionUrl: item.sectionUrl,
     sourceUrl: item.sourceUrl,
     pdfUrl: item.pdfUrl,
+    pdfPageUrl: item.pdfPageUrl,
     attribution: item.attribution,
     contentType: item.contentType,
     score: item.score,

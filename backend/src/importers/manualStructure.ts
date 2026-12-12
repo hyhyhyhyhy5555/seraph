@@ -1,6 +1,7 @@
+import { PDF_PARSER_VERSION } from "../manualParserVersion";
 import { countTokens } from "../textTokens";
 
-export const PDF_PARSER_VERSION = "seraph-pdf-structure-v1";
+export { PDF_PARSER_VERSION };
 export const MANUAL_CHUNKER_VERSION = "seraph-semantic-chunker-v1";
 
 export type StructuredPageInput = {
