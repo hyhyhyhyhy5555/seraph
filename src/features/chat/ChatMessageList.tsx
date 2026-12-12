@@ -164,7 +164,7 @@ function CitationCard({ citation }: { citation: RagCitation }) {
   const [excerptExpanded, setExcerptExpanded] = useState(false);
   const excerpt = citation.excerpt?.trim();
   const excerptLabel = excerptExpanded ? "근거 발췌 접기" : "근거 발췌 보기";
-  const { pageStart, pageEnd } = citation;
+  const { pageStart, pageEnd, pdfEvidencePage, pdfPageUrl } = citation;
   const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
     ? `${pageStart}–${pageEnd}`
     : pageStart ?? pageEnd;
@@ -177,7 +177,9 @@ function CitationCard({ citation }: { citation: RagCitation }) {
     citation.versionLabel,
     citation.softwareVersion && citation.softwareVersion !== citation.versionLabel ? `소프트웨어 ${citation.softwareVersion}` : null
   ].filter(Boolean).join(" · ");
-  const pdfPageLink = { url: citation.pdfPageUrl, label: "인용 쪽 PDF 열기" };
+  const hasExactPage = pdfEvidencePage != null && Number.isSafeInteger(pdfEvidencePage) && pdfEvidencePage > 0 &&
+    pdfPageUrl?.slice(pdfPageUrl.indexOf("#")) === `#page=${pdfEvidencePage}`;
+  const pdfPageLink = { url: pdfPageUrl, label: hasExactPage ? `PDF ${pdfEvidencePage}쪽 열기` : "인용 쪽 PDF 열기" };
   const pdfLink = { url: citation.pdfUrl, label: "근거 PDF 열기" };
   const sectionLink = { url: citation.sectionUrl, label: "인용 섹션 열기" };
   const sourceLink = { url: citation.sourceUrl, label: "설명서 출처 열기" };

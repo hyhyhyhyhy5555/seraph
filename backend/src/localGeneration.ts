@@ -52,15 +52,16 @@ export async function generateLocalAnswer(prompt: string, evidenceCount: number,
 
   const result = await requestAnswer(prompt, evidenceCount);
   if (result?.status === "answered") {
-    return { answer: result.answer, citationIndexes: result.citationIndexes };
+    const { status, ...answer } = result;
+    return answer;
   }
   if (result?.status !== "insufficient_evidence" || !primaryOnlyPrompt || signal.aborted) return null;
 
   try {
     const focused = await requestAnswer(primaryOnlyPrompt, 1);
-    return focused?.status === "answered"
-      ? { answer: focused.answer, citationIndexes: focused.citationIndexes, usedPrimaryOnly: true as const }
-      : null;
+    if (focused?.status !== "answered") return null;
+    const { status, ...answer } = focused;
+    return { ...answer, usedPrimaryOnly: true as const };
   } catch {
     return null;
   }

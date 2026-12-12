@@ -170,6 +170,7 @@ test("citation opens the positioned PDF and falls back to published PDF, section
   const sectionUrl = "https://example.test/html#power-on";
   const cases = [
     [citation, "인용 쪽 PDF 열기", citation.pdfPageUrl],
+    [{ ...citation, pdfEvidencePage: 8 }, "인용 쪽 PDF 열기", citation.pdfPageUrl],
     [{ ...citation, pdfPageUrl: undefined }, "근거 PDF 열기", citation.pdfUrl],
     [{ ...citation, pageStart: null, pageEnd: null, sectionUrl }, "인용 섹션 열기", sectionUrl],
     [{ ...citation, pdfPageUrl: "file:///manual.pdf", pdfUrl: null }, "설명서 출처 열기", citation.sourceUrl]
@@ -179,6 +180,19 @@ test("citation opens the positioned PDF and falls back to published PDF, section
     button(render([assistantMessage([item])]), label).onPress();
   }
   assert.deepEqual(opened, cases.map(([, , url]) => url));
+});
+
+test("citation labels the verified PDF page while preserving the full range and excerpt", (t) => {
+  const { opened, render } = fixture(t);
+  const pdfPageUrl = `${citation.pdfUrl}#page=8`;
+  const messages = [assistantMessage([{ ...citation, pdfEvidencePage: 8, pdfPageUrl }])];
+  const view = render(messages);
+
+  assert.ok(find(view, "Text", (props) => props.children === "7–8쪽 · Fixture · QA-101"));
+  button(view, "PDF 8쪽 열기").onPress();
+  assert.deepEqual(opened, [pdfPageUrl]);
+  button(view, "근거 발췌 보기").onPress();
+  assert.ok(find(render(messages), "Text", (props) => props.children === excerpt));
 });
 
 test("empty excerpts and unavailable links hide their actions while credit remains", (t) => {

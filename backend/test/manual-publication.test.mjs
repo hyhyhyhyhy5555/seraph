@@ -36,20 +36,26 @@ const physicalPdf = {
 
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
-  question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope, applicability, recentQuestions
+  question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
+  applicability, recentQuestions, pdfPages
 }) {
+  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability, recentQuestions } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability, recentQuestions })};
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
+      catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages } = ${JSON.stringify(options)};
+    const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
     const sessionToken = "A".repeat(43);
     let handler;
     let catalogQuery;
     let aliasLookups = 0;
+    let pageReads = 0;
     let retrievals = 0;
     for (const method of ["get", "post"]) {
       const register = express.application[method];
@@ -83,6 +89,15 @@ function runRoute({
     };
 
     Pool.prototype.query = async (sql, params) => {
+      if (sql.includes("join manual_pages pages on")) {
+        pageReads++;
+        assert.equal(route, "/api/chat/ask");
+        assert.deepEqual(params.slice(0, 4), [[rows[0].chunkId], parserVersion, ["parsed", "ready"], ["allowed", "licensed"]]);
+        assert.match(sql, /pages\.revision_id = chunk\.revision_id and pages\.manual_id = chunk\.manual_id/);
+        assert.match(sql, /pages\.page_number between chunk\.page_start and chunk\.page_end/);
+        if (pdfPages === null) throw new Error("fixture page lookup failed");
+        return { rows: pdfPages };
+      }
       if (sql.includes("insert into chat_sessions")) return { rows: [{ id: manualId }] };
       if (sql.includes("insert into chat_messages")) return { rows: [{ id: manualId }] };
       if (sql.startsWith("select owner_token_hash")) {
@@ -161,6 +176,7 @@ function runRoute({
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (aliasScope) assert.equal(aliasLookups, 1);
+        if (pdfPages !== undefined) data.pageReads = pageReads;
         if (requestQuery) console.log(JSON.stringify({ data, ...catalogQuery }));
         else console.log(JSON.stringify(generation ? { ...data, generationRequests } : data));
       } },
@@ -405,6 +421,54 @@ test("chat citations include the published PDF page link and preserve the origin
   assert.equal(citation.pdfPageUrl, `${physicalPdf.pdfUrl}#page=4`);
   assert.equal(citation.excerpt, physicalPdf.content);
   assert.ok(!Object.hasOwn(citation, "parserVersion"));
+});
+
+const chargingQuote = "The charging indicator turns off when the battery is fully charged.";
+const chargingPages = ["Use the supplied charging cable before the first start.", chargingQuote];
+const chargingChunk = { ...physicalPdf, content: chargingPages.join("\n\n") };
+const chargingRequest = {
+  route: "/api/chat/ask", rows: [chargingChunk], generation: "local", question: "충전 완료되면 표시등은요?",
+  generationResult: { answer: "표시등이 꺼집니다.", citationIndexes: [1], citationQuotes: [{ index: 1, text: chargingQuote }] }
+};
+const chargingPageRows = chargingPages.map((text, index) => ({
+  chunkId: chargingChunk.chunkId, pageNumber: 4 + index, text, pdfUrl: chargingChunk.pdfUrl
+}));
+
+test("chat opens the verified physical page and keeps the original citation range", () => {
+  const answer = runRoute({ ...chargingRequest, pdfPages: chargingPageRows });
+  const [citation] = answer.citations;
+  assert.equal(answer.pageReads, 1);
+  assert.equal(answer.answerStatus, "answered");
+  assert.equal(answer.answer, chargingRequest.generationResult.answer);
+  assert.deepEqual([citation.pageStart, citation.pageEnd], [4, 5]);
+  assert.equal(citation.excerpt, chargingChunk.content);
+  assert.equal(citation.pdfEvidencePage, 5);
+  assert.equal(citation.pdfPageUrl, `${chargingChunk.pdfUrl}#page=5`);
+  assert.equal(answer.generationRequests[0].prompt.evidence[0].locatePdfPage, true);
+  assert.ok(!Object.hasOwn(answer, "citationQuotes"));
+  assert.ok(!Object.hasOwn(citation, "citationQuotes"));
+});
+
+test("chat retains its answer and start link on ambiguous pages or lookup failure", () => {
+  for (const pdfPages of [chargingPageRows.map((row) => ({ ...row, text: chargingQuote })), null]) {
+    const answer = runRoute({ ...chargingRequest, pdfPages });
+    assert.equal(answer.pageReads, 1);
+    assert.equal(answer.answer, chargingRequest.generationResult.answer);
+    assert.equal(answer.citations[0].pdfPageUrl, `${chargingChunk.pdfUrl}#page=4`);
+    assert.ok(!Object.hasOwn(answer.citations[0], "pdfEvidencePage"));
+  }
+});
+
+test("raw search and restricted chat evidence skip exact PDF page lookup", () => {
+  const search = runRoute({ route: "/api/rag/search", rows: [chargingChunk], pdfPages: chargingPageRows });
+  assert.equal(search.pageReads, 0);
+  assert.equal(search.evidence[0].pdfPageUrl, `${chargingChunk.pdfUrl}#page=4`);
+
+  const upload = { ...chargingChunk, revisionRightsStatus: "user_provided" };
+  const answer = runRoute({ ...chargingRequest, rows: [upload], pdfPages: chargingPageRows });
+  assert.equal(answer.pageReads, 0);
+  assert.equal(answer.citations[0].pdfPageUrl, null);
+  assert.ok(!Object.hasOwn(answer.generationRequests[0].prompt.evidence[0], "locatePdfPage"));
 });
 
 for (const generation of ["gemini", "local"]) {

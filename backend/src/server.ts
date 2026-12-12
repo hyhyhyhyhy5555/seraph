@@ -20,6 +20,7 @@ import {
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
 import { hasGroundedElectricalValues } from "./groundedAnswer";
+import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
@@ -793,6 +794,47 @@ function getChatAnswerCopy(question: string) {
     ? chatAnswerCopy.en : chatAnswerCopy.ko;
 }
 
+function canLocatePdfPage(item: RagEvidence): item is RagEvidence & { pdfUrl: string; pageStart: number; pageEnd: number } {
+  return item.pdfUrl !== null && item.pdfPageUrl !== null && item.pageStart !== null && item.pageEnd !== null &&
+    Number.isSafeInteger(item.pageEnd) && item.pageEnd > item.pageStart && item.pageEnd - item.pageStart < maxEvidencePageSpan;
+}
+
+async function locatePdfEvidencePages(evidence: RagEvidence[], answer: string, quotes?: ReadonlyMap<string, string>) {
+  const targets = evidence.filter(canLocatePdfPage);
+  const locations = new Map<string, { pdfEvidencePage: number; pdfPageUrl: string }>();
+  if (!targets.length) return locations;
+
+  try {
+    const { rows } = await query<{ chunkId: string; pageNumber: number; text: string; pdfUrl: string }>(`
+      select chunk.id as "chunkId", pages.page_number as "pageNumber", pages.text_content as text,
+        revision.pdf_url as "pdfUrl"
+      from manual_chunks chunk
+      join manual_revisions revision on revision.id = chunk.revision_id and revision.manual_id = chunk.manual_id
+      join manuals on manuals.id = chunk.manual_id
+      join manual_pages pages on pages.revision_id = chunk.revision_id and pages.manual_id = chunk.manual_id
+        and pages.page_number between chunk.page_start and chunk.page_end
+      where chunk.id = any($1::uuid[])
+        and revision.parser_version = $2
+        and revision.ingestion_status = any($3::text[])
+        and revision.rights_status = any($4::text[])
+        and manuals.rights_status = any($4::text[])
+        and chunk.page_start > 0 and chunk.page_end > chunk.page_start
+        and chunk.page_end - chunk.page_start < $5
+        and char_length(pages.text_content) <= $6
+    `, [targets.map(({ chunkId }) => chunkId), PDF_PARSER_VERSION, searchableRevisionStatuses,
+      publishedManualRights, maxEvidencePageSpan, maxEvidencePageTextLength]);
+
+    for (const { chunkId, content, pageStart, pageEnd, pdfUrl } of targets) {
+      const pages = rows.filter((row) => row.chunkId === chunkId && webUrl(row.pdfUrl) === pdfUrl);
+      const page = findEvidencePage({ answer, excerpt: content, pageStart, pageEnd, pages, quote: quotes?.get(chunkId) });
+      if (page !== undefined) locations.set(chunkId, { pdfEvidencePage: page, pdfPageUrl: `${pdfUrl}#page=${page}` });
+    }
+  } catch (error) {
+    console.warn("PDF citation page lookup failed; using the cited range.", error instanceof Error ? error.message : error);
+  }
+  return locations;
+}
+
 async function buildRagAnswer(
   question: string, evidence: RagEvidence[], copy: ReturnType<typeof getChatAnswerCopy>,
   { previousQuestion, modelAlias, coversBothModels }: {
@@ -808,6 +850,7 @@ async function buildRagAnswer(
   const primaryCoversComparison = !coversBothModels || coversBothModels([primary]);
   let selectedEvidence = primaryCoversComparison ? [primary] : evidence;
   let answer = `${copy.excerpt(primary.title)}\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
+  let generatedCitation: { answer: string; quotes?: ReadonlyMap<string, string> } | undefined;
 
   const useGemini = isGenerationConfigured() && !primary.localOnly;
   // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
@@ -822,6 +865,7 @@ async function buildRagAnswer(
       softwareVersion: item.softwareVersion,
       pageStart: item.pageStart,
       pageEnd: item.pageEnd,
+      ...(canLocatePdfPage(item) && { locatePdfPage: true }),
       section: item.sectionTitle,
       excerpt: item.content
     }));
@@ -843,6 +887,8 @@ async function buildRagAnswer(
           hasGroundedModelIdentifiers(generated.answer, question, cited, modelAlias)) {
           answer = generated.answer;
           selectedEvidence = cited;
+          const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);
+          generatedCitation = { answer, quotes: quotes ? new Map(quotes) : undefined };
         } else if ("usedPrimaryOnly" in generated) {
           return missing;
         }
@@ -855,6 +901,7 @@ async function buildRagAnswer(
     }
   }
 
+  const locations = generatedCitation && await locatePdfEvidencePages(selectedEvidence, generatedCitation.answer, generatedCitation.quotes);
   const citations = selectedEvidence.map((item) => ({
     chunkId: item.chunkId,
     manualId: item.manualId,
@@ -873,6 +920,7 @@ async function buildRagAnswer(
     sourceUrl: item.sourceUrl,
     pdfUrl: item.pdfUrl,
     pdfPageUrl: item.pdfPageUrl,
+    ...locations?.get(item.chunkId),
     attribution: item.attribution,
     contentType: item.contentType,
     score: item.score,

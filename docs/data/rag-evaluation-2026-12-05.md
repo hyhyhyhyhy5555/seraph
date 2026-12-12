@@ -257,3 +257,9 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 | Librem 5 충전 질문을 영어로 보내고, 한글 별칭이 섞인 영어 질문도 전송 | 충전 중에는 빨간색, 완충되면 꺼진다고 영어로 답했다. 두 인용의 범위에 PDF 5쪽이 포함됐다. |
 | AI Camera IMX500의 설치 방법을 영어로 질문 | 한국어 요약 청크에서 명령어 `sudo apt install imx500-all`을 찾아 영어로 설치 항목을 설명했다. [펌웨어 설치](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#install-the-imx500-firmware) |
 | HQ Camera 필터 제거 경고와 제품 범위 밖 질문을 영어로 요청 | 발췌 안내와 근거 부족 안내는 영어로 표시했다. [필터 제거 경고](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#transmission-characteristics)의 저장 본문은 그대로 인용했다. |
+
+## 2026-12-12 여러 쪽에 걸친 PDF 인용 링크
+
+같은 격리 PostgreSQL, 로컬 Qwen3와 Librem 5 빠른 시작 설명서 1.3.5 판본으로 충전 표시등의 색을 영어로 물었다. 이전 API(`ca388ad`)와 수정 API는 모두 충전 중 빨간색, 완충 후 꺼짐이라고 답했다. 이전 API의 채팅 링크는 PDF 3쪽을 열었다. 수정 API는 근거 범위 3–7쪽과 발췌문을 유지하고 해당 설명이 있는 PDF 5쪽을 열었다. 검색 API는 인용 시작 쪽인 3쪽을 반환했다. [Librem 5 빠른 시작 PDF 5쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=5)
+
+한국어 첫 질문은 기존 단일 쪽 근거로 PDF 5쪽을 열었다. 같은 대화에서 완충 상태를 영어로 물었을 때 표시등이 꺼진다고 답했고, 3–7쪽 범위에 있는 원문 구절을 확인해 채팅 링크로 5쪽을 반환했다.

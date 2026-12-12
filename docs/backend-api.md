@@ -270,7 +270,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 검색 근거와 채팅 인용은 설명서와 판본이 모두 `allowed` 또는 `licensed`일 때 해당 판본과 구간의 링크와 판본의 `attribution`을 반환합니다. 링크는 사용자 정보가 없는 유효한 HTTP·HTTPS 주소로 제한합니다. 조건을 충족하지 않는 링크와 출처 표기는 `null`입니다. 개발 환경의 `user_provided` 발췌문은 같은 검색 조건에서 계속 조회할 수 있습니다. `sectionTitle`은 섹션 이름을 나타냅니다. 웹 설명서처럼 페이지가 없는 경우 `pageStart`, `pageEnd`, 상세의 `pageCount`는 `null`입니다.
 
-`pdfPageUrl`은 PDF 파서가 파일 내 쪽수를 확인했고 공개 가능한 `pdfUrl`에 기존 위치 지정이 없을 때 제공됩니다. PDF 링크에 `#page=N`으로 인용 시작 쪽을 지정합니다. 그 외에는 `null`입니다. [PDF 위치 지정 규격](https://www.rfc-editor.org/rfc/rfc8118.html#section-3)
+`pdfPageUrl`은 PDF 파서가 파일 내 쪽수를 확인했고 공개 가능한 `pdfUrl`에 기존 위치 지정이 없을 때 제공됩니다. 검색 근거에서는 `#page=N`으로 인용 시작 쪽을 지정합니다. 링크 조건을 충족하지 않으면 `null`입니다. [PDF 위치 지정 규격](https://www.rfc-editor.org/rfc/rfc8118.html#section-3)
 
 ### `POST /api/chat/ask`
 
@@ -292,6 +292,8 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 ```
 
 `201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다. 후속 응답에는 `sessionToken` 필드가 없습니다.
+
+생성 답변이 여러 쪽에 걸친 공개 PDF를 인용하고 답변의 구절 또는 모델이 제시한 원문 인용이 발췌문과 범위 안의 한 쪽에서 확인되면 `pdfEvidencePage`에 파일 내 쪽수를 반환합니다. 이때 `pdfPageUrl`은 그 쪽을 열고 `pageStart`, `pageEnd`, `excerpt`는 기존 인용 범위를 유지합니다. 쪽을 특정할 수 없으면 `pdfEvidencePage`를 생략하고 기존 링크를 사용합니다.
 
 생성 모델은 현재 질문 문장의 언어로 설명하고 모델명·명령어 등은 원문 표기를 사용합니다. 영어 질문에는 영어로 근거 부족, 판본 선택, 발췌 안내를 표시합니다. 경고와 인용 발췌문에는 저장된 본문을 그대로 사용합니다.
 
