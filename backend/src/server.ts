@@ -264,47 +264,23 @@ function defaultImportPolicyForRights(rightsStatus: z.infer<typeof rightsStatusS
   return "metadata_only";
 }
 
+const searchStopWords = new Set([
+  "이거", "그거", "저거", "어떻게", "어디", "뭐야", "무엇", "설명서", "사용", "방법", "알려줘", "해주세요", "해줘",
+  "하는", "하고", "있어", "있나요", "되나요", "무엇인가요", "보여줘", "보여", "주세요", "현재", "지금", "오늘",
+  "a", "an", "are", "as", "at", "be", "been", "being", "by", "can", "could", "did", "do", "does", "for", "from",
+  "had", "has", "have", "help", "how", "i", "if", "in", "into", "is", "it", "its", "know", "me", "my", "of", "or",
+  "our", "please", "should", "tell", "than", "that", "the", "their", "them", "these", "they", "this", "those", "to", "us",
+  "want", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your"
+]);
+
 function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
-  const normalized = question
+  const terms = question
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .map(normalizeTerm)
-    .filter(Boolean);
-
-  const stopWords = new Set([
-    "이거",
-    "그거",
-    "저거",
-    "어떻게",
-    "어디",
-    "뭐야",
-    "무엇",
-    "설명서",
-    "사용",
-    "방법",
-    "알려줘",
-    "해주세요",
-    "해줘",
-    "하는",
-    "하고",
-    "있어",
-    "있나요",
-    "되나요",
-    "무엇인가요",
-    "보여줘",
-    "보여",
-    "주세요",
-    "현재",
-    "지금",
-    "오늘",
-    "please"
-  ]);
-
-  return Array.from(new Set(normalized.filter((term) => !stopWords.has(term)))).slice(
-    0,
-    12
-  );
+    .filter((term) => term && !searchStopWords.has(term));
+  return [...new Set(terms)].slice(0, 12);
 }
 
 type RagSearchOptions = {
@@ -363,7 +339,10 @@ const maxLocalSemanticDistanceWithKeywordMatch = 0.52;
 const topicTermsQuery = `
   select
     count(*) as term_count,
-    coalesce(bool_or(manual_chunks.content ilike '%' || term || '%'), false) as body_match
+    coalesce(bool_or(case
+      when term ~ '^[a-z]{2}$' then manual_chunks.search_vector @@ plainto_tsquery('simple', term)
+      else manual_chunks.content ilike '%' || term || '%'
+    end), false) as body_match
   from unnest($3::text[]) as term
   where term ~ '[[:alpha:]]' and length(term) >= 2
     and concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)

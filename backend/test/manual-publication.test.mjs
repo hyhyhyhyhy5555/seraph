@@ -153,6 +153,7 @@ function runRoute({
       assert.doesNotMatch(sql, /manuals\.(source_url|pdf_url)/);
       assert.match(sql, /manuals\.rights_status = any/);
       assert.match(sql, /manual_revisions\.rights_status = any/);
+      assert.match(sql, /when term ~ '\^\[a-z\]\{2\}\$' then manual_chunks.search_vector @@ plainto_tsquery\('simple', term\)/);
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
       assert.match(sql, hybridRetrieval ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
@@ -407,6 +408,27 @@ test("scoped lexical search retries with the speaker noun after an empty first p
     ]
   });
   assert.equal(result.evidence[0].chunkId, evidence.chunkId);
+});
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} search keeps technical terms after English question wording`, () => {
+    const question = "Could you tell me what I should do if I want to know where the joystick interface cable connects in mode 2?";
+    const result = runRoute({ route: "/api/rag/search", rows: [evidence], hybrid, question,
+      expectedTerms: [["joystick", "interface", "cable", "connects", "mode", "2"]] });
+    assert.equal(result.query, question);
+    assert.equal(result.evidence.length, 1);
+  });
+}
+
+test("question wording alone cannot produce lexical evidence from a selected manual", () => {
+  const result = runRoute({ route: "/api/rag/search", rows: [evidence], question: "Where is it?", expectedTerms: [] });
+  assert.deepEqual(result.evidence, []);
+});
+
+test("English query filtering preserves short technical terms", () => {
+  const result = runRoute({ route: "/api/rag/search", rows: [evidence], question: "Could you tell me what IP it has?",
+    expectedTerms: [["ip"]] });
+  assert.equal(result.evidence.length, 1);
 });
 
 test("scoped lexical and hybrid searches preserve evidence from original terms", () => {
