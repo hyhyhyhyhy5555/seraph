@@ -82,6 +82,10 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 제조사가 연결된 항목의 `manufacturer`에는 `id`, `name`, `slug`가 들어갑니다. 목록의 `sourceUrl`과 `pdfUrl`은 판본이 없는 `allowed` 또는 `licensed` 설명서의 유효한 HTTP·HTTPS 주소만 반환합니다. 사용자 정보가 들어간 URL이나 조건을 충족하지 않는 주소의 값은 `null`입니다. 판본별 링크는 제품 상세 응답에서 확인할 수 있습니다.
 
+### `GET /api/manuals/manufacturer-facets`
+
+필수 쿼리 `categoryId`에 카테고리 UUID 하나를 지정합니다. `data.total`은 선택한 카테고리와 모든 하위 카테고리의 설명서 수이며 제조사 미등록 항목도 포함합니다. `data.manufacturers`는 등록 제조사별 `id`, `name`, `count`를 설명서 수 내림차순, 이름순, ID순으로 반환합니다. 특정 제조사의 설명서는 목록 API에 같은 `categoryId`와 `manufacturerId`를 지정해서 조회합니다. 비어 있거나 없는 카테고리는 `total: 0`과 빈 배열을 반환하며, `categoryId`가 누락되거나 형식이 잘못되면 `400`을 반환합니다.
+
 ### `GET /api/manuals/:id/overview`
 
 제품 상세 화면의 조회 경로입니다. `data`에는 `id`, `title`, `modelName`, `summary`, `category`, `manufacturer`, `sourceUrl`, `pdfUrl`, `revisions`, `aiStatus`가 들어갑니다. `category`와 `manufacturer`는 목록과 같은 형식입니다. `revisions`는 생성일 내림차순이며 판본마다 `id`, `versionLabel`, `softwareVersion`, `languageCode`, `pageCount`, `sourceUrl`, `pdfUrl`, `aiStatus`를 담습니다. `softwareVersion`을 확인할 수 없으면 `null`입니다.
@@ -270,7 +274,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 ### `POST /api/chat/ask`
 
-`question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 사용해 최대 5개 근거로 답변합니다.
+`question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 적용합니다. 일반 질문은 검색 상위 5개 근거를 검토합니다.
 
 목록에서 `matchedModelName`으로 표시된 별칭을 선택했다면 `manualId`와 함께 `modelAlias`를 보냅니다. 앞뒤 공백을 제외한 길이는 1~160자입니다. 그 설명서에서 별칭과 대소문자 구분 없이 정확히 일치하는 질문 가능 판본만 검색합니다. `revisionId`도 보내면 두 조건을 모두 만족하는 판본만 검색합니다. 범위에 맞는 판본이 없으면 `insufficient_evidence`와 빈 인용 목록을 반환합니다. 별칭으로 시작한 대화의 후속 질문에도 `modelAlias`를 함께 보냅니다.
 
@@ -293,6 +297,8 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 - `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
 검색 근거가 여러 제품 또는 판본에 걸쳐 대상을 고를 수 없으면 `insufficient_evidence`와 함께 `clarification.options`를 반환합니다. 상위 검색 근거에서 최대 4개의 설명서·판본을 고르며 각 선택지에는 `manualId`, `revisionId`, `title`, `modelName`, `versionLabel`, `softwareVersion`이 있습니다. 같은 질문과 `sessionId`에 선택한 `manualId`, `revisionId`를 담고 기존 토큰을 헤더로 보내면 그 판본으로 답변합니다. 질문에 비교 대상 제품 또는 같은 제품의 여러 OS 판본이 명시됐고 해당 근거가 함께 검색되면 그 근거로 비교 답변을 생성합니다.
+
+모델 번호가 있는 두 모델을 명시해 비교하면 공용 판본에 두 모델이 등록되어 있는지 검색 상위 10개 근거에서 확인합니다. 해당 판본의 발췌가 양쪽 모델을 모두 언급할 때 비교 답변을 제공합니다. 생성 답변이 한쪽의 근거만 인용하면 양쪽을 담은 발췌문을 표시합니다.
 
 다음은 새 세션을 만든 응답 예시입니다. `<sessionToken>`은 응답에서 받은 실제 토큰을 의미합니다.
 

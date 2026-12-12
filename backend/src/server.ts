@@ -9,8 +9,8 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
-import { planChatEvidence } from "./chatScope";
+import { catalogComparison, catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { planChatEvidence, planSharedModelEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -772,12 +772,13 @@ const insufficientEvidenceAnswer = {
   citations: []
 } as const;
 
-async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
+async function buildRagAnswer(question: string, evidence: RagEvidence[], coversBothModels?: (excerpts: RagEvidence[]) => boolean) {
   const primary = evidence[0];
   if (!primary) return insufficientEvidenceAnswer;
 
-  let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`;
-  let selectedEvidence = [primary];
+  const primaryCoversComparison = !coversBothModels || coversBothModels([primary]);
+  let selectedEvidence = primaryCoversComparison ? [primary] : evidence;
+  let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
 
   const useGemini = isGenerationConfigured() && !primary.localOnly;
   // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
@@ -797,7 +798,7 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
     }));
     try {
       const prompt = JSON.stringify({ question, evidence: context });
-      const canFocus = !useGemini && eligible.length > 1 && eligible.every((item) =>
+      const canFocus = primaryCoversComparison && !useGemini && eligible.length > 1 && eligible.every((item) =>
         item.revisionId === primary.revisionId && item.contentType !== "warning"
       );
       const primaryOnlyPrompt = canFocus ? JSON.stringify({ question, evidence: context.slice(0, 1) }) : undefined;
@@ -807,11 +808,13 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
       if (!generated) return insufficientEvidenceAnswer;
 
       const cited = generated.citationIndexes.map((index) => eligible[index - 1]);
-      if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content))) {
-        answer = generated.answer;
-        selectedEvidence = cited;
-      } else if ("usedPrimaryOnly" in generated) {
-        return insufficientEvidenceAnswer;
+      if (!coversBothModels || coversBothModels(cited)) {
+        if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content))) {
+          answer = generated.answer;
+          selectedEvidence = cited;
+        } else if ("usedPrimaryOnly" in generated) {
+          return insufficientEvidenceAnswer;
+        }
       }
     } catch (error) {
       console.warn(
@@ -1401,6 +1404,44 @@ app.get(
   })
 );
 
+function categoryManualFilter(categoryParam: string) {
+  return `manuals.category_id in (
+    with recursive category_tree as (
+      select id from categories where id = ${categoryParam}
+      union all
+      select child.id
+      from categories child
+      join category_tree parent on parent.id = child.parent_id
+    )
+    select id from category_tree
+  )`;
+}
+
+app.get(
+  "/api/manuals/manufacturer-facets",
+  asyncHandler(async (request, response) => {
+    const { categoryId } = z.object({ categoryId: z.uuid() }).parse(request.query);
+    const result = await query<{ total: number; manufacturers: { id: string; name: string; count: number }[] }>(
+      `
+        select coalesce(sum(grouped.count), 0)::int as total,
+          coalesce(json_agg(
+            json_build_object('id', grouped.id, 'name', grouped.name, 'count', grouped.count)
+            order by grouped.count desc, grouped.name asc, grouped.id asc
+          ) filter (where grouped.id is not null), '[]') as manufacturers
+        from (
+          select manufacturers.id, manufacturers.name, count(*)::int as count
+          from manuals
+          left join manufacturers on manufacturers.id = manuals.manufacturer_id
+          where ${categoryManualFilter("$1")}
+          group by manufacturers.id, manufacturers.name
+        ) grouped
+      `,
+      [categoryId]
+    );
+    response.json({ data: result.rows[0] });
+  })
+);
+
 app.get(
   "/api/manuals",
   asyncHandler(async (request, response) => {
@@ -1468,18 +1509,7 @@ app.get(
 
     if (categoryId) {
       params.push(categoryId);
-      const categoryParam = `$${params.length}`;
-
-      filters.push(`manuals.category_id in (
-        with recursive category_tree as (
-          select id from categories where id = ${categoryParam}
-          union all
-          select child.id
-          from categories child
-          join category_tree parent on parent.id = child.parent_id
-        )
-        select id from category_tree
-      )`);
+      filters.push(categoryManualFilter(`$${params.length}`));
     }
 
     if (manufacturerId) {
@@ -1951,9 +1981,12 @@ app.post(
   })
 );
 
+const maxRagEvidence = 10;
+const defaultRagEvidenceLimit = 5;
+
 const ragSearchSchema = z.object({
   question: z.string().min(1).max(12000),
-  limit: z.number().int().min(1).max(10).optional(),
+  limit: z.number().int().min(1).max(maxRagEvidence).optional(),
   manualId: z.string().uuid().optional(),
   revisionId: z.string().uuid().optional()
 });
@@ -1962,7 +1995,7 @@ app.post(
   ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
-    const evidence = await retrieveRagEvidence(body.question, body.limit ?? 5, {
+    const evidence = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, {
       manualId: body.manualId,
       revisionId: body.revisionId
     });
@@ -2003,6 +2036,25 @@ async function findManualAliasRevisions(manualId: string, modelAlias: string, re
   return rows.map(({ id }) => id);
 }
 
+async function findSharedModelComparison(requested: NonNullable<ReturnType<typeof catalogComparison>>, evidence: RagEvidence[]) {
+  if (!evidence.length) return undefined;
+
+  const revisionIds = [...new Set(evidence.map(({ revisionId }) => revisionId))];
+  const { rows } = await query<{ revisionId: string; applicableModels: string[] }>(`
+    select revision.id as "revisionId", array_agg(distinct applicable.model_name) as "applicableModels"
+    from manual_applicability applicable
+    join manual_revisions revision on revision.id = applicable.revision_id
+    join manuals on manuals.id = revision.manual_id
+    where revision.id = any($1::uuid[])
+      and applicable.model_name is not null
+      and manuals.rights_status = any($2::text[])
+      and ${searchableRevisionFilter("$2::text[]", "$3::text[]")}
+    group by revision.id
+  `, [revisionIds, searchableManualRights, searchableRevisionStatuses]);
+  const applicability = new Map(rows.map(({ revisionId, applicableModels }) => [revisionId, applicableModels]));
+  return planSharedModelEvidence(requested, evidence, applicability);
+}
+
 app.post(
   chatAskPath,
   asyncHandler(async (request, response) => {
@@ -2020,17 +2072,20 @@ app.post(
     const revisionIds = body.modelAlias && body.manualId
       ? await findManualAliasRevisions(body.manualId, body.modelAlias, body.revisionId)
       : undefined;
-    const evidence = await retrieveRagEvidence(body.question, 5, {
+    const comparison = catalogComparison(body.question);
+    const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
+    const evidence = await retrieveRagEvidence(body.question, sharedRequest ? maxRagEvidence : defaultRagEvidenceLimit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds
     }, previousQuestions);
-    const plan = planChatEvidence(body.question, evidence, body.manualId);
-    const ragResponse = plan.clarification ? {
+    const plan = planChatEvidence(comparison, evidence.slice(0, defaultRagEvidenceLimit), body.manualId);
+    const sharedComparison = sharedRequest && !plan.evidence?.length ? await findSharedModelComparison(sharedRequest, evidence) : undefined;
+    const ragResponse = plan.clarification && !sharedComparison ? {
       ...insufficientEvidenceAnswer,
       answer: "제품이나 판본을 골라 주세요. 찾는 제품이 없으면 모델명을 입력해 주세요.",
       clarification: plan.clarification
-    } : await buildRagAnswer(body.question, plan.evidence);
+    } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? plan.evidence ?? [], sharedComparison?.coversBothModels);
 
     let sessionToken: string | undefined;
     if (!sessionId) {

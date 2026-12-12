@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { PDF_PARSER_VERSION } from "../src/manualParserVersion.ts";
@@ -35,14 +36,14 @@ const physicalPdf = {
 
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
-  question = "How do I start it?", expectedTerms, scoped = true, catalogRows, requestQuery, aliasScope
+  question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope, applicability
 }) {
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows, requestQuery, aliasScope } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows, requestQuery, aliasScope })};
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability })};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
     let handler;
@@ -84,6 +85,15 @@ function runRoute({
       if (sql.includes("insert into chat_sessions")) return { rows: [{ id: manualId }] };
       if (sql.includes("insert into chat_messages")) return { rows: [{ id: manualId }] };
       if (catalogRows && sql.includes("with matching_models as")) return { rows: catalogRows };
+      if (sql.includes('as "applicableModels"')) {
+        assert.ok(applicability);
+        assert.deepEqual(params, [[revisionId], ["allowed", "licensed"], ["parsed", "ready"]]);
+        assert.match(sql, /revision\.id = any\(\$1::uuid\[\]\)/);
+        assert.match(sql, /manuals\.rights_status = any\(\$2::text\[\]\)/);
+        assert.match(sql, /revision\.rights_status = any\(\$2::text\[\]\)/);
+        assert.match(sql, /revision\.ingestion_status = any\(\$3::text\[\]\)/);
+        return { rows: [{ revisionId, applicableModels: applicability }] };
+      }
       if (sql.includes("select distinct revision.id")) {
         assert.ok(aliasScope);
         aliasLookups++;
@@ -122,8 +132,10 @@ function runRoute({
         assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), [manualId, aliasScope.revisionId ?? null]);
       }
       if (expectedTerms?.length) return { rows: [] };
+      const limit = params[hybridRetrieval ? 6 : 5];
+      if (expectedLimit) assert.equal(limit, expectedLimit);
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
-        (!aliasScope || aliasScope.revisions.includes(row.revisionId))) };
+        (!aliasScope || aliasScope.revisions.includes(row.revisionId))).slice(0, limit) };
     };
 
     require("./backend/src/server.ts");
@@ -290,7 +302,8 @@ for (const hybrid of [false, true]) {
       { ...physicalPdf, manualRightsStatus: "user_provided" },
       { ...physicalPdf, revisionRightsStatus: "user_provided" }
     ];
-    const result = runRoute({ route: "/api/rag/search", rows, hybrid }).evidence;
+    const batches = [rows.slice(0, 5), rows.slice(5, 10), rows.slice(10)];
+    const result = batches.flatMap((rows) => runRoute({ route: "/api/rag/search", rows, hybrid }).evidence);
     assert.deepEqual(result.map(({ pdfPageUrl }) => pdfPageUrl), [`${physicalPdf.pdfUrl}#page=4`, ...rows.slice(1).map(() => null)]);
     assert.equal(result[0].pdfUrl, physicalPdf.pdfUrl);
     assert.equal(result[6].pdfUrl, anchoredPdf);
@@ -418,7 +431,7 @@ for (const generation of ["gemini", "local"]) {
 test("chat offers a local focused retry with the first excerpt of the same revision", () => {
   const question = "How do I start it?";
   const nextExcerpt = { ...evidence, chunkId: "ch2", content: "Wait for the ready light." };
-  const options = { route: "/api/chat/ask", generation: "local", question };
+  const options = { route: "/api/chat/ask", generation: "local", question, expectedLimit: 5 };
   const answer = runRoute({ ...options, rows: [evidence, nextExcerpt] });
   assert.equal(answer.generationRequests.length, 1);
   const [request] = answer.generationRequests;
@@ -450,6 +463,60 @@ test("chat keeps both sides of a comparison in local generation", () => {
   assert.equal(request.evidenceCount, 3);
   assert.deepEqual(request.prompt.evidence.map((row) => row.model), ["Model A1", "Model A1", "Model B2"]);
   assert.equal(request.primaryOnlyPrompt, undefined);
+});
+
+const [sideKick] = JSON.parse(readFileSync(new URL("../examples/manual-lulzbot-taz-sidekick.json", import.meta.url), "utf8"));
+const sideKickComparison = {
+  ...physicalPdf,
+  title: sideKick.title,
+  modelName: sideKick.modelName,
+  pdfUrl: sideKick.pdfUrl,
+  attribution: sideKick.revisionMetadata.attribution,
+  pageStart: 61,
+  pageEnd: 61,
+  content: sideKick.pageNotes.find((note) => note.pageNumber === 61 && note.contentType === "reference").content
+};
+
+test("chat finds shared PDF comparison evidence below the first five ranked chunks", () => {
+  const irrelevant = Array.from({ length: 6 }, (_, index) => ({
+    ...sideKickComparison, chunkId: `unrelated-${index}`, content: "Check the status light."
+  }));
+  for (const [question, scoped] of [
+    ["LulzBot TAZ SideKick 289와 LulzBot TAZ SideKick 747의 자동 베드 측정 지점 수 차이는?", true],
+    ["TAZ SideKick 289 vs TAZ SideKick 747: how many bed probe points?", false]
+  ]) {
+    const answer = runRoute({
+      route: "/api/chat/ask", environment: "production", question, scoped, expectedLimit: 10,
+      ...(scoped && { aliasScope: { value: "LulzBot TAZ SideKick 747", revisionId, revisions: [revisionId] } }),
+      rows: [...irrelevant, sideKickComparison],
+      applicability: sideKick.applicableModels
+    });
+    assert.equal(answer.answerStatus, "answered");
+    assert.match(answer.answer, /289는 9개.*747은 16개/);
+    assert.deepEqual(answer.citations.map(({ pdfPageUrl }) => pdfPageUrl), [`${sideKick.pdfUrl}#page=61`]);
+    assert.equal(answer.citations[0].attribution.licenseName, "CC BY-SA 4.0");
+  }
+});
+
+test("chat requires registered model coverage in shared-edition evidence and citations", () => {
+  const question = "Compare TAZ SideKick 289 vs TAZ SideKick 747 bed probe points.";
+  const left = { ...sideKickComparison, content: "TAZ SideKick 289 probes 9 points." };
+  const right = { ...sideKickComparison, chunkId: "ch2", content: "TAZ SideKick 747 probes 16 points." };
+  const options = { route: "/api/chat/ask", environment: "production", question, expectedLimit: 10, applicability: sideKick.applicableModels };
+  const split = runRoute({ ...options, rows: [left, right], generation: "local",
+    generationResult: { answer: left.content, citationIndexes: [1] } });
+  assert.equal(split.generationRequests[0].primaryOnlyPrompt, undefined);
+  assert.equal(split.answerStatus, "answered");
+  assert.match(split.answer, /289 probes 9 points[\s\S]*747 probes 16 points/);
+  assert.deepEqual(split.citations.map(({ chunkId }) => chunkId), [left.chunkId, right.chunkId]);
+
+  const unregistered = runRoute({ ...options, rows: [sideKickComparison], applicability: ["TAZ SideKick 289"] });
+  const similarCode = runRoute({ ...options, rows: [left, { ...right, content: right.content.replace("747", "7470") }] });
+  const sameAlias = runRoute({ ...options, question: "LulzBot TAZ SideKick 289 vs TAZ SideKick 289 comparison.", rows: [left, right] });
+  for (const result of [unregistered, similarCode, sameAlias]) {
+    assert.equal(result.answerStatus, "insufficient_evidence");
+    assert.deepEqual(result.citations, []);
+  }
 });
 
 test("chat rejects an unsupported electrical value after a focused retry", () => {

@@ -91,6 +91,11 @@ export type Category = {
   children: Category[];
 };
 
+export type ManualManufacturerFacets = {
+  total: number;
+  manufacturers: { id: string; name: string; count: number }[];
+};
+
 export type ManualSummary = {
   id: string;
   title: string;
@@ -155,6 +160,11 @@ async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export function getCategories(signal?: AbortSignal) {
   return getData<Category[]>("/api/categories", signal);
+}
+
+export function getManualManufacturerFacets(categoryId: string, signal?: AbortSignal) {
+  const query = new URLSearchParams({ categoryId });
+  return getData<ManualManufacturerFacets>(`/api/manuals/manufacturer-facets?${query}`, signal);
 }
 
 export function parseManualModelAlias(value?: string | string[]) {

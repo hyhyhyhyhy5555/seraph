@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Brand, Button, Chip, IconButton, Screen, Text, TextField, type IconName } from "@/components/ui";
@@ -7,8 +7,10 @@ import { CategoryGrid, ManualList, SearchPath } from "@/features/search";
 import { findProductCategory } from "@/features/search/products";
 import {
   getCategories,
+  getManualManufacturerFacets,
   searchDbManuals,
   type Category,
+  type ManualManufacturerFacets,
   type ManualSummary
 } from "@/lib/api";
 import { getManualRequestPrefill } from "@/lib/manualRequests";
@@ -22,6 +24,7 @@ const majorCategoryIcons: Record<string, IconName> = {
   "tv-audio": "tv-outline",
   computer: "laptop-outline"
 };
+const manualPageSize = 20;
 
 function getSubtreeManualCount(category: Category): number {
   return category.manualCount + category.children.reduce((sum, child) => sum + getSubtreeManualCount(child), 0);
@@ -43,10 +46,8 @@ function SearchResults() {
   const [categories, setCategories] = useState<Category[]>();
   const [categoryFailed, setCategoryFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [manuals, setManuals] = useState<ManualSummary[]>([]);
-  const [emptySearchQuery, setEmptySearchQuery] = useState<string | null>(null);
-  const [loadingManuals, setLoadingManuals] = useState(true);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [facetAttempt, setFacetAttempt] = useState(0);
+  const [facetLookup, setFacetLookup] = useState<{ categoryId: string; attempt: number; data: ManualManufacturerFacets | null }>();
   const [selectedMajorId, setSelectedMajorId] = useState<string | null>(null);
   const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
   const [selectedManufacturerId, setSelectedManufacturerId] = useState<string | null>(null);
@@ -94,37 +95,18 @@ function SearchResults() {
 
   const isSearching = debouncedQuery.length > 0;
   const activeCategoryId = isSearching ? undefined : (selectedSub?.id ?? selectedMajor?.id);
+  const facetCategoryId = !isSearching && !product ? selectedSub?.id : undefined;
 
   useEffect(() => {
-    if (product) return;
+    if (!facetCategoryId) return;
     const controller = new AbortController();
-    setLoadingManuals(true);
-    setApiError(null);
-    setManuals([]);
-    setEmptySearchQuery(null);
-    void searchDbManuals({
-      q: debouncedQuery || undefined,
-      categoryId: activeCategoryId,
-      limit: isSearching || activeCategoryId ? 100 : 20
-    }, controller.signal)
-      .then((rows) => {
-        if (controller.signal.aborted) return;
-        setManuals(rows);
-        setEmptySearchQuery(isSearching && rows.length === 0 ? debouncedQuery : null);
-        setApiError(null);
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setManuals([]);
-        setApiError("설명서를 불러오지 못했어요. 연결 상태를 확인해 주세요.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingManuals(false);
-      });
-    return () => {
-      controller.abort();
-    };
-  }, [activeCategoryId, debouncedQuery, isSearching, product, attempt]);
+    void getManualManufacturerFacets(facetCategoryId, controller.signal).then((data) => {
+      if (!controller.signal.aborted) setFacetLookup({ categoryId: facetCategoryId, attempt: facetAttempt, data });
+    }).catch(() => {
+      if (!controller.signal.aborted) setFacetLookup({ categoryId: facetCategoryId, attempt: facetAttempt, data: null });
+    });
+    return () => controller.abort();
+  }, [facetCategoryId, facetAttempt]);
 
   const sortedSubcategories = useMemo(() => {
     if (!selectedMajor) return [];
@@ -143,33 +125,9 @@ function SearchResults() {
     ? sortedSubcategories
     : activeSubcategories;
 
-  const availableManufacturers = useMemo(() => {
-    const counts = new Map<string, { id: string; name: string; count: number }>();
-    for (const manual of manuals) {
-      if (!manual.manufacturer) continue;
-      const existing = counts.get(manual.manufacturer.id);
-      if (existing) {
-        existing.count += 1;
-      } else {
-        counts.set(manual.manufacturer.id, {
-          id: manual.manufacturer.id,
-          name: manual.manufacturer.name,
-          count: 1
-        });
-      }
-    }
-    return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
-  }, [manuals]);
-
-  const selectedManufacturer = useMemo(
-    () => availableManufacturers.find((item) => item.id === selectedManufacturerId) ?? null,
-    [availableManufacturers, selectedManufacturerId]
-  );
-
-  const visibleManuals = useMemo(() => {
-    if (!selectedManufacturerId) return manuals;
-    return manuals.filter((manual) => manual.manufacturer?.id === selectedManufacturerId);
-  }, [manuals, selectedManufacturerId]);
+  const facets = facetLookup?.categoryId === facetCategoryId && facetLookup?.attempt === facetAttempt
+    ? facetLookup.data : undefined;
+  const selectedManufacturer = facets?.manufacturers.find((item) => item.id === selectedManufacturerId);
 
   function changeQuery(value: string) {
     setProduct("");
@@ -220,22 +178,22 @@ function SearchResults() {
         onChangeText={changeQuery}
         onSubmitEditing={() => setDebouncedQuery(query.trim())}
       />
-      {apiError || (!isSearching && categoryFailed) ? (
+      {!isSearching && categoryFailed ? (
         <View style={styles.error}>
-          <Text accessibilityRole="alert" color="textSecondary">{apiError ?? "제품 목록을 불러오지 못했어요."}</Text>
+          <Text accessibilityRole="alert" color="textSecondary">제품 목록을 불러오지 못했어요.</Text>
           <Button label="다시 시도" onPress={() => setAttempt(current => current + 1)} />
         </View>
       ) : product || query.trim() !== debouncedQuery ? (
         <Text style={styles.loading} color="textSecondary" accessibilityLiveRegion="polite">설명서를 찾고 있어요…</Text>
       ) : isSearching ? (
-        <ManualList
+        <ManualResults
+          key={debouncedQuery}
+          query={debouncedQuery}
           title={`‘${debouncedQuery}’ 검색 결과`}
-          manuals={manuals}
-          loading={loadingManuals}
           onAskManual={askAboutManual}
           emptyTitle="일치하는 설명서가 없습니다"
           emptyDescription="제조사, 제품군 또는 모델명을 다른 표현으로 입력해보세요."
-          emptyAction={emptySearchQuery === debouncedQuery && query.trim() === debouncedQuery ? (
+          emptyAction={
             <Button
               label="설명서 요청하기"
               leadingIcon="add-outline"
@@ -244,7 +202,7 @@ function SearchResults() {
                 params: { productName: getManualRequestPrefill(debouncedQuery) }
               })}
             />
-          ) : undefined}
+          }
         />
       ) : (
         <>
@@ -307,17 +265,23 @@ function SearchResults() {
             </>
           ) : null}
 
-          {selectedSub && availableManufacturers.length > 0 ? (
+          {facets === null ? (
+            <View style={styles.listActions}>
+              <Text accessibilityRole="alert" color="textSecondary">제조사 목록을 불러오지 못했어요.</Text>
+              <Button label="제조사 다시 불러오기" size="sm" variant="secondary" onPress={() => setFacetAttempt(current => current + 1)} />
+            </View>
+          ) : null}
+          {facets && facets.manufacturers.length > 0 ? (
             <View style={styles.filterBar}>
               <Chip
-                label={`전체 제조사 ${manuals.length}`}
+                label={`전체 제조사 ${facets.total.toLocaleString()}`}
                 active={!selectedManufacturerId}
                 onPress={() => setSelectedManufacturerId(null)}
               />
-              {availableManufacturers.map((manufacturer) => (
+              {facets.manufacturers.map((manufacturer) => (
                 <Chip
                   key={manufacturer.id}
-                  label={`${manufacturer.name} ${manufacturer.count}`}
+                  label={`${manufacturer.name} ${manufacturer.count.toLocaleString()}`}
                   active={selectedManufacturerId === manufacturer.id}
                   onPress={() => setSelectedManufacturerId(manufacturer.id)}
                 />
@@ -325,7 +289,10 @@ function SearchResults() {
             </View>
           ) : null}
 
-          <ManualList
+          <ManualResults
+            key={JSON.stringify([activeCategoryId, selectedManufacturerId])}
+            categoryId={activeCategoryId}
+            manufacturerId={selectedManufacturerId ?? undefined}
             title={
               selectedSub
                 ? `${selectedSub.name} 설명서`
@@ -333,8 +300,6 @@ function SearchResults() {
                   ? `${selectedMajor.name} 설명서`
                   : "최근 등록된 설명서"
             }
-            manuals={visibleManuals}
-            loading={loadingManuals}
             onAskManual={askAboutManual}
             emptyTitle="등록된 설명서가 없습니다"
             emptyDescription="필요한 설명서를 요청해 주세요."
@@ -346,6 +311,80 @@ function SearchResults() {
   );
 }
 
+type ManualResultsProps = Omit<ComponentProps<typeof ManualList>, "manuals" | "loading"> & {
+  query?: string;
+  categoryId?: string;
+  manufacturerId?: string;
+};
+
+type ManualPage = {
+  offset: number;
+  attempt: number;
+  manuals: ManualSummary[];
+  hasMore: boolean;
+  failed?: boolean;
+};
+
+function ManualResults({ query, categoryId, manufacturerId, ...list }: ManualResultsProps) {
+  const styles = useStyles();
+  const [offset, setOffset] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState<ManualPage>();
+  const loading = page?.offset !== offset || page.attempt !== attempt;
+  const failed = !loading && page?.failed;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void searchDbManuals({ q: query, categoryId, manufacturerId, offset, limit: manualPageSize + 1 }, controller.signal)
+      .then((rows) => {
+        if (controller.signal.aborted) return;
+        setPage((previous) => {
+          const existing = offset === 0 ? [] : previous?.manuals ?? [];
+          const ids = new Set(existing.map(({ id }) => id));
+          const next = rows.slice(0, manualPageSize).filter(({ id }) => !ids.has(id));
+          return { offset, attempt, manuals: [...existing, ...next], hasMore: rows.length > manualPageSize };
+        });
+      }).catch(() => {
+        if (controller.signal.aborted) return;
+        setPage((previous) => ({
+          offset, attempt, manuals: previous?.manuals ?? [], hasMore: previous?.hasMore ?? false, failed: true
+        }));
+      });
+    return () => controller.abort();
+  }, [query, categoryId, manufacturerId, offset, attempt]);
+
+  function retry() {
+    setAttempt(attempt + 1);
+  }
+
+  if (offset === 0 && failed) {
+    return (
+      <View style={styles.error}>
+        <Text accessibilityRole="alert" color="textSecondary">설명서를 불러오지 못했어요. 연결 상태를 확인해 주세요.</Text>
+        <Button label="다시 시도" onPress={retry} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <ManualList {...list} manuals={page?.manuals ?? []} loading={offset === 0 && loading} />
+      {page?.hasMore ? (
+        <View style={styles.listActions}>
+          {failed ? <Text accessibilityRole="alert" color="textSecondary">다음 설명서를 불러오지 못했어요.</Text> : null}
+          <Button
+            label={failed ? "다시 시도" : "설명서 더 보기"}
+            accessibilityLabel={loading ? "설명서 불러오는 중" : undefined}
+            loading={loading}
+            variant="secondary"
+            onPress={failed ? retry : () => setOffset(offset + manualPageSize)}
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   nav: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -353,6 +392,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   loading: { marginTop: spacing.xl, textAlign: "center" },
   error: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xxl, backgroundColor: colors.background },
+  listActions: { alignItems: "center", gap: spacing.xs, marginTop: spacing.md },
   filterBar: {
     flexDirection: "row",
     flexWrap: "wrap",

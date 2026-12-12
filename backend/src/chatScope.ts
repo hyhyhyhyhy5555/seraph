@@ -9,14 +9,20 @@ type ManualOption = {
   softwareVersion: string | null;
 };
 
-function comparisonOptions(requested: NonNullable<ReturnType<typeof catalogComparison>>, options: ManualOption[], manualId?: string) {
-  const modelKey = (option: ManualOption) => option.modelName?.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-  const named = options.filter((option) => requested.models.has(modelKey(option) ?? ""));
-  const namedModels = new Set(named.map(modelKey));
+type Comparison = NonNullable<ReturnType<typeof catalogComparison>>;
+
+function modelKey(name: string) {
+  return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function comparisonOptions(requested: Comparison, options: ManualOption[], manualId?: string) {
+  const optionModel = (option: ManualOption) => modelKey(option.modelName ?? "");
+  const named = options.filter((option) => requested.models.has(optionModel(option)));
+  const namedModels = new Set(named.map(optionModel));
   if (!requested.versions.size && namedModels.size > 1) return named;
   if (requested.versions.size === 1 && namedModels.size > 1) {
     const matched = named.filter((option) => matchesOptionVersion(option, requested.versions));
-    return new Set(matched.map(modelKey)).size === namedModels.size ? matched : [];
+    return new Set(matched.map(optionModel)).size === namedModels.size ? matched : [];
   }
   if (requested.versions.size < 2 || namedModels.size > 1 || (!named.length && !manualId)) return [];
 
@@ -32,7 +38,42 @@ function matchesOptionVersion(option: ManualOption, versions: ReadonlySet<string
   return matchesCatalogVersion(option.softwareVersion, versions) || matchesCatalogVersion(option.versionLabel, versions);
 }
 
-export function planChatEvidence<T extends ManualOption>(question: string, evidence: T[], manualId?: string) {
+export function planSharedModelEvidence<T extends ManualOption & { content: string }>(
+  requested: Comparison,
+  evidence: T[],
+  applicability: ReadonlyMap<string, string[]>
+) {
+  const [left, right] = requested.numberedModelGroups;
+  if (requested.numberedModelGroups.length !== 2 || requested.versions.size > 1) return undefined;
+
+  let match: { evidence: T[]; coversBothModels: (excerpts: T[]) => boolean } | undefined;
+  for (const [revisionId, names] of applicability) {
+    const chunks = evidence.filter((item) => item.revisionId === revisionId);
+    if (!chunks.length || (requested.versions.size && !matchesOptionVersion(chunks[0], requested.versions))) continue;
+
+    const aliases = [...new Set(names.map(modelKey))];
+    const leftAliases = aliases.filter((name) => left.has(name));
+    const rightAliases = aliases.filter((name) => right.has(name));
+    if (!leftAliases.length || !rightAliases.length || leftAliases.some((name) => rightAliases.includes(name))) continue;
+
+    const patterns = [leftAliases, rightAliases].map((side) => {
+      const alternatives = side.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+      return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9+]|[./_-][a-z0-9])`);
+    });
+    const coversBothModels = (excerpts: T[]) => patterns.every((pattern) =>
+      excerpts.some(({ content }) => pattern.test(modelKey(content)))
+    );
+    const relevant = chunks.filter(({ content }) => patterns.some((pattern) => pattern.test(modelKey(content))));
+    if (!coversBothModels(relevant)) continue;
+    if (match) return undefined;
+
+    const shared = relevant.find((item) => coversBothModels([item]));
+    match = { evidence: shared ? [shared, ...relevant.filter((item) => item !== shared)] : relevant, coversBothModels };
+  }
+  return match;
+}
+
+export function planChatEvidence<T extends ManualOption>(requested: Comparison | undefined, evidence: T[], manualId?: string) {
   const byRevision = new Map<string, ManualOption>();
   for (const { manualId, revisionId, title, modelName, versionLabel, softwareVersion } of evidence) {
     if (!byRevision.has(revisionId)) {
@@ -40,7 +81,6 @@ export function planChatEvidence<T extends ManualOption>(question: string, evide
     }
   }
   const options = [...byRevision.values()];
-  const requested = catalogComparison(question);
   if (byRevision.size < 2) {
     const missingSide = requested && (requested.versions.size > 1 || requested.multipleNumberedModels);
     return { evidence: missingSide ? [] : evidence };

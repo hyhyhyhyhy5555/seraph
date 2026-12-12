@@ -66,9 +66,10 @@ export function catalogComparison(question: string) {
   const versions = new Set(versionMentions(text).map((mention) => mention.key));
   if (!comparison.test(text) && versions.size < 2) return undefined;
   const models = new Set(modelMentions(text, true).map((mention) => mention.key));
-  const multipleNumberedModels = text.split(/\b(?:vs|versus|and)\b\.?|(?:와|과)(?=\s)/i)
-    .filter((part) => modelMentions(part).length > 0).length > 1;
-  return { models, versions, multipleNumberedModels };
+  const numberedModelGroups = text.split(/\b(?:vs|versus|and)\b\.?|(?:와|과)(?=\s)/i)
+    .map((part) => new Set(modelMentions(part).map(({ key }) => key)))
+    .filter((group) => group.size > 0);
+  return { models, versions, numberedModelGroups, multipleNumberedModels: numberedModelGroups.length > 1 };
 }
 
 export function matchesCatalogVersion(label: string | null, versions: ReadonlySet<string>) {

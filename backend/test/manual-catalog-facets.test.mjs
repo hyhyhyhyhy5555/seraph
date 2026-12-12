@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+
+test("category facets count the whole subtree and validate the category before querying", () => {
+  const script = String.raw`
+    const assert = require("node:assert/strict");
+    const express = require("express");
+    const { Pool } = require("pg");
+    const routes = new Map();
+    const registerGet = express.application.get;
+    express.application.get = function (path, ...handlers) {
+      if (path.startsWith("/api/manuals")) routes.set(path, handlers.at(-1));
+      return registerGet.call(this, path, ...handlers);
+    };
+    let handleError;
+    const registerUse = express.application.use;
+    express.application.use = function (...handlers) {
+      if (handlers[0]?.length === 4) handleError = handlers[0];
+      return registerUse.apply(this, handlers);
+    };
+    express.application.listen = () => ({});
+
+    const categoryId = "f2919534-329a-40be-b182-6880b1704ade";
+    const missingCategoryId = "0d22bf6e-3181-4c09-bcfe-3a85f563cfe7";
+    const data = {
+      total: 152,
+      manufacturers: [
+        { id: "26ab8273-e3cc-4b31-9a63-5026ab8a1991", name: "Apple", count: 145 },
+        { id: "a8fd485a-21f8-4a29-af59-ff14e6ef00b9", name: "Acer", count: 3 },
+        { id: "06d9f1ca-2d64-444e-a6d1-ad315dc79374", name: "Dell", count: 3 }
+      ]
+    };
+    const queries = [];
+    Pool.prototype.query = async (sql, params) => {
+      queries.push({ sql, params });
+      if (params.length === 3) return { rows: [] };
+      assert.equal(params.length, 1);
+      return { rows: [params[0] === categoryId ? data : { total: 0, manufacturers: [] }] };
+    };
+    require("./backend/src/server.ts");
+
+    function request(path, query) {
+      const route = routes.get(path);
+      assert.equal(typeof route, "function", path);
+      const request = { query };
+      return new Promise((resolve) => {
+        let status = 200;
+        const response = {
+          status(code) { status = code; return this; },
+          json(body) { resolve({ status, body }); }
+        };
+        route(request, response, (error) => handleError(error, request, response, () => {}));
+      });
+    }
+
+    (async () => {
+      const facets = "/api/manuals/manufacturer-facets";
+      assert.deepEqual(await request(facets, { categoryId }), { status: 200, body: { data } });
+      const { sql, params } = queries[0];
+      assert.deepEqual(params, [categoryId]);
+      assert.match(sql, /left join manufacturers on manufacturers\.id = manuals\.manufacturer_id/);
+      assert.match(sql, /sum\(grouped\.count\)/);
+      assert.match(sql, /order by grouped\.count desc, grouped\.name asc, grouped\.id asc/);
+      assert.match(sql, /filter \(where grouped\.id is not null\)/);
+      assert.doesNotMatch(sql, /limit|offset|rights_status|ingestion_status/i);
+      const subtree = /manuals\.category_id in \(\s+with recursive category_tree as \(\s+select id from categories where id = \$\d+\s+union all\s+select child\.id\s+from categories child\s+join category_tree parent on parent\.id = child\.parent_id\s+\)\s+select id from category_tree\s+\)/;
+      assert.match(sql, subtree);
+
+      assert.deepEqual(await request("/api/manuals", { categoryId, limit: "20", offset: "20" }), {
+        status: 200, body: { data: [] }
+      });
+      assert.deepEqual(queries[1].params, [20, 20, categoryId]);
+      assert.match(queries[1].sql, subtree);
+
+      assert.deepEqual(await request(facets, { categoryId: missingCategoryId }), {
+        status: 200, body: { data: { total: 0, manufacturers: [] } }
+      });
+      for (const invalidCategoryId of [undefined, "not-a-uuid", [categoryId, categoryId]]) {
+        const result = await request(facets, { categoryId: invalidCategoryId });
+        assert.equal(result.status, 400);
+        assert.deepEqual(result.body.issues[0].path, ["categoryId"]);
+      }
+      assert.equal(queries.length, 3);
+    })().catch((error) => { console.error(error); process.exitCode = 1; });
+  `;
+  const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {
+    encoding: "utf8",
+    timeout: 10_000,
+    env: {
+      ...process.env,
+      DOTENV_CONFIG_PATH: "/dev/null",
+      NODE_ENV: "production",
+      CORS_ORIGINS: "https://example.test",
+      DATABASE_URL: "postgresql://test@127.0.0.1:1/test",
+      GEMINI_API_KEY: "",
+      LOCAL_EMBEDDING_MODEL: "",
+      LOCAL_EMBEDDING_DIGEST: "",
+      LOCAL_GENERATION_MODEL: ""
+    }
+  });
+  assert.equal(result.status, 0, result.stderr || result.error?.message);
+});
