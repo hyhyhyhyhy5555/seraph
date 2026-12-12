@@ -7,6 +7,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
+import { catalogModelKeys, inferCatalogRagScope, type CatalogModelCandidate } from "./catalogRagScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -277,7 +278,40 @@ function extractSearchTerms(question: string) {
 type RagSearchOptions = {
   manualId?: string;
   revisionId?: string;
+  revisionIds?: string[];
 };
+
+async function findCatalogRagScope(question: string) {
+  const keys = catalogModelKeys(question);
+  if (!keys.length) return undefined;
+
+  const { rows } = await query<CatalogModelCandidate>(`
+    with matching_models as (
+      select id as manual_id, lower(regexp_replace(btrim(model_name), '[[:space:]]+', ' ', 'g')) as alias
+      from manuals
+      where lower(regexp_replace(btrim(model_name), '[[:space:]]+', ' ', 'g')) = any($1::text[])
+    ), matched_revisions as (
+      select matching_models.manual_id, r.id as revision_id, matching_models.alias, a.software_version
+      from matching_models
+      left join manual_revisions r on r.manual_id = matching_models.manual_id
+      left join manual_applicability a on a.revision_id = r.id
+      union all
+      select r.manual_id, r.id, lower(regexp_replace(btrim(a.model_name), '[[:space:]]+', ' ', 'g')), a.software_version
+      from manual_applicability a
+      join manual_revisions r on r.id = a.revision_id
+      where lower(regexp_replace(btrim(a.model_name), '[[:space:]]+', ' ', 'g')) = any($1::text[])
+    )
+    select distinct matched_revisions.alias,
+      lower(regexp_replace(btrim(coalesce(m.model_name, m.title)), '[[:space:]]+', ' ', 'g')) as product,
+      case when m.rights_status = any($2::text[]) and r.rights_status = any($2::text[])
+        and r.ingestion_status in ('parsed', 'ready') then r.id end as "revisionId",
+      array[r.software_version, r.version_label, matched_revisions.software_version] as versions
+    from matched_revisions
+    join manuals m on m.id = matched_revisions.manual_id
+    left join manual_revisions r on r.id = matched_revisions.revision_id
+  `, [keys, searchableManualRights]);
+  return inferCatalogRagScope(question, rows);
+}
 
 const liveCommerceQuestion = /(?:현재|오늘|지금|실시간).*(?:판매\s*가|할인|사은품)|구매[가-힣]*\s+(?:[가-힣]+\s+){0,4}혜택|최저가/u;
 const maxSemanticDistance = 0.287;
@@ -320,9 +354,9 @@ async function retrieveLexicalRagEvidence(
           categories.name as "categoryName",
           categories.slug_path as "categorySlugPath",
           coalesce(manual_revisions.source_url,
-            case when $4::uuid is null and $5::uuid is null then manuals.source_url end) as "sourceUrl",
+            case when $4::uuid is null and $5::uuid is null and $8::uuid[] is null then manuals.source_url end) as "sourceUrl",
           coalesce(manual_revisions.pdf_url,
-            case when $4::uuid is null and $5::uuid is null then manuals.pdf_url end) as "pdfUrl",
+            case when $4::uuid is null and $5::uuid is null and $8::uuid[] is null then manuals.pdf_url end) as "pdfUrl",
           manual_revisions.metadata -> 'attribution' as attribution,
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as "localOnly",
           manual_chunks.page_start as "pageStart",
@@ -386,6 +420,7 @@ async function retrieveLexicalRagEvidence(
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
+          and ($8::uuid[] is null or manual_revisions.id = any($8))
           and manuals.rights_status = any($7::text[])
           and manual_revisions.rights_status = any($7::text[])
           and topic.body_match
@@ -424,7 +459,8 @@ async function retrieveLexicalRagEvidence(
       options.manualId ?? null,
       options.revisionId ?? null,
       limit,
-      searchableManualRights
+      searchableManualRights,
+      options.revisionIds ?? null
     ]
   );
 
@@ -442,7 +478,7 @@ async function retrieveHybridRagEvidence(
   const embeddingColumn = localProfile ? "local_manual_embeddings.embedding" : "manual_chunks.embedding";
   const embeddingJoin = localProfile ? `
         left join local_manual_embeddings on local_manual_embeddings.chunk_id = manual_chunks.id
-          and local_manual_embeddings.model_key = $11
+          and local_manual_embeddings.model_key = $12
           and local_manual_embeddings.content_hash = manual_chunks.content_hash
   ` : "";
   const result = await query<RagEvidence>(
@@ -460,9 +496,9 @@ async function retrieveHybridRagEvidence(
           categories.name as category_name,
           categories.slug_path as category_slug_path,
           coalesce(manual_revisions.source_url,
-            case when $5::uuid is null and $6::uuid is null then manuals.source_url end) as source_url,
+            case when $5::uuid is null and $6::uuid is null and $11::uuid[] is null then manuals.source_url end) as source_url,
           coalesce(manual_revisions.pdf_url,
-            case when $5::uuid is null and $6::uuid is null then manuals.pdf_url end) as pdf_url,
+            case when $5::uuid is null and $6::uuid is null and $11::uuid[] is null then manuals.pdf_url end) as pdf_url,
           manual_revisions.metadata -> 'attribution' as attribution,
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as local_only,
           manual_chunks.page_start,
@@ -512,6 +548,7 @@ async function retrieveHybridRagEvidence(
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
+          and ($11::uuid[] is null or manual_revisions.id = any($11))
           and manuals.rights_status = any($8::text[])
           and manual_revisions.rights_status = any($8::text[])
           and topic.term_count > 0
@@ -585,6 +622,7 @@ async function retrieveHybridRagEvidence(
       searchableManualRights,
       localProfile ? maxLocalSemanticDistance : maxSemanticDistance,
       localProfile ? maxLocalSemanticDistanceWithKeywordMatch : maxSemanticDistanceWithKeywordMatch,
+      options.revisionIds ?? null,
       ...(localProfile ? [localProfile] : [])
     ]
   );
@@ -596,16 +634,17 @@ function readRagEvidence(item: RagEvidence) {
   return { ...item, attribution: readManualAttribution(item.attribution), sectionUrl: webUrl(item.sectionUrl) };
 }
 
-async function hasLocalOnlyRevision({ manualId, revisionId }: RagSearchOptions) {
-  if (!manualId && !revisionId) return false;
+async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSearchOptions) {
+  if (!manualId && !revisionId && !revisionIds) return false;
 
   const { rowCount } = await query(
     `select 1 from manual_revisions
      where ($1::uuid is null or manual_id = $1)
        and ($2::uuid is null or id = $2)
+       and ($3::uuid[] is null or id = any($3))
        and metadata -> 'allowExternalProcessing' = 'false'::jsonb
      limit 1`,
-    [manualId ?? null, revisionId ?? null]
+    [manualId ?? null, revisionId ?? null, revisionIds ?? null]
   );
   return rowCount === 1;
 }
@@ -615,13 +654,16 @@ async function retrieveRagEvidence(
   limit = 5,
   options: RagSearchOptions = {}
 ) {
-  const terms = extractSearchTerms(question);
-  if (!terms.length || liveCommerceQuestion.test(question)) {
-    return [];
-  }
+  if (liveCommerceQuestion.test(question)) return [];
+
+  const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question);
+  const terms = extractSearchTerms(catalogScope?.topic ?? question);
+  if (!terms.length || catalogScope?.revisionIds.length === 0) return [];
+
+  const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : options;
 
   const localProfile = getLocalEmbeddingProfile();
-  if (localProfile || (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(options)))) {
+  if (localProfile || (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(scope)))) {
     try {
       const embed = localProfile ? createLocalEmbeddings : createEmbeddings;
       const [queryEmbedding] = await embed(
@@ -633,7 +675,7 @@ async function retrieveRagEvidence(
         terms,
         queryEmbedding,
         limit,
-        options,
+        scope,
         localProfile
       );
     } catch (error) {
@@ -644,7 +686,7 @@ async function retrieveRagEvidence(
     }
   }
 
-  return retrieveLexicalRagEvidence(question, terms, limit, options);
+  return retrieveLexicalRagEvidence(question, terms, limit, scope);
 }
 
 const insufficientEvidenceAnswer = {
