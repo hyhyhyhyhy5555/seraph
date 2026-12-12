@@ -10,6 +10,11 @@ const answer = { status: "answered", answer: "테스트 장치의 전압은 5V�
 
 function replyWith(t, body, status = 200) {
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) === "http://127.0.0.1:14999/api/status") {
+      assert.equal(options.body, undefined);
+      return Response.json({ cloud: { disabled: true } });
+    }
+
     assert.equal(String(url), "http://127.0.0.1:14999/api/chat");
     assert.equal(options.method, "POST");
     assert.equal(options.redirect, "error");
@@ -17,6 +22,7 @@ function replyWith(t, body, status = 200) {
     const request = JSON.parse(options.body);
     assert.equal(request.model, "qwen-test:3b");
     assert.equal(request.stream, false);
+    assert.equal(request.think, false);
     assert.equal(request.messages.at(-1).content, "Synthetic excerpts");
     assert.ok(request.format.properties.citationIndexes);
     return Response.json(body, { status });
@@ -29,6 +35,17 @@ test("uses the loopback model and validates the chosen source", async (t) => {
     answer: answer.answer,
     citationIndexes: [2]
   });
+});
+
+test("does not send source excerpts unless the service confirms cloud is disabled", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push(String(url));
+    assert.equal(options.body, undefined);
+    return Response.json({ cloud: { disabled: false } });
+  });
+  await assert.rejects(generateLocalAnswer("Local document", 1), /disable ollama cloud/i);
+  assert.deepEqual(calls, ["http://127.0.0.1:14999/api/status"]);
 });
 
 test("discards a partial response and citations outside the available sources", async (t) => {

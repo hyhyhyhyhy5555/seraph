@@ -16,7 +16,7 @@
 | 프론트엔드 | Expo SDK 58, React Native 0.88, Expo Router, TypeScript |
 | 백엔드 | Express 5, TypeScript 6, Node.js 22.13.1(`.nvmrc`) |
 | 데이터베이스 | PostgreSQL 17, pgvector, pg_trgm |
-| AI | Gemini 임베딩 및 답변 생성. 모델 기본값과 폴백은 [RAG 문서](./rag-pipeline.md)에서 확인합니다. |
+| AI | Gemini 및 선택적 Ollama 임베딩·답변 생성. 모델 설정과 폴백은 [RAG 문서](./rag-pipeline.md)에서 확인합니다. |
 | 개발·CI | Docker Compose, GitHub Actions |
 
 ## 3. 프로젝트 구조
@@ -39,7 +39,7 @@ backend/src/
 ├── embeddings.ts        # Gemini 임베딩
 ├── gemini.ts            # Gemini 답변 생성
 └── importers/           # 수집·색인 명령
-db/migrations/           # SQL 초기화 파일 001~009
+db/migrations/           # SQL 초기화 파일 001~010
 .github/workflows/       # CI, 릴리스 산출물
 docker-compose.yml       # 로컬 API·DB
 ```

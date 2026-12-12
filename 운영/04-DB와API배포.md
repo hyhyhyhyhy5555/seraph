@@ -49,7 +49,7 @@ PVC와 StatefulSet의 파일은 별도 관리한다. StatefulSet 삭제와 PVC �
 
 ## 4. 최초 스키마와 이후 마이그레이션
 
-초기 staging에서는 **빈 DB를 기동한 후 별도 마이그레이션 작업으로 001~009를 적용한다.** 이 SQL 묶음은 Compose 개발용 initdb에도 쓰이므로 DB마다 초기 적용 경로를 하나만 선택한다. 두 경로는 맥북의 별도 빈 DB에서 확인했다. 운영 Job 구현은 TODO의 `OPS-06`에서 추적한다. [빈 DB 적용 기록](12-작업기록과점검표.md#2026-12-09-빈-db와-compose-재생성-검증)
+초기 staging에서는 **빈 DB를 기동한 후 별도 마이그레이션 작업으로 001~010을 적용한다.** 이 SQL 묶음은 Compose 개발용 initdb에도 쓰이므로 DB마다 초기 적용 경로를 하나만 선택한다. 초기화 두 경로의 `001`~`009` 검증 결과는 작업 기록에 남아 있다. 운영 Job 구현은 TODO의 `OPS-06`에서 추적한다. [빈 DB 적용 기록](12-작업기록과점검표.md#2026-12-09-빈-db와-compose-재생성-검증)
 
 현재 SQL은 모든 파일의 재실행 안전성이 보장된 마이그레이션 도구가 아니다. 다음 구현이 먼저 필요하다.
 
@@ -61,15 +61,15 @@ PVC와 StatefulSet의 파일은 별도 관리한다. StatefulSet 삭제와 PVC �
 6. 실패한 파일을 성공 처리하지 않음.
 7. 빈 DB·기존 DB 양쪽에서 검증.
 
-아래 수동 예시는 **완전히 새 staging DB에 한 번만** 사용한다. 맥북에서 검증할 커밋의 `001`~`009` SQL을 VM의 관리 디렉터리로 전달한다. 그램 Ubuntu VM에서 `MIGRATIONS_DIR`에 해당 디렉터리를, `DB_ADMIN_USER`에 초기 DB 관리자 역할 이름을 지정한다. `seraph-postgres-0`에 로컬 소켓으로 접속할 수 있는지 먼저 확인한다.
+아래 수동 예시는 **완전히 새 staging DB에 한 번만** 사용한다. 배포할 커밋의 `001`~`010` SQL을 VM의 관리 디렉터리로 전달한다. 그램 Ubuntu VM에서 `MIGRATIONS_DIR`에 해당 디렉터리를, `DB_ADMIN_USER`에 초기 DB 관리자 역할 이름을 지정한다. `seraph-postgres-0`에 로컬 소켓으로 접속할 수 있는지 먼저 확인한다.
 
 ```bash
 (
   set -eu
   : "${MIGRATIONS_DIR:?SQL 디렉터리를 지정하세요}" "${DB_ADMIN_USER:?DB 관리자 역할 이름을 지정하세요}"
-  set -- "$MIGRATIONS_DIR"/00[1-9]_*.sql
-  if [ "$#" -ne 9 ]; then
-    printf '001~009 SQL 파일 9개를 확인하세요.\n' >&2
+  set -- "$MIGRATIONS_DIR"/00[1-9]_*.sql "$MIGRATIONS_DIR"/010_*.sql
+  if [ "$#" -ne 10 ] || [ ! -f "${10}" ]; then
+    printf '001~010 SQL 파일 10개를 확인하세요.\n' >&2
     exit 1
   fi
 
@@ -87,7 +87,18 @@ PVC와 StatefulSet의 파일은 별도 관리한다. StatefulSet 삭제와 PVC �
 )
 ```
 
-이 예시는 현재 `001`~`009`를 파일별 트랜잭션으로 적용한다. 실패한 파일은 롤백되며 앞서 성공한 파일은 남는다. 실패 시 마지막 적용 완료 파일, 로그, 실제 스키마를 대조한다. 검증을 처음부터 반복할 때는 새 격리 DB를 사용한다. 이후 트랜잭션 밖에서 실행해야 하는 SQL은 별도 실행 단위로 다룬다.
+이 예시는 각 파일을 별도 트랜잭션으로 적용한다. 실패한 파일은 롤백되며 앞서 성공한 파일은 남는다. 실패 시 마지막 적용 완료 파일, 로그, 실제 스키마를 대조한다. 검증을 처음부터 반복할 때는 새 격리 DB를 사용한다. 이후 트랜잭션 밖에서 실행해야 하는 SQL은 별도 실행 단위로 다룬다.
+
+### 기존 DB에 로컬 임베딩 테이블 추가
+
+`009`까지 적용한 기존 DB에서는 백업과 복원 가능 여부를 확인한 뒤 `010_local_manual_embeddings.sql`만 적용한다. 마이그레이션은 로컬 벡터용 테이블과 인덱스를 추가한다. 아래는 저장소 루트에서 실행하는 개발 Compose 예시다. staging에서는 같은 파일을 위의 `kubectl exec` 방식으로 대상 DB에 전달한다. API에 로컬 임베딩을 설정하면 `/health`가 `local_manual_embeddings` 테이블도 확인하므로 마이그레이션을 먼저 적용한다. [마이그레이션](../db/migrations/010_local_manual_embeddings.sql) · [로컬 모델 설정](06-로컬AI와데이터.md#2-로컬-임베딩-설정)
+
+```bash
+docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 --single-transaction \
+  -U seraph -d seraph --file=- < db/migrations/010_local_manual_embeddings.sql
+docker compose exec -T postgres psql -X -U seraph -d seraph \
+  -c "SELECT to_regclass('public.local_manual_embeddings');"
+```
 
 운영에는 이력·checksum·동시 실행 잠금을 갖춘 Job이 필요하다. `002`에는 운영에 넣을 기준 카테고리와 개발용 샘플이 섞여 있으므로 운영 초기화에서 무엇을 넣을지 Job 구현 시 분리한다. 실제 Job은 `OPS-06`에서 추적한다.
 

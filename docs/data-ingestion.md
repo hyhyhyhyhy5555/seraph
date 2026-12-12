@@ -96,14 +96,23 @@ npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=back
 
 ### 임베딩 생성
 
-`embedManualChunks.ts`는 기본적으로 임베딩이 없는 청크를 최대 1,000개 조회해 64개씩 처리합니다. `--limit`과 `--batch-size`로 조절할 수 있으며 상한은 각각 10,000과 256입니다. 필요하면 `--manual-id` 또는 `--revision-id`로 범위를 좁힙니다.
+`embedManualChunks.ts`는 새 임베딩이 필요한 청크를 기본적으로 최대 1,000개 조회해 64개씩 처리합니다. `--limit`과 `--batch-size`로 조절할 수 있으며 상한은 각각 10,000과 256입니다. 필요하면 `--manual-id` 또는 `--revision-id`로 범위를 좁힙니다. 두 공급자 모두 `--dry-run`은 모델 호출과 벡터 쓰기 없이 대기 청크를 세고 `import_jobs`에 이력을 기록합니다.
 
 ```bash
 npm run embed:manual-chunks -- --dry-run
 npm run embed:manual-chunks
 ```
 
-기본 모델은 `gemini-embedding-001`이며 저장 차원은 1024입니다. 실제 생성에는 `GEMINI_API_KEY`가 필요합니다. dry-run은 Gemini를 호출하거나 청크를 갱신하지 않고, `import_jobs`에 작업 이력을 기록합니다. 실데이터를 보낼 때는 출처 증빙과 외부 처리 범위를 확인합니다.
+기본 공급자는 Gemini이며 기본 모델은 `gemini-embedding-001`입니다. 실제 생성에는 `GEMINI_API_KEY`가 필요합니다. 실데이터를 보낼 때는 출처 증빙과 외부 처리 범위를 확인합니다.
+
+로컬 임베딩은 `010`을 적용한 DB와 Ollama 모델 태그 및 전체 digest 설정을 사용합니다. [로컬 모델 설정](../운영/06-로컬AI와데이터.md#2-로컬-임베딩-설정)
+
+```bash
+npm run embed:manual-chunks -- --provider=local --dry-run
+npm run embed:manual-chunks -- --provider=local
+```
+
+로컬 적재는 운영에서 권리 상태가 `allowed` 또는 `licensed`인 설명서와 판본을, 개발에서는 `user_provided`도 처리합니다. 외부 처리 제한 판본도 권리 상태가 맞으면 로컬에서 임베딩할 수 있습니다. 1024차원 벡터는 `local_manual_embeddings`에 저장합니다. 같은 모델 키에 현재 본문 해시가 저장된 청크는 건너뜁니다. `--force`는 지정 범위의 청크를 한도 안에서 다시 임베딩합니다.
 
 ## 작업 이력
 

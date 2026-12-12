@@ -27,6 +27,13 @@ function toCsv(value: string | undefined) {
 const nodeEnv = process.env.NODE_ENV ?? "development";
 const databaseUrl = process.env.DATABASE_URL?.trim() || undefined;
 const corsOrigins = toCsv(process.env.CORS_ORIGINS);
+const localEmbeddingModel = process.env.LOCAL_EMBEDDING_MODEL?.trim() || undefined;
+const localEmbeddingDigest = process.env.LOCAL_EMBEDDING_DIGEST?.trim().toLowerCase() || undefined;
+
+if ((localEmbeddingModel || localEmbeddingDigest) &&
+    (!localEmbeddingModel || !localEmbeddingDigest || !/^[0-9a-f]{64}$/.test(localEmbeddingDigest))) {
+  throw new Error("Local embedding requires LOCAL_EMBEDDING_MODEL and its full LOCAL_EMBEDDING_DIGEST.");
+}
 
 if (
   nodeEnv === "production" &&
@@ -67,6 +74,10 @@ export const env = {
     process.env.GEMINI_GENERATION_MODEL?.trim() || "gemini-3.8-flash",
   geminiRequestTimeoutMs: toNumber(process.env.GEMINI_REQUEST_TIMEOUT_MS, 30_000),
   geminiMaxOutputTokens: toNumber(process.env.GEMINI_MAX_OUTPUT_TOKENS, 1200),
+  localEmbeddingModel,
+  localEmbeddingDigest,
+  localEmbeddingPort: toNumber(process.env.LOCAL_EMBEDDING_PORT, 11434),
+  localEmbeddingTimeoutMs: toNumber(process.env.LOCAL_EMBEDDING_TIMEOUT_MS, 30_000),
   localGenerationModel: process.env.LOCAL_GENERATION_MODEL?.trim() || undefined,
   localGenerationPort: toNumber(process.env.LOCAL_GENERATION_PORT, 11434),
   localGenerationTimeoutMs: toNumber(process.env.LOCAL_GENERATION_TIMEOUT_MS, 45_000)

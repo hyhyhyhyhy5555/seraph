@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { env } from "./env";
 import { groundedAnswerInstructions, groundedAnswerJsonSchema, parseGroundedAnswer } from "./groundedAnswer";
+import { requireOllamaCloudDisabled } from "./localOllama";
 
 const ollamaAnswerSchema = z.object({
   done: z.literal(true),
@@ -14,14 +15,19 @@ export async function generateLocalAnswer(prompt: string, evidenceCount: number)
     throw new Error("LOCAL_GENERATION_MODEL is required for local answers.");
   }
 
-  const response = await fetch(`http://127.0.0.1:${env.localGenerationPort}/api/chat`, {
+  const origin = `http://127.0.0.1:${env.localGenerationPort}`;
+  const signal = AbortSignal.timeout(env.localGenerationTimeoutMs);
+  await requireOllamaCloudDisabled(origin, signal);
+
+  const response = await fetch(`${origin}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     redirect: "error",
-    signal: AbortSignal.timeout(env.localGenerationTimeoutMs),
+    signal,
     body: JSON.stringify({
       model: env.localGenerationModel,
       stream: false,
+      think: false,
       messages: [
         { role: "system", content: groundedAnswerInstructions },
         { role: "user", content: prompt }

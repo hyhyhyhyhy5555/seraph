@@ -74,6 +74,8 @@
 
 ## 전체 현황
 
+2026-12-12 개발 DB에서 설명서 187개와 청크 10,259개를 확인했다. 기존 Gemini 벡터는 10,253개이며, 추가한 Arduino·Raspberry Pi의 로컬 벡터는 6개다. 아래 표는 2026-11-22 적재 당시의 스냅샷이다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략)
+
 | 구분 | 수량 |
 | --- | ---: |
 | 등록 매뉴얼 | 185개 |
@@ -519,12 +521,12 @@
 - `공개 라이선스 PDF` **Arduino UNO R4 WiFi 핀 배치 안내**
   - 제조사/모델: `Arduino` / `UNO R4 WiFi` (`ABX00087`)
   - 판본: `2025-04-23`, 개발 DB 적재: 2026-12-09 KST
-  - 상태: 키워드 검색 및 채팅 발췌 가능. 외부 모델 전송 제외
+  - 상태: 개발 DB의 키워드·로컬 벡터 검색과 채팅 출처 표시 확인. 외부 모델 전송 제외
   - 페이지/청크: 4쪽 / 4개. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - `공개 라이선스 웹 문서` **Raspberry Pi 5 시작 안내**
   - 제조사/모델: `Raspberry Pi` / `Raspberry Pi 5`
   - 판본: Git `743d086`, 개발 DB 적재: 2026-12-09 KST
-  - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 로컬 모델 답변 및 섹션 인용 검증
+  - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 개발 DB 로컬 벡터와 섹션 인용 확인
   - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/)
 
 ## 3.1 노트북

@@ -15,6 +15,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
+import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
 
 type CategoryRow = {
@@ -281,6 +282,8 @@ type RagSearchOptions = {
 const liveCommerceQuestion = /(?:현재|오늘|지금|실시간).*(?:판매\s*가|할인|사은품)|구매[가-힣]*\s+(?:[가-힣]+\s+){0,4}혜택|최저가/u;
 const maxSemanticDistance = 0.287;
 const maxSemanticDistanceWithKeywordMatch = 0.315;
+const maxLocalSemanticDistance = 0.48;
+const maxLocalSemanticDistanceWithKeywordMatch = 0.52;
 
 const topicTermsQuery = `
   select
@@ -433,8 +436,15 @@ async function retrieveHybridRagEvidence(
   terms: string[],
   queryEmbedding: number[],
   limit: number,
-  options: RagSearchOptions
+  options: RagSearchOptions,
+  localProfile?: string
 ) {
+  const embeddingColumn = localProfile ? "local_manual_embeddings.embedding" : "manual_chunks.embedding";
+  const embeddingJoin = localProfile ? `
+        left join local_manual_embeddings on local_manual_embeddings.chunk_id = manual_chunks.id
+          and local_manual_embeddings.model_key = $11
+          and local_manual_embeddings.content_hash = manual_chunks.content_hash
+  ` : "";
   const result = await query<RagEvidence>(
     `
       with eligible as (
@@ -461,7 +471,7 @@ async function retrieveHybridRagEvidence(
           manual_sections.metadata ->> 'sourceUrl' as section_url,
           manual_chunks.content,
           manual_chunks.content_type,
-          manual_chunks.embedding,
+          ${embeddingColumn} as embedding,
           topic.body_match,
           (
             case
@@ -491,6 +501,7 @@ async function retrieveHybridRagEvidence(
             case when coalesce(manufacturers.name, '') ilike $2 then 8 else 0 end
           )::int as lexical_score
         from manual_chunks
+        ${embeddingJoin}
         join manual_revisions on manual_revisions.id = manual_chunks.revision_id
         left join manual_sections on manual_sections.id = manual_chunks.section_id
           and manual_sections.revision_id = manual_chunks.revision_id
@@ -572,8 +583,9 @@ async function retrieveHybridRagEvidence(
       options.revisionId ?? null,
       limit,
       searchableManualRights,
-      maxSemanticDistance,
-      maxSemanticDistanceWithKeywordMatch
+      localProfile ? maxLocalSemanticDistance : maxSemanticDistance,
+      localProfile ? maxLocalSemanticDistanceWithKeywordMatch : maxSemanticDistanceWithKeywordMatch,
+      ...(localProfile ? [localProfile] : [])
     ]
   );
 
@@ -608,9 +620,11 @@ async function retrieveRagEvidence(
     return [];
   }
 
-  if (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(options))) {
+  const localProfile = getLocalEmbeddingProfile();
+  if (localProfile || (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(options)))) {
     try {
-      const [queryEmbedding] = await createEmbeddings(
+      const embed = localProfile ? createLocalEmbeddings : createEmbeddings;
+      const [queryEmbedding] = await embed(
         [question],
         "RETRIEVAL_QUERY"
       );
@@ -619,11 +633,12 @@ async function retrieveRagEvidence(
         terms,
         queryEmbedding,
         limit,
-        options
+        options,
+        localProfile
       );
     } catch (error) {
       console.warn(
-        "Hybrid retrieval failed; falling back to lexical retrieval.",
+        `${localProfile ? "Local" : "Gemini"} hybrid retrieval failed; falling back to lexical retrieval.`,
         error instanceof Error ? error.message : error
       );
     }
@@ -721,7 +736,9 @@ app.get(
     const startedAt = Date.now();
 
     try {
-      await query("select 1 as ok");
+      await query(getLocalEmbeddingProfile()
+        ? "select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0"
+        : "select 1 as ok");
 
       response.json({
         ok: true,
@@ -743,15 +760,22 @@ app.get(
 app.get(
   "/api/library-stats",
   asyncHandler(async (_request, response) => {
+    const localProfile = getLocalEmbeddingProfile();
+    const embeddedChunks = localProfile ? `
+      select count(*)::int from local_manual_embeddings
+      join manual_chunks on manual_chunks.id = local_manual_embeddings.chunk_id
+      where local_manual_embeddings.model_key = $1
+        and local_manual_embeddings.content_hash = manual_chunks.content_hash
+    ` : "select count(*)::int from manual_chunks where embedding is not null";
     const result = await query(`
       select
         (select count(*)::int from manuals) as "manualCount",
         (select count(*)::int from manual_chunks) as "chunkCount",
-        (select count(*)::int from manual_chunks where embedding is not null) as "embeddedChunkCount",
+        (${embeddedChunks}) as "embeddedChunkCount",
         (select count(*)::int from categories where exists (
           select 1 from manuals where manuals.category_id = categories.id
         )) as "categoryCount"
-    `);
+    `, localProfile ? [localProfile] : []);
 
     response.json({ data: result.rows[0] });
   })

@@ -14,17 +14,19 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 
 ### `GET /health`
 
-DB에 `select 1`을 실행합니다. 정상 응답은 `200`이며 마이그레이션 적용 여부는 개별 조회로 확인합니다.
+기본 설정에서는 DB에 `select 1`을 실행합니다. 로컬 임베딩을 설정하면 마이그레이션 `010`이 만드는 테이블과 필드를 조회합니다. 준비가 완료되면 `200`을 반환합니다.
 
 ```json
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
 ```
 
-연결 실패는 `503`이며 `ok`는 `false`, `db`는 `"down"`입니다. 현재 오류 응답의 `message`에 DB 오류 내용이 포함될 수 있습니다.
+DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`입니다. 현재 오류 응답의 `message`에 DB 오류 내용이 포함될 수 있습니다.
 
 ### `GET /api/library-stats`
 
 `200`으로 전체 매뉴얼·청크와 임베딩을 보유한 청크, 매뉴얼을 직접 보유한 카테고리 수를 반환합니다. 매뉴얼 수에는 샘플과 적재 대기 항목도 포함됩니다. 카테고리 수는 관리 대상 제품군 전체와 집계 범위가 다릅니다.
+
+로컬 임베딩을 설정하면 `embeddedChunkCount`는 현재 모델 키와 최신 청크 해시가 일치하는 벡터를 집계합니다. 기본 설정에서는 Gemini 저장 열에 벡터가 있는 청크 수를 반환합니다.
 
 ```json
 {"data":{"manualCount":2,"chunkCount":8,"embeddedChunkCount":6,"categoryCount":1}}

@@ -5,6 +5,7 @@ import {
   toVectorLiteral
 } from "../embeddings";
 import { env } from "../env";
+import { createLocalEmbeddings, getLocalEmbeddingProfile } from "../localEmbeddings";
 
 type PendingChunk = {
   id: string;
@@ -12,6 +13,13 @@ type PendingChunk = {
   revisionId: string;
   embeddingContent: string;
   contentHash: string;
+};
+
+type EmbeddingTarget = {
+  model: string | undefined;
+  dimensions: number;
+  provider?: "local";
+  modelKey?: string;
 };
 
 function parsePositiveInteger(value: string | undefined, fallback: number) {
@@ -28,8 +36,14 @@ function parseArgs() {
   const batchSizeArg = process.argv.find((arg) =>
     arg.startsWith("--batch-size=")
   );
+  const provider = process.argv.find((arg) => arg.startsWith("--provider="))
+    ?.slice("--provider=".length) ?? "gemini";
+  if (provider !== "gemini" && provider !== "local") {
+    throw new Error("Embedding provider must be 'gemini' or 'local'.");
+  }
 
   return {
+    provider,
     manualId: manualArg?.replace("--manual-id=", ""),
     revisionId: revisionArg?.replace("--revision-id=", ""),
     limit: Math.min(
@@ -45,7 +59,7 @@ function parseArgs() {
   };
 }
 
-async function createImportJob(dryRun: boolean, args: ReturnType<typeof parseArgs>) {
+async function createImportJob(args: ReturnType<typeof parseArgs>, target: EmbeddingTarget) {
   const result = await query<{ id: string }>(
     `
       insert into import_jobs (
@@ -60,11 +74,10 @@ async function createImportJob(dryRun: boolean, args: ReturnType<typeof parseArg
     `,
     [
       JSON.stringify({
-        dryRun,
+        dryRun: args.dryRun,
         manualId: args.manualId,
         revisionId: args.revisionId,
-        model: env.geminiEmbeddingModel,
-        dimensions: env.geminiEmbeddingDimensions
+        ...target
       })
     ]
   );
@@ -95,21 +108,39 @@ async function finishImportJob(
   );
 }
 
-async function loadPendingChunks(args: ReturnType<typeof parseArgs>) {
+async function loadPendingChunks(args: ReturnType<typeof parseArgs>, modelKey?: string) {
   const params: unknown[] = [];
   const filters = [
-    "manual_revisions.ingestion_status in ('parsed', 'embedding', 'ready')",
-    "manual_revisions.metadata -> 'allowExternalProcessing' is distinct from 'false'::jsonb"
+    "manual_revisions.ingestion_status in ('parsed', 'embedding', 'ready')"
   ];
+  let localJoins = "";
 
-  if (!args.force) {
-    params.push(env.geminiEmbeddingModel, env.geminiEmbeddingDimensions);
-    filters.push(`(
-      manual_chunks.embedding is null or
-      manual_chunks.embedding_model is distinct from $1 or
-      manual_chunks.embedding_dimensions is distinct from $2 or
-      manual_chunks.embedding_source_hash is distinct from manual_chunks.content_hash
-    )`);
+  if (modelKey) {
+    const rights = env.nodeEnv === "development"
+      ? ["allowed", "licensed", "user_provided"]
+      : ["allowed", "licensed"];
+    params.push(modelKey, rights);
+    localJoins = `
+      join manuals on manuals.id = manual_chunks.manual_id
+      left join local_manual_embeddings
+        on local_manual_embeddings.model_key = $1
+        and local_manual_embeddings.chunk_id = manual_chunks.id
+    `;
+    filters.push("manuals.rights_status = any($2::text[])", "manual_revisions.rights_status = any($2::text[])");
+    if (!args.force) {
+      filters.push("local_manual_embeddings.content_hash is distinct from manual_chunks.content_hash");
+    }
+  } else {
+    filters.push("manual_revisions.metadata -> 'allowExternalProcessing' is distinct from 'false'::jsonb");
+    if (!args.force) {
+      params.push(env.geminiEmbeddingModel, env.geminiEmbeddingDimensions);
+      filters.push(`(
+        manual_chunks.embedding is null or
+        manual_chunks.embedding_model is distinct from $1 or
+        manual_chunks.embedding_dimensions is distinct from $2 or
+        manual_chunks.embedding_source_hash is distinct from manual_chunks.content_hash
+      )`);
+    }
   }
 
   if (args.manualId) {
@@ -134,6 +165,7 @@ async function loadPendingChunks(args: ReturnType<typeof parseArgs>) {
       from manual_chunks
       join manual_revisions
         on manual_revisions.id = manual_chunks.revision_id
+      ${localJoins}
       where ${filters.join(" and ")}
       order by
         manual_revisions.created_at asc,
@@ -144,6 +176,25 @@ async function loadPendingChunks(args: ReturnType<typeof parseArgs>) {
   );
 
   return result.rows;
+}
+
+async function saveLocalChunk(chunk: PendingChunk, modelKey: string, embedding: number[], force: boolean) {
+  const result = await query(
+    `
+      insert into local_manual_embeddings (model_key, chunk_id, content_hash, embedding)
+      select $2, manual_chunks.id, manual_chunks.content_hash, $4::vector(1024)
+      from manual_chunks
+      where manual_chunks.id = $1 and manual_chunks.content_hash = $3
+      for share
+      on conflict (model_key, chunk_id) do update set
+        content_hash = excluded.content_hash,
+        embedding = excluded.embedding,
+        embedded_at = now()
+      where $5::boolean or local_manual_embeddings.content_hash is distinct from excluded.content_hash
+    `,
+    [chunk.id, modelKey, chunk.contentHash, toVectorLiteral(embedding), force]
+  );
+  return result.rowCount ?? 0;
 }
 
 async function markRevisionsProcessing(revisionIds: string[]) {
@@ -232,59 +283,57 @@ async function updateRevisionCompletion(revisionIds: string[]) {
 
 async function main() {
   const args = parseArgs();
+  const modelKey = args.provider === "local" ? getLocalEmbeddingProfile() : undefined;
+  if (args.provider === "local" && !modelKey) {
+    throw new Error("LOCAL_EMBEDDING_MODEL and LOCAL_EMBEDDING_DIGEST are required for --provider=local.");
+  }
 
-  if (env.geminiEmbeddingDimensions !== 1024) {
+  if (!modelKey && env.geminiEmbeddingDimensions !== 1024) {
     throw new Error(
       "GEMINI_EMBEDDING_DIMENSIONS must be 1024 for the current vector(1024) schema."
     );
   }
 
-  const jobId = await createImportJob(args.dryRun, args);
-  const chunks = await loadPendingChunks(args);
-  const revisionIds = Array.from(
-    new Set(chunks.map((chunk) => chunk.revisionId))
-  );
-
-  if (args.dryRun) {
-    await finishImportJob(jobId, "succeeded", 0, chunks.length);
-    console.log(
-      JSON.stringify(
-        {
-          jobId,
-          configured: isEmbeddingConfigured(),
-          pendingChunkCount: chunks.length,
-          revisionCount: revisionIds.length,
-          model: env.geminiEmbeddingModel,
-          dimensions: env.geminiEmbeddingDimensions,
-          dryRun: true
-        },
-        null,
-        2
-      )
-    );
-    return;
-  }
-
-  if (!isEmbeddingConfigured()) {
-    await finishImportJob(
-      jobId,
-      "failed",
-      0,
-      chunks.length,
-      "GEMINI_API_KEY is required."
-    );
-    throw new Error(
-      "GEMINI_API_KEY is required. Run with --dry-run to inspect pending chunks."
-    );
-  }
-
-  await markRevisionsProcessing(revisionIds);
+  const target: EmbeddingTarget = modelKey
+    ? { provider: "local", modelKey, model: env.localEmbeddingModel, dimensions: 1024 }
+    : { model: env.geminiEmbeddingModel, dimensions: env.geminiEmbeddingDimensions };
+  const configured = Boolean(modelKey) || isEmbeddingConfigured();
+  const createVectors = modelKey ? createLocalEmbeddings : createEmbeddings;
+  const jobId = await createImportJob(args, target);
+  let chunks: PendingChunk[] = [];
+  let revisionIds: string[] = [];
+  let updateGeminiStatus = false;
   let embeddedCount = 0;
 
   try {
+    chunks = await loadPendingChunks(args, modelKey);
+    revisionIds = Array.from(new Set(chunks.map((chunk) => chunk.revisionId)));
+
+    if (args.dryRun) {
+      await finishImportJob(jobId, "succeeded", 0, chunks.length);
+      console.log(JSON.stringify({
+        jobId,
+        configured,
+        pendingChunkCount: chunks.length,
+        revisionCount: revisionIds.length,
+        ...target,
+        dryRun: true
+      }, null, 2));
+      return;
+    }
+
+    if (!configured) {
+      throw new Error("GEMINI_API_KEY is required. Run with --dry-run to inspect pending chunks.");
+    }
+
+    updateGeminiStatus = !modelKey && revisionIds.length > 0;
+    if (updateGeminiStatus) {
+      await markRevisionsProcessing(revisionIds);
+    }
+
     for (let index = 0; index < chunks.length; index += args.batchSize) {
       const batch = chunks.slice(index, index + args.batchSize);
-      const embeddings = await createEmbeddings(
+      const embeddings = await createVectors(
         batch.map((chunk) => chunk.embeddingContent)
       );
 
@@ -295,6 +344,11 @@ async function main() {
       }
 
       for (const [batchIndex, chunk] of batch.entries()) {
+        if (modelKey) {
+          embeddedCount += await saveLocalChunk(chunk, modelKey, embeddings[batchIndex], args.force);
+          continue;
+        }
+
         await query(
           `
             update manual_chunks
@@ -318,7 +372,9 @@ async function main() {
       }
     }
 
-    await updateRevisionCompletion(revisionIds);
+    if (updateGeminiStatus) {
+      await updateRevisionCompletion(revisionIds);
+    }
     await finishImportJob(
       jobId,
       "succeeded",
@@ -332,8 +388,7 @@ async function main() {
           jobId,
           embeddedChunkCount: embeddedCount,
           revisionCount: revisionIds.length,
-          model: env.geminiEmbeddingModel,
-          dimensions: env.geminiEmbeddingDimensions,
+          ...target,
           dryRun: false
         },
         null,
@@ -341,7 +396,7 @@ async function main() {
       )
     );
   } catch (error) {
-    if (revisionIds.length > 0) {
+    if (updateGeminiStatus) {
       await query(
         `
           update manual_revisions

@@ -9,7 +9,8 @@
 - `manual_applicability`: 판본이 적용되는 제품·모델·소프트웨어 버전입니다.
 - `manual_pages`: PDF에서 추출한 페이지별 텍스트입니다.
 - `manual_sections`: 목차에서 복원한 장·절 계층입니다.
-- `manual_chunks`: RAG 검색용 의미 청크입니다. `embedding vector(1024)`를 저장합니다.
+- `manual_chunks`: RAG 검색용 의미 청크와 Gemini 벡터 `embedding vector(1024)`를 저장합니다.
+- `local_manual_embeddings`: `010`에서 추가한 로컬 벡터 테이블입니다. 모델 키·청크 ID로 구분하며 현재 본문과 대조할 해시를 함께 저장합니다. [기존 DB 적용 절차](../운영/04-DB와API배포.md#기존-db에-로컬-임베딩-테이블-추가)
 - `chat_sessions`, `chat_messages`: 설명서 채팅 기록입니다.
 - `contact_requests`: 문의하기 요청입니다.
 - `manual_requests`: 사용자가 찾지 못한 설명서 요청입니다.
@@ -31,9 +32,9 @@
 3. 페이지 원문과 목차 구조를 `manual_pages`, `manual_sections`에 저장합니다.
 4. 의미 단위 본문과 문맥이 붙은 임베딩 입력을 `manual_chunks`에 저장합니다.
 5. embedding worker가 1024차원 벡터를 생성합니다.
-6. HNSW cosine 검색과 키워드 검색을 결합해 근거 청크를 찾습니다.
+6. pgvector 코사인 거리와 키워드 검색을 결합해 근거 청크를 찾습니다. 로컬 검색은 선택한 모델 키와 본문 해시가 일치하는 로컬 벡터를 사용합니다.
 
-기존 배열 임베딩은 `embedding_legacy`로 보존하며, 신규 검색은 pgvector와 HNSW 인덱스를 사용합니다.
+기존 배열 임베딩은 `embedding_legacy`에 보존합니다. Gemini 벡터에는 HNSW 인덱스가 정의돼 있습니다.
 
 ## External Source Policy
 
@@ -64,7 +65,7 @@ Manuall 같은 제3자 사이트는 기본적으로 `metadata_only`로 취급합
 3. 출처별 권한 문서 또는 제휴 상태를 `source_sites`에 기록합니다.
 4. 권한이 확인된 텍스트 export는 `import:manual-text`로 본문을 적재합니다.
 5. 권한이 확인된 로컬 PDF 파일은 `import:manual-pdf`로 텍스트 추출 후 본문을 적재합니다.
-6. 본문 적재 후에는 `parsed`, 임베딩까지 끝나면 `ready`가 됩니다. 임베딩 전에도 키워드 검색은 가능하지만 벡터 검색에는 포함되지 않습니다.
+6. 본문을 적재하면 판본은 `parsed`가 됩니다. 기존 Gemini 적재는 임베딩이 완료된 판본을 `ready`로 갱신합니다. 로컬 적재는 벡터 테이블에 진행 상태를 반영하며, `parsed` 상태인 판본의 벡터도 검색할 수 있습니다.
 
 권한 상태 변경은 직접 SQL로 덮어쓰기보다 `PATCH /api/source-sites/:id/rights`를 사용합니다. 그래야 `source_rights_events`에 변경 근거가 남습니다.
 

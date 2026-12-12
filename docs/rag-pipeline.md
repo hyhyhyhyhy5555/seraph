@@ -8,7 +8,7 @@
 flowchart TD
     A["현재 질문·설명서/판본 필터"] --> K{"검색할 질문인가"}
     K -->|아니요| F
-    K -->|예| B{"Gemini 키 설정"}
+    K -->|예| B{"설정과 판본에 맞는 임베딩 공급자가 있는가"}
     B -->|있음| C["질문 임베딩과 하이브리드 검색 시도"]
     B -->|없음| D["키워드 검색"]
     C -->|성공| E{"검색된 근거가 있는가"}
@@ -33,19 +33,24 @@ flowchart TD
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
 | `GEMINI_EMBEDDING_DIMENSIONS` | 1024 |
 | `GEMINI_GENERATION_MODEL` | `gemini-3.8-flash` |
+| `LOCAL_EMBEDDING_MODEL` · `LOCAL_EMBEDDING_DIGEST` | 미설정. 활성화하려면 Ollama의 모델 태그와 전체 digest를 함께 지정 |
+| `LOCAL_EMBEDDING_PORT` | `11434` |
+| `LOCAL_EMBEDDING_TIMEOUT_MS` | `30000` |
 
-문서 청크는 `RETRIEVAL_DOCUMENT`, 검색 질문은 `RETRIEVAL_QUERY`로 임베딩합니다. 수집 시 만드는 `embedding_content`에는 본문에 문서 제목, 소프트웨어 버전과 장·절 경로를 붙입니다. 임베딩 명령의 기본 배치는 64개이며, 적재·검색 스키마는 `vector(1024)`입니다. [환경 설정](../backend/src/env.ts) · [임베딩 코드](../backend/src/embeddings.ts) · [데이터 수집](./data-ingestion.md)
+문서 청크는 `RETRIEVAL_DOCUMENT`, 검색 질문은 `RETRIEVAL_QUERY`로 임베딩합니다. 수집 시 만드는 `embedding_content`에는 본문에 문서 제목, 소프트웨어 버전과 장·절 경로를 붙입니다. 로컬 Ollama 어댑터는 검색 질문에 검색 지시문을 추가합니다. 임베딩 명령의 기본 배치는 64개이며, 적재·검색 스키마는 `vector(1024)`입니다. [환경 설정](../backend/src/env.ts) · [Gemini 임베딩](../backend/src/embeddings.ts) · [로컬 임베딩](../backend/src/localEmbeddings.ts)
+
+로컬 임베딩 설정이 있으면 API는 로컬 하이브리드 검색을 우선합니다. 로컬 벡터 후보에는 설정된 모델 키와 현재 청크 본문 해시가 일치하는 벡터만 포함합니다. 적재할 때는 `--provider=local`을 지정합니다. [데이터 수집](./data-ingestion.md#임베딩-생성) · [로컬 실행](../운영/06-로컬AI와데이터.md#2-로컬-임베딩-설정)
 
 ## 3. 검색과 점수
 
 - 두 검색 경로는 `parsed` 또는 `ready` 상태인 판본을 조회합니다. 설명서와 판본에 모두 권리 상태 필터를 적용합니다. 운영에서는 `allowed`·`licensed`, 개발에서는 `user_provided`도 검색합니다. `manualId`와 `revisionId`를 지정하면 해당 범위로 좁힙니다.
 - 키워드 후보는 제목·모델·제조사·카테고리로 분류되는 단어를 제외한 질문 키워드가 본문에 있어야 합니다. 전문 검색, 문자열 일치, 메타데이터 가중치를 사용해 순위를 매깁니다. 기호만 있는 입력과 실시간 판매가·구매 혜택 질문은 빈 근거를 반환합니다.
-- 하이브리드 검색의 벡터 후보는 코사인 유사도가 0.713 이상이어야 합니다. 키워드도 본문과 일치하는 후보는 0.685부터 포함합니다. 두 후보 목록의 순위에 `1 / (60 + rank)`를 적용하고 청크별로 합산합니다. API의 `score`는 키워드 검색에서는 정수, 하이브리드 검색에서는 RRF 점수 문자열입니다.
+- 벡터 후보의 최소 코사인 유사도는 Gemini 일반 후보 0.713, 키워드 일치 후보 0.685입니다. 로컬 검색에서는 각각 0.52, 0.48입니다. 두 후보 목록의 순위에 `1 / (60 + rank)`를 적용하고 청크별로 합산합니다. API의 `score`는 키워드 검색에서는 정수, 하이브리드 검색에서는 RRF 점수 문자열입니다.
 
 ## 4. 답변과 폴백
 
 - Gemini와 Ollama는 현재 질문과 설명서 제목·모델·판본·페이지 또는 섹션·발췌문을 받아 JSON 답변과 사용한 근거 번호를 생성합니다. 서버는 근거 번호를 검증하고 중복을 제거해 답변과 함께 저장합니다.
 - 근거가 없거나 모델이 답변을 보류한 경우, 출력이 잘렸거나 근거 번호 검증에 실패한 경우에는 `insufficient_evidence`와 빈 출처를 반환합니다. 사용할 모델이 없거나 호출에 실패하면 첫 근거의 발췌문과 해당 출처를 반환합니다.
-- 판본의 `revisionMetadata.allowExternalProcessing`이 `false`이면 Gemini 임베딩과 생성에 그 판본의 본문을 전달하지 않습니다. 해당 판본을 범위에 지정한 질문은 키워드로 검색합니다. 범위를 지정하지 않은 질문에는 기존 Gemini 질의 임베딩 설정이 적용됩니다.
+- 판본의 `revisionMetadata.allowExternalProcessing`이 `false`이면 Gemini 임베딩과 생성에 그 판본의 본문을 전달하지 않습니다. 로컬 임베딩을 설정하지 않은 경우에는 외부 처리 제한 판본을 범위에 지정한 질문을 키워드로 검색합니다. 범위를 지정하지 않은 질문에는 Gemini 질의 임베딩 설정이 적용됩니다.
 - 첫 근거에 외부 처리 제한이 있거나 Gemini 키가 비어 있으면 설정된 Ollama로 생성합니다. 첫 근거에 제한이 없고 Gemini 키가 있으면 함께 검색된 외부 처리 제한 근거를 제외하고 Gemini로 생성합니다. [맥북 로컬 실행과 검증](../운영/06-로컬AI와데이터.md#맥북-로컬-답변-생성)
-- 질의 임베딩이나 하이브리드 검색에 실패하면 같은 권리·판본 조건으로 키워드 검색을 시도합니다. [검색·답변 코드](../backend/src/server.ts) · [Gemini 생성 코드](../backend/src/gemini.ts)
+- 질의 임베딩이나 하이브리드 검색에 실패하면 같은 권리·판본 조건으로 키워드 검색을 시도합니다. 로컬 임베딩을 사용하다 실패한 질의는 키워드 검색 경로로 바로 이동합니다. [검색·답변 코드](../backend/src/server.ts) · [Gemini 생성 코드](../backend/src/gemini.ts)
