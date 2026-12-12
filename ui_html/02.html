@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>세라프 · 설명서 검색</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root{--ink:#131f1d;--paper:white;--accent:#008750;--on-accent:white;--line:#e2e8e5}
+body{color:var(--ink);letter-spacing:-.04em}
+.wrap{width:min(1140px,90%);margin:auto}
+header,header button,.hero form,.hero button,.queries,.columns h2,.popular button{display:flex;align-items:center}
+header{height:80px;gap:24px}
+header button{height:44px;justify-content:center}
+header .logo{color:#008e4b;font-size:30px;letter-spacing:-.07em;font-weight:700;-webkit-text-stroke:.5px;gap:5px}
+header .logo svg{width:30px;height:30px}
+header .ask{margin-left:auto;font-size:16px;gap:6px;font-weight:600}
+.ask svg{width:19px;color:var(--accent)}
+header [data-category] svg{width:26px;height:26px}
+.hero{position:relative;overflow:hidden;padding:70px 0 48px;background:#f3fcf8}
+.wave{position:absolute;width:110%;height:280%;top:-25%;left:32%;border-radius:50%;background:#e4f9ef;transform:rotate(-12deg)}
+.wave.right{left:54%;top:-18%;background:#d7f6e8}
+.search-area{width:min(710px,90%);margin:auto;position:relative;text-align:center}
+.hero h1{font-size:36px;margin-bottom:28px;letter-spacing:-.06em}
+.hero form{height:78px;border:3px solid #00a45d;border-radius:60px;background:white;box-shadow:0 7px 20px #1289570d}
+.hero form:focus-within{border-color:#007044}
+.hero form button{width:85px;height:100%;justify-content:center;color:var(--accent)}
+.hero form svg{width:30px;height:30px;stroke-width:2.5}
+.hero input{outline:none;min-width:0;flex:1;margin-right:25px;padding:0 0 0 21px;border-left:2px solid #d6ddd9;font-size:20px;height:27px;letter-spacing:-.025em}
+.queries{justify-content:center;gap:10px;margin-top:19px}
+.queries button{background:#ffffffc9;min-height:38px;font-weight:500;padding:0 20px;border-radius:30px;justify-content:center;font-size:15px}
+.queries button:hover{background:var(--accent);color:white}
+.columns{display:grid;grid-template-columns:1fr 1.13fr;gap:6%;padding:58px 0 60px}
+.columns h2{gap:9px;font-size:24px;letter-spacing:-.05em;margin:0 0 20px}
+.columns h2 svg{color:#00a25e;width:25px;height:25px;stroke-width:2.3}
+.popular{border-top:1px solid var(--line)}
+.popular button{width:100%;height:72px;padding:0 8px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600;gap:20px;letter-spacing:-.025em}
+.popular button:hover{background:#f3fcf8}
+.popular b{color:#009f65;font-size:20px;font-variant-numeric:tabular-nums}
+.popular small{margin-left:auto;font-size:14px;color:#687672;font-weight:400;letter-spacing:0}
+.popular svg{color:#7c8581;width:18px;height:18px}
+.manuals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.manuals button{padding:9px 3px 13px;border-radius:13px;border:1px solid var(--line);font-size:16px;font-weight:600}
+.manuals button:hover{border-color:var(--accent)}
+.manuals img{object-fit:contain;width:100%;height:104px;margin-bottom:6px}
+.manuals small{display:block;margin-top:4px;color:#61706c;font-weight:400;font-size:12px}
+@media(max-width:950px){
+  .columns{grid-template-columns:1fr 1fr;gap:24px}
+  .popular button{gap:12px}
+  .popular small{font-size:12px}
+  .manuals{gap:6px}
+  .manuals small{font-size:10px}
+}
+@media(max-width:760px){
+  header{height:68px;gap:17px}
+  header .logo{font-size:26px}
+  header .logo svg{width:27px;height:27px}
+  header .ask{font-size:14px}
+  header [data-category]{width:34px}
+  .hero{padding:65px 0 0;background:white}
+  .wave{width:210%;height:206%;top:-11%;left:17%;background:#eafaf3}
+  .wave.right{left:48%;top:-8%;background:#d4f7e6}
+  .hero h1{display:none}
+  .hero form{height:64px;box-shadow:none}
+  .hero form button{width:63px}
+  .hero form svg{width:26px;height:26px}
+  .hero input{font-size:18px;padding-left:14px;height:22px;letter-spacing:-.04em}
+  .queries{margin:0 -6vw;padding:17px 5vw 0;gap:7px;background:white}
+  .queries button{padding:0 clamp(9px,3.1vw,17px);background:#ecf8f2;min-height:36px;font-size:14px}
+  .columns{display:flex;flex-direction:column;gap:40px;padding:45px 0 36px}
+  .columns h2{font-size:20px;margin:0 0 14px;gap:8px}
+  .columns h2 svg{width:22px;height:22px}
+  .popular button{height:46px;gap:22px;font-size:16px;padding:0 5px}
+  .popular b{font-size:18px}
+  .popular button svg{margin-left:auto}
+  .popular small,.manuals small,.manuals button:nth-child(n+4){display:none}
+  .manuals{gap:8px}
+  .manuals button{font-size:15px;border-radius:12px}
+  .manuals img{height:clamp(82px,24vw,120px);margin-bottom:3px}
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script defer src="assets/base.js"></script>
+  <script defer src="assets/actions.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <button data-home class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 30V14Q2 2 14 2H24Q27 2 29 6L5 30ZM12 30 30 12V17Q30 30 17 30Z" fill="currentColor" stroke="none"/></svg>
+    세라프
+  </button>
+  <button data-ask class="ask"><i data-icon="sparkles"></i>AI 질문</button>
+  <button data-category aria-label="제품군 전체 보기"><i data-icon="menu"></i></button>
+</header>
+<main>
+  <section class="hero" aria-label="통합 검색">
+    <div class="wave"></div><div class="wave right"></div>
+    <div class="search-area">
+      <h1>어떤 제품의 설명서가 필요하세요?</h1>
+      <form data-search>
+        <button type="submit" aria-label="검색"><i data-icon="search"></i></button>
+        <input type="search" aria-label="제품명 또는 모델명" placeholder="제품명 또는 모델명">
+      </form>
+      <div class="queries">
+        <button data-query="세탁기">세탁기</button>
+        <button data-query="냉장고">냉장고</button>
+        <button data-query="에어컨">에어컨</button>
+        <button data-query="TV">TV</button>
+        <button data-query="청소기">청소기</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap columns">
+    <section>
+      <h2><i data-icon="flame"></i>지금 많이 찾는 제품</h2>
+      <div class="popular">
+        <button data-category="세탁기"><b>01</b>세탁기<small>LG 트롬 FX25EA</small><i data-icon="chevron-right"></i></button>
+        <button data-category="냉장고"><b>02</b>냉장고<small>삼성 비스포크 RF85C90F1AP</small><i data-icon="chevron-right"></i></button>
+        <button data-category="에어컨"><b>03</b>에어컨<small>LG 휘센 SQ07P9JWAJ</small><i data-icon="chevron-right"></i></button>
+        <button data-category="TV"><b>04</b>TV<small>삼성 QLED KQ65QC67AFXKR</small><i data-icon="chevron-right"></i></button>
+        <button data-category="청소기"><b>05</b>청소기<small>다이슨 V15</small><i data-icon="chevron-right"></i></button>
+      </div>
+    </section>
+    <section>
+      <h2><i data-icon="book-open"></i>최근 등록된 설명서</h2>
+      <div class="manuals">
+        <button data-model="FX25EA"><img src="assets/p0.jpg" alt="">세탁기<small>FX25EA</small></button>
+        <button data-model="RF85C90F1AP"><img src="assets/p1.jpg" alt="">냉장고<small>RF85C90F1AP</small></button>
+        <button data-model="KQ65QC67AFXKR"><img src="assets/p3.jpg" alt="">TV<small>KQ65QC67AFXKR</small></button>
+        <button data-model="16Z90S"><img src="assets/p7.jpg" alt="">노트북<small>16Z90S</small></button>
+        <button data-model="AS283DWFA"><img src="assets/p5.jpg" alt="">공기청정기<small>AS283DWFA</small></button>
+        <button data-model="CRP-P0609S"><img src="assets/p6.jpg" alt="">밥솥<small>CRP-P0609S</small></button>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

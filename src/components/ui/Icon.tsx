@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import type { ColorToken } from "@/theme/colors";
 import { useThemeColors } from "@/theme/ThemeProvider";
+import { useHydrated } from "@/theme/responsive";
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 export type IconSize = "sm" | "md" | "lg" | "xl";
@@ -21,12 +23,14 @@ export type IconProps = {
 
 export function Icon({ name, size = "md", color = "textSecondary" }: IconProps) {
   const colors = useThemeColors();
+  const pixels = typeof size === "number" ? size : iconSizes[size];
+  if (!useHydrated()) return <View style={{ width: pixels, height: pixels }} />;
   return (
     <Ionicons
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       name={name}
-      size={typeof size === "number" ? size : iconSizes[size]}
+      size={pixels}
       color={colors[color] as string}
     />
   );

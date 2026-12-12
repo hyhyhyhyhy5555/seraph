@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>세라프 · 한눈에 찾기</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root{--paper:white;--ink:#18212d;--accent:#175ee9;--on-accent:white}
+header,main{width:min(100% - 40px,1080px);margin:auto}
+header,header button,nav,form,.recent,.chat{display:flex;align-items:center}
+header{justify-content:space-between;height:78px}
+header button{font-weight:700;height:44px}
+header>button{font-size:22px;gap:8px;letter-spacing:-.05em}
+header svg{width:30px;height:30px;color:var(--accent);stroke-width:2.4}
+nav{gap:20px;font-size:15px}
+nav button:first-child{color:#596579;font-weight:500}
+nav button:last-child,h1 span{color:var(--accent)}
+h1{font-size:clamp(32px,8.7vw,42px);letter-spacing:-.055em;line-height:1.28;margin:22px 0 24px}
+form{background:#f1f4f8;border-radius:18px;height:57px;padding:0 14px 0 6px}
+form button{height:50px;width:46px;display:grid;place-items:center;color:#5e6977;flex:none}
+form svg{width:25px;height:25px;stroke-width:2.2}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:32px 0 46px}
+.shortcuts button{font-weight:600;font-size:15px}
+.shortcuts span{display:block;border-radius:22%;margin-bottom:9px;overflow:hidden}
+.shortcuts img{width:100%;mix-blend-mode:multiply}
+h2{font-size:20px;margin-bottom:14px;letter-spacing:-.04em}
+.recent,.chat{width:100%;gap:13px;font-weight:600;text-align:left;min-height:76px;border:1px solid #e6eaf0;border-radius:18px;padding:12px 16px;margin:10px 0;font-size:17px}
+.recent img{width:50px}
+.recent svg{margin-left:auto;color:#8090a3}
+.recent small{display:block;font-weight:500;font-size:13px;color:#758092;letter-spacing:0;margin-top:2px}
+.chat{margin:30px 0 28px;border:0;color:#145bce;background:#eaf3ff;font-size:16px;padding:16px 18px;min-height:70px;font-weight:700}
+.chat span{display:grid;place-items:center;margin-left:auto;background:var(--accent);border-radius:50%;color:white;width:32px;height:32px}
+.chat span svg{width:19px}
+@media(hover:hover){.recent:hover{background:#f8fafc}.chat:hover{background:#dbeaff}.shortcuts button:hover{transform:translateY(-3px)}}
+@media(min-width:560px){main{max-width:490px}}
+@media(min-width:940px){
+ header{height:96px}nav{gap:32px;font-size:17px}
+ main{max-width:none;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:9%;margin-top:clamp(70px,14vh,164px)}
+ h1{font-size:54px;line-height:1.23;margin:0 0 36px}
+ form{height:70px;padding-left:14px;font-size:19px}
+ .shortcuts{gap:18px;margin:44px 0 0}.shortcuts button{font-size:17px}
+ h2{font-size:26px;margin-bottom:24px}
+ .recent{min-height:97px;padding:18px 22px;gap:18px;font-size:19px;margin-bottom:16px}
+ .recent small{font-size:15px}
+ .recent img{width:60px}.chat{margin:32px 0 0;min-height:84px;font-size:18px;padding:22px}
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script defer src="assets/base.js"></script>
+  <script defer src="assets/actions.js"></script>
+</head>
+<body>
+<header>
+  <button data-home><i data-icon="book-open"></i>세라프</button>
+  <nav><button data-category>전체 제품</button><button data-ask>AI 질문</button></nav>
+</header>
+<main>
+  <section>
+    <h1>어떤 <span>설명서</span>를<br> 찾으세요?</h1>
+    <form data-search role="search"><button type="submit" aria-label="검색"><i data-icon="search"></i></button><input aria-label="설명서 검색" type="search" placeholder="제품명이나 모델명을 검색하세요"></form>
+    <div class="shortcuts">
+      <button data-category="세탁기"><span style="background:#edf5fd"><img src="assets/c0.jpg" alt=""></span>세탁기</button>
+      <button data-category="TV"><span style="background:#fff8ec"><img src="assets/c3.jpg" alt=""></span>TV</button>
+      <button data-category="냉장고"><span style="background:#fcf3ee"><img src="assets/c1.jpg" alt=""></span>냉장고</button>
+      <button data-category="에어컨"><span style="background:#eff9f1"><img src="assets/c2.jpg" alt=""></span>에어컨</button>
+    </div>
+  </section>
+  <section>
+    <h2>최근 본 설명서</h2>
+    <button class="recent" data-model="WW90T3000KW">
+      <img src="assets/c0.jpg" alt=""><span>삼성 드럼 세탁기<small>WW90T3000KW</small></span><i data-icon="chevron-right"></i>
+    </button>
+    <button class="recent" data-model="OLED55C4KNA">
+      <img src="assets/c3.jpg" alt=""><span>LG 올레드 TV<small>OLED55C4KNA</small></span><i data-icon="chevron-right"></i>
+    </button>
+    <button data-ask class="chat"><i data-icon="sparkles"></i>AI에게 설명서 물어보기<span><i data-icon="arrow-right"></i></span></button>
+  </section>
+</main>
+</body>
+</html>

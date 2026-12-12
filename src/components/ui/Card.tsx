@@ -30,7 +30,7 @@ export function Card({
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   base: {
-    borderRadius: radii.md
+    borderRadius: radii.lg
   },
   outlined: {
     backgroundColor: colors.surfaceRaised,
@@ -44,9 +44,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     ...shadows.card
   },
   tinted: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1
+    backgroundColor: colors.surfaceAccent
   },
   padding_sm: {
     padding: spacing.sm

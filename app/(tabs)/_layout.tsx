@@ -1,8 +1,9 @@
-import { Tabs } from "expo-router";
+import { Tabs, usePathname } from "expo-router";
 import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Icon, IconButton, type IconName } from "@/components/ui";
+import { Brand, Icon, IconButton, type IconName } from "@/components/ui";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes } from "@/theme/tokens";
 import { useResponsiveLayout } from "@/theme/responsive";
@@ -22,7 +23,7 @@ function TabIcon({ focused, focusedName, name }: TabIconProps) {
       <Icon
         name={focused ? focusedName : name}
         size={21}
-        color={focused ? "onPrimary" : "textTertiary"}
+        color={focused ? "signalInk" : "textTertiary"}
       />
     </View>
   );
@@ -31,9 +32,24 @@ function TabIcon({ focused, focusedName, name }: TabIconProps) {
 export default function TabsLayout() {
   const colors = useThemeColors();
   const styles = useStyles();
-  const { tier, isCompact } = useResponsiveLayout();
-  const isWideWeb = Platform.OS === "web" && tier === "desktop";
+  const { tier, width, height } = useResponsiveLayout();
+  const insets = useSafeAreaInsets();
+  const isHome = usePathname() === "/";
+  const availableHeight = height - insets.top - insets.bottom;
+  const tabWidth = (width - 2 * Math.max(insets.left, insets.right)) / 4;
+  const isWideWeb = Platform.OS === "web" && tier === "desktop" && availableHeight >= 300;
+  const beside = isWideWeb || tabWidth >= 192 || (tabWidth >= 124 && availableHeight < 500);
   const [isRailCollapsed, setIsRailCollapsed] = useState(false);
+  const barStyle = isWideWeb
+    ? [styles.tabBarWide, isRailCollapsed && styles.tabBarCollapsed, {
+        paddingTop: insets.top + (availableHeight < 360 ? 64 : 92),
+        paddingBottom: insets.bottom + 8
+      }]
+    : {
+        height: (beside ? 54 : 74) + insets.bottom,
+        paddingBottom: insets.bottom + (beside ? 4 : 8),
+        paddingTop: beside ? 4 : 6
+      };
 
   return (
     <View style={styles.shell}>
@@ -42,20 +58,33 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarPosition: isWideWeb ? "left" : "bottom",
         tabBarActiveTintColor: colors.primary,
-        tabBarActiveBackgroundColor: isWideWeb ? colors.surfaceSubtle : "transparent",
+        tabBarActiveBackgroundColor: isWideWeb && !isRailCollapsed ? colors.primarySoft : "transparent",
         tabBarInactiveBackgroundColor: "transparent",
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarHideOnKeyboard: true,
         tabBarShowLabel: !isWideWeb || !isRailCollapsed,
-        tabBarLabelStyle: styles.label,
-        tabBarStyle: [styles.tabBar, isCompact && styles.tabBarCompact, isWideWeb && styles.tabBarWide, isWideWeb && isRailCollapsed && styles.tabBarCollapsed],
-        tabBarItemStyle: [styles.tabItem, isWideWeb && styles.tabItemWide]
+        tabBarLabelPosition: beside ? "beside-icon" : "below-icon",
+        tabBarLabelStyle: [styles.label, beside && styles.inlineLabel, isWideWeb && styles.railLabel],
+        tabBarStyle: isHome ? { display: "none" } : [styles.tabBar, barStyle],
+        tabBarItemStyle: isWideWeb
+          ? [styles.tabItemWide, isRailCollapsed && styles.tabItemCollapsed]
+          : beside ? undefined : styles.tabItem
       }}
       >
       <Tabs.Screen
+        name="index"
+        options={{
+          title: "홈",
+          tabBarAccessibilityLabel: "설명서 검색 탭",
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} name="home-outline" focusedName="home" />
+          )
+        }}
+      />
+      <Tabs.Screen
         name="chat"
         options={{
-          title: "AI 검색",
+          title: "AI 대화",
           tabBarAccessibilityLabel: "AI 검색 탭",
           tabBarIcon: ({ focused }) => (
             <TabIcon
@@ -63,16 +92,6 @@ export default function TabsLayout() {
               name="chatbubble-ellipses-outline"
               focusedName="chatbubble-ellipses"
             />
-          )
-        }}
-      />
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "검색",
-          tabBarAccessibilityLabel: "설명서 검색 탭",
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} name="search-outline" focusedName="search" />
           )
         }}
       />
@@ -97,13 +116,15 @@ export default function TabsLayout() {
         }}
       />
       </Tabs>
-      {isWideWeb ? (
-        <View style={[styles.railToggle, isRailCollapsed && styles.railToggleCollapsed]}>
+      {isWideWeb && !isHome ? (
+        <View style={[styles.railToggle, isRailCollapsed && styles.railToggleCollapsed,
+          { top: insets.top + (availableHeight < 360 ? 8 : 24) }]}>
+          {!isRailCollapsed && <Brand />}
           <IconButton
             accessibilityLabel={isRailCollapsed ? "메뉴 펼치기" : "메뉴 접기"}
-            icon={isRailCollapsed ? "menu" : "close"}
+            icon={isRailCollapsed ? "menu" : "chevron-back"}
             onPress={() => setIsRailCollapsed((current) => !current)}
-            variant="soft"
+            variant="plain"
           />
         </View>
       ) : null}
@@ -112,52 +133,51 @@ export default function TabsLayout() {
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  shell: { flex: 1 },
+  shell: { flex: 1, backgroundColor: colors.background },
   tabBar: {
     backgroundColor: colors.background,
-    borderTopColor: colors.border,
-    height: 78,
-    paddingBottom: 10,
-    paddingTop: 7
+    borderTopColor: colors.border
   },
   tabItem: {
     paddingVertical: 3
-  },
-  tabBarCompact: {
-    height: 74,
-    paddingBottom: 8,
-    paddingTop: 6
   },
   tabBarWide: {
     borderRightColor: colors.border,
     borderRightWidth: 1,
     borderTopWidth: 0,
     height: "100%",
-    paddingHorizontal: 14,
-    paddingTop: 92,
+    minWidth: 0,
+    paddingHorizontal: 8,
     width: sizes.navigationRail
   },
-  tabBarCollapsed: { paddingHorizontal: 8, width: 84 },
+  tabBarCollapsed: { width: 84 },
   tabItemWide: {
     borderRadius: radii.md,
-    maxHeight: 64,
+    flex: 1,
+    maxHeight: 56,
     paddingHorizontal: 10
   },
+  tabItemCollapsed: { paddingHorizontal: 6 },
   label: {
     fontFamily: "PretendardSemiBold",
     fontSize: 12,
     marginTop: 3
   },
+  inlineLabel: { marginTop: 0, marginLeft: 10, marginRight: 0 },
+  railLabel: { fontSize: 15 },
   iconFrame: {
     alignItems: "center",
     borderRadius: radii.pill,
     height: 30,
     justifyContent: "center",
-    width: 30
+    width: 42
   },
   iconFrameFocused: {
-    backgroundColor: colors.primary
+    backgroundColor: colors.signal
   },
-  railToggle: { left: 18, position: "absolute", top: 24, zIndex: 20 },
-  railToggleCollapsed: { left: 20 }
+  railToggle: {
+    alignItems: "center", flexDirection: "row", justifyContent: "space-between", width: sizes.navigationRail - 32,
+    left: 22, position: "absolute", zIndex: 20
+  },
+  railToggleCollapsed: { left: 20, width: 44 }
 }));

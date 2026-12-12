@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>세라프 · 모델명으로 찾기</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root{--ink:#131722;--paper:white;--accent:#054df5;--on-accent:white;--line:#dce0e7}
+.wrap{width:min(1110px,89%);margin:auto}
+header{background:#08183d;color:white}
+header nav,header button,.hero form,.makers button,.products,.products button{display:flex;align-items:center}
+header nav{height:84px;gap:32px;border-bottom:1px solid #ffffff2b}
+header button{height:44px;gap:8px;justify-content:center;font-weight:600}
+header .brand{font:900 23px/1 Arial,sans-serif;letter-spacing:-.035em;margin-right:auto;gap:11px}
+.brand svg{width:30px;height:30px}
+[data-ask] svg{width:18px;height:18px}
+.hero{padding:58px 0 40px}
+.hero h1{font-size:46px;letter-spacing:-.055em;margin-bottom:24px}
+.hero form{max-width:775px;height:64px;gap:8px}
+.hero input,.hero form button{height:100%;border-radius:6px}
+.hero input{background:white;color:var(--ink);font-size:20px;padding:0 22px}
+.hero form button{flex:none;width:142px;font-size:19px;background:var(--accent)}
+.hero form button:hover{background:#1f65ff}
+.hero [data-help]{font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:4px;margin-top:11px}
+main.wrap{padding:48px 0 72px}
+main h2{font-size:29px;letter-spacing:-.05em;margin-bottom:18px}
+.makers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:42px}
+.makers button{width:100%;justify-content:space-between;border-bottom:1px solid var(--line);height:90px;padding:0 6px}
+.makers button:hover,.products button:hover{background:#f4f6fb;color:var(--accent)}
+.makers svg{color:#555d69;width:20px}
+.samsung{font:900 20px Arial,sans-serif;color:#1635a5;letter-spacing:.07em;-webkit-text-stroke:.6px}
+.lg{font:900 27px Arial,sans-serif;color:#a50034;letter-spacing:-.07em}
+.apple{font-size:25px;font-weight:600;color:#101010;letter-spacing:-.04em}
+.dyson{font-size:31px;letter-spacing:-.055em;color:#101010;font-weight:700}
+.cuckoo{font:700 22px Arial,sans-serif;letter-spacing:-.02em;color:#494949}
+.boneco{font:700 20px Arial,sans-serif;letter-spacing:.025em;color:#104c77}
+main section{margin-top:56px}
+.products{padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.products button{flex:1;gap:12px;justify-content:center;font-weight:600;height:56px}
+.products button+button{border-left:1px solid var(--line)}
+.products svg{height:28px;width:28px;stroke-width:1.6}
+@media(max-width:900px){
+  .makers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  header nav{height:70px;gap:16px;border:none}
+  header nav button{font-size:14px}
+  header .brand{font-size:18px;gap:8px}
+  .brand svg{width:27px;height:27px}
+  .hero{padding:24px 0 23px}
+  .hero h1{font-size:31px;margin-bottom:16px}
+  .hero form{height:52px;gap:5px}
+  .hero input{font-size:17px;padding:0 16px}
+  .hero form button{width:24%;font-size:17px}
+  .hero [data-help]{font-size:15px;margin-top:9px}
+  .hero [data-help] svg{width:20px}
+  main.wrap{padding:33px 0}
+  main h2{font-size:25px;margin-bottom:12px}
+  .makers{grid-template-columns:1fr}
+  .makers button{height:70px;padding:0 4px}
+  main section{margin-top:36px}
+  .products{padding:12px 0}
+  .products button{flex-direction:column;font-size:13px;gap:6px;height:64px}
+  .products svg{width:23px;height:23px}
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script defer src="assets/base.js"></script>
+  <script defer src="assets/actions.js"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <button data-home class="brand"><i data-icon="layers"></i>SERAPH</button>
+    <button data-category>제품군 찾기</button>
+    <button data-ask><i data-icon="sparkles"></i>AI 질문</button>
+  </nav>
+  <div class="wrap hero">
+    <h1>모델명으로 찾기</h1>
+    <form data-search>
+      <input type="search" aria-label="모델명" placeholder="모델명 입력">
+      <button type="submit">검색</button>
+    </form>
+    <button data-help><i data-icon="circle-help"></i>모델명 확인 방법</button>
+  </div>
+</header>
+<main class="wrap">
+  <h2>제조사별 찾기</h2>
+  <div class="makers">
+    <button data-brand="삼성전자"><span class="samsung">SAMSUNG</span><i data-icon="chevron-right"></i></button>
+    <button data-brand="LG전자"><span class="lg">LG</span><i data-icon="chevron-right"></i></button>
+    <button data-brand="Apple"><span class="apple">Apple</span><i data-icon="chevron-right"></i></button>
+    <button data-brand="다이슨"><span class="dyson">dyson</span><i data-icon="chevron-right"></i></button>
+    <button data-brand="쿠쿠"><span class="cuckoo">CUCKOO</span><i data-icon="chevron-right"></i></button>
+    <button data-brand="Boneco"><span class="boneco">BONECO</span><i data-icon="chevron-right"></i></button>
+  </div>
+  <section>
+    <h2>자주 찾는 제품</h2>
+    <div class="products">
+      <button data-category="세탁기"><i data-icon="washing-machine"></i>세탁기</button>
+      <button data-category="냉장고"><i data-icon="refrigerator"></i>냉장고</button>
+      <button data-category="TV"><i data-icon="tv"></i>TV</button>
+      <button data-category="노트북"><i data-icon="laptop"></i>노트북</button>
+      <button data-category="스마트폰"><i data-icon="smartphone"></i>스마트폰</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

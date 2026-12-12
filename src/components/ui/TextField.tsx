@@ -122,11 +122,13 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   input: {
     color: colors.text,
+    outlineColor: "transparent",
     flex: 1,
     minHeight: sizes.touchTarget,
     minWidth: 0,
     padding: 0,
-    ...typography.body
+    ...typography.body,
+    fontFamily: "Pretendard"
   },
   inputMultiline: {
     maxHeight: 120,

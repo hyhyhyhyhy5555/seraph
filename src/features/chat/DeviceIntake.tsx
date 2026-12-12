@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 
-import { Button, Icon, Text, TextField } from "@/components/ui";
+import { Button, Cloud, Icon, Text, TextField, type IconName } from "@/components/ui";
 import { getCategories, searchDbManuals, type Category, type ManualSummary } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
@@ -11,9 +11,15 @@ type DeviceIntakeProps = {
   onIssueSelect: (issue: string) => void;
   onManualSelect: (manual?: ManualSummary) => void;
   selectedManual?: ManualSummary;
+  short: boolean;
 };
 
-const issues = ["오류가 떠요", "사용 방법", "청소·관리", "부품·필터 교체"];
+const issues = [
+  { label: "오류가 떠요", icon: "alert-circle-outline" },
+  { label: "사용 방법", icon: "book-outline" },
+  { label: "청소·관리", icon: "water-outline" },
+  { label: "부품·필터 교체", icon: "construct-outline" }
+] as const;
 const pageSize = 6;
 
 type ProductFilter = { category?: Category; query: string; offset: number };
@@ -23,13 +29,16 @@ function hasManuals(category: Category): boolean {
   return category.manualCount > 0 || category.children.some(hasManuals);
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: DeviceIntakeProps) {
+export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, short }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const [filter, setFilter] = useState<ProductFilter>({ query: "", offset: 0 });
   const [lookup, setLookup] = useState<ProductLookup>();
-  const { isCompact } = useResponsiveLayout();
+  const { width, isCompact } = useResponsiveLayout();
+  const narrow = width < 350;
+  const twoColumns = width >= 640;
   const hasSelectedManual = Boolean(selectedManual);
 
   useEffect(() => {
@@ -39,8 +48,8 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
     void getCategories(controller.signal)
       .then((items) => {
         if (controller.signal.aborted) return;
-        const visibleCategories = items.flatMap((item) => item.manualCount > 0 ? [item, ...item.children] : item.children);
-        setCategories(visibleCategories.filter(hasManuals));
+        const types = items.flatMap((item) => item.manualCount > 0 ? [item, ...item.children] : item.children);
+        setCategories(types.filter(hasManuals));
       })
       .catch(() => { if (!controller.signal.aborted) setCategories(null); });
     return () => controller.abort();
@@ -69,64 +78,94 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
 
   const manuals = lookup?.filter === filter ? lookup.manuals : undefined;
   const hasNextPage = (manuals?.length ?? 0) > pageSize;
+  const visibleCount = isCompact ? 6 : 10;
+  const visibleCategories = categories?.filter((item, index) => expanded || index < visibleCount || item.id === filter.category?.id);
 
   const issueChoices = (
     <View style={styles.section}>
-      <Text variant="label" color="textSecondary">어떤 도움이 필요하세요?</Text>
+      <Text variant="heading">질문 주제</Text>
       <View style={styles.choiceGrid}>
-        {issues.map((issue) => <ChoiceChip key={issue} label={issue} onPress={() => onIssueSelect(issue)} />)}
+        {issues.map(({ label, icon }) => (
+          <ChoiceChip key={label} label={label} icon={icon} onPress={() => onIssueSelect(label)} />
+        ))}
       </View>
     </View>
   );
 
+  const greeting = (
+    <View style={[styles.greeting, (isCompact || short) && styles.greetingCompact, short && styles.greetingShort]}>
+      <View style={styles.welcome}>
+        <Text variant="display" color="signalInk" style={[styles.headline, isCompact && styles.headlineCompact, (narrow || short) && styles.headlineSmall]}>
+          {hasSelectedManual ? "어떤 점이\n궁금하세요?" : "어떤 제품을\n사용하시나요?"}
+        </Text>
+        <Cloud style={[styles.cloud, narrow && styles.cloudNarrow, short && styles.cloudShort]} />
+      </View>
+      {!hasSelectedManual ? (
+        <TextField
+          accessibilityLabel="채팅에서 모델명 또는 제조사 검색"
+          autoCapitalize="none"
+          autoCorrect={false}
+          leadingIcon="search-outline"
+          maxLength={160}
+          onChangeText={(query) => setFilter((current) => ({ ...current, query, offset: 0 }))}
+          onSubmitEditing={Keyboard.dismiss}
+          placeholder={narrow ? "모델명 또는 제조사" : "모델명 또는 제조사 검색"}
+          returnKeyType="search"
+          value={filter.query}
+        />
+      ) : null}
+    </View>
+  );
+
   if (hasSelectedManual) {
-    return <View style={styles.panel}>{issueChoices}</View>;
+    return <View style={styles.panel}>{greeting}{issueChoices}</View>;
   }
 
   return (
     <View style={styles.panel}>
-      <View style={styles.headingCopy}>
-        <Text variant="heading">어느 기기에서 막히셨나요?</Text>
-        <Text color="textSecondary">제품을 고르면 해당 설명서에서 답을 찾아요.</Text>
-      </View>
-
-      {categories === undefined ? (
-        <Text accessibilityLiveRegion="polite" color="textTertiary">기기 목록을 불러오는 중…</Text>
-      ) : null}
-      {categories === null ? (
-        <View style={styles.section}>
-          <Text accessibilityLiveRegion="polite" color="textSecondary">기기 분류를 불러오지 못했어요.</Text>
-          <Button label="기기 분류 다시 불러오기" size="sm" variant="link" style={styles.inlineAction} onPress={() => setCategoryAttempt((attempt) => attempt + 1)} />
+      {greeting}
+      <View style={styles.section}>
+        <View style={styles.categoryHeading}>
+          <Text variant="heading">제품 종류</Text>
+          {(categories?.length ?? 0) > visibleCount ? (
+            <Button
+              label={expanded ? "접기" : "전체 보기"}
+              aria-expanded={expanded}
+              trailingIcon={expanded ? "chevron-up" : "chevron-down"}
+              size="sm"
+              variant="link"
+              onPress={() => setExpanded(!expanded)}
+            />
+          ) : null}
         </View>
-      ) : null}
-      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        {categories?.map((category) => (
-          <ChoiceChip
-            key={category.id}
-            label={category.name}
-            selected={filter.category?.id === category.id}
-            onPress={() => setFilter((current) => ({ ...current, category, offset: 0 }))}
-          />
-        ))}
-        <ChoiceChip label="잘 모르겠어요" onPress={() => setFilter({ query: "", offset: 0 })} />
-      </ScrollView>
-
-      <TextField
-        accessibilityLabel="채팅에서 모델명 또는 제조사 검색"
-        autoCapitalize="none"
-        autoCorrect={false}
-        leadingIcon="search-outline"
-        maxLength={160}
-        onChangeText={(query) => setFilter((current) => ({ ...current, query, offset: 0 }))}
-        onSubmitEditing={Keyboard.dismiss}
-        placeholder="모델명 또는 제조사 검색"
-        returnKeyType="search"
-        value={filter.query}
-      />
+        {categories === undefined ? (
+          <Text accessibilityLiveRegion="polite" color="textTertiary">기기 목록을 불러오는 중…</Text>
+        ) : null}
+        {categories === null ? (
+          <View style={styles.section}>
+            <Text accessibilityLiveRegion="polite" color="textSecondary">기기 분류를 불러오지 못했어요.</Text>
+            <Button label="기기 분류 다시 불러오기" size="sm" variant="link" style={styles.inlineAction} onPress={() => setCategoryAttempt((attempt) => attempt + 1)} />
+          </View>
+        ) : null}
+        <View style={styles.choiceGrid}>
+          {visibleCategories?.map((category) => (
+            <ChoiceChip
+              key={category.id}
+              label={category.name}
+              selected={filter.category?.id === category.id}
+              onPress={() => {
+                setExpanded(false);
+                setFilter((current) => ({ ...current, category, offset: 0 }));
+              }}
+            />
+          ))}
+          <ChoiceChip label="잘 모르겠어요" onPress={() => setFilter({ query: "", offset: 0 })} />
+        </View>
+      </View>
 
       {filter.category || filter.query.trim() ? (
         <View style={styles.section}>
-          <Text variant="label" color="textSecondary">{filter.category ? `${filter.category.name}에서 질문할 제품` : "질문할 제품"}</Text>
+          <Text variant="heading">{filter.category ? `${filter.category.name} 제품 선택` : "제품 선택"}</Text>
           {manuals === undefined ? (
             <Text accessibilityLiveRegion="polite" color="textTertiary">제품을 찾는 중…</Text>
           ) : null}
@@ -139,10 +178,11 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
           {manuals?.length === 0 ? (
             <Text accessibilityLiveRegion="polite" color="textSecondary">질문할 수 있는 제품을 찾지 못했어요. 모델명이나 분류를 바꿔 보세요.</Text>
           ) : null}
-          <View style={[styles.choiceGrid, isCompact && styles.choiceGridCompact]}>
+          <View style={[styles.choiceGrid, !twoColumns && styles.choiceGridCompact]}>
             {manuals?.slice(0, pageSize).map((manual) => (
               <ChoiceChip
                 key={manual.id}
+                twoColumns={twoColumns}
                 label={manual.matchedModelName || manual.modelName || manual.title}
                 detail={[manual.manufacturer?.name, manual.modelName && manual.title !== manual.modelName ? manual.title : null].filter(Boolean).join(" · ")}
                 onPress={() => onManualSelect(manual)}
@@ -162,14 +202,14 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
       {filter.category ? issueChoices : null}
 
       <View style={styles.skipRow}>
-        <Icon name="chatbubble-ellipses-outline" size="sm" color="textTertiary" />
-        <Text variant="caption" color="textTertiary">기기를 모르겠다면 아래에 증상부터 바로 적어도 괜찮아요.</Text>
+        <Icon name="sparkles" size="sm" color="ai" />
+        <Text color="textSecondary" style={styles.hint}>제품을 몰라도 아래에 바로 질문할 수 있어요.</Text>
       </View>
     </View>
   );
 }
 
-function ChoiceChip({ label, detail, selected, onPress }: { label: string; detail?: string; selected?: boolean; onPress: () => void }) {
+function ChoiceChip({ label, detail, icon, selected, twoColumns, onPress }: { label: string; detail?: string; icon?: IconName; selected?: boolean; twoColumns?: boolean; onPress: () => void }) {
   const styles = useStyles();
 
   return (
@@ -178,26 +218,42 @@ function ChoiceChip({ label, detail, selected, onPress }: { label: string; detai
       accessibilityState={selected === undefined ? undefined : { selected }}
       aria-pressed={Platform.OS === "web" ? selected : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.chip, detail && styles.productChip, selected && styles.chipSelected, pressed && styles.chipPressed]}
+      style={({ pressed }) => [styles.chip, detail !== undefined && styles.productChip, twoColumns && styles.half, selected && styles.chipSelected, pressed && styles.chipPressed]}
     >
-      <Text variant="label" color={selected ? "onPrimary" : "text"}>{label}</Text>
-      {detail ? <Text variant="caption" color="textSecondary">{detail}</Text> : null}
+      {icon ? <Icon name={icon} color="primary" /> : null}
+      <View style={styles.chipCopy}>
+        <Text variant="label" color={selected ? "signalInk" : "text"}>{label}</Text>
+        {detail ? <Text variant="caption" color="textSecondary">{detail}</Text> : null}
+      </View>
+      {detail !== undefined ? <Icon name="chevron-forward" size="sm" color="textTertiary" /> : null}
     </Pressable>
   );
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  panel: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, marginBottom: spacing.md, padding: spacing.md },
-  headingCopy: { gap: spacing.xxs },
-  chipRow: { gap: spacing.xs, paddingRight: spacing.sm },
-  chip: { alignItems: "center", backgroundColor: colors.background, borderColor: colors.borderStrong, borderRadius: radii.pill, borderWidth: 1, justifyContent: "center", maxWidth: "100%", minHeight: sizes.touchTarget, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  productChip: { alignItems: "flex-start", borderRadius: radii.md },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  panel: { gap: spacing.lg },
+  greeting: { backgroundColor: colors.signal, borderRadius: 32, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.md },
+  greetingCompact: { borderRadius: 26, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  greetingShort: { paddingVertical: spacing.xs },
+  welcome: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headline: { flex: 1, letterSpacing: -1.7, paddingVertical: spacing.md, paddingLeft: spacing.xs },
+  headlineCompact: { fontSize: 25, lineHeight: 31, letterSpacing: -1.2, paddingLeft: spacing.xxs },
+  headlineSmall: { fontSize: 21, lineHeight: 26, letterSpacing: -1, paddingVertical: spacing.xs },
+  cloud: { width: "42%", maxWidth: 204, alignSelf: "flex-end" },
+  cloudNarrow: { width: "34%" },
+  cloudShort: { maxWidth: 100 },
+  categoryHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" },
+  chip: { flexDirection: "row", gap: spacing.xs, alignItems: "center", backgroundColor: colors.surface, borderRadius: radii.pill, justifyContent: "center", maxWidth: "100%", minHeight: sizes.touchTarget, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  chipCopy: { flexShrink: 1, minWidth: 0, gap: spacing.xxs },
+  half: { flexBasis: "49%", flexGrow: 1 },
+  productChip: { justifyContent: "space-between", borderRadius: radii.lg, backgroundColor: colors.surfaceRaised, borderColor: colors.border, borderWidth: 1, paddingVertical: spacing.sm },
+  chipSelected: { backgroundColor: colors.signal },
   chipPressed: { opacity: 0.72 },
-  section: { gap: spacing.xs },
+  section: { gap: spacing.sm },
   choiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   choiceGridCompact: { flexDirection: "column" },
   inlineAction: { alignSelf: "flex-start" },
   pageActions: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  skipRow: { alignItems: "center", flexDirection: "row", gap: spacing.xs }
+  skipRow: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  hint: { flexShrink: 1 }
 }));

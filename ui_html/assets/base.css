@@ -1,0 +1,19 @@
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Regular.otf');font-weight:400;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Medium.otf');font-weight:500;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-SemiBold.otf');font-weight:600;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Bold.otf');font-weight:700 900;font-display:swap}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,figure,ul,ol{margin:0}
+body{font:500 16px/1.45 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input{padding:0;border:none;border-radius:0;background:none;letter-spacing:inherit;font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;touch-action:manipulation;transition:color .16s,background-color .16s,transform .16s}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+input{outline:none;width:100%}
+input::placeholder{color:#717987;opacity:1}
+form[data-search]:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)}
+input[type=search]:focus-visible{outline:none}
+img,svg{display:block}
+svg{width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

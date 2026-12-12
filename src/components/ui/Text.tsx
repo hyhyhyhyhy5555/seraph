@@ -1,4 +1,5 @@
 import {
+  Platform,
   StyleSheet,
   Text as NativeText,
   type TextProps as NativeTextProps,
@@ -54,6 +55,7 @@ export function Text({
 
 const styles = StyleSheet.create({
   base: {
+    ...Platform.select({ web: { wordBreak: "keep-all", overflowWrap: "anywhere" } }),
     includeFontPadding: false,
     fontWeight: "normal"
   }

@@ -17,7 +17,7 @@ export function EmptyState({ description, icon = "file-tray-outline", title }: E
   return (
     <View style={styles.container}>
       <View style={styles.iconFrame}>
-        <Icon name={icon} size="lg" color="primary" />
+        <Icon name={icon} size="lg" color="signalInk" />
       </View>
       <View style={styles.copy}>
         <Text variant="bodyStrong" style={styles.centered}>
@@ -35,18 +35,14 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     alignItems: "center",
     backgroundColor: colors.surface,
-    borderColor: colors.border,
     borderRadius: radii.md,
-    borderWidth: 1,
     gap: spacing.sm,
     padding: spacing.xl
   },
   iconFrame: {
     alignItems: "center",
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
+    backgroundColor: colors.signal,
     borderRadius: radii.pill,
-    borderWidth: 1,
     height: 48,
     justifyContent: "center",
     width: 48

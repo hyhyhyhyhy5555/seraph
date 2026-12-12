@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, View } from "react-native";
 
 import {
   Badge,
@@ -13,7 +13,10 @@ import {
 } from "@/components/ui";
 import type { ManualSummary } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
-import { spacing } from "@/theme/tokens";
+import { useResponsiveLayout } from "@/theme/responsive";
+import { radii, spacing } from "@/theme/tokens";
+
+import { getProductImage } from "./products";
 
 type ManualListProps = {
   emptyAction?: ReactNode;
@@ -35,18 +38,21 @@ export function ManualList({
   title
 }: ManualListProps) {
   const styles = useStyles();
+  const { width } = useResponsiveLayout();
+  const twoColumns = width >= 720 && manuals.length > 1;
 
   return (
     <View style={styles.section}>
-      <SectionHeader title={title} count={manuals.length} />
+      <SectionHeader title={title} count={loading ? undefined : manuals.length} />
       {loading ? (
-        <Card variant="elevated" padding="lg">
-          <Text color="textSecondary">등록된 설명서를 불러오는 중입니다...</Text>
-        </Card>
+        <View style={styles.loading} accessibilityLiveRegion="polite">
+          <ActivityIndicator />
+          <Text color="textSecondary">설명서를 찾고 있어요.</Text>
+        </View>
       ) : manuals.length > 0 ? (
-        <View style={styles.list}>
+        <View style={styles.grid}>
           {manuals.map((manual) => (
-            <ManualCard key={manual.id} manual={manual} onAskManual={onAskManual} />
+            <ManualCard key={manual.id} manual={manual} onAskManual={onAskManual} twoColumns={twoColumns} />
           ))}
         </View>
       ) : (
@@ -62,48 +68,48 @@ export function ManualList({
 type ManualCardProps = {
   manual: ManualSummary;
   onAskManual?: (manual: ManualSummary) => void;
+  twoColumns: boolean;
 };
 
-function ManualCard({ manual, onAskManual }: ManualCardProps) {
+function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
   const styles = useStyles();
-  const manufacturerLabel = manual.manufacturer?.name ?? "제조사 미상";
+  const image = getProductImage(manual.category.name);
   const isSample = manual.sourceType === "sample";
   const isPending = manual.ingestionStatus === "pending";
   const badgeTone = isSample ? "neutral" : isPending ? "warning" : "success";
-  const badgeLabel = isSample
-    ? `샘플 · ${manufacturerLabel}`
-    : isPending
-      ? `대기 · ${manufacturerLabel}`
-      : `PDF · ${manufacturerLabel}`;
+  const badgeLabel = isSample ? "샘플" : isPending ? "등록 대기" : manual.pdfUrl ? "PDF" : "설명서";
   const pathLabel = manual.manufacturer
-    ? `${manual.category.name}  /  ${manual.manufacturer.name}`
+    ? `${manual.manufacturer.name} · ${manual.category.name}`
     : manual.category.name;
   const modelLabel = manual.matchedModelName ?? manual.modelName;
 
   return (
-    <Card variant="outlined" padding="lg" style={styles.card}>
+    <Card variant="outlined" padding="md" style={[styles.card, twoColumns && styles.half]}>
       <Link href={{ pathname: "/manual", params: { id: manual.id } }} asChild>
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={`${modelLabel ?? manual.title} 상세보기`}
-          style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+          style={styles.details}
         >
           <View style={styles.cardHeader}>
-            <View style={styles.documentIcon}>
-              <Icon name="document-text-outline" color="primary" />
-            </View>
+            {image ? (
+              <Image source={image} style={[styles.thumbnail, styles.image]} resizeMode="contain" accessible={false} />
+            ) : (
+              <View style={[styles.thumbnail, styles.documentIcon]}>
+                <Icon name="book-outline" color="primary" size="lg" />
+              </View>
+            )}
             <View style={styles.headerCopy}>
-              <Text variant="caption" color="textSecondary" numberOfLines={1}>{pathLabel}</Text>
+              <Text variant="caption" color="textSecondary">{pathLabel}</Text>
               <Text variant="heading">{manual.title}</Text>
             </View>
-            <Badge label={badgeLabel} tone={badgeTone} />
             <Icon name="chevron-forward" size="sm" color="textSecondary" />
           </View>
-          {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
           <View style={styles.model}>
-            <Icon name="hardware-chip-outline" size="sm" color="textTertiary" />
-            <Text variant="caption" color="textSecondary">{modelLabel ?? "공용 모델"}</Text>
+            <Badge label={badgeLabel} tone={badgeTone} />
+            <Text variant="label" color="textSecondary" style={styles.modelName}>{modelLabel ?? "공용 모델"}</Text>
           </View>
+          {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
         </Pressable>
       </Link>
 
@@ -146,29 +152,39 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   section: {
     marginTop: spacing.xl
   },
+  loading: {
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.xxl
+  },
   list: {
     gap: spacing.sm
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.sm
   },
   emptyAction: {
     alignItems: "center"
   },
   card: {
-    borderColor: colors.border
+    borderRadius: radii.xl,
+    width: "100%"
   },
+  half: { width: "49%" },
   cardHeader: {
-    alignItems: "flex-start",
+    alignItems: "center",
     flexDirection: "row",
     gap: spacing.sm
   },
+  thumbnail: { width: "18%", maxWidth: 58, aspectRatio: 1, borderRadius: radii.lg },
+  image: { height: "auto", backgroundColor: "#fff" },
   documentIcon: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.border,
-    borderRadius: 6,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: "center",
-    width: 40
+    backgroundColor: colors.primarySoft,
+    justifyContent: "center"
   },
   headerCopy: {
     flex: 1,
@@ -176,10 +192,8 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     minWidth: 0
   },
   details: {
+    flexGrow: 1,
     gap: spacing.sm
-  },
-  pressed: {
-    opacity: 0.75
   },
   footer: {
     alignItems: "center",
@@ -187,7 +201,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     borderTopWidth: 1,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.sm,
+    gap: spacing.xs,
     justifyContent: "flex-end",
     marginTop: spacing.md,
     paddingTop: spacing.sm
@@ -195,6 +209,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   model: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.xxs
-  }
+    gap: spacing.xs
+  },
+  modelName: { flexShrink: 1 }
 }));

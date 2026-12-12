@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { Button, Text } from "@/components/ui";
 import type { ManualAttribution } from "@/lib/api";
+import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 type ManualSourceCreditProps = {
@@ -10,6 +11,7 @@ type ManualSourceCreditProps = {
 };
 
 export function ManualSourceCredit({ attribution, onOpen }: ManualSourceCreditProps) {
+  const styles = useStyles();
   if (!attribution) return null;
 
   const { creator, licenseName, licenseUrl, notice } = attribution;
@@ -17,7 +19,7 @@ export function ManualSourceCredit({ attribution, onOpen }: ManualSourceCreditPr
 
   return (
     <View style={styles.credit}>
-      <Text variant="caption" color="textSecondary">{`제작자 ${creator}`}</Text>
+      <Text variant="label" color="textSecondary">{`제작자 ${creator}`}</Text>
       {notice ? <Text variant="caption" color="textSecondary">{notice}</Text> : null}
       {hasLicenseLink ? (
         <Button
@@ -34,7 +36,7 @@ export function ManualSourceCredit({ attribution, onOpen }: ManualSourceCreditPr
   );
 }
 
-const styles = StyleSheet.create({
-  credit: { gap: spacing.xxs },
-  link: { alignSelf: "flex-start", maxWidth: "100%" }
-});
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
+  credit: { borderTopColor: colors.border, borderTopWidth: 1, gap: spacing.xxs, paddingTop: spacing.sm },
+  link: { alignSelf: "flex-start", maxWidth: "100%", paddingHorizontal: 0 }
+}));

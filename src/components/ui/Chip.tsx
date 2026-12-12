@@ -17,8 +17,8 @@ export function Chip({ active = false, icon, label, onPress }: ChipProps) {
   const styles = useStyles();
   const content = (
     <>
-      {icon ? <Icon name={icon} size="sm" color={active ? "onPrimary" : "textSecondary"} /> : null}
-      <Text variant="label" color={active ? "onPrimary" : "textSecondary"}>
+      {icon ? <Icon name={icon} size="sm" color={active ? "signalInk" : "textSecondary"} /> : null}
+      <Text variant="label" style={styles.label} color={active ? "signalInk" : "textSecondary"}>
         {label}
       </Text>
     </>
@@ -31,6 +31,7 @@ export function Chip({ active = false, icon, label, onPress }: ChipProps) {
   return (
     <Pressable
       accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.base, active && styles.active, pressed && styles.pressed]}
@@ -50,12 +51,15 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     borderWidth: 1,
     flexDirection: "row",
     gap: spacing.xxs,
+    maxWidth: "100%",
     minHeight: sizes.touchTarget,
+    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.sm
   },
+  label: { flexShrink: 1, textAlign: "center" },
   active: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary
+    backgroundColor: colors.signal,
+    borderColor: colors.signal
   },
   pressed: {
     opacity: 0.68

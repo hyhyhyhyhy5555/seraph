@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>세라프 · 검색 홈 시안 비교</title>
+  <link rel="stylesheet" href="assets/gallery.css">
+  <script defer src="assets/catalog.js"></script>
+  <script defer src="assets/gallery.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.2 6.6 7.3 1.1-5.3 5.1 1.3 7.2-6.5-3.4L5.5 22l1.3-7.2-5.3-5.1 7.3-1.1z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M11 19h2"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap">
+      <div class="mast">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 4h29L19 13H10Zm1 12h20L11 25H7Zm1 11h6l-6 5Z"/></svg>
+          Seraph <small>Design Lab</small>
+        </div>
+        <button id="export"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>의견 내보내기</button>
+      </div>
+      <div class="intro">
+        <div><span class="round">ROUND 01</span><h1>검색 홈, 열 가지 방향</h1></div>
+        <p>마음에 드는 시안을 별표로 모아보세요.<br>두 개를 선택하면 나란히 비교할 수 있어요.</p>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="시안 필터">
+        <button data-filter="all" aria-pressed="true">전체 <span id="count"></span></button>
+        <button data-filter="favorites" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg>즐겨찾기 <span id="stars">0</span></button>
+      </div>
+      <div class="devices" role="group" aria-label="미리보기 크기">
+        <button data-device="desktop" aria-pressed="true"><svg aria-hidden="true"><use href="#monitor"/></svg>데스크톱</button>
+        <button data-device="mobile" aria-pressed="false"><svg aria-hidden="true"><use href="#phone"/></svg>모바일</button>
+      </div>
+    </div>
+    <p id="empty" hidden>아직 별표를 누른 시안이 없어요.</p>
+    <div id="grid"></div>
+    <footer><span id="status" role="status">이 브라우저에 의견이 자동 저장됩니다.</span></footer>
+  </main>
+  <aside id="dock" hidden>
+    <span id="selected" aria-live="polite"></span>
+    <button id="compare" disabled>비교하기</button>
+    <button id="clear" aria-label="선택 해제"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </aside>
+  <dialog aria-labelledby="heading">
+    <div class="dialog-top">
+      <h2 id="heading"></h2>
+      <button id="close-dialog" aria-label="닫기" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="comparison"></div>
+  </dialog>
+  <template id="card">
+    <article>
+      <div class="card-head">
+        <label><input type="checkbox"><span class="number"></span> 비교 선택</label>
+        <button class="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg></button>
+      </div>
+      <button class="preview"><img loading="lazy" alt=""><span>크게 보기</span></button>
+      <div class="details">
+        <div class="title"><h2></h2><span class="tag"></span></div>
+        <p></p>
+        <div class="links">
+          <a class="live" target="_blank" rel="noopener">목업 열기 <svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a class="figma" target="_blank" rel="noopener">Figma <svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a class="source" target="_blank" rel="noopener"></a>
+        </div>
+        <div class="feedback">
+          <div class="ratings" role="group">
+            <button aria-pressed="false">좋아요</button>
+            <button aria-pressed="false">보류</button>
+            <button aria-pressed="false">제외</button>
+          </div>
+          <button class="note" aria-expanded="false">의견 쓰기</button>
+        </div>
+        <textarea hidden rows="3" placeholder="좋았던 점이나 바꾸고 싶은 부분을 적어주세요."></textarea>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

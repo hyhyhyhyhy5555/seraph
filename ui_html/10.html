@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>세라프 · 설명서에 물어보세요</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root { --paper:#100f1f; --ink:#fbfaff; --accent:#c5afff; --on-accent:#160e29; color-scheme:dark }
+body { min-height:100vh; background:radial-gradient(ellipse at 75% 0%, #211c3e 0%,#100f20 33%,#0e0e1b 75%); letter-spacing:-.03em }
+header,header button,.device,article button,.reply,.more button { display:flex; align-items:center }
+header { margin:auto; max-width:1460px; padding:0 5vw; height:88px; justify-content:space-between }
+.logo { gap:10px; font-weight:700; font-size:19px }
+.logo span { display:grid; place-items:center; font-size:23px; color:#17112e; width:32px; height:32px; background:var(--accent); border-radius:9px }
+.library { gap:9px; font-size:15px; color:#d5d2e9; min-height:44px }
+.library svg { width:18px; height:18px }
+main { width:min(800px,92%); margin:14px auto 0; display:grid; grid-template-columns:1fr 1fr; gap:38px 24px; padding-bottom:45px }
+.hero,.composer { grid-column:1/-1 }
+.hero { text-align:center }
+.hero img { margin:0 auto; width:184px; height:125px; object-fit:contain; filter:drop-shadow(0 6px 22px #9871ff42) }
+h1 { font-size:54px; letter-spacing:-.055em; line-height:1.19; margin:10px 0 14px }
+h1 br { display:none }
+.hero p { color:#b6b4c7; font-size:17px }
+.device { color:#eee8ff; border:1px solid #594c7b; padding:10px 17px; font-size:15px; gap:12px; border-radius:50px; min-width:162px; margin-bottom:12px }
+.device svg { color:var(--accent); width:19px; height:19px }
+.device svg:last-child { margin-left:auto }
+form { padding:14px 16px 16px 20px; border:1px solid var(--accent); background:#191828; border-radius:20px; display:flex; flex-direction:column; gap:22px }
+form input { height:38px; font-size:19px }
+form input::placeholder { color:#aeacc1 }
+form button { display:grid; place-items:center; border-radius:12px; padding:12px; align-self:flex-end; background:var(--accent); color:var(--on-accent) }
+form button:hover { background:#e0d5ff }
+h2 { font-size:16px; font-weight:600; color:#bab8ce; margin-bottom:12px }
+article,.more button { background:#1c1b2d; border:1px solid #2c2a40; border-radius:18px }
+article { padding:0 18px 16px }
+.question { font-weight:700; font-size:17px; gap:12px; width:100%; padding:15px 0; border-bottom:1px solid #38354d }
+.question svg,.reply span { color:var(--accent) }
+.reply { align-items:flex-start; gap:12px; margin-top:12px }
+.reply span { font-size:24px; line-height:1; width:22px }
+.reply p { font-size:15px; line-height:1.55; font-weight:400 }
+.source { gap:5px; color:#cbb5ff; background:#322b4b; border:1px solid #493d6d; border-radius:30px; padding:5px 10px; margin-top:10px; font-size:13px; font-weight:600 }
+.source svg { width:14px; height:14px }
+.more button { width:100%; font-size:16px; padding:17px 18px; gap:12px; border-radius:13px; margin-bottom:12px }
+.more svg { width:18px; height:18px; color:#c6c4d5 }
+.more svg:last-child { margin-left:auto }
+.more button:hover,.device:hover,.source:hover { background:#333045 }
+.library:hover,.question:hover { color:var(--accent) }
+@media(max-width:760px) {
+  header { height:66px; padding:0 20px }
+  .logo { font-size:15px; gap:7px }
+  .logo span { width:25px; height:25px; border-radius:7px; font-size:18px }
+  .library { font-size:13px; gap:5px }
+  .library svg { width:15px; height:15px }
+  main { display:block; margin:4px auto 0; padding-bottom:8px; width:calc(100% - 38px); max-width:525px }
+  .hero img { width:124px; height:82px }
+  h1 { font-size:37px; line-height:1.16; margin:12px 0 }
+  h1 br { display:block }
+  .hero p { font-size:15px }
+  .composer,section { margin-top:19px }
+  .device { padding:8px 14px; min-width:178px; font-size:14px }
+  form { padding:11px 12px 12px 15px; gap:8px; border-radius:16px }
+  form input { font-size:16px }
+  form button { border-radius:11px; padding:10px }
+  h2 { font-size:14px; margin-bottom:8px }
+  article { padding:0 16px 14px; border-radius:15px }
+  .question { font-size:16px; padding:12px 0 }
+  .reply { margin-top:10px }
+  .reply p { font-size:14px }
+  .reply span { font-size:22px }
+  .more button { font-size:15px; padding:12px 16px; margin-bottom:8px }
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script src="assets/base.js" defer></script>
+  <script src="assets/actions.js" defer></script>
+</head>
+<body>
+<header>
+  <button data-home class="logo"><span>✦</span>SERAPH 세라프</button>
+  <button class="library" data-category><i data-icon="book-open"></i>설명서 찾기</button>
+</header>
+<main>
+  <div class="hero">
+    <img src="assets/book.png" alt="">
+    <h1>설명서에 <br>물어보세요</h1>
+    <p>답변에 근거 페이지가 함께 표시돼요</p>
+  </div>
+  <div class="composer">
+    <button class="device" data-category><i data-icon="washing-machine"></i>세탁기<i data-icon="chevron-down"></i></button>
+    <form data-search="ai">
+      <input type="search" aria-label="설명서에 질문" placeholder="제품에 대해 궁금한 점을 물어보세요">
+      <button type="submit" aria-label="질문 전송"><i data-icon="send"></i></button>
+    </form>
+  </div>
+  <section>
+    <h2>답변 예시</h2>
+    <article>
+      <button class="question" data-ask="세탁기에 4C가 떠요"><i data-icon="message-circle"></i>세탁기에 4C가 떠요</button>
+      <div class="reply"><span>✦</span>
+        <div>
+          <p>급수에 문제가 있을 수 있어요.<br>수도 밸브와 급수 호스를 확인해 주세요.</p>
+          <button class="source" data-model="WW90T3000KW" data-citation="오류 코드 · 42쪽"><i data-icon="book-open"></i>사용설명서 42쪽</button>
+        </div>
+      </div>
+    </article>
+  </section>
+  <section class="more">
+    <h2>이런 질문도 많이 물어봐요</h2>
+    <button data-ask="세탁이 시작되지 않아요"><i data-icon="search"></i>세탁이 시작되지 않아요<i data-icon="chevron-right"></i></button>
+    <button data-ask="탈수가 되지 않아요"><i data-icon="search"></i>탈수가 되지 않아요<i data-icon="chevron-right"></i></button>
+  </section>
+</main>
+</body>
+</html>

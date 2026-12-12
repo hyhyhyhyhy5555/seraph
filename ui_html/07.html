@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>세라프 · 제품 카탈로그</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root{--ink:#171a1a;--paper:white;--accent:#d1fb13;--on-accent:#171a1a;--line:#e6e7e5}
+body{color:var(--ink);background:#f7f8f6;letter-spacing:-.035em}
+.wrap{width:min(1280px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.top button,.top form,nav button,.bar,.bar label{display:flex;align-items:center}
+.top{gap:24px;height:96px}
+.top .brand{font-size:37px;font-weight:700;letter-spacing:-.075em;margin-right:8%;-webkit-text-stroke:1px}
+.top form{flex:1;background:var(--ink);height:54px;padding:0 5px 0 23px;border-radius:13px;color:white;max-width:630px}
+.top input{flex:1;min-width:0;color:white;background:transparent;outline:none;font-size:16px}
+.top input::placeholder{color:#c1c4c4}
+.top form:focus-within{box-shadow:0 0 0 3px #96d933}
+.top form button{width:46px;height:calc(100% - 10px);justify-content:center;color:var(--ink);background:var(--accent);border-radius:8px}
+.top form svg{stroke-width:2.5}
+button.sa-clear[data-clear]{color:white}
+.ask{gap:7px;margin-left:auto;font-weight:700;font-size:16px;min-height:44px}
+.all{width:42px;height:44px;justify-content:center}
+.all svg{width:26px;height:26px}
+main.wrap{display:grid;grid-template-columns:192px minmax(0,1fr);gap:3.7%;padding:40px 0 64px}
+nav h2,.bar{height:46px;margin-bottom:20px;line-height:46px}
+nav h2{font-size:21px}
+nav button{height:51px;width:100%;gap:14px;border-radius:10px;padding:0 16px;color:#4f5557;font-weight:600;letter-spacing:-.035em;font-size:16px}
+nav button+button{margin-top:5px}
+nav button:hover{background:#e8eae6}
+nav button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
+nav .more{margin-top:22px;padding-top:10px;justify-content:space-between;border-top:1px solid #dbdeda;border-radius:0;font-size:14px}
+.more svg{width:16px}
+.bar{justify-content:space-between}
+.bar h1{font-size:30px;letter-spacing:-.055em;display:flex;align-items:baseline;gap:8px}
+.bar h1 span{color:#707772;letter-spacing:0;font-size:18px}
+.bar label{position:relative}
+.bar select{appearance:none;border:none;background:transparent;padding:0 23px 0 0;height:44px;text-align:right;font:600 15px Pretendard,sans-serif;color:var(--ink);cursor:pointer}
+.bar label svg{width:16px;position:absolute;right:0;pointer-events:none}
+#products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#products button{background:white;border:1px solid var(--line);border-radius:16px;text-align:left;padding:12px 17px 21px;letter-spacing:-.035em}
+#products button:hover{border-color:#858b81}
+#products img{width:100%;aspect-ratio:1;object-fit:contain;margin:0 auto 14px}
+#products small,#products strong,#products span{display:block;line-height:1.35}
+#products small{font-size:13px;color:#5c6564;font-weight:600}
+#products strong{font-size:18px;margin:4px 0}
+#products span{font-size:13px;color:#68716f;letter-spacing:.015em}
+@media(max-width:1150px){
+  #products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main.wrap{grid-template-columns:165px minmax(0,1fr)}
+  .top .brand{margin-right:0}
+}
+@media(max-width:900px){
+  main.wrap{display:block;padding-top:22px}
+  nav{display:flex;gap:6px}
+  nav button{padding:0 14px;width:auto;height:40px;border:1px solid var(--line);background:white;border-radius:24px;font-size:14px;justify-content:center}
+  nav button[aria-pressed=true]{border-color:var(--accent)}
+  nav button+button{margin-top:0}
+  nav h2,nav .more,nav button svg{display:none}
+  .bar{margin:16px 0 8px}
+  .bar h1{font-size:23px}
+}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 32px)}
+  .top{height:auto;flex-wrap:wrap;gap:6px 12px;padding:9px 0 16px}
+  .top .brand{font-size:31px}
+  .top form{order:1;flex-basis:100%;height:48px;padding-left:16px;max-width:none}
+  .top input{font-size:15px}
+  .top .ask{font-size:14px;gap:4px}
+  .ask svg{width:18px}
+  .all{width:34px}
+  .all svg{width:23px}
+  main.wrap{padding-top:16px}
+  nav{gap:5px}
+  nav button{flex:1 0 auto;padding:0 5px;font-size:clamp(12px,3.5vw,15px);height:38px}
+  .bar{margin:12px 0 6px}
+  .bar h1{font-size:21px;gap:5px}
+  .bar h1 span{font-size:15px}
+  .bar select{font-size:14px}
+  #products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #products button{padding:8px 12px 16px;border-radius:12px}
+  #products img{margin-bottom:8px}
+  #products strong{font-size:clamp(14px,4vw,17px);margin:3px 0}
+  #products small,#products span{font-size:12px}
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script defer src="assets/base.js"></script>
+  <script defer src="assets/actions.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <button class="brand" data-home>세라프</button>
+    <form data-search>
+      <input type="search" aria-label="제품 검색" placeholder="제품명, 모델명, 제조사 검색">
+      <button type="submit" aria-label="검색"><i data-icon="search"></i></button>
+    </form>
+    <button class="ask" data-ask><i data-icon="sparkles"></i> AI 질문</button>
+    <button class="all" data-category aria-label="전체 제품군"><i data-icon="menu"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="카테고리">
+    <h2>카테고리</h2>
+    <button data-group="전체" aria-pressed="true"><i data-icon="layout-grid"></i>전체</button>
+    <button data-group="생활가전" aria-pressed="false"><i data-icon="washing-machine"></i>생활가전</button>
+    <button data-group="주방가전" aria-pressed="false"><i data-icon="refrigerator"></i>주방가전</button>
+    <button data-group="계절가전" aria-pressed="false"><i data-icon="air-vent"></i>계절가전</button>
+    <button data-group="디지털" aria-pressed="false"><i data-icon="laptop"></i>디지털</button>
+    <button class="more" data-category>전체 제품군 <i data-icon="chevron-right"></i></button>
+  </nav>
+  <section>
+    <div class="bar">
+      <h1>인기 제품 <span id="count">9</span></h1>
+      <label><select aria-label="정렬 기준"><option>인기순</option><option>제품명순</option><option>제조사순</option></select><i data-icon="chevron-down"></i></label>
+    </div>
+    <div id="products">
+      <button data-type="생활가전" data-model="FX25EA">
+        <img src="assets/p0.jpg" alt="">
+        <small>LG전자</small><strong>트롬 드럼 세탁기</strong><span>FX25EA</span>
+      </button>
+      <button data-type="주방가전" data-model="RF85C90F1AP">
+        <img src="assets/p1.jpg" alt="">
+        <small>삼성전자</small><strong>비스포크 냉장고</strong><span>RF85C90F1AP</span>
+      </button>
+      <button data-type="계절가전" data-model="AF17B7538TZ">
+        <img src="assets/p2.jpg" alt="">
+        <small>삼성전자</small><strong>무풍 에어컨</strong><span>AF17B7538TZ</span>
+      </button>
+      <button data-type="디지털" data-model="KQ65QC67AFXKR">
+        <img src="assets/p3.jpg" alt="">
+        <small>삼성전자</small><strong>QLED 65형 TV</strong><span>KQ65QC67AFXKR</span>
+      </button>
+      <button data-type="생활가전" data-model="V15">
+        <img src="assets/p4.jpg" alt="">
+        <small>다이슨</small><strong>V15 무선 청소기</strong><span>V15</span>
+      </button>
+      <button data-type="계절가전" data-model="AS283DWFA">
+        <img src="assets/p5.jpg" alt="">
+        <small>LG전자</small><strong>퓨리케어 공기청정기</strong><span>AS283DWFA</span>
+      </button>
+      <button data-type="주방가전" data-model="CRP-P0609S">
+        <img src="assets/p6.jpg" alt="">
+        <small>쿠쿠</small><strong>전기압력밥솥</strong><span>CRP-P0609S</span>
+      </button>
+      <button data-type="디지털" data-model="16Z90S">
+        <img src="assets/p7.jpg" alt="">
+        <small>LG전자</small><strong>그램 노트북</strong><span>16Z90S</span>
+      </button>
+      <button data-type="디지털" data-model="SM-S921N">
+        <img src="assets/p8.jpg" alt="">
+        <small>삼성전자</small><strong>갤럭시 S24</strong><span>SM-S921N</span>
+      </button>
+    </div>
+  </section>
+</main>
+<script>
+  const list = document.querySelector('#products');
+  const products = [...list.children];
+  const filters = document.querySelectorAll('nav [data-group]');
+  const sort = document.querySelector('.bar select');
+  function filterBy(group) {
+    for (const button of filters) button.setAttribute('aria-pressed', button.dataset.group === group);
+    for (const item of products) item.hidden = group !== '전체' && item.dataset.type !== group;
+    document.querySelector('#count').textContent = products.filter(item => !item.hidden).length;
+  }
+  for (const button of filters) button.onclick = () => filterBy(button.dataset.group);
+  function order() {
+    const field = ['', 'strong', 'small'][sort.selectedIndex];
+    const sorted = [...products];
+    if (field) sorted.sort((a,b) => a.querySelector(field).textContent.localeCompare(b.querySelector(field).textContent, 'ko'));
+    list.replaceChildren(...sorted);
+  }
+  sort.onchange = order;
+  document.querySelector('[data-home]').onclick = () => {
+    sort.selectedIndex = 0;
+    order();
+    filterBy('전체');
+  };
+</script>
+</body>
+</html>

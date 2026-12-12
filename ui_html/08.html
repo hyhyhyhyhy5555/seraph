@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>세라프 · 증상으로 해결하기</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root { --accent:#01665e; --ink:#003c3d; --on-accent:#fff; --paper:#fff }
+body { color:var(--ink); min-height:100vh; background:linear-gradient(115deg,#e1f7f2 0%,#f7fdfc 64%); letter-spacing:-.03em }
+header,.logo,.browse,form,.devices button, .issues button,.ai { display:flex; align-items:center }
+header { justify-content:space-between; height:98px; max-width:1320px; padding:0 5vw; margin:auto }
+.logo { font-size:19px; font-weight:700; gap:10px; letter-spacing:-.025em }
+.logo span { background:#05897b; border-radius:48% 48% 48% 12%; transform:rotate(-12deg); width:30px; height:30px; box-shadow:inset -8px 7px #004c4a }
+.browse { gap:8px; color:var(--accent); font-size:15px; padding:12px 18px; background:#d9f3ef; border-radius:60px; font-weight:600 }
+.browse svg { width:18px; height:18px }
+main { max-width:1190px; margin:clamp(60px,11vh,134px) auto 0; padding:0 42px 52px; display:grid; grid-template-columns:1fr 1fr; gap:7%; align-items:center }
+h1 { font-size:clamp(37px,3.6vw,52px); line-height:1.28; letter-spacing:-.06em }
+h1 em { font-style:normal; text-decoration:underline; text-decoration-color:#41bbab; text-underline-offset:.27em; text-decoration-thickness:.115em }
+form { border:1px solid #d5e9e6; border-radius:54px; padding:8px 24px 8px 12px; background:white; margin:44px 0 28px; gap:6px }
+form button { display:grid; place-items:center; width:44px; height:46px }
+form svg { width:26px; height:26px }
+form input { color:#163a3a; flex:1; min-width:0; outline:none; font-size:18px; height:44px }
+form input::placeholder { color:#647777 }
+form:focus-within { outline:2px solid var(--accent) }
+.devices { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+.devices button { flex-direction:column; gap:12px; justify-content:center; background:white; border:1px solid #deefec; border-radius:20px; min-height:116px; font-size:16px; font-weight:600 }
+.devices button[aria-pressed=true],.ai { color:white; background:var(--accent) }
+.devices button:hover { border-color:var(--accent) }
+.devices svg { width:37px; height:37px; stroke-width:1.55 }
+section { border-radius:28px; background:white; padding:40px; box-shadow:0 10px 60px #1351470b }
+h2 { font-size:25px; letter-spacing:-.04em; margin-bottom:14px }
+.issues button { width:100%; gap:18px; min-height:84px; font-size:18px; text-align:left; color:#132828; font-weight:600 }
+.issues button + button { border-top:1px solid #e6efed }
+.issues svg:first-child { width:46px; height:46px; padding:12px; border-radius:50%; color:var(--accent); background:#ecf9f6 }
+.issues svg:last-child { width:19px; height:19px; color:#627673; margin-left:auto }
+.issues button:hover { color:var(--accent) }
+.ai { width:100%; justify-content:center; font-weight:700; font-size:18px; margin-top:26px; gap:10px; border-radius:15px; padding:19px }
+.ai:hover { background:#004c47 }
+@media(max-width:960px) {
+  body { background:linear-gradient(160deg,#e3f8f4 1%,#f0fbf8 38%,#fff 72%) }
+  header { padding:0 22px; height:76px }
+  .logo { font-size:16px; gap:8px }
+  .logo span { width:25px; height:25px }
+  .browse { font-size:13px; gap:5px; padding:10px 13px }
+  .browse svg { width:16px; height:16px }
+  main { display:block; padding:0 20px 32px; max-width:610px; margin:28px auto 0 }
+  h1 { font-size:clamp(29px,8vw,40px) }
+  form { padding:4px 18px 4px 8px; margin:32px 0 24px; gap:0 }
+  form button { height:42px }
+  form input { height:42px; font-size:16px }
+  form svg { width:23px; height:23px }
+  .devices { gap:9px }
+  .devices button { min-height:88px; border-radius:16px; gap:8px; font-size:14px }
+  .devices svg { width:32px; height:32px }
+  section { margin:46px 2px 0; padding:0; background:none; box-shadow:none }
+  h2 { font-size:21px; margin-bottom:9px }
+  .issues button { font-size:16px; min-height:70px; gap:14px }
+  .issues svg:first-child { width:42px; height:42px; padding:11px }
+  .ai { margin-top:clamp(22px,4vh,54px); padding:17px }
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script src="assets/base.js" defer></script>
+  <script src="assets/actions.js" defer></script>
+</head>
+<body>
+<header>
+  <button data-home class="logo"><span aria-hidden="true"></span>SERAPH 세라프</button>
+  <button data-category class="browse"><i data-icon="book-open"></i>제품별 설명서</button>
+</header>
+<main>
+  <div class="intro">
+    <h1>어떤 <em>문제</em>가 있나요?</h1>
+    <form data-search="ai">
+      <button type="submit" aria-label="증상 검색"><i data-icon="search"></i></button>
+      <input type="search" aria-label="문제나 증상 검색" placeholder="문제나 증상을 검색하세요">
+    </form>
+    <div class="devices">
+      <button aria-pressed="true"><i data-icon="washing-machine"></i><span>세탁기</span></button>
+      <button aria-pressed="false"><i data-icon="refrigerator"></i><span>냉장고</span></button>
+      <button aria-pressed="false"><i data-icon="tv"></i><span>TV</span></button>
+      <button aria-pressed="false"><i data-icon="air-vent"></i><span>에어컨</span></button>
+    </div>
+  </div>
+  <section aria-live="polite">
+    <h2><span>세탁기</span> 자주 묻는 문제</h2>
+    <div class="issues">
+      <button data-ask><i data-icon="triangle-alert"></i><span></span><i data-icon="chevron-right"></i></button>
+      <button data-ask><i data-icon="thermometer"></i><span></span><i data-icon="chevron-right"></i></button>
+      <button data-ask><i data-icon="droplet"></i><span></span><i data-icon="chevron-right"></i></button>
+      <button data-ask><i data-icon="volume-2"></i><span></span><i data-icon="chevron-right"></i></button>
+    </div>
+    <button class="ai" data-ask><i data-icon="sparkles"></i>AI로 질문하기</button>
+  </section>
+</main>
+<script>
+  const symptoms = [
+    ['4C 에러 코드가 표시돼요', '세탁 온도를 바꾸고 싶어요', '물이 나오지 않아요', '탈수할 때 소음이 나요'],
+    ['문이 잘 닫히지 않아요', '온도는 어디서 바꾸나요?', '안쪽에 물이 맺혀요', '웅웅거리는 소리가 나요'],
+    ['화면이 나오지 않아요', '화면이 너무 어두워요', '리모컨이 작동하지 않아요', '소리가 나오지 않아요'],
+    ['표시등이 깜빡여요', '찬 바람이 나오지 않아요', '실내기에서 물이 떨어져요', '필터는 어떻게 청소하나요?']
+  ];
+  const devices = document.querySelectorAll('.devices button');
+  function selectDevice(index) {
+    devices.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    const name = devices[index].querySelector('span').textContent;
+    document.querySelector('h2 span').textContent = name;
+    document.querySelectorAll('.issues button').forEach((button, i) => {
+      button.querySelector('span').textContent = symptoms[index][i];
+      button.dataset.ask = name + ' ' + symptoms[index][i];
+    });
+  }
+  devices.forEach((button, i) => button.onclick = () => selectDevice(i));
+  document.querySelector('[data-home]').onclick = () => selectDevice(0);
+  selectDevice(0);
+</script>
+</body>
+</html>

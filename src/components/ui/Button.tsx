@@ -23,10 +23,10 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
 
 const palette = {
   primary: {
-    background: "primary",
-    border: "primary",
-    text: "onPrimary",
-    icon: "onPrimary"
+    background: "signal",
+    border: "signal",
+    text: "signalInk",
+    icon: "signalInk"
   },
   secondary: {
     background: "surfaceRaised",
@@ -89,7 +89,7 @@ export function Button({
       ) : (
         <View style={styles.content}>
           {leadingIcon ? <Icon name={leadingIcon} size="sm" color={variantPalette.icon} /> : null}
-          <Text color={variantPalette.text} style={labelStyle} variant="label">
+          <Text color={variantPalette.text} style={[styles.label, labelStyle]} variant={size === "sm" ? "label" : "bodyStrong"}>
             {label}
           </Text>
           {trailingIcon ? <Icon name={trailingIcon} size="sm" color={variantPalette.icon} /> : null}
@@ -102,7 +102,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     alignItems: "center",
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     borderWidth: 1,
     justifyContent: "center",
     minHeight: sizes.touchTarget
@@ -118,7 +118,9 @@ const styles = StyleSheet.create({
     minHeight: sizes.controlLarge,
     paddingHorizontal: spacing.lg
   },
+  label: { flexShrink: 1, textAlign: "center" },
   content: {
+    maxWidth: "100%",
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.xs

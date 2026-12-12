@@ -1,24 +1,24 @@
 import { Platform, StyleSheet, View } from "react-native";
 
 import { IconButton, Text, TextField } from "@/components/ui";
-import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 type ChatComposerProps = {
   disabled: boolean;
+  short: boolean;
   onChangeText: (value: string) => void;
   onSend: () => void;
   value: string;
 };
 
-export function ChatComposer({ disabled, onChangeText, onSend, value }: ChatComposerProps) {
-  const styles = useStyles();
+export function ChatComposer({ disabled, short, onChangeText, onSend, value }: ChatComposerProps) {
   const canSend = value.trim().length > 0 && !disabled;
 
   return (
     <View style={styles.container}>
       <TextField
         accessibilityLabel="설명서에 대해 질문하기"
+        accessibilityHint={short ? "중요한 내용은 설명서 원문도 확인해 주세요." : undefined}
         endAdornment={
           <IconButton
             accessibilityLabel={disabled ? "답변 생성 중" : "메시지 전송"}
@@ -29,31 +29,31 @@ export function ChatComposer({ disabled, onChangeText, onSend, value }: ChatComp
           />
         }
         multiline
+        style={short && styles.shortInput}
         onChangeText={onChangeText}
         onSubmitEditing={canSend ? onSend : undefined}
-        placeholder="기기나 증상을 자유롭게 질문해보세요"
+        placeholder="제품이나 증상을 물어보세요"
         returnKeyType="send"
         submitBehavior={Platform.OS === "web" ? undefined : "blurAndSubmit"}
         value={value}
       />
-      <Text variant="caption" color="textTertiary" style={styles.hint}>
-        등록된 설명서를 바탕으로 답변하며, 중요한 내용은 원문도 함께 확인해주세요.
-      </Text>
+      {!short ? (
+        <Text variant="caption" color="textTertiary" style={styles.hint}>
+          중요한 내용은 설명서 원문도 확인해 주세요.
+        </Text>
+      ) : null}
     </View>
   );
 }
 
-const useStyles = createThemedStyles((colors) => StyleSheet.create({
+const styles = StyleSheet.create({
+  shortInput: { maxHeight: 60, paddingTop: spacing.xxs },
   container: {
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: spacing.xxs,
-    padding: spacing.sm
+    gap: spacing.xs,
+    paddingTop: spacing.xs
   },
   hint: {
     paddingHorizontal: spacing.xxs,
     textAlign: "center"
   }
-}));
+});

@@ -13,21 +13,21 @@ export const spacing = {
 
 export const radii = {
   xxs: 4,
-  sm: 6,
-  md: 10,
-  lg: 16,
-  xl: 20,
+  sm: 10,
+  md: 16,
+  lg: 20,
+  xl: 26,
   pill: 999
 } as const;
 
 export const typography = {
-  display: { fontSize: 34, lineHeight: 41, fontWeight: "800", letterSpacing: -1.1 },
-  title: { fontSize: 22, lineHeight: 29, fontWeight: "700", letterSpacing: -0.45 },
-  heading: { fontSize: 17, lineHeight: 24, fontWeight: "700", letterSpacing: -0.25 },
-  body: { fontSize: 15, lineHeight: 23, fontWeight: "400" },
-  bodyStrong: { fontSize: 15, lineHeight: 22, fontWeight: "700" },
-  label: { fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: -0.1 },
-  caption: { fontSize: 12, lineHeight: 17, fontWeight: "500" }
+  display: { fontSize: 34, lineHeight: 41, fontWeight: "800", letterSpacing: -1.6 },
+  title: { fontSize: 24, lineHeight: 32, fontWeight: "700", letterSpacing: -1.05 },
+  heading: { fontSize: 19, lineHeight: 27, fontWeight: "700", letterSpacing: -0.7 },
+  body: { fontSize: 16, lineHeight: 25, fontWeight: "400", letterSpacing: -0.35 },
+  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: "700", letterSpacing: -0.5 },
+  label: { fontSize: 15, lineHeight: 21, fontWeight: "600", letterSpacing: -0.38 },
+  caption: { fontSize: 14, lineHeight: 20, fontWeight: "500", letterSpacing: -0.24 }
 } as const;
 
 export const sizes = {
@@ -35,7 +35,7 @@ export const sizes = {
   control: 48,
   controlLarge: 56,
   contentMaxWidth: 1080,
-  navigationRail: 220
+  navigationRail: 194
 } as const;
 
 export const shadows = {

@@ -1,392 +1,187 @@
 import { useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Chip, Icon, IconButton, Screen, ScreenHeader, Text, TextField, type IconName } from "@/components/ui";
-import { CategoryGrid, ManualList, SearchPath } from "@/features/search";
-import {
-  getCategories,
-  getLibraryStats,
-  searchDbManuals,
-  type Category,
-  type LibraryStats,
-  type ManualSummary
-} from "@/lib/api";
-import { getManualRequestPrefill } from "@/lib/manualRequests";
-import { createThemedStyles } from "@/theme/ThemeProvider";
-import { spacing } from "@/theme/tokens";
+import { Brand, Button, Cloud, Icon, IconButton, Text } from "@/components/ui";
+import { HomeSearch } from "@/features/search/HomeSearch";
+import { products } from "@/features/search/products";
+import { createThemedStyles, useTheme } from "@/theme/ThemeProvider";
+import { getGuideLayout, useResponsiveLayout } from "@/theme/responsive";
+import { radii, spacing } from "@/theme/tokens";
 
-const majorCategoryIcons: Record<string, IconName> = {
-  appliances: "home-outline",
-  "digital-mobile": "phone-portrait-outline",
-  "tv-audio": "tv-outline",
-  computer: "laptop-outline"
-};
-
-function getSubtreeManualCount(category: Category): number {
-  return category.manualCount + category.children.reduce((sum, child) => sum + getSubtreeManualCount(child), 0);
-}
-
-export default function SearchScreen() {
+export default function HomeScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [stats, setStats] = useState<LibraryStats>();
-  const [manuals, setManuals] = useState<ManualSummary[]>([]);
-  const [emptySearchQuery, setEmptySearchQuery] = useState<string | null>(null);
-  const [loadingManuals, setLoadingManuals] = useState(true);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [selectedMajorId, setSelectedMajorId] = useState<string | null>(null);
-  const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
-  const [selectedManufacturerId, setSelectedManufacturerId] = useState<string | null>(null);
-  const [showEmptySubcategories, setShowEmptySubcategories] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query.trim()), 200);
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all([getCategories(), getLibraryStats()])
-      .then(([categoryTree, libraryStats]) => {
-        if (!active) return;
-        setCategories(categoryTree);
-        setStats(libraryStats);
-        setApiError(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setApiError("백엔드 API(localhost:4000)에 연결하지 못했습니다. 서버 상태를 확인해주세요.");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const selectedMajor = useMemo(
-    () => categories.find((category) => category.id === selectedMajorId) ?? null,
-    [categories, selectedMajorId]
+  const insets = useSafeAreaInsets();
+  const window = useResponsiveLayout();
+  const width = window.width - insets.left - insets.right;
+  const height = window.height - insets.top - insets.bottom;
+  const { split, large, dense, titleSize, tileSize } = getGuideLayout(width, height);
+  const [help, setHelp] = useState(false);
+  const aiBySearch = split && height < 362;
+  const ai = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate("/chat")}
+      style={[styles.ai, large && styles.wideAi, dense && styles.denseAi]}
+    >
+      <Icon name="sparkles-outline" color={aiBySearch ? "signalInk" : "ai"} size={23} />
+      <Text variant="bodyStrong" color={aiBySearch ? "signalInk" : "text"} style={{ flexShrink: 1, fontSize: large ? 19 : 17 }}>
+        AI로 설명서 찾기
+      </Text>
+      <Icon name="arrow-forward" color={aiBySearch ? "signalInk" : "text"} />
+    </Pressable>
   );
-
-  const selectedSub = useMemo(
-    () => selectedMajor?.children.find((category) => category.id === selectedSubId) ?? null,
-    [selectedMajor, selectedSubId]
-  );
-
-  const isSearching = debouncedQuery.length > 0;
-  const activeCategoryId = isSearching ? undefined : (selectedSub?.id ?? selectedMajor?.id);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingManuals(true);
-    setEmptySearchQuery(null);
-    void searchDbManuals({
-      q: debouncedQuery || undefined,
-      categoryId: activeCategoryId,
-      limit: isSearching || activeCategoryId ? 100 : 20
-    })
-      .then((rows) => {
-        if (!active) return;
-        setManuals(rows);
-        setEmptySearchQuery(isSearching && rows.length === 0 ? debouncedQuery : null);
-        setApiError(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setManuals([]);
-        setApiError("설명서 목록을 불러오지 못했습니다. 백엔드와 DB 상태를 확인해주세요.");
-      })
-      .finally(() => {
-        if (active) setLoadingManuals(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [activeCategoryId, debouncedQuery, isSearching]);
-
-  const sortedSubcategories = useMemo(() => {
-    if (!selectedMajor) return [];
-    return [...selectedMajor.children].sort((a, b) => {
-      const diff = getSubtreeManualCount(b) - getSubtreeManualCount(a);
-      return diff !== 0 ? diff : a.name.localeCompare(b.name, "ko");
-    });
-  }, [selectedMajor]);
-
-  const activeSubcategories = useMemo(
-    () => sortedSubcategories.filter((item) => getSubtreeManualCount(item) > 0),
-    [sortedSubcategories]
-  );
-
-  const displayedSubcategories = showEmptySubcategories || activeSubcategories.length === 0
-    ? sortedSubcategories
-    : activeSubcategories;
-
-  const availableManufacturers = useMemo(() => {
-    const counts = new Map<string, { id: string; name: string; count: number }>();
-    for (const manual of manuals) {
-      if (!manual.manufacturer) continue;
-      const existing = counts.get(manual.manufacturer.id);
-      if (existing) {
-        existing.count += 1;
-      } else {
-        counts.set(manual.manufacturer.id, {
-          id: manual.manufacturer.id,
-          name: manual.manufacturer.name,
-          count: 1
-        });
-      }
-    }
-    return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
-  }, [manuals]);
-
-  const selectedManufacturer = useMemo(
-    () => availableManufacturers.find((item) => item.id === selectedManufacturerId) ?? null,
-    [availableManufacturers, selectedManufacturerId]
-  );
-
-  const visibleManuals = useMemo(() => {
-    if (!selectedManufacturerId) return manuals;
-    return manuals.filter((manual) => manual.manufacturer?.id === selectedManufacturerId);
-  }, [manuals, selectedManufacturerId]);
-
-  function selectMajor(category: Category) {
-    setSelectedMajorId(category.id);
-    setSelectedSubId(null);
-    setSelectedManufacturerId(null);
-    setShowEmptySubcategories(false);
-  }
-
-  function selectSub(category: Category) {
-    setSelectedSubId(category.id);
-    setSelectedManufacturerId(null);
-  }
-
-  function askAboutManual(manual: ManualSummary) {
-    router.push({
-      pathname: "/chat",
-      params: { manualId: manual.id, modelAlias: manual.matchedModelName ?? undefined }
-    });
-  }
 
   return (
-    <Screen scroll keyboardShouldPersistTaps="handled">
-      <ScreenHeader
-        eyebrow="MANUAL LIBRARY"
-        title="막힌 순간, 설명서부터 찾습니다."
-        description="모델명·증상·제조사를 검색하고, 필요한 문서와 근거까지 한 흐름에서 확인하세요."
-        icon="documents-outline"
-      />
-
-      <View style={styles.searchPanel}>
-        <View style={styles.searchIntro}>
-          <View style={styles.liveDot} />
-          <Text variant="label" color="text">문서 검색</Text>
-          <Text variant="caption" color="textSecondary" style={styles.searchHint}>제품 뒷면의 모델명을 입력하면 가장 정확합니다.</Text>
-        </View>
-        <TextField
-          accessibilityLabel="설명서 검색"
-          endAdornment={
-            query ? (
-              <IconButton
-                accessibilityLabel="검색어 지우기"
-                icon="close"
-                onPress={() => setQuery("")}
-                variant="soft"
-              />
-            ) : undefined
-          }
-          leadingIcon="search-outline"
-          onChangeText={setQuery}
-          placeholder="제품군, 제조사 또는 모델명 검색 (예: 세탁기, 아이폰, 맥북, FX25EA)"
-          returnKeyType="search"
-          value={query}
-        />
-        <View style={styles.metrics}>
-          <Metric icon="document-text-outline" value={stats ? stats.manualCount.toLocaleString() : "-"} label="등록 설명서" />
-          <Metric icon="layers-outline" value={stats ? stats.categoryCount.toLocaleString() : "-"} label="활성 제품군" />
-          <Metric icon="sparkles-outline" value={stats ? stats.embeddedChunkCount.toLocaleString() : "-"} label="임베딩 청크" />
-        </View>
-        {apiError ? (
-          <Text variant="caption" color="danger">{apiError}</Text>
-        ) : null}
-      </View>
-
-      {isSearching ? (
-        <ManualList
-          title={`‘${debouncedQuery}’ 검색 결과`}
-          manuals={manuals}
-          loading={loadingManuals}
-          onAskManual={askAboutManual}
-          emptyTitle="일치하는 설명서가 없습니다"
-          emptyDescription="제조사, 제품군 또는 모델명을 다른 표현으로 입력해보세요."
-          emptyAction={emptySearchQuery === debouncedQuery && query.trim() === debouncedQuery ? (
-            <Button
-              label="설명서 요청하기"
-              leadingIcon="add-outline"
-              onPress={() => router.navigate({
-                pathname: "/manual-request",
-                params: { productName: getManualRequestPrefill(debouncedQuery) }
-              })}
-            />
-          ) : undefined}
-        />
-      ) : (
-        <>
-          <SearchPath
-            selectedMajor={selectedMajor}
-            selectedSub={selectedSub}
-            selectedManufacturerName={selectedManufacturer?.name ?? null}
-            onReset={() => {
-              setSelectedMajorId(null);
-              setSelectedSubId(null);
-              setSelectedManufacturerId(null);
-            }}
-            onMajor={() => {
-              setSelectedSubId(null);
-              setSelectedManufacturerId(null);
-            }}
-            onSub={() => setSelectedManufacturerId(null)}
-          />
-
-          {!selectedMajor ? (
-            <CategoryGrid
-              title="어떤 제품을 찾고 있나요?"
-              items={categories}
-              getIcon={(item) => majorCategoryIcons[item.slugPath] ?? "grid-outline"}
-              getMeta={(item) => {
-                const count = getSubtreeManualCount(item);
-                return count > 0
-                  ? `${count.toLocaleString()}개 설명서 · ${item.children.length}개 제품군`
-                  : `${item.children.length}개 제품군 · 준비 중`;
-              }}
-              onPress={selectMajor}
-            />
-          ) : null}
-
-          {selectedMajor && !selectedSub ? (
-            <>
-              {sortedSubcategories.length > activeSubcategories.length && activeSubcategories.length > 0 ? (
-                <View style={styles.filterBar}>
-                  <Chip
-                    label={`설명서 있음 ${activeSubcategories.length}`}
-                    active={!showEmptySubcategories}
-                    onPress={() => setShowEmptySubcategories(false)}
-                  />
-                  <Chip
-                    label={`전체 제품군 ${sortedSubcategories.length}`}
-                    active={showEmptySubcategories}
-                    onPress={() => setShowEmptySubcategories(true)}
-                  />
-                </View>
-              ) : null}
-              <CategoryGrid
-                title={`${selectedMajor.name} 제품군`}
-                items={displayedSubcategories}
-                getMeta={(item) => {
-                  const count = getSubtreeManualCount(item);
-                  return count > 0 ? `${count.toLocaleString()}개 설명서` : "준비 중";
-                }}
-                onPress={selectSub}
-              />
-            </>
-          ) : null}
-
-          {selectedSub && availableManufacturers.length > 0 ? (
-            <View style={styles.filterBar}>
-              <Chip
-                label={`전체 제조사 ${manuals.length}`}
-                active={!selectedManufacturerId}
-                onPress={() => setSelectedManufacturerId(null)}
-              />
-              {availableManufacturers.map((manufacturer) => (
-                <Chip
-                  key={manufacturer.id}
-                  label={`${manufacturer.name} ${manufacturer.count}`}
-                  active={selectedManufacturerId === manufacturer.id}
-                  onPress={() => setSelectedManufacturerId(manufacturer.id)}
-                />
-              ))}
+    <ScrollView
+      style={styles.page}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={[styles.content, split && styles.split, { paddingBottom: insets.bottom }]}
+    >
+      <View style={[styles.hero, {
+        paddingTop: insets.top, paddingLeft: insets.left, paddingRight: split ? 0 : insets.right,
+        width: split ? width * 0.44 + insets.left : "100%"
+      }]}>
+        <View pointerEvents="none" style={[styles.yellow, split ? styles.sideFill : styles.topFill]} />
+        <View pointerEvents="none" style={[styles.yellow, styles.curve, split ? styles.sideCurve : styles.bottomCurve]} />
+        <View style={[styles.inner, dense && styles.denseInner, split && styles.sideInner, split && width <= 1150 && styles.medium]}>
+          <View style={[styles.nav, dense && styles.denseNav, split && styles.sideNav, split && { top: dense ? 8 : Math.min(60, height * 0.05) }]}>
+            <Brand onYellow large={large} />
+            <View style={styles.actions}>
+              {aiBySearch && <IconButton icon="help-circle-outline" accessibilityLabel="모델명 확인 방법" color="signalInk" onPress={() => setHelp(true)} />}
+              <IconButton icon="menu" iconSize={26} accessibilityLabel="메뉴 열기" color="signalInk" onPress={() => router.navigate("/menu")} />
             </View>
-          ) : null}
-
-          <ManualList
-            title={
-              selectedSub
-                ? `${selectedSub.name} 설명서`
-                : selectedMajor
-                  ? `${selectedMajor.name} 설명서`
-                  : "최근 등록된 설명서"
-            }
-            manuals={visibleManuals}
-            loading={loadingManuals}
-            onAskManual={askAboutManual}
-            emptyTitle="등록된 설명서가 없습니다"
-            emptyDescription="이 카테고리의 설명서를 준비하고 있습니다."
-          />
-        </>
-      )}
-    </Screen>
+          </View>
+          <View style={styles.welcome}>
+            <View>
+              <Text
+                accessibilityRole="header"
+                color="signalInk"
+                variant="display"
+                style={{
+                  fontSize: titleSize, lineHeight: titleSize * 1.2, letterSpacing: -titleSize * 0.065,
+                  width: "60%", marginLeft: split ? 6 : 9, marginBottom: dense ? 14 : large ? 34 : 22
+                }}
+              >무엇을{"\n"}도와드릴까요?</Text>
+              <Cloud style={[styles.cloud, large && styles.cloudWide, dense && styles.denseCloud]} />
+            </View>
+            <HomeSearch large={large} compact={width < 350 || (split && width < 820)} inline={height < 580} />
+          </View>
+          {aiBySearch ? ai : split && (
+            <Pressable accessibilityRole="button" onPress={() => setHelp(true)} style={[styles.help, dense && styles.denseHelp]}>
+              <Icon name="help-circle-outline" size={18} color="signalInk" />
+              <Text color="signalInk" variant="label">모델명 확인 방법</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+      <View style={[
+        styles.catalog, { paddingRight: insets.right, paddingLeft: split ? 0 : insets.left },
+        split && styles.sideCatalog, large && styles.largeCatalog, dense && styles.denseCatalog
+      ]}>
+        <View style={[styles.section, split && styles.wideSection, split && width <= 1150 && styles.medium]}>
+          <View style={[styles.heading, large && styles.wideHeading, dense && styles.denseHeading]}>
+            <Text accessibilityRole="header" variant="title" style={[styles.title, large && styles.wideTitle, width < 350 && styles.smallTitle]}>제품별 설명서</Text>
+            <Pressable accessibilityRole="button" style={styles.all} onPress={() => router.push("/search")}>
+              <Text variant="label" color="textSecondary">전체 보기</Text>
+              <Icon name="chevron-forward" size={16} color="textSecondary" />
+            </Pressable>
+          </View>
+          <ProductGrid large={large} dense={dense} size={tileSize} />
+          {!aiBySearch && ai}
+        </View>
+      </View>
+      <Modal transparent visible={help} animationType="fade" onRequestClose={() => setHelp(false)}>
+        <View style={styles.modal}>
+          <Pressable accessibilityRole="button" accessibilityLabel="도움말 닫기" style={StyleSheet.absoluteFill} onPress={() => setHelp(false)} />
+          <ScrollView style={styles.dialog} contentContainerStyle={styles.dialogContent}>
+            <Text variant="title" accessibilityRole="header">모델명은 어디에 있나요?</Text>
+            <Text>제품 뒷면이나 옆면, 문 안쪽에 붙은 라벨에서 ‘모델명’ 또는 ‘Model’을 찾아보세요.</Text>
+            <Text color="textSecondary">휴대폰은 설정의 기기 정보에서 확인할 수 있어요.</Text>
+            <Button label="확인" onPress={() => setHelp(false)} />
+          </ScrollView>
+        </View>
+      </Modal>
+    </ScrollView>
   );
 }
 
-function Metric({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+function ProductGrid({ large, dense, size }: { large: boolean; dense: boolean; size: number }) {
   const styles = useStyles();
+  const router = useRouter();
+  const { colorScheme } = useTheme();
   return (
-    <View style={styles.metric}>
-      <Icon name={icon} size="sm" color="textSecondary" />
-      <Text variant="heading" color="text">{value}</Text>
-      <Text variant="caption" color="textSecondary">{label}</Text>
+    <View style={[styles.grid, large && styles.wideGrid, dense && styles.denseGrid]}>
+      {products.map(({ image, label }) => (
+        <Pressable
+          key={label}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={() => router.push({ pathname: "/search", params: { product: label } })}
+          style={(state) => [styles.tile, "hovered" in state && state.hovered === true && styles.hover, state.pressed && styles.pressed]}
+        >
+          <Image accessible={false} source={image} resizeMode="contain"
+            style={{ width: size, maxWidth: "100%", height: size, borderRadius: colorScheme === "dark" ? size * 0.3 : 0 }} />
+          <Text variant="label" style={[styles.name, large && styles.wideName]}>{label}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  searchPanel: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: spacing.md,
-    padding: spacing.lg
-  },
-  searchIntro: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs
-  },
-  liveDot: {
-    backgroundColor: colors.primary,
-    borderRadius: 999,
-    height: 7,
-    width: 7
-  },
-  searchHint: {
-    flexBasis: 240,
-    flexGrow: 1,
-    textAlign: "right"
-  },
-  metrics: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    paddingTop: spacing.md
-  },
-  metric: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    minWidth: 160
-  },
-  filterBar: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-    marginTop: spacing.md
-  }
+  page: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1 },
+  split: { flexDirection: "row" },
+  hero: { alignItems: "center", zIndex: 2 },
+  yellow: { position: "absolute", backgroundColor: colors.signal },
+  topFill: { top: 0, left: 0, right: 0, bottom: 22 },
+  sideFill: { top: 0, left: 0, bottom: 0, width: "92.2%" },
+  curve: { borderRadius: "50%" },
+  bottomCurve: { bottom: 0, height: 46, width: "100%" },
+  sideCurve: { right: 0, width: "16%", height: "100%" },
+  inner: { width: "91%", maxWidth: 565, paddingTop: 18, paddingBottom: 43 },
+  denseInner: { paddingTop: 8, paddingBottom: 32 },
+  sideInner: { width: "82%", maxWidth: 585, flexGrow: 1, justifyContent: "center", paddingTop: 64, paddingBottom: 24 },
+  medium: { width: "86%" },
+  nav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: 9, marginBottom: 25 },
+  actions: { flexDirection: "row" },
+  denseNav: { marginBottom: 8 },
+  sideNav: { position: "absolute", left: 0, right: 0, paddingLeft: 0, marginBottom: 0 },
+  welcome: { zIndex: 2 },
+  cloud: { position: "absolute", right: 0, bottom: -10, width: "43%" },
+  cloudWide: { right: "-1%", bottom: -16, width: "44%", maxWidth: 248 },
+  denseCloud: { maxWidth: 156, bottom: -6 },
+  denseHelp: { marginTop: 2 },
+  help: { flexDirection: "row", alignSelf: "center", gap: 5, alignItems: "center", marginTop: 13, minHeight: 44 },
+  catalog: { alignItems: "center", paddingTop: 24, paddingBottom: 18 },
+  sideCatalog: { flex: 1, justifyContent: "center" },
+  largeCatalog: { paddingVertical: 38 },
+  denseCatalog: { paddingTop: 8, paddingBottom: 10 },
+  section: { width: "90%", maxWidth: 561 },
+  wideSection: { width: "78%", maxWidth: 720 },
+  heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginHorizontal: "2%", marginBottom: 10 },
+  wideHeading: { marginHorizontal: "5%", marginBottom: 36 },
+  denseHeading: { marginBottom: 4 },
+  smallTitle: { fontSize: 20 },
+  title: { flexShrink: 1, fontSize: 23, letterSpacing: -1.26 },
+  wideTitle: { fontSize: 31, lineHeight: 40, letterSpacing: -1.7 },
+  all: { flexDirection: "row", gap: 2, minHeight: 44, alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 13 },
+  denseGrid: { rowGap: 7 },
+  wideGrid: { rowGap: 28 },
+  tile: { alignItems: "center", width: "33.3333%" },
+  hover: { transform: [{ translateY: -4 }] },
+  pressed: { opacity: 0.76, transform: [{ scale: 0.97 }] },
+  name: { fontSize: 15, lineHeight: 20, letterSpacing: -0.6 },
+  wideName: { fontSize: 19, lineHeight: 25, letterSpacing: -0.8, marginTop: 3 },
+  ai: { alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 10, marginTop: 22, minHeight: 48 },
+  denseAi: { marginTop: 6, minHeight: 44 },
+  wideAi: { marginTop: 46 },
+  modal: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#19171366", padding: spacing.lg },
+  dialog: { width: "100%", maxWidth: 400, flexGrow: 0, backgroundColor: colors.background, borderRadius: radii.xl },
+  dialogContent: { padding: spacing.xl, gap: spacing.md }
 }));

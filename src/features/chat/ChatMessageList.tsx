@@ -12,13 +12,14 @@ import { chatManualLabel, type ChatMessage } from "./types";
 
 type ChatMessageListProps = {
   header?: ReactNode;
+  footer?: ReactNode;
   isSending: boolean;
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
   onRequestManual?: () => void;
 };
 
-export function ChatMessageList({ header, isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
+export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
@@ -55,6 +56,7 @@ export function ChatMessageList({ header, isSending, messages, onClarificationSe
         />
       ))}
       {isSending ? <LoadingMessage /> : null}
+      {footer}
     </ScrollView>
   );
 }
@@ -74,13 +76,14 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
     <View style={[styles.messageRow, isUser && styles.userMessageRow]}>
       {!isUser ? (
         <View style={styles.avatar}>
-          <Icon name="sparkles" size="sm" color="onPrimary" />
+          <Icon name="sparkles" size="md" color="ai" />
         </View>
       ) : null}
       <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
-        <Text color={isUser ? "onPrimary" : "text"}>{message.text}</Text>
+        <Text selectable color={isUser ? "signalInk" : "text"}>{message.text}</Text>
         {citations?.length ? (
           <View style={styles.responseDetails}>
+            <Text color="textSecondary" variant="label">참고한 설명서</Text>
             {citations.map((citation) => (
               <CitationCard citation={citation} key={citation.chunkId} />
             ))}
@@ -145,11 +148,11 @@ function LoadingMessage() {
   return (
     <View accessibilityLiveRegion="polite" style={styles.messageRow}>
       <View style={styles.avatar}>
-        <Icon name="sparkles" size="sm" color="onPrimary" />
+        <Icon name="sparkles" size="md" color="ai" />
       </View>
       <View style={[styles.bubble, styles.assistantBubble, styles.loadingBubble]}>
-        <ActivityIndicator color={colors.primary} size="small" />
-        <Text color="textSecondary">설명서에서 근거를 찾는 중입니다</Text>
+        <ActivityIndicator color={colors.ai} size="small" />
+        <Text color="textSecondary" style={styles.loadingText}>설명서에서 답을 찾고 있어요.</Text>
       </View>
     </View>
   );
@@ -193,7 +196,7 @@ function CitationCard({ citation }: { citation: RagCitation }) {
   return (
     <Card padding="sm" variant="outlined" style={styles.citationCard}>
       <View style={styles.citationHeading}>
-        <Icon name="bookmark-outline" size="sm" color="primary" />
+        <Icon name="book-outline" size="sm" color="primary" />
         <Text variant="label" style={styles.citationTitle}>
           {citation.title}
         </Text>
@@ -214,7 +217,7 @@ function CitationCard({ citation }: { citation: RagCitation }) {
           style={styles.citationButton}
         />
       ) : null}
-      {excerptExpanded && excerpt ? <Text selectable>{excerpt}</Text> : null}
+      {excerptExpanded && excerpt ? <Text selectable style={styles.excerpt}>{excerpt}</Text> : null}
       {linkUrl && linkLabel ? (
         <Button
           label={linkLabel}
@@ -235,19 +238,20 @@ function CitationCard({ citation }: { citation: RagCitation }) {
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   scroll: {
-    flex: 1
+    flex: 1,
+    minHeight: 0
   },
   content: {
-    gap: spacing.sm,
+    gap: spacing.lg,
     paddingBottom: spacing.xl,
-    paddingTop: spacing.sm
+    paddingTop: spacing.xs
   },
   messageRow: {
-    alignItems: "flex-end",
+    alignItems: "flex-start",
     alignSelf: "flex-start",
     flexDirection: "row",
     gap: spacing.xs,
-    maxWidth: "90%"
+    maxWidth: "100%"
   },
   userMessageRow: {
     alignSelf: "flex-end",
@@ -256,41 +260,38 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   avatar: {
     alignItems: "center",
-    backgroundColor: colors.primary,
-    borderRadius: radii.sm,
-    height: 32,
+    height: 34,
     justifyContent: "center",
-    width: 32
+    width: 26
   },
   bubble: {
-    borderRadius: radii.lg,
     flexShrink: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    minWidth: 0
   },
   assistantBubble: {
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: radii.xxs,
-    borderColor: colors.border,
-    borderWidth: 1
+    paddingTop: spacing.xxs
   },
   userBubble: {
-    backgroundColor: colors.primary,
-    borderBottomRightRadius: radii.xxs
+    backgroundColor: colors.signal,
+    borderRadius: radii.xl,
+    borderBottomRightRadius: radii.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm
   },
   loadingBubble: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.xs
   },
+  loadingText: { flexShrink: 1 },
   responseDetails: {
     gap: spacing.xs,
-    marginTop: spacing.sm
+    marginTop: spacing.md
   },
   option: {
     backgroundColor: colors.surfaceRaised,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.md,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
     borderWidth: 1,
     gap: spacing.xxs,
     justifyContent: "center",
@@ -302,7 +303,11 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     opacity: 0.55
   },
   citationCard: {
-    gap: spacing.xs
+    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 0,
+    gap: spacing.xs,
+    padding: spacing.md
   },
   citationHeading: {
     alignItems: "flex-start",
@@ -313,6 +318,13 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     flex: 1
   },
   citationButton: {
-    alignSelf: "flex-start"
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    paddingHorizontal: 0
+  },
+  excerpt: {
+    borderLeftColor: colors.signal,
+    borderLeftWidth: 3,
+    paddingLeft: spacing.sm
   }
 }));

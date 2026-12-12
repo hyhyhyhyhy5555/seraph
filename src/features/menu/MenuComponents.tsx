@@ -1,127 +1,114 @@
-import { StyleSheet, View } from "react-native";
+import { Link, type Href } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import { Badge, Card, Icon, Text, type IconName } from "@/components/ui";
+import { Icon, Text, type IconName } from "@/components/ui";
+import type { LibraryStats } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
-import { radii, spacing } from "@/theme/tokens";
+import { useResponsiveLayout } from "@/theme/responsive";
+import { radii, sizes, spacing } from "@/theme/tokens";
 
 export type MenuItemData = {
-  description: string;
+  href: Href & string;
   icon: IconName;
-  id: string;
-  status: string;
   title: string;
 };
 
-export function AppSummaryCard() {
+export function MenuList({ items }: { items: MenuItemData[] }) {
   const styles = useStyles();
-
+  const { width, height } = useResponsiveLayout();
+  const grid = width >= 640;
   return (
-    <Card variant="outlined" padding="lg" style={styles.summaryCard}>
-      <View style={styles.summaryIcon}>
-        <Icon name="book-outline" size="lg" color="primary" />
-      </View>
-      <View style={styles.summaryCopy}>
-        <Text variant="caption" color="onPrimary" style={styles.summaryEyebrow}>
-          SERAPH / EARLY ACCESS
-        </Text>
-        <Text variant="title" color="onPrimary">문서를 근거로 답하는 도구</Text>
-        <Text variant="caption" color="onPrimary" style={styles.summarySubtitle}>
-          검색 · 원문 확인 · 근거 기반 AI 질의
-        </Text>
-      </View>
-      <Badge label="로컬 환경" tone="neutral" />
-    </Card>
-  );
-}
-
-type MenuListProps = {
-  items: MenuItemData[];
-};
-
-export function MenuList({ items }: MenuListProps) {
-  const styles = useStyles();
-
-  return (
-    <View style={styles.list}>
-      {items.map((item) => (
-        <View
-          accessibilityLabel={`${item.title}, ${item.description}, ${item.status}`}
-          key={item.id}
-          style={styles.menuItem}
-        >
-          <View style={styles.menuIcon}>
-            <Icon name={item.icon} color="primary" />
-          </View>
-          <View style={styles.menuCopy}>
-            <Text variant="bodyStrong">{item.title}</Text>
-            <Text variant="caption" color="textSecondary">
-              {item.description}
-            </Text>
-          </View>
-          <Badge label={item.status} tone="success" />
-        </View>
+    <View style={grid && styles.grid}>
+      {items.map(({ href, icon, title }) => (
+        <Link key={href} href={href} asChild>
+          <Pressable accessibilityRole="link" accessibilityLabel={title} style={grid && styles.cell}>
+            {({ pressed }) => (
+              <View style={[styles.menuItem, width < 340 && styles.narrowItem, height < 500 && styles.shortItem, pressed && styles.pressed]}>
+                <View style={[styles.menuIcon, href === "/" && styles.homeIcon]}>
+                  <Icon name={icon} color={href === "/" ? "signalInk" : href === "/chat" ? "ai" : "primary"} size="lg" />
+                </View>
+                <Text variant="heading" style={styles.itemTitle}>{title}</Text>
+                <Icon name="chevron-forward" color="textTertiary" />
+              </View>
+            )}
+          </Pressable>
+        </Link>
       ))}
     </View>
   );
 }
 
+export function AppSummaryCard({ stats, failed }: { stats?: LibraryStats; failed: boolean }) {
+  const styles = useStyles();
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <View style={styles.summary}>
+      {stats ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            onPress={() => setExpanded(!expanded)}
+            style={({ pressed }) => [styles.summaryRow, pressed && styles.pressed]}
+          >
+            <Text variant="label" color="textSecondary" style={styles.itemTitle}>
+              제품군 {stats.categoryCount.toLocaleString()}개 · 설명서 {stats.manualCount.toLocaleString()}개
+            </Text>
+            <Icon name={expanded ? "chevron-up" : "chevron-down"} size="sm" />
+          </Pressable>
+          {expanded ? (
+            <Text color="textSecondary" style={styles.details}>
+              AI가 설명서의 전체 문단 {stats.chunkCount.toLocaleString()}개 중 {stats.embeddedChunkCount.toLocaleString()}개를 검색할 수 있어요. 답변 아래 출처를 누르면 원문을 확인할 수 있어요.
+            </Text>
+          ) : null}
+        </>
+      ) : (
+        <Text variant="label" color="textSecondary" style={styles.status}>
+          {failed ? "설명서 수를 불러오지 못했어요." : "등록된 설명서를 확인하고 있어요."}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  summaryCard: {
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  cell: { width: "48%" },
+  menuItem: {
     alignItems: "center",
     flexDirection: "row",
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    borderRadius: radii.lg,
-    gap: spacing.md
+    gap: spacing.md,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.md
   },
-  summaryIcon: {
+  narrowItem: { gap: spacing.xs, paddingHorizontal: 0 },
+  shortItem: { paddingVertical: spacing.xs },
+  menuIcon: {
     alignItems: "center",
-    backgroundColor: colors.onPrimary,
-    borderRadius: radii.md,
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radii.lg,
     height: 48,
     justifyContent: "center",
     width: 48
   },
-  summaryCopy: {
-    flex: 1,
-    gap: spacing.xxs,
-    minWidth: 0
+  homeIcon: { backgroundColor: colors.signal },
+  itemTitle: { flex: 1 },
+  pressed: { opacity: 0.65 },
+  summary: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radii.lg,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xxs
   },
-  summaryEyebrow: {
-    opacity: 0.72
-  },
-  summarySubtitle: {
-    opacity: 0.84
-  },
-  list: {
-    gap: spacing.sm,
-    marginTop: spacing.xl
-  },
-  menuItem: {
+  summaryRow: {
     alignItems: "center",
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 76,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    minHeight: sizes.touchTarget
   },
-  menuIcon: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    height: 42,
-    justifyContent: "center",
-    width: 42
-  },
-  menuCopy: {
-    flex: 1,
-    gap: spacing.xxs,
-    minWidth: 0
-  }
+  details: { paddingBottom: spacing.sm },
+  status: { paddingVertical: spacing.sm }
 }));

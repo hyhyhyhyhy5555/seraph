@@ -16,6 +16,7 @@ import { sizes, spacing } from "@/theme/tokens";
 type ScreenProps = {
   children: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  hasBottomTab?: boolean;
   keyboardShouldPersistTaps?: ScrollViewProps["keyboardShouldPersistTaps"];
   scroll?: boolean;
 };
@@ -23,20 +24,23 @@ type ScreenProps = {
 export function Screen({
   children,
   contentContainerStyle,
+  hasBottomTab = false,
   keyboardShouldPersistTaps,
   scroll = false
 }: ScreenProps) {
   const styles = useStyles();
-  const { horizontalPadding, isCompact } = useResponsiveLayout();
+  const { horizontalPadding, isCompact, height } = useResponsiveLayout();
+  const edges = hasBottomTab ? (["top", "left", "right"] as const) : undefined;
   const responsiveContentStyle = {
     paddingHorizontal: horizontalPadding,
-    paddingTop: isCompact ? spacing.md : spacing.xl
+    paddingTop: height < 480 ? spacing.xs : isCompact ? spacing.md : spacing.xl
   };
 
   if (scroll) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView edges={edges} style={styles.safeArea}>
         <ScrollView
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={[styles.content, responsiveContentStyle, styles.scrollContent, contentContainerStyle]}
           keyboardShouldPersistTaps={keyboardShouldPersistTaps}
           style={styles.scroll}
@@ -48,7 +52,7 @@ export function Screen({
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={edges} style={styles.safeArea}>
       <View style={[styles.content, responsiveContentStyle, styles.fixedContent, contentContainerStyle]}>{children}</View>
     </SafeAreaView>
   );

@@ -5,117 +5,48 @@ import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
 
-import { Icon, type IconName } from "./Icon";
+import { Brand, Cloud } from "./Brand";
 import { Text } from "./Text";
 
 type ScreenHeaderProps = {
   action?: ReactNode;
   description: string;
-  eyebrow: string;
-  icon: IconName;
   title: string;
 };
 
-export function ScreenHeader({ action, description, eyebrow, icon, title }: ScreenHeaderProps) {
+export function ScreenHeader({ action, description, title }: ScreenHeaderProps) {
   const styles = useStyles();
-  const { isCompact, isFoldable } = useResponsiveLayout();
-  const isNarrow = isCompact || isFoldable;
+  const { width, height, isCompact, isFoldable } = useResponsiveLayout();
+  const narrow = isCompact || isFoldable;
+  const short = height < 500;
   return (
-    <View style={[styles.container, isNarrow && styles.containerNarrow]}>
-      <View style={styles.topRow}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandMark}>
-            <View style={styles.brandDot} />
-          </View>
-          <Text variant="label">SERAPH</Text>
+    <View style={[styles.panel, narrow && styles.compact, short && styles.short]}>
+      {(!short || action) && (
+        <View style={styles.row}>
+          <Brand onYellow />
+          {action}
         </View>
-        {action}
+      )}
+      <View style={styles.copy}>
+        <Text accessibilityRole="header" variant={width < 340 || short ? "title" : "display"} color="signalInk">{title}</Text>
+        <Text style={styles.description} color="signalInk">{description}</Text>
       </View>
-      <View style={[styles.heroRow, isNarrow && styles.heroRowNarrow]}>
-        <View style={styles.copy}>
-          <Text variant="label" color="textTertiary" style={styles.eyebrow}>
-            {eyebrow}
-          </Text>
-          <Text variant="display">{title}</Text>
-          <Text color="textSecondary" style={styles.description}>{description}</Text>
-        </View>
-        <View style={[styles.iconFrame, isNarrow && styles.iconFrameNarrow]}>
-          <Icon name={icon} size={30} color="primary" />
-        </View>
-      </View>
+      <Cloud style={[styles.mascot, narrow && styles.smallMascot, short && styles.shortMascot]} />
     </View>
   );
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  container: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    gap: spacing.lg,
-    marginBottom: spacing.xl,
-    paddingBottom: spacing.lg
+  panel: {
+    backgroundColor: colors.signal, borderRadius: radii.xl, overflow: "hidden",
+    paddingHorizontal: 36, paddingVertical: spacing.xl, marginBottom: spacing.xl, gap: spacing.xl
   },
-  containerNarrow: {
-    gap: spacing.md,
-    marginBottom: spacing.lg,
-    paddingBottom: spacing.md
-  },
-  topRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between"
-  },
-  brandRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs
-  },
-  brandMark: {
-    alignItems: "center",
-    backgroundColor: colors.primary,
-    borderRadius: radii.sm,
-    height: 26,
-    justifyContent: "center",
-    width: 26
-  },
-  brandDot: {
-    backgroundColor: colors.onPrimary,
-    borderRadius: radii.pill,
-    height: 8,
-    width: 8
-  },
-  heroRow: {
-    alignItems: "flex-end",
-    flexDirection: "row",
-    gap: spacing.lg,
-    justifyContent: "space-between"
-  },
-  heroRowNarrow: {
-    alignItems: "flex-start"
-  },
-  iconFrame: {
-    alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    height: 52,
-    justifyContent: "center",
-    width: 52
-  },
-  iconFrameNarrow: {
-    height: 44,
-    width: 44
-  },
-  copy: {
-    flex: 1,
-    gap: spacing.xs,
-    maxWidth: 700
-  },
-  eyebrow: {
-    letterSpacing: 1.2
-  },
-  description: {
-    maxWidth: 620
-  }
+  compact: { paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, gap: spacing.lg, marginBottom: spacing.lg },
+  short: { paddingVertical: spacing.md, gap: spacing.sm, marginBottom: spacing.md },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  copy: { gap: 6, width: "71%", maxWidth: 600 },
+  description: { lineHeight: 22, opacity: 0.82 },
+  mascot: { position: "absolute", width: "25%", maxWidth: 178, right: "4%", bottom: -4 },
+  smallMascot: { width: "33%", right: "1%", bottom: -2 },
+  shortMascot: { maxWidth: 132 }
 }));

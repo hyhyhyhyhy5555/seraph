@@ -26,7 +26,7 @@ export function IconButton({
 }: IconButtonProps) {
   const styles = useStyles();
   const isDisabled = Boolean(disabled);
-  const iconColor = color ?? (variant === "primary" ? "onPrimary" : "primary");
+  const iconColor = color ?? (variant === "primary" ? "signalInk" : "primary");
 
   return (
     <Pressable
@@ -52,7 +52,7 @@ export function IconButton({
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   base: {
     alignItems: "center",
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     height: sizes.touchTarget,
     justifyContent: "center",
     width: sizes.touchTarget
@@ -61,7 +61,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     backgroundColor: colors.primarySoft
   },
   primary: {
-    backgroundColor: colors.primary
+    backgroundColor: colors.signal
   },
   pressed: {
     opacity: 0.72,

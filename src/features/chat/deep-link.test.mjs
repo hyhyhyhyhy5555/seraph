@@ -129,6 +129,29 @@ function compose(view, question = "사용 방법") {
   find(view(), "ChatComposer").onSend();
 }
 
+test("short chat panes scroll the scope while keeping the draft and active manual", async (t) => {
+  const { view, lookups, questions } = fixture(t, { manualId: "a" });
+  view();
+  lookups[0].resolve(overview("a", "MODEL-42"));
+  await tick();
+  const resize = (height) => find(view(), "View", (props) => props.onLayout)
+    .onLayout({ nativeEvent: { layout: { height } } });
+  find(view(), "ChatComposer").onChangeText("어떻게 켜나요?");
+  resize(205);
+  const list = find(view(), "ChatMessageList");
+  assert.ok(find(list.header, "Button", (props) => props.label === "MODEL-42"));
+  assert.equal(find(list.header, "ChatComposer"), undefined);
+  assert.equal(find(view(), "ChatComposer").short, true);
+  resize(560);
+  assert.ok(find(view(), "Button", (props) => props.label === "MODEL-42"));
+  const composer = find(view(), "ChatComposer");
+  assert.equal(composer.short, false);
+  assert.equal(composer.value, "어떻게 켜나요?");
+  composer.onSend();
+  assert.equal(questions[0].manualId, "a");
+  assert.equal(lookups.length, 1);
+});
+
 test("loads an id-only link and discards a stale lookup after navigation", async (t) => {
   const { lookups, questions, view, navigate } = fixture(t, { manualId: "A" });
   assert.equal(find(view(), "ChatComposer"), undefined);

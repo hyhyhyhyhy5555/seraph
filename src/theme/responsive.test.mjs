@@ -35,3 +35,23 @@ test("uses the measured dimensions on the first native render", (t) => {
   const { width, height, tier } = layout(t, desktop, "first", "android");
   assert.deepEqual({ width, height, tier }, { width: desktop.width, height: desktop.height, tier: "desktop" });
 });
+
+test("guide layout stacks portrait devices and splits wider panes after rotation", (t) => {
+  layout(t, desktop, "mounted");
+  const { getGuideLayout, getLayoutTier } = require(modulePath);
+  for (const [width, height, tier, split] of [
+    [280, 653, "compact", false], [390, 844, "compact", false],
+    [480, 800, "foldable", false], [568, 320, "foldable", true],
+    [720, 1024, "tablet", false], [844, 390, "tablet", true],
+    [1024, 768, "desktop", true], [2560, 1440, "desktop", true]
+  ]) {
+    const guide = getGuideLayout(width, height);
+    assert.equal(guide.split, split);
+    assert.equal(getLayoutTier(width), tier);
+    assert.ok(guide.tileSize >= 56 && guide.tileSize <= 158);
+    assert.ok(guide.tileSize * 3 <= width * (split ? 0.56 * 0.78 : 0.9));
+  }
+  assert.ok(getGuideLayout(390, 640).tileSize < getGuideLayout(390, 844).tileSize);
+  assert.equal(getGuideLayout(844, 390).dense, true);
+  assert.equal(getGuideLayout(1440, 900).large, true);
+});

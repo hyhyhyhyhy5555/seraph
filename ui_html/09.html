@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>세라프 · AI에게 질문하기</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root{--ink:#27221e;--paper:white;--accent:#e66005;--on-accent:white}
+body{min-height:100svh;display:flex;flex-direction:column}
+.brand,.examples button,.composer form,.composer button{display:flex;align-items:center;justify-content:center}
+header{padding:25px 0 0}
+.brand{margin:auto;font-size:23px;letter-spacing:-.04em;font-weight:700;gap:9px;height:44px}
+.brand svg{width:30px;height:30px;color:var(--accent);stroke-width:1.9}
+main{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;flex:1}
+.glow{position:absolute;inset:0 0 auto;overflow:hidden;height:440px;z-index:-1;pointer-events:none}
+.glow div{position:absolute;top:35%;left:-6%;width:100%;height:96%;background:linear-gradient(#fff4ed 0%,#ffffff 54%);border-radius:50%}
+.glow div+div{top:41%;left:12%;width:100%;background:linear-gradient(#ffe7d4 0%,#ffffff 47%)}
+.intro{text-align:center;margin:clamp(20px,4vh,48px) 0 0}
+.intro img{height:clamp(148px,23vh,253px);margin:0 auto 13px}
+.intro h1{font-size:clamp(38px,4.7vh,54px);font-weight:700;line-height:1.26;letter-spacing:-.055em}
+.intro h1 span{color:#e56808}
+.intro p{font-weight:400;color:#5d534d;font-size:18px;letter-spacing:-.035em;margin-top:14px}
+.examples{width:min(91%,570px);display:grid;gap:12px;margin:clamp(25px,5vh,54px) auto 34px}
+.examples button{width:100%;padding:8px 23px 8px 16px;min-height:65px;text-align:left;gap:15px;background:#fef7f2;border-radius:42px;font-weight:500;letter-spacing:-.03em;font-size:17px}
+.examples button:hover{background:#ffeadc}
+.examples img{width:48px;height:48px;object-fit:contain;mix-blend-mode:multiply}
+.examples svg{margin-left:auto;width:20px;color:var(--accent)}
+.composer{display:flex;width:min(93%,800px);margin-top:auto;position:sticky;bottom:0;padding:10px 0 max(40px,env(safe-area-inset-bottom));background:white}
+.composer form{width:100%;padding:9px 10px 9px 14px;gap:12px;border:1px solid #f2ede9;border-radius:50px;background:white;box-shadow:0 4px 24px #5b2e1512,0 3px 9px #a45c2d0a}
+.composer button{flex:none}
+.composer [data-category]{font-size:16px;font-weight:600;gap:8px;padding:0 20px 0 8px;height:40px;border-right:1px solid #eee7e2}
+.composer [data-category] svg{width:21px;height:21px;border:1.8px solid currentColor;border-radius:5px}
+.composer input{font-size:17px;flex:1;font-weight:400;padding:0 6px;letter-spacing:-.025em}
+.composer [type=submit]{background:#ff7300;color:white;width:52px;height:52px;border-radius:50%}
+.composer [type=submit]:hover{background:#d75d00}
+.composer [type=submit] svg{width:24px;height:24px}
+@media(max-width:640px){
+  header{padding-top:16px}
+  .brand{font-size:21px}
+  .brand svg{width:26px;height:26px}
+  .glow{height:340px}
+  .glow div{left:-8%;width:120%;top:34%}
+  .glow div+div{left:-2%;width:118%;top:39%}
+  .intro{margin-top:clamp(20px,4vh,36px)}
+  .intro img{height:clamp(150px,22vh,190px);margin-bottom:10px}
+  .intro h1{font-size:clamp(29px,8.35vw,37px);line-height:1.34;-webkit-text-stroke:.4px}
+  .intro p{font-size:15px;margin-top:11px}
+  .examples{margin:clamp(24px,5vh,46px) auto 26px;gap:11px}
+  .examples button{padding:7px 16px;gap:10px;min-height:58px;font-size:clamp(14px,3.84vw,16px)}
+  .examples svg{width:18px}
+  .examples img{width:42px;height:42px}
+  .composer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  .composer form{padding:7px;gap:8px}
+  .composer [data-category]{font-size:13px;padding:0 11px 0 8px;gap:6px;min-height:36px}
+  .composer [data-category] svg{width:17px;height:17px}
+  .composer [type=submit]{width:42px;height:42px}
+  .composer [type=submit] svg{width:20px;height:20px}
+  .composer input{font-size:15px;letter-spacing:-.045em}
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script defer src="assets/base.js"></script>
+  <script defer src="assets/actions.js"></script>
+</head>
+<body>
+<header>
+  <button data-home class="brand"><i data-icon="book-open"></i>세라프 AI</button>
+</header>
+<main>
+  <div class="glow" aria-hidden="true"><div></div><div></div></div>
+  <div class="intro">
+    <img src="assets/orange.png" alt="">
+    <h1>안녕하세요!<br><span>무엇이 궁금하세요?</span></h1>
+    <p>가전의 사용법과 기능을 대화하듯 알려드려요.</p>
+  </div>
+  <div class="examples">
+    <button data-ask="세탁기에 4C가 떠요"><img src="assets/p0.jpg" alt="">세탁기에 4C가 떠요<i data-icon="corner-down-left"></i></button>
+    <button data-ask="냉장고 온도는 어디서 바꾸나요?"><img src="assets/p1.jpg" alt="">냉장고 온도는 어디서 바꾸나요?<i data-icon="corner-down-left"></i></button>
+    <button data-ask="에어컨 필터는 어떻게 청소하나요?"><img src="assets/p2.jpg" alt="">에어컨 필터는 어떻게 청소하나요?<i data-icon="corner-down-left"></i></button>
+  </div>
+  <div class="composer">
+    <form data-search="ai">
+      <button type="button" data-category><i data-icon="plus"></i>제품 선택</button>
+      <input type="search" aria-label="AI에게 질문" placeholder="궁금한 내용을 물어보세요">
+      <button type="submit" aria-label="질문 보내기"><i data-icon="send"></i></button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

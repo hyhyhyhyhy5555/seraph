@@ -18,7 +18,7 @@ export function SectionHeader({ action, count, description, title }: SectionHead
     <View style={styles.container}>
       <View style={styles.titleArea}>
         <View style={styles.titleRow}>
-          <Text variant="heading">{title}</Text>
+          <Text variant="heading" style={styles.title}>{title}</Text>
           {typeof count === "number" ? <Badge label={`${count}`} tone="neutral" /> : null}
         </View>
         {description ? (
@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: spacing.sm
   },
+  title: { flexShrink: 1 },
   titleArea: {
     flex: 1,
     gap: spacing.xxs,

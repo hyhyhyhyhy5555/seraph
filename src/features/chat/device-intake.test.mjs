@@ -17,7 +17,8 @@ function manual(modelName) {
   return { id: `id-${modelName}`, modelName, title: `${modelName} 설명서`, manufacturer: null };
 }
 
-function fixture(t, platform = "android") {
+function fixture(t, platform = "android", catalog = categories) {
+  let width = 390;
   const slots = [];
   const effects = [];
   const requests = [];
@@ -63,9 +64,9 @@ function fixture(t, platform = "android") {
     };
     if (name === "@/components/ui") return new Proxy({}, { get: (_, key) => key });
     if (name === "@/theme/ThemeProvider") return { createThemedStyles: (create) => () => create({}) };
-    if (name === "@/theme/responsive") return { useResponsiveLayout: () => ({ isCompact: true }) };
+    if (name === "@/theme/responsive") return { useResponsiveLayout: () => ({ width, isCompact: width < 480 }) };
     if (name === "@/lib/api") return {
-      getCategories: async () => categories,
+      getCategories: async () => catalog,
       searchDbManuals: (params, signal) => new Promise((resolve, reject) => requests.push({ params, signal, resolve, reject }))
     };
     return load.call(this, name, ...args);
@@ -84,7 +85,7 @@ function fixture(t, platform = "android") {
     do {
       dirty = false;
       cursor = 0;
-      tree = DeviceIntake({ onManualSelect: (item) => selected.push(item), onIssueSelect() {} });
+      tree = DeviceIntake({ short: false, onManualSelect: (item) => selected.push(item), onIssueSelect() {} });
       for (const effect of effects.splice(0)) effect();
     } while (dirty);
     return tree;
@@ -92,6 +93,7 @@ function fixture(t, platform = "android") {
 
   return {
     requests, selected, view, dismissKeyboard,
+    resize(nextWidth) { width = nextWidth; },
     async start() { view(); await tick(); return view(); },
     advance() { view(); t.mock.timers.tick(1000); }
   };
@@ -115,6 +117,40 @@ function button(tree, label) {
 function searchField(tree) {
   return find(tree, (node) => node.type === "TextField");
 }
+
+test("product cards reflow on rotation without clearing the model search", async (t) => {
+  const app = fixture(t, "web");
+  await app.start();
+  app.resize(280);
+  searchField(app.view()).onChangeText("MODEL");
+  app.advance();
+  app.requests[0].resolve([manual("MODEL-A"), manual("MODEL-B")]);
+  await tick();
+  const cardStyle = () => Object.assign({}, ...button(app.view(), /MODEL-A/).style({ pressed: false }));
+  assert.equal(cardStyle().flexBasis, undefined);
+  app.resize(768);
+  assert.equal(cardStyle().flexBasis, "49%");
+  assert.equal(searchField(app.view()).value, "MODEL");
+  app.advance();
+  assert.equal(app.requests.length, 1);
+  button(app.view(), /MODEL-B/).onPress();
+  assert.equal(app.selected.at(-1).modelName, "MODEL-B");
+});
+
+test("a product selected from the full list stays visible when the choices collapse", async (t) => {
+  const catalog = Array.from({ length: 8 }, (_, index) => ({
+    id: String(index), name: `제품 ${index}`, manualCount: 1, children: []
+  }));
+  const app = fixture(t, "web", catalog);
+  await app.start();
+  assert.equal(button(app.view(), /^제품 7$/), undefined);
+  button(app.view(), /^전체 보기$/).onPress();
+  button(app.view(), /^제품 7$/).onPress();
+  app.advance();
+  assert.equal(button(app.view(), /^전체 보기$/)["aria-expanded"], false);
+  assert.equal(button(app.view(), /^제품 7$/).accessibilityState.selected, true);
+  assert.equal(app.requests[0].params.categoryId, "7");
+});
 
 test("aborts a category lookup and ignores a late result after switching categories", async (t) => {
   const app = fixture(t);

@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
-import { Button, Card, EmptyState, Screen, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Icon, Screen, Text } from "@/components/ui";
 import { ApiError, getManualOverview, type ManualOverview } from "@/lib/api";
-import { spacing } from "@/theme/tokens";
+import { createThemedStyles } from "@/theme/ThemeProvider";
+import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
+import { radii, spacing } from "@/theme/tokens";
 
 type DetailState =
   | { status: "loading" | "missing" | "error" }
@@ -13,11 +15,13 @@ type DetailState =
 
 export default function ManualScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
+  if (!useHydrated()) return null;
   const id = typeof params.id === "string" ? params.id : "";
   return <ManualDetail key={id} id={id} />;
 }
 
 function ManualDetail({ id }: { id: string }) {
+  const styles = useStyles();
   const router = useRouter();
   const [state, setState] = useState<DetailState>({ status: id ? "loading" : "missing" });
   const [attempt, setAttempt] = useState(0);
@@ -47,30 +51,30 @@ function ManualDetail({ id }: { id: string }) {
   }
 
   return (
-    <Screen scroll>
-      <View style={styles.page}>
-        <Button
-          label={router.canGoBack() ? "검색 결과" : "검색으로"}
-          leadingIcon="arrow-back"
-          variant="ghost"
-          style={styles.action}
-          onPress={goBack}
-        />
-        {state.status === "loading" ? <Text accessibilityLiveRegion="polite">설명서 정보를 불러오는 중입니다.</Text> : null}
-        {state.status === "missing" ? <EmptyState title="설명서를 찾을 수 없습니다" description="검색에서 제품을 다시 찾아주세요." /> : null}
-        {state.status === "error" ? (
-          <>
-            <EmptyState title="설명서 정보를 불러오지 못했습니다" description="연결 상태를 확인하고 다시 시도해주세요." />
-            <Button label="다시 시도" style={styles.action} onPress={() => setAttempt((current) => current + 1)} />
-          </>
-        ) : null}
-        {state.status === "ready" ? <ManualContent manual={state.manual} /> : null}
-      </View>
+    <Screen scroll contentContainerStyle={styles.page}>
+      <Button
+        label={router.canGoBack() ? "검색 결과" : "검색으로"}
+        leadingIcon="arrow-back"
+        variant="ghost"
+        style={styles.back}
+        onPress={goBack}
+      />
+      {state.status === "loading" ? <Text accessibilityLiveRegion="polite">설명서를 불러오고 있어요.</Text> : null}
+      {state.status === "missing" ? <EmptyState title="설명서를 찾을 수 없어요" description="제품명이나 모델명을 다시 검색해 주세요." /> : null}
+      {state.status === "error" ? (
+        <>
+          <EmptyState title="설명서를 불러오지 못했어요" description="연결 상태를 확인하고 다시 시도해 주세요." />
+          <Button label="다시 시도" style={styles.action} onPress={() => setAttempt((current) => current + 1)} />
+        </>
+      ) : null}
+      {state.status === "ready" ? <ManualContent manual={state.manual} /> : null}
     </Screen>
   );
 }
 
 function ManualContent({ manual }: { manual: ManualOverview }) {
+  const styles = useStyles();
+  const { width } = useResponsiveLayout();
   const router = useRouter();
   const [linkError, setLinkError] = useState(false);
   const title = manual.modelName || manual.title;
@@ -90,10 +94,13 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
   }
 
   return (
-    <>
+    <View style={styles.content}>
       <View style={styles.hero}>
-        <Text variant="label" color="textSecondary">{product}</Text>
-        <Text accessibilityRole="header" variant="display">{title}</Text>
+        <View style={styles.product}>
+          <Icon name="book-outline" color="signalInk" size="sm" />
+          <Text variant="label" color="signalInk" style={styles.productName}>{product}</Text>
+        </View>
+        <Text accessibilityRole="header" variant={width < 360 ? "title" : "display"}>{title}</Text>
         {manual.title !== title ? <Text variant="bodyStrong">{manual.title}</Text> : null}
         {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
         {manual.aiStatus === "ready" ? (
@@ -108,7 +115,7 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
           />
         ) : (
           <Text color="textSecondary">
-            {manual.aiStatus === "pending" ? "설명서를 준비 중입니다" : "이 설명서로 AI 질문을 사용할 수 없습니다"}
+            {manual.aiStatus === "pending" ? "AI 질문을 준비하고 있어요." : "이 설명서는 AI 질문을 지원하지 않아요."}
           </Text>
         )}
       </View>
@@ -118,50 +125,79 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
           const version = revision.softwareVersion || revision.versionLabel || manual.title;
           return (
             <Card key={revision.id} style={styles.revision}>
-              <Text variant="heading">{version}</Text>
-              <Text variant="caption" color="textSecondary">
-                {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
-              </Text>
-              {revision.aiStatus === "ready" ? (
-                <Button
-                  label="이 판본으로 AI 질문"
-                  accessibilityLabel={`${version} 판본으로 AI 질문`}
-                  variant="secondary"
-                  style={styles.action}
-                  onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id } })}
-                />
-              ) : null}
-              <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
+              <View style={styles.revisionInfo}>
+                <Text variant="heading">{version}</Text>
+                <Text variant="label" color="textSecondary">
+                  {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
+                </Text>
+              </View>
+              <View style={styles.links}>
+                <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
+                {revision.aiStatus === "ready" ? (
+                  <Button
+                    label="이 판본으로 AI 질문"
+                    accessibilityLabel={`${version} 판본으로 AI 질문`}
+                    variant="secondary"
+                    leadingIcon="sparkles-outline"
+                    onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id } })}
+                  />
+                ) : null}
+              </View>
               <ManualSourceCredit attribution={revision.attribution} onOpen={openLink} />
             </Card>
           );
         })}
-        <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
-        {!hasLinks ? <Text color="textSecondary">열 수 있는 원문이 아직 없습니다</Text> : null}
-        {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했습니다.</Text> : null}
+        {mainSourceUrl || mainPdfUrl ? (
+          <View style={styles.links}>
+            <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
+          </View>
+        ) : null}
+        {!hasLinks ? <Text color="textSecondary">아직 열 수 있는 원문이 없어요.</Text> : null}
+        {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했어요.</Text> : null}
       </View>
-    </>
+    </View>
   );
 }
 
 function ManualLinks({ sourceUrl, pdfUrl, onOpen }: Pick<ManualOverview, "sourceUrl" | "pdfUrl"> & {
   onOpen: (url: string) => Promise<void>;
 }) {
-  if (!sourceUrl && !pdfUrl) return null;
-
   return (
-    <View style={styles.links}>
+    <>
       {sourceUrl ? <Button label="원문 열기" variant="link" trailingIcon="open-outline" onPress={() => void onOpen(sourceUrl)} /> : null}
       {pdfUrl ? <Button label="PDF 열기" variant="secondary" leadingIcon="document-outline" onPress={() => void onOpen(pdfUrl)} /> : null}
-    </View>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  page: { gap: spacing.lg },
-  hero: { gap: spacing.sm },
-  action: { alignSelf: "flex-start" },
-  revisions: { gap: spacing.sm },
-  revision: { gap: spacing.xs },
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
+  page: { gap: spacing.md },
+  back: { alignSelf: "flex-start", paddingHorizontal: 0 },
+  content: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: spacing.lg },
+  hero: {
+    flexBasis: 340,
+    flexGrow: 1,
+    maxWidth: "100%",
+    backgroundColor: colors.primarySoft,
+    borderRadius: radii.xl,
+    gap: spacing.sm,
+    padding: spacing.lg
+  },
+  product: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: colors.signal,
+    borderRadius: radii.pill,
+    flexDirection: "row",
+    gap: spacing.xs,
+    maxWidth: "100%",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs
+  },
+  productName: { flexShrink: 1 },
+  action: { alignSelf: "flex-start", maxWidth: "100%", marginTop: spacing.xs },
+  revisions: { flexBasis: 380, flexGrow: 1, maxWidth: "100%", gap: spacing.md },
+  revision: { gap: spacing.sm },
+  revisionInfo: { gap: spacing.xxs },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }
-});
+}));

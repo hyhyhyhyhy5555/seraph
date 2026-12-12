@@ -51,7 +51,7 @@ function AppNavigator() {
 
   return (
     <>
-      <StatusBar barStyle={colorScheme === "dark" ? "light-content" : "dark-content"} />
+      <StatusBar barStyle={!isHome && pathname !== "/landing" && colorScheme === "dark" ? "light-content" : "dark-content"} />
       <Stack
         screenOptions={{
           headerShown: false,

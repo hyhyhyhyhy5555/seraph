@@ -2,10 +2,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
-import { Button, Card, Screen, Text, TextField } from "@/components/ui";
+import { Button, Icon, Screen, ScreenHeader, Text, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { getManualRequestPrefill, manualRequestLimits, submitManualRequest } from "@/lib/manualRequests";
 import { spacing } from "@/theme/tokens";
+import { useHydrated } from "@/theme/responsive";
 
 type RequestState = { status: "idle" | "sending" | "sent" } | { status: "failed"; message: string };
 
@@ -17,10 +18,11 @@ export default function ManualRequestScreen() {
   const [modelName, setModelName] = useState("");
   const [state, setState] = useState<RequestState>({ status: "idle" });
   const submitted = useRef(false);
+  if (!useHydrated()) return null;
   const sending = state.status === "sending";
-  const returningToChat = params.returnTo === "chat";
-  const backLabel = returningToChat ? "채팅으로 돌아가기" : "검색으로 돌아가기";
-  const returnToSource = () => router.dismissTo(returningToChat ? "/chat" : "/");
+  const destination = params.returnTo === "chat" ? "/chat" : params.returnTo === "menu" ? "/menu" : "/";
+  const backLabel = destination === "/chat" ? "채팅으로 돌아가기" : destination === "/menu" ? "메뉴로 돌아가기" : "검색으로 돌아가기";
+  const returnToSource = () => router.dismissTo(destination);
 
   async function submit() {
     if (submitted.current || !productName.trim()) return;
@@ -44,12 +46,15 @@ export default function ManualRequestScreen() {
 
   if (state.status === "sent") {
     return (
-      <Screen scroll contentContainerStyle={styles.page}>
-        <Card padding="lg" style={styles.form}>
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" variant="title">설명서 요청을 접수했어요</Text>
-          <Text color="textSecondary">{productName.trim()}의 설명서를 찾을 때 요청을 참고할게요.</Text>
-          <Button label={backLabel} onPress={returnToSource} />
-        </Card>
+      <Screen scroll contentContainerStyle={[styles.page, styles.confirmation]}>
+        <View style={styles.receipt}>
+          <Icon name="checkmark-circle" size={64} color="success" />
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" variant="title" style={styles.center}>
+            설명서 요청을 접수했어요
+          </Text>
+          <Text color="textSecondary" style={styles.center}>{productName.trim()} 설명서를 찾을 때 참고할게요.</Text>
+        </View>
+        <Button label={backLabel} size="lg" onPress={returnToSource} />
       </Screen>
     );
   }
@@ -63,35 +68,42 @@ export default function ManualRequestScreen() {
         style={styles.back}
         onPress={returnToSource}
       />
-      <View style={styles.heading}>
-        <Text accessibilityRole="header" variant="display">설명서 요청</Text>
-        <Text color="textSecondary">제품 라벨의 모델명을 함께 적으면 맞는 설명서를 찾기 쉬워요.</Text>
-      </View>
-      <Card padding="lg" style={styles.form}>
+      <ScreenHeader title="설명서 요청" description="어떤 제품의 설명서가 필요한가요?" />
+      <View style={styles.form}>
         <TextField
           label="제품명 (필수)"
+          placeholder="예) 드럼 세탁기"
           disabled={sending}
           maxLength={manualRequestLimits.productName}
           onChangeText={setProductName}
           value={productName}
         />
-        <TextField
-          label="제조사 (선택)"
-          disabled={sending}
-          maxLength={manualRequestLimits.manufacturerName}
-          onChangeText={setManufacturerName}
-          value={manufacturerName}
-        />
-        <TextField
-          label="모델명 (선택)"
-          autoCorrect={false}
-          disabled={sending}
-          maxLength={manualRequestLimits.modelName}
-          onChangeText={setModelName}
-          onSubmitEditing={() => void submit()}
-          returnKeyType="send"
-          value={modelName}
-        />
+        <View style={styles.optionalFields}>
+          <View style={styles.field}>
+            <TextField
+              label="제조사 (선택)"
+              placeholder="예) LG전자"
+              disabled={sending}
+              maxLength={manualRequestLimits.manufacturerName}
+              onChangeText={setManufacturerName}
+              value={manufacturerName}
+            />
+          </View>
+          <View style={styles.field}>
+            <TextField
+              label="모델명 (선택)"
+              placeholder="예) FX25EA"
+              helperText="제품 라벨에 적힌 모델명을 알려 주시면 더 정확하게 찾을 수 있어요."
+              autoCorrect={false}
+              disabled={sending}
+              maxLength={manualRequestLimits.modelName}
+              onChangeText={setModelName}
+              onSubmitEditing={() => void submit()}
+              returnKeyType="send"
+              value={modelName}
+            />
+          </View>
+        </View>
         {state.status === "failed" ? (
           <Text accessibilityLiveRegion="polite" accessibilityRole="alert" color="danger">{state.message}</Text>
         ) : null}
@@ -100,15 +112,20 @@ export default function ManualRequestScreen() {
           label={sending ? "요청 보내는 중" : "요청 보내기"}
           loading={sending}
           onPress={() => void submit()}
+          size="lg"
         />
-      </Card>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { gap: spacing.md, maxWidth: 640 },
-  heading: { gap: spacing.xs },
-  back: { alignSelf: "flex-start" },
-  form: { gap: spacing.md }
+  page: { maxWidth: 720 },
+  back: { alignSelf: "flex-start", marginBottom: spacing.sm, paddingHorizontal: 0 },
+  form: { gap: spacing.lg },
+  optionalFields: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
+  field: { flexBasis: 248, flexGrow: 1, maxWidth: "100%" },
+  confirmation: { flexGrow: 1, gap: spacing.xl, justifyContent: "center" },
+  receipt: { alignItems: "center", gap: spacing.sm },
+  center: { textAlign: "center" }
 });

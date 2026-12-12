@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>세라프 · 제품 설명서 찾기</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+:root { --ink:#30242a; --paper:#fff; --accent:#bd0736; --on-accent:white }
+body { background:#fdf1f3; color:var(--ink); letter-spacing:-.035em }
+header, nav, header button, .section-title, .section-title button, .products button, #models>button, .hint, form { display:flex; align-items:center }
+header { justify-content:space-between; padding:0 6vw; height:84px }
+.logo { font-size:34px; font-weight:800; line-height:1; letter-spacing:-.07em; color:var(--accent) }
+
+nav { gap:28px }
+nav button { gap:7px; font-weight:600; font-size:15px }
+nav svg { width:18px; height:18px }
+nav button:last-child { border:1px solid #e2bec2; color:var(--accent); padding:11px 18px; border-radius:30px }
+main { max-width:1010px; margin:56px auto; padding:0 28px }
+h1 { font-size:clamp(36px,3.8vw,54px); letter-spacing:-.06em; line-height:1.22; text-align:center; margin-bottom:48px }
+h1 span { display:block; margin:18px auto 0; height:5px; width:36px; border-radius:6px; background:var(--accent) }
+.finder { padding:16px 44px 40px; border-radius:28px; background:white; box-shadow:0 12px 44px #75343908 }
+.switch { display:flex; margin-bottom:32px }
+.switch button { border-bottom:2px solid #eee9e8; flex:1; min-height:68px; color:#82787b; font-size:19px; font-weight:600 }
+.switch button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); font-weight:700 }
+form { background:#f8f6f6; padding:8px 9px 8px 22px; border-radius:14px }
+form:focus-within { outline:2px solid var(--accent) }
+form input { flex:1; font-size:18px; min-width:0; outline:none; height:48px }
+form button { display:grid; place-items:center; width:48px; height:48px; border-radius:11px; background:var(--accent); color:white }
+.section-title { margin:36px 0 8px; justify-content:space-between }
+.section-title h2 { font-size:20px; font-weight:700 }
+.section-title button { color:#78696d; font-size:15px; min-height:38px; gap:4px }
+.section-title svg, .products svg, #models svg { width:16px; height:16px }
+.products { display:grid; grid-template-columns:repeat(4,1fr); column-gap:22px }
+.products button { gap:12px; min-height:114px; border-bottom:1px solid #eee9e8; font-size:17px; font-weight:600 }
+.products .photo { width:36%; aspect-ratio:1 }
+.products img { width:100%; height:100%; object-fit:contain; transition:transform .2s }
+.products svg, #models svg { margin-left:auto; color:#b5aeb0 }
+.products button:hover img { transform:scale(1.07) }
+.products button:hover, #models button:hover, nav button:hover { color:var(--accent) }
+#models > button { width:100%; padding:22px 0; gap:12px; border-bottom:1px solid #eee9e8 }
+.hint { justify-content:center; margin:24px auto; font-size:16px; gap:7px; padding:12px 0; color:#71595a }
+.hint b,.hint svg { color:var(--accent) }
+.hint svg { width:19px; height:19px }
+@media(max-width:930px){
+  .products { grid-template-columns:repeat(2,1fr) }
+  .products .photo { width:72px }
+}
+@media(max-width:620px){
+  header { height:68px; padding:0 20px }
+  .logo { font-size:27px }
+  nav { gap:16px }
+  nav button { font-size:13px; gap:4px }
+  nav button:last-child { padding:8px 11px }
+  nav svg { width:15px; height:15px }
+  main { margin:16px auto 20px; padding:0 14px }
+  h1 { font-size:32px; margin:0 10px 22px; line-height:1.27; text-align:left }
+  h1 span { margin:12px 0 0; width:29px; height:4px }
+  .finder { padding:0 18px 20px; border-radius:22px }
+  .switch { margin-bottom:18px }
+  .switch button { font-size:16px; min-height:60px }
+  form { padding:6px 6px 6px 14px }
+  form input { font-size:16px; height:40px }
+  form input::placeholder { font-size:14px }
+  form button { width:40px; height:40px }
+  .section-title { margin:18px 0 0 }
+  .section-title h2 { font-size:17px }
+  .section-title button { font-size:13px }
+  .products { grid-template-columns:1fr; gap:7px }
+  .products button:nth-child(n+5) { display:none }
+  .products button { min-height:76px; font-size:17px; gap:16px; padding:4px 14px 4px 4px; border:1px solid #f1eeee; border-radius:16px }
+  .products .photo { width:92px; height:68px; border-radius:13px; background:#fdf0f2 }
+  .products button:nth-child(2) .photo { background:#e8f3fc }
+  .products button:nth-child(3) .photo { background:#faf2e8 }
+  .products button:nth-child(4) .photo { background:#eff4e8 }
+  .products img { mix-blend-mode:multiply }
+  .products svg { width:19px; height:19px; color:#534d50 }
+  .hint { font-size:16px; margin:14px auto; gap:5px; background:#fff9fa; border-radius:18px; padding:16px 21px; width:100%; justify-content:flex-start; font-weight:600; color:var(--ink) }
+  .hint svg:first-child { background:var(--accent); color:white; width:34px; height:34px; padding:7px; border-radius:10px; margin-right:8px }
+  .hint svg:last-child { margin-left:auto }
+  #models > button { font-size:14px }
+}
+
+  </style>
+  <link rel="stylesheet" href="assets/actions.css">
+  <script src="assets/base.js" defer></script>
+  <script src="assets/actions.js" defer></script>
+</head>
+<body>
+<header>
+  <button data-home class="logo">세라프</button>
+  <nav>
+    <button data-help><i data-icon="scan-line"></i>모델명 확인</button>
+    <button data-ask><i data-icon="sparkles"></i>AI 질문</button>
+  </nav>
+</header>
+<main>
+  <h1>설명서 찾기<span></span></h1>
+  <div class="finder">
+    <div class="switch">
+      <button aria-pressed="true" aria-controls="products">제품군으로 찾기</button>
+      <button aria-pressed="false" aria-controls="models">모델명으로 찾기</button>
+    </div>
+    <form data-search>
+      <input type="search" aria-label="설명서 검색" placeholder="제품명이나 제조사를 입력해 주세요">
+      <button type="submit" aria-label="검색"><i data-icon="search"></i></button>
+    </form>
+    <section id="products">
+      <div class="section-title"><h2>주요 제품군</h2><button data-category>전체 제품<i data-icon="chevron-right"></i></button></div>
+      <div class="products">
+        <button data-category="세탁기"><span class="photo"><img src="assets/p0.jpg" alt=""></span><span>세탁기</span><i data-icon="chevron-right"></i></button>
+        <button data-category="냉장고"><span class="photo"><img src="assets/p1.jpg" alt=""></span><span>냉장고</span><i data-icon="chevron-right"></i></button>
+        <button data-category="에어컨"><span class="photo"><img src="assets/p2.jpg" alt=""></span><span>에어컨</span><i data-icon="chevron-right"></i></button>
+        <button data-category="TV"><span class="photo"><img src="assets/p3.jpg" alt=""></span><span>TV</span><i data-icon="chevron-right"></i></button>
+        <button data-category="청소기"><span class="photo"><img src="assets/p4.jpg" alt=""></span><span>청소기</span><i data-icon="chevron-right"></i></button>
+        <button data-category="공기청정기"><span class="photo"><img src="assets/p5.jpg" alt=""></span><span>공기청정기</span><i data-icon="chevron-right"></i></button>
+        <button data-category="밥솥"><span class="photo"><img src="assets/p6.jpg" alt=""></span><span>밥솥</span><i data-icon="chevron-right"></i></button>
+        <button data-category="노트북"><span class="photo"><img src="assets/p7.jpg" alt=""></span><span>노트북</span><i data-icon="chevron-right"></i></button>
+      </div>
+    </section>
+    <section id="models" hidden>
+      <div class="section-title"><h2>모델명 예시</h2><button data-help>모델명 찾는 법<i data-icon="chevron-right"></i></button></div>
+      <button data-model="FX25EA">LG전자 세탁기 <strong>FX25EA</strong><i data-icon="chevron-right"></i></button>
+      <button data-model="RF85C90F1AP">삼성전자 냉장고 <strong>RF85C90F1AP</strong><i data-icon="chevron-right"></i></button>
+      <button data-model="CRP-P0609S">쿠쿠 밥솥 <strong>CRP-P0609S</strong><i data-icon="chevron-right"></i></button>
+    </section>
+  </div>
+  <button class="hint" data-ask><i data-icon="sparkles"></i>AI로 <b>빠르게 찾아보세요</b><i data-icon="arrow-up-right"></i></button>
+</main>
+<script>
+  const tabs = document.querySelectorAll('.switch button');
+  function choose(i) {
+    tabs.forEach((tab, idx) => tab.setAttribute('aria-pressed', idx === i));
+    document.querySelector('#products').hidden = i === 1;
+    document.querySelector('#models').hidden = i === 0;
+    const field = document.querySelector('input');
+    field.placeholder = i === 1 ? '모델명 입력 (예: FX25EA)' : '제품명이나 제조사를 입력해 주세요';
+    if (i === 1) field.focus();
+  }
+  tabs.forEach((tab, i) => tab.onclick = () => choose(i));
+  document.querySelector('[data-home]').onclick = () => choose(0);
+</script>
+</body>
+</html>
