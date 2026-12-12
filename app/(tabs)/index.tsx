@@ -163,11 +163,7 @@ export default function SearchScreen() {
   function askAboutManual(manual: ManualSummary) {
     router.push({
       pathname: "/chat",
-      params: {
-        manualId: manual.id,
-        manualTitle: manual.title,
-        manualModel: manual.modelName ?? ""
-      }
+      params: { manualId: manual.id }
     });
   }
 

@@ -75,11 +75,11 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 
 ### `GET /api/manuals/:id/overview`
 
-제품 상세 화면의 조회 경로입니다. `data`에는 `id`, `title`, `modelName`, `summary`, `category`, `manufacturer`, `sourceUrl`, `pdfUrl`, `revisions`, `aiStatus`가 들어갑니다. `category`와 `manufacturer`는 목록과 같은 형식입니다. `revisions`는 생성일 내림차순이며 판본마다 `id`, `versionLabel`, `languageCode`, `pageCount`, `sourceUrl`, `pdfUrl`을 담습니다.
+제품 상세 화면의 조회 경로입니다. `data`에는 `id`, `title`, `modelName`, `summary`, `category`, `manufacturer`, `sourceUrl`, `pdfUrl`, `revisions`, `aiStatus`가 들어갑니다. `category`와 `manufacturer`는 목록과 같은 형식입니다. `revisions`는 생성일 내림차순이며 판본마다 `id`, `versionLabel`, `softwareVersion`, `languageCode`, `pageCount`, `sourceUrl`, `pdfUrl`, `aiStatus`를 담습니다. `softwareVersion`을 확인할 수 없으면 `null`입니다.
 
 원문 링크는 공개 가능한 `allowed` 또는 `licensed` 자료의 HTTP·HTTPS 주소를 제공합니다. 판본이 있으면 판본별 링크를 사용합니다. 설명서에 판본이 아직 없으면 설명서 자체의 링크를 사용합니다. 제공 가능한 링크는 없을 수 있으며, 이 경우 값은 `null`입니다. 판본의 `attribution`에는 제작자 `creator`, 라이선스명 `licenseName`, HTTPS 링크 `licenseUrl`, 선택 고지 `notice`가 들어갑니다. 공개할 출처 표기가 없으면 `null`입니다.
 
-`aiStatus`는 검색 가능한 청크가 있으면 `ready`, 이용이 허용된 자료를 처리 중이면 `pending`, 그 외에는 `unavailable`입니다. 로컬 개발의 `NODE_ENV=development`에서는 `user_provided` 설명서를 대상으로 AI 질문을 검증할 수 있습니다. 설명서나 판본을 지정한 RAG 검색도 같은 이용 범위를 적용합니다. 잘못된 UUID는 `400`, 미등록 UUID는 `404`입니다.
+판본의 `aiStatus`는 설명서와 판본 모두 검색이 허용되고 `parsed` 또는 `ready` 상태에서 청크가 있으면 `ready`, 이용이 허용된 자료를 처리 중이면 `pending`, 그 외에는 `unavailable`입니다. 설명서 전체에는 질문 가능한 판본이 하나라도 있으면 `ready`를 반환합니다. 로컬 개발의 `NODE_ENV=development`에서는 `user_provided` 설명서도 질문할 수 있습니다. 설명서나 판본을 지정한 RAG 검색은 같은 이용 범위를 적용합니다. 잘못된 UUID는 `400`, 미등록 UUID는 `404`입니다.
 
 ### `GET /api/manuals/:id`
 

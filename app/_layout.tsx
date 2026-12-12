@@ -28,20 +28,26 @@ function AppNavigator() {
   const { colorScheme } = useTheme();
   const colors = useThemeColors();
   const [launchChecked, setLaunchChecked] = useState(false);
+  const isHome = pathname === "/";
 
   useEffect(() => {
     if (!navigationState?.key || launchChecked) return;
-    if (pathname === "/landing" || pathname === "/manual") {
+    if (!isHome) {
       setLaunchChecked(true);
       return;
     }
 
+    let active = true;
     void shouldShowLanding()
+      .catch(() => false)
       .then((showLanding) => {
+        if (!active) return;
         if (showLanding) router.replace("/landing");
-      })
-      .finally(() => setLaunchChecked(true));
-  }, [launchChecked, navigationState?.key, pathname, router]);
+        setLaunchChecked(true);
+      });
+
+    return () => { active = false; };
+  }, [isHome, launchChecked, navigationState?.key, router]);
 
   return (
     <>
@@ -58,7 +64,7 @@ function AppNavigator() {
         <Stack.Screen name="manual" />
         <Stack.Screen name="landing" options={{ animation: "fade" }} />
       </Stack>
-      {!launchChecked ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} /> : null}
+      {isHome && !launchChecked ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} /> : null}
     </>
   );
 }

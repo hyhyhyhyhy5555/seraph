@@ -5,7 +5,7 @@ Expo SDK 58과 React Native 0.88을 사용합니다. 모바일과 웹의 화면 
 ## 1. 앱 라우팅 구조
 
 - `app/_layout.tsx`는 Pretendard를 불러와 `ThemeProvider`와 헤더가 숨겨진 Stack을 렌더링합니다. 화면 모드에 따라 상태 표시줄 색을 바꿉니다.
-- `app/landing.tsx`는 서비스 소개 화면입니다. 앱에서 소개를 마치기 전이나, 웹의 첫 방문 또는 직전 활동 후 30일 이상 지나면 표시합니다.
+- 기본 홈 경로(`/`)에서 앱의 첫 실행 또는 웹의 첫 방문·30일 이상 비활성 상태를 확인해 `app/landing.tsx`로 이동합니다. 설명서 상세·채팅처럼 화면을 지정한 링크는 처음 열 때도 해당 화면으로 이동합니다. [Expo Router 경로 API](https://docs.expo.dev/versions/v58.0.0/sdk/router/#usepathname)
 - `app/(tabs)/_layout.tsx`는 검색(`index`), AI 채팅(`chat`), 메뉴(`menu`), 설정(`settings`)의 탭 네 개를 관리합니다. 너비 1024 이상인 웹에서는 접을 수 있는 왼쪽 메뉴를, 그 외에는 하단 탭을 사용합니다.
 
 ## 2. 테마와 반응형 레이아웃
@@ -125,8 +125,9 @@ Expo SDK 58과 React Native 0.88을 사용합니다. 모바일과 웹의 화면 
 
 | 화면 | 동작 |
 | --- | --- |
-| 검색 | 카테고리 트리와 라이브러리 통계를 조회합니다. 선택한 분류 또는 검색어에 맞게 설명서 목록을 요청하고, 받은 목록에서 제조사 필터를 구성합니다. 카드의 질문 버튼을 누르면 설명서 ID·제목·모델명이 채팅 화면으로 전달됩니다. |
-| AI 채팅 | `DeviceIntake`에서 기기 분류와 제품을 선택하거나 바로 질문할 수 있습니다. 선택한 설명서 ID를 질문에 포함합니다. `ChatComposer`가 입력을 받고 `ChatMessageList`가 답변과 출처를 표시합니다. |
+| 검색 | 카테고리 트리와 라이브러리 통계를 조회합니다. 선택한 분류 또는 검색어에 맞게 설명서 목록을 요청하고, 받은 목록에서 제조사 필터를 구성합니다. 카드에서 AI 질문을 열 때 설명서 ID를 전달합니다. |
+| 설명서 상세 | `/manual?id=<설명서 UUID>`로 엽니다. 질문할 수 있는 판본은 **이 판본으로 AI 질문**을 눌러 채팅으로 보낼 수 있습니다. |
+| AI 채팅 | `DeviceIntake`에서 제품을 선택하거나 바로 질문할 수 있습니다. 제품이나 판본을 지정하면 상세 API에서 제목과 질문 가능 상태를 확인합니다. 선택한 제품에서는 증상 선택지와 질문 입력을 표시하고, 질문에 해당 ID를 포함합니다. 링크의 제품이나 판본을 확인할 수 없으면 선택을 해제하거나 다시 시도할 수 있습니다. |
 | 메뉴 | `AppSummaryCard`와 `MenuList`로 서비스와 라이브러리 현황을 보여줍니다. 설명서·제품군·청크 수는 API 응답을 사용합니다. 모델 이름과 연결 표시는 화면에 정의된 값이며 API 상태 검사는 별도로 합니다. |
 | 설정 | 기기 설정에 맞추거나 라이트·다크 모드를 지정하고, 서비스 소개를 다시 열 수 있습니다. |
 
@@ -140,7 +141,10 @@ Expo SDK 58과 React Native 0.88을 사용합니다. 모바일과 웹의 화면 
 | --- | --- |
 | `getCategories()` | `GET /api/categories` |
 | `getManuals()`, `searchDbManuals()` | `GET /api/manuals` |
+| `getManualOverview()` | `GET /api/manuals/:id/overview` |
 | `getLibraryStats()` | `GET /api/library-stats` |
 | `askManualQuestion()` | `POST /api/chat/ask` |
 
 검색과 메뉴의 데이터는 백엔드에서 가져옵니다. `src/data/manualCatalog.ts`의 정적 데이터와 검색 유틸리티는 별도로 남아 있습니다. 요청·응답 형식은 [백엔드 API](./backend-api.md)를 참고합니다.
+
+웹에서는 `/chat?manualId=<설명서 UUID>&revisionId=<판본 UUID>`, 설치된 앱에서는 `seraph://chat?manualId=<설명서 UUID>&revisionId=<판본 UUID>`로 채팅을 엽니다. `revisionId`를 생략하면 해당 설명서를 대상으로 질문합니다. 제품명과 판본을 표시할 때는 상세 API 응답을 사용합니다.

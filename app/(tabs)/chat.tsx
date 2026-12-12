@@ -1,83 +1,130 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
 import { Badge, Button, Screen, ScreenHeader, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { askManualQuestion, getLibraryStats, type ChatManualOption, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, getLibraryStats, getManualOverview, type ChatManualOption, type ManualOverview, type ManualSummary } from "@/lib/api";
 
 const initialMessages: ChatMessage[] = [];
 
 type Conversation = {
-  manualId?: string;
+  linkKey?: string;
   revision?: ChatManualOption;
   sessionId?: string;
   sending?: boolean;
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
 };
 
+type LinkedTarget = { key: string } & (
+  | { status: "ready"; manual: ManualOverview; revision?: ChatManualOption }
+  | { status: "missing" | "pending" | "unavailable" | "error" }
+);
+
+const linkedTargetMessage = {
+  missing: "링크의 설명서 또는 판본을 찾지 못했어요.",
+  pending: "이 설명서를 질문할 수 있도록 준비 중이에요.",
+  unavailable: "이 설명서로는 지금 질문할 수 없어요.",
+  error: "링크의 설명서를 불러오지 못했어요."
+};
+
 export default function ChatScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ manualId?: string; manualTitle?: string; manualModel?: string }>();
+  const params = useLocalSearchParams<{ manualId?: string | string[]; revisionId?: string | string[] }>();
+  const manualId = Array.isArray(params.manualId) ? null : params.manualId?.toLowerCase() || undefined;
+  const revisionId = Array.isArray(params.revisionId) ? null : params.revisionId?.toLowerCase() || undefined;
+  const [attempt, setAttempt] = useState(0);
+  const linkKey = JSON.stringify({ manualId, revisionId, attempt });
+  const hasLink = manualId !== undefined || revisionId !== undefined;
+  const [linkedTarget, setLinkedTarget] = useState<LinkedTarget>();
+  const currentTarget = linkedTarget?.key === linkKey ? linkedTarget : undefined;
+  const readyTarget = currentTarget?.status === "ready" ? currentTarget : undefined;
+  const scopeBlocked = hasLink && !readyTarget;
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const [selectedManual, setSelectedManual] = useState<ManualSummary>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
   const [chunkCount, setChunkCount] = useState<number>();
-  const activeConversation = useRef<Conversation>({});
+  const activeConversation = useRef<Conversation>({ linkKey });
   const messageCounter = useRef(0);
 
-  const resetConversation = useCallback((manualId?: string) => {
-    activeConversation.current = { manualId };
+  const resetConversation = useCallback((key?: string) => {
+    activeConversation.current = { linkKey: key };
     setMessages(initialMessages);
     setInput("");
     setSelectedRevision(undefined);
     setIsSending(false);
   }, []);
 
-  const selectManual = useCallback((manual?: ManualSummary) => {
-    if (activeConversation.current.manualId !== manual?.id || activeConversation.current.revision) {
-      resetConversation(manual?.id);
-    }
-    setSelectedManual(manual);
-  }, [resetConversation]);
+  useLayoutEffect(() => {
+    setLinkedTarget(undefined);
+    resetConversation(linkKey);
+  }, [linkKey, resetConversation]);
 
   useEffect(() => {
     void getLibraryStats().then((stats) => setChunkCount(stats.embeddedChunkCount)).catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    if (!params.manualId || !params.manualTitle || activeConversation.current.manualId === params.manualId) return;
-    selectManual({
-      id: params.manualId,
-      title: params.manualTitle,
-      modelName: params.manualModel || null,
-      category: { id: "", name: "", slugPath: "" },
-      manufacturer: null
+    if (!hasLink) return;
+    if (!manualId || revisionId === null) {
+      setLinkedTarget({ key: linkKey, status: "missing" });
+      return;
+    }
+
+    const controller = new AbortController();
+    void getManualOverview(manualId, controller.signal).then((manual) => {
+      if (controller.signal.aborted) return;
+      const revision = manual.revisions.find(({ id }) => id === revisionId);
+      if (manual.id !== manualId || (revisionId && !revision)) {
+        setLinkedTarget({ key: linkKey, status: "missing" });
+        return;
+      }
+      const status = revision ? revision.aiStatus : manual.aiStatus;
+      if (status !== "ready") {
+        setLinkedTarget({ key: linkKey, status: status === "pending" ? "pending" : "unavailable" });
+        return;
+      }
+      setLinkedTarget({
+        key: linkKey,
+        status: "ready",
+        manual,
+        revision: revision && {
+          manualId: manual.id,
+          revisionId: revision.id,
+          title: manual.title,
+          modelName: manual.modelName,
+          versionLabel: revision.versionLabel,
+          softwareVersion: revision.softwareVersion
+        }
+      });
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      const missing = error instanceof ApiError && (error.status === 400 || error.status === 404);
+      setLinkedTarget({ key: linkKey, status: missing ? "missing" : "error" });
     });
-  }, [params.manualId, params.manualModel, params.manualTitle, selectManual]);
+
+    return () => controller.abort();
+  }, [hasLink, linkKey, manualId, revisionId]);
 
   function changeManual(manual?: ManualSummary) {
-    selectManual(manual);
-    if (params.manualId !== manual?.id) {
-      router.setParams({
-        manualId: manual?.id ?? "",
-        manualTitle: manual?.title ?? "",
-        manualModel: manual?.modelName ?? ""
-      });
+    if (manualId === manual?.id && revisionId === undefined) {
+      if (activeConversation.current.revision) resetConversation(linkKey);
+      return;
     }
+    resetConversation();
+    router.setParams({ manualId: manual?.id, revisionId: undefined, manualTitle: undefined, manualModel: undefined });
   }
 
   async function requestAnswer(question: string, choice?: { messageId: string; option: ChatManualOption }) {
     const conversation = activeConversation.current;
-    if (!question || conversation.sending) return;
+    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending) return;
     const pending = conversation.clarification;
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
 
     const id = choice?.messageId ?? `assistant-${++messageCounter.current}`;
-    const revision = choice?.option ?? conversation.revision;
+    const revision = choice?.option ?? conversation.revision ?? readyTarget?.revision;
     conversation.sending = true;
     if (!choice) {
       conversation.clarification = undefined;
@@ -91,7 +138,7 @@ export default function ChatScreen() {
       const result = await askManualQuestion({
         question,
         sessionId: conversation.sessionId,
-        manualId: revision?.manualId ?? conversation.manualId,
+        manualId: revision?.manualId ?? readyTarget?.manual.id,
         revisionId: revision?.revisionId
       });
       if (activeConversation.current !== conversation) return;
@@ -134,7 +181,9 @@ export default function ChatScreen() {
     if (question) void requestAnswer(question, { messageId, option });
   }
 
-  const scopeLabel = selectedRevision ? chatManualLabel(selectedRevision) : selectedManual?.modelName || selectedManual?.title;
+  const selectedManual = readyTarget?.manual;
+  const displayedRevision = selectedRevision ?? readyTarget?.revision;
+  const scopeLabel = displayedRevision ? chatManualLabel(displayedRevision) : selectedManual?.modelName || selectedManual?.title;
 
   return (
     <Screen>
@@ -154,7 +203,7 @@ export default function ChatScreen() {
               accessibilityHint="현재 대화를 비우고 새로 시작합니다."
               variant="secondary"
               size="sm"
-              onPress={() => resetConversation(activeConversation.current.manualId)}
+              onPress={() => resetConversation(linkKey)}
             />
           ) : chunkCount ? (
             <Badge label={`${chunkCount.toLocaleString()}개 청크 연결됨`} tone="success" />
@@ -174,7 +223,20 @@ export default function ChatScreen() {
             />
           </View>
         ) : null}
-        {messages.length === 0 ? (
+        {scopeBlocked ? (
+          <View style={styles.linkStatus}>
+            <Text accessibilityLiveRegion="polite" color="textSecondary">
+              {currentTarget && currentTarget.status !== "ready" ? linkedTargetMessage[currentTarget.status] : "질문할 설명서를 확인 중이에요."}
+            </Text>
+            <View style={styles.linkActions}>
+              {currentTarget?.status === "error" || currentTarget?.status === "pending" ? (
+                <Button label="다시 시도" size="sm" variant="secondary" onPress={() => setAttempt((current) => current + 1)} />
+              ) : null}
+              <Button label="설명서 선택 해제" size="sm" variant="ghost" onPress={() => changeManual(undefined)} />
+            </View>
+          </View>
+        ) : null}
+        {messages.length === 0 && !scopeBlocked ? (
           <DeviceIntake
             selectedManual={selectedManual}
             onManualSelect={changeManual}
@@ -182,12 +244,14 @@ export default function ChatScreen() {
           />
         ) : null}
         <ChatMessageList messages={messages} isSending={isSending} onClarificationSelect={chooseManualOption} />
-        <ChatComposer
-          value={input}
-          disabled={isSending}
-          onChangeText={setInput}
-          onSend={() => void requestAnswer(input.trim())}
-        />
+        {!scopeBlocked ? (
+          <ChatComposer
+            value={input}
+            disabled={isSending}
+            onChangeText={setInput}
+            onSend={() => void requestAnswer(input.trim())}
+          />
+        ) : null}
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -198,6 +262,8 @@ const styles = StyleSheet.create({
     flex: 1
   },
   newConversationLabel: { minWidth: 56, textAlign: "center" },
+  linkStatus: { gap: 8 },
+  linkActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   contextRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
   scopeButton: { maxWidth: "100%" }
 });

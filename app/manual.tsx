@@ -103,7 +103,7 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
             style={styles.action}
             onPress={() => router.push({
               pathname: "/chat",
-              params: { manualId: manual.id, manualTitle: manual.title, manualModel: manual.modelName ?? "" }
+              params: { manualId: manual.id }
             })}
           />
         ) : (
@@ -114,16 +114,28 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
       </View>
       <View style={styles.revisions}>
         <Text accessibilityRole="header" variant="title">사용설명서</Text>
-        {manual.revisions.map((revision) => (
-          <Card key={revision.id} style={styles.revision}>
-            <Text variant="heading">{revision.versionLabel ?? manual.title}</Text>
-            <Text variant="caption" color="textSecondary">
-              {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
-            </Text>
-            <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
-            <ManualSourceCredit attribution={revision.attribution} onOpen={openLink} />
-          </Card>
-        ))}
+        {manual.revisions.map((revision) => {
+          const version = revision.softwareVersion || revision.versionLabel || manual.title;
+          return (
+            <Card key={revision.id} style={styles.revision}>
+              <Text variant="heading">{version}</Text>
+              <Text variant="caption" color="textSecondary">
+                {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
+              </Text>
+              {revision.aiStatus === "ready" ? (
+                <Button
+                  label="이 판본으로 AI 질문"
+                  accessibilityLabel={`${version} 판본으로 AI 질문`}
+                  variant="secondary"
+                  style={styles.action}
+                  onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id } })}
+                />
+              ) : null}
+              <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
+              <ManualSourceCredit attribution={revision.attribution} onOpen={openLink} />
+            </Card>
+          );
+        })}
         <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
         {!hasLinks ? <Text color="textSecondary">열 수 있는 원문이 아직 없습니다</Text> : null}
         {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했습니다.</Text> : null}

@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { createRequire, Module } from "node:module";
+import { test } from "node:test";
+
+const require = createRequire(import.meta.url);
+const screenPath = require.resolve("../../../app/(tabs)/chat.tsx");
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+function fixture(t, initialParams) {
+  let params = initialParams;
+  let cursor;
+  let dirty;
+  const slots = new Map();
+  const effects = [];
+  const lookups = [];
+  const questions = [];
+
+  function remember(value, deps) {
+    const index = cursor++;
+    const previous = slots.get(index);
+    if (previous && deps.every((dependency, offset) => Object.is(dependency, previous.deps[offset]))) return previous;
+    const slot = { value, deps };
+    slots.set(index, slot);
+    return slot;
+  }
+
+  function useEffect(run, deps) {
+    const previous = slots.get(cursor);
+    const current = remember(run, deps);
+    if (previous !== current) effects.push(() => {
+      previous?.cleanup?.();
+      current.cleanup = run();
+    });
+  }
+
+  const react = {
+    useCallback: (callback, deps) => remember(callback, deps).value,
+    useRef: (initial) => remember({ current: initial }, []).value,
+    useEffect,
+    useLayoutEffect: useEffect,
+    useState(initial) {
+      const index = cursor++;
+      if (!slots.has(index)) slots.set(index, initial);
+      return [slots.get(index), (update) => {
+        const previous = slots.get(index);
+        const value = typeof update === "function" ? update(previous) : update;
+        if (!Object.is(previous, value)) {
+          slots.set(index, value);
+          dirty = true;
+        }
+      }];
+    }
+  };
+
+  class ApiError extends Error {
+    constructor(status) {
+      super();
+      this.status = status;
+    }
+  }
+
+  const load = Module._load;
+  t.mock.method(Module, "_load", function (name, ...args) {
+    if (name === "react") return react;
+    if (name === "react/jsx-runtime") {
+      const element = (type, props) => ({ type, props });
+      return { Fragment: "Fragment", jsx: element, jsxs: element };
+    }
+    if (name === "expo-router") {
+      return {
+        useLocalSearchParams: () => params,
+        useRouter: () => ({ setParams: (update) => { params = { ...params, ...update }; } })
+      };
+    }
+    if (name === "react-native") return {
+      KeyboardAvoidingView: "KeyboardAvoidingView",
+      Platform: { select: (settings) => settings.default },
+      StyleSheet: { create: (style) => style },
+      View: "View"
+    };
+    if (name === "@/components/ui" || name === "@/features/chat") return new Proxy({}, { get: (_, key) => key });
+    if (name === "@/lib/api") return {
+      ApiError,
+      getLibraryStats: async () => ({ embeddedChunkCount: 1 }),
+      getManualOverview: (id, signal) => new Promise((resolve, reject) => lookups.push({ id, signal, resolve, reject })),
+      askManualQuestion: async (request) => {
+        questions.push(request);
+        return { sessionId: "session", answer: "답변", citations: [] };
+      }
+    };
+    return load.call(this, name, ...args);
+  });
+
+  delete require.cache[screenPath];
+  const { default: ChatScreen } = require(screenPath);
+  function view() {
+    let tree;
+    do {
+      dirty = false;
+      cursor = 0;
+      tree = ChatScreen();
+      for (const run of effects.splice(0)) run();
+    } while (dirty);
+    return tree;
+  }
+
+  return { ApiError, lookups, questions, view, navigate: (next) => { params = next; } };
+}
+
+function find(tree, type, predicate = () => true) {
+  if (Array.isArray(tree)) return tree.map((child) => find(child, type, predicate)).find(Boolean);
+  if (!tree?.props) return undefined;
+  if (tree.type === type && predicate(tree.props)) return tree.props;
+  return find(tree.props.children, type, predicate) ?? find(tree.props.action, type, predicate);
+}
+
+function overview(id, title, revisions = [], aiStatus = "ready") {
+  return { id, title, modelName: null, revisions, aiStatus };
+}
+
+function compose(view, question = "사용 방법") {
+  find(view(), "ChatComposer").onChangeText(question);
+  find(view(), "ChatComposer").onSend();
+}
+
+test("loads an id-only link and discards a stale lookup after navigation", async (t) => {
+  const { lookups, questions, view, navigate } = fixture(t, { manualId: "A" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(lookups[0].id, "a");
+
+  navigate({ manualId: "B", manualTitle: "링크가 보낸 이름" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.ok(lookups[0].signal.aborted);
+  lookups[1].resolve(overview("b", "서버가 확인한 이름"));
+  await tick();
+  lookups[0].resolve(overview("a", "이전 설명서"));
+  await tick();
+
+  assert.ok(find(view(), "Button", (props) => props.label === "서버가 확인한 이름"));
+  assert.equal(find(view(), "Button", (props) => props.label === "링크가 보낸 이름"), undefined);
+  compose(view);
+  assert.equal(questions[0].manualId, "b");
+});
+
+test("pins a ready linked revision across new chat and blocks a different or pending revision", async (t) => {
+  const { lookups, questions, view, navigate } = fixture(t, { manualId: "a", revisionId: "ready" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  const a = overview("a", "iPad 2", [
+    { id: "ready", softwareVersion: "iOS 7.1", versionLabel: null, aiStatus: "ready" },
+    { id: "pending", softwareVersion: "iOS 6.1", versionLabel: null, aiStatus: "pending" }
+  ]);
+  lookups[0].resolve(a);
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "iPad 2 · iOS 7.1"));
+  compose(view);
+  await tick();
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  compose(view);
+  assert.deepEqual(questions.map(({ manualId, revisionId, sessionId }) => [manualId, revisionId, sessionId]), [
+    ["a", "ready", undefined], ["a", "ready", undefined]
+  ]);
+
+  navigate({ manualId: "a", revisionId: "pending" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  lookups[1].resolve(a);
+  await tick();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.ok(find(view(), "Button", (props) => props.label === "다시 시도"));
+
+  navigate({ manualId: "a", revisionId: "other" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  lookups[2].resolve(a);
+  await tick();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  find(view(), "Button", (props) => props.label === "설명서 선택 해제").onPress();
+  compose(view);
+  assert.equal(questions[2].manualId, undefined);
+  assert.equal(questions[2].revisionId, undefined);
+});
+
+test("rejects duplicate IDs and retries a catalog selection that fails to load", async (t) => {
+  const { ApiError, lookups, questions, view } = fixture(t, { manualId: ["a", "b"] });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(lookups.length, 0);
+  find(view(), "Button", (props) => props.label === "설명서 선택 해제").onPress();
+  find(view(), "DeviceIntake").onManualSelect({ id: "a", title: "목록의 설명서" });
+  assert.equal(find(view(), "ChatComposer"), undefined);
+
+  lookups[0].reject(new ApiError(503));
+  await tick();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  find(view(), "Button", (props) => props.label === "다시 시도").onPress();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.ok(lookups[0].signal.aborted);
+  lookups[1].resolve(overview("a", "서버가 확인한 설명서"));
+  await tick();
+
+  compose(view);
+  assert.equal(questions[0].manualId, "a");
+});

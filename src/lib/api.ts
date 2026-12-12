@@ -105,11 +105,13 @@ export type ManualSummary = {
 export type ManualOverviewRevision = {
   id: string;
   versionLabel: string | null;
+  softwareVersion: string | null;
   languageCode: string;
   pageCount: number | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
   attribution?: ManualAttribution | null;
+  aiStatus: "ready" | "pending" | "unavailable";
 };
 
 export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "category" | "manufacturer"> & {

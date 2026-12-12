@@ -22,12 +22,20 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
   const [manuals, setManuals] = useState<ManualSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const { isCompact } = useResponsiveLayout();
+  const hasSelectedManual = Boolean(selectedManual);
 
   useEffect(() => {
+    if (hasSelectedManual) return;
+    let active = true;
+    setLoading(true);
     void getCategories()
-      .then((items) => setCategories(items.flatMap((item) => item.children.length ? item.children : [item]).filter((item) => item.manualCount > 0)))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((items) => {
+        if (active) setCategories(items.flatMap((item) => item.children.length ? item.children : [item]).filter((item) => item.manualCount > 0));
+      })
+      .catch(() => undefined)
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [hasSelectedManual]);
 
   async function selectCategory(category: Category) {
     setSelectedCategory(category);
@@ -38,6 +46,19 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
     } catch {
       setManuals([]);
     }
+  }
+
+  const issueChoices = (
+    <View style={styles.section}>
+      <Text variant="label" color="textSecondary">어떤 도움이 필요하세요?</Text>
+      <View style={styles.choiceGrid}>
+        {issues.map((issue) => <ChoiceChip key={issue} label={issue} selected={false} onPress={() => onIssueSelect(issue)} />)}
+      </View>
+    </View>
+  );
+
+  if (hasSelectedManual) {
+    return <View style={styles.panel}>{issueChoices}</View>;
   }
 
   return (
@@ -70,7 +91,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
               <ChoiceChip
                 key={manual.id}
                 label={manual.modelName || manual.title}
-                selected={selectedManual?.id === manual.id}
+                selected={false}
                 onPress={() => onManualSelect(manual)}
               />
             ))}
@@ -78,14 +99,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual }: 
         </View>
       ) : null}
 
-      {selectedCategory || selectedManual ? (
-        <View style={styles.section}>
-          <Text variant="label" color="textSecondary">어떤 도움이 필요하세요?</Text>
-          <View style={styles.choiceGrid}>
-            {issues.map((issue) => <ChoiceChip key={issue} label={issue} selected={false} onPress={() => onIssueSelect(issue)} />)}
-          </View>
-        </View>
-      ) : null}
+      {selectedCategory ? issueChoices : null}
 
       <View style={styles.skipRow}>
         <Icon name="chatbubble-ellipses-outline" size="sm" color="textTertiary" />

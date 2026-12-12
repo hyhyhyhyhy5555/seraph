@@ -1427,6 +1427,7 @@ type ManualMetadata = {
 type ManualOverviewRevision = {
   id: string;
   versionLabel: string | null;
+  softwareVersion: string | null;
   languageCode: string;
   pageCount: number | null;
   sourceUrl: string | null;
@@ -1499,11 +1500,12 @@ app.get(
       return;
     }
 
-    const { rows: revisions } = await query<ManualOverviewRevision>(
+    const { rows } = await query<ManualOverviewRevision>(
       `
         select
           id,
           version_label as "versionLabel",
+          software_version as "softwareVersion",
           language_code as "languageCode",
           page_count as "pageCount",
           source_url as "sourceUrl",
@@ -1522,17 +1524,37 @@ app.get(
       [id]
     );
 
-    let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
-    if (searchableManualRights.includes(manual.rightsStatus)) {
-      const permitted = revisions.filter((revision) => searchableManualRights.includes(revision.rightsStatus));
-      if (permitted.some(({ ingestionStatus, hasChunks }) => hasChunks && ["parsed", "ready"].includes(ingestionStatus))) {
-        aiStatus = "ready";
-      } else if (
-        (revisions.length === 0 && ["pending", "processing"].includes(manual.ingestionStatus)) ||
-        permitted.some(({ ingestionStatus }) => ["pending", "processing", "parsed", "embedding"].includes(ingestionStatus))
-      ) {
-        aiStatus = "pending";
+    const canSearchManual = searchableManualRights.includes(manual.rightsStatus);
+    const revisions = rows.map((revision) => {
+      let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
+      if (canSearchManual && searchableManualRights.includes(revision.rightsStatus)) {
+        if (revision.hasChunks && ["parsed", "ready"].includes(revision.ingestionStatus)) {
+          aiStatus = "ready";
+        } else if (["pending", "processing", "parsed", "embedding"].includes(revision.ingestionStatus)) {
+          aiStatus = "pending";
+        }
       }
+
+      const rights = publishedManualRights.includes(manual.rightsStatus) ? revision.rightsStatus : manual.rightsStatus;
+      return {
+        id: revision.id,
+        versionLabel: revision.versionLabel,
+        softwareVersion: revision.softwareVersion,
+        languageCode: revision.languageCode,
+        pageCount: revision.pageCount,
+        sourceUrl: publishedManualUrl(revision.sourceUrl, rights),
+        pdfUrl: publishedManualUrl(revision.pdfUrl, rights),
+        attribution: publishedManualRights.includes(rights) ? readManualAttribution(revision.attribution) : null,
+        aiStatus
+      };
+    });
+
+    let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
+    if (revisions.some((revision) => revision.aiStatus === "ready")) {
+      aiStatus = "ready";
+    } else if (revisions.some((revision) => revision.aiStatus === "pending") ||
+      (canSearchManual && revisions.length === 0 && ["pending", "processing"].includes(manual.ingestionStatus))) {
+      aiStatus = "pending";
     }
 
     response.json({
@@ -1550,18 +1572,7 @@ app.get(
         // A parent URL can be retained from an older revision with different rights.
         sourceUrl: revisions.length === 0 ? publishedManualUrl(manual.sourceUrl, manual.rightsStatus) : null,
         pdfUrl: revisions.length === 0 ? publishedManualUrl(manual.pdfUrl, manual.rightsStatus) : null,
-        revisions: revisions.map((revision) => {
-          const rights = publishedManualRights.includes(manual.rightsStatus) ? revision.rightsStatus : manual.rightsStatus;
-          return {
-            id: revision.id,
-            versionLabel: revision.versionLabel,
-            languageCode: revision.languageCode,
-            pageCount: revision.pageCount,
-            sourceUrl: publishedManualUrl(revision.sourceUrl, rights),
-            pdfUrl: publishedManualUrl(revision.pdfUrl, rights),
-            attribution: publishedManualRights.includes(rights) ? readManualAttribution(revision.attribution) : null
-          };
-        }),
+        revisions,
         aiStatus
       }
     });

@@ -28,7 +28,7 @@ export default function LandingScreen() {
   }, []);
 
   async function enterApp() {
-    await completeLanding();
+    await completeLanding().catch(() => undefined);
     router.replace("/");
   }
 
