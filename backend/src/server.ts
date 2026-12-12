@@ -1817,7 +1817,7 @@ app.post(
 );
 
 const manualRequestSchema = z.object({
-  productName: z.string().min(1).max(160),
+  productName: z.string().trim().min(1).max(160),
   manufacturerName: z.string().max(120).optional(),
   modelName: z.string().max(120).optional(),
   requesterEmail: z.string().email().optional(),

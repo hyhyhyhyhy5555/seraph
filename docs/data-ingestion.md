@@ -29,16 +29,26 @@ flowchart TD
 
 검색 결과가 비었거나, 설명서 대상을 정하지 않은 채팅에서 충분한 근거와 판본 선택지를 찾지 못하면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갑니다.
 
-운영자는 접수된 제품, 제조사, 모델로 기존 판본을 검색합니다. 필요한 경우 제조사 원문과 이용 범위를 확인한 뒤 수집 절차로 이어갑니다.
+운영자는 저장소 루트에서 대상 DB 연결을 설정하고 대기 요청을 확인합니다.
 
-운영자는 대상 DB의 관리 접속에서 아래 조회로 대기 요청을 확인할 수 있습니다. 다음 조회에는 연락처와 메모를 포함하지 않습니다.
+```sh
+npm run --silent inventory:requests
+```
 
-```sql
-select id, product_name, manufacturer_name, model_name, status, created_at
-from manual_requests
-where status in ('open', 'searching')
-order by created_at, id
-limit 50;
+같은 제조사·모델의 `open`·`searching` 요청을 묶어 한 번에 최대 50개를 JSON으로 출력합니다. 대소문자, 띄어쓰기, 전각 표기를 정규화하고 `500+`처럼 모델을 구분하는 기호를 보존합니다. 출력에는 대표 요청 ID, 제품 정보, 건수, 최초 접수 시각과 일치한 설명서 ID가 들어갑니다. 수집 또는 판본 검토가 필요한 묶음은 요청이 많은 순으로 확인합니다. 다음 50개는 `npm run --silent inventory:requests -- --offset 50`으로 조회합니다.
+
+| `status` | 검토할 내용 |
+| --- | --- |
+| `missing` | 제조사와 모델이 정확히 일치하는 설명서를 찾습니다. 공식 출처와 이용 범위를 확인해 [수집 후보 표](data/manual-inventory.md#수집-후보와-권리-검토)에 기록합니다. |
+| `pending` | 연결된 설명서의 권리, 판본 처리 상태와 청크를 확인합니다. |
+| `ambiguous` | 같은 제조사와 모델로 찾은 설명서가 여러 개입니다. 적용 모델과 판본을 확인합니다. |
+| `needs_details` | 제조사 또는 모델 정보가 부족합니다. 제품명을 바탕으로 공식 모델을 확인합니다. |
+| `ready` | 정확히 연결된 설명서 한 건에 공개 질문이 가능한 판본이 있습니다. |
+
+공식 원문을 적재한 뒤 다시 조회합니다. `ready` 묶음과 연결된 설명서를 확인하고 출력의 `requestId`와 `manualId`를 각각 `request_id`와 `manual_id`에 넣어 등록 처리를 합니다. 실행 시 권리와 판본 조건을 다시 확인하고 이 묶음의 대기 요청만 `added`로 갱신합니다.
+
+```sh
+npm run --silent inventory:requests -- --mark-added "$request_id" "$manual_id"
 ```
 
 ## 실행 환경

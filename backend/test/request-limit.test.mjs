@@ -42,9 +42,10 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   });
 
   let queries = 0;
-  t.mock.method(pg.Pool.prototype, "query", async (sql) => {
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
     queries += 1;
     assert.match(sql, /select owner_token_hash|insert into (chat_sessions|chat_messages|contact_requests|manual_requests)/);
+    if (/insert into manual_requests/.test(sql)) assert.equal(params[0], "테스트 제품");
     return { rows: [{ id: "db7b2b62-6316-4f47-ada3-e95aa03f94f1" }] };
   });
   await import("../src/server.ts");
@@ -109,7 +110,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   now = 15_000;
   const contact = { subject: "제목", message: "문의 내용" };
   await status("/api/contact-requests", "POST", 201, contact);
-  await status("/api/manual-requests?source=example", "POST", 201, { productName: "테스트 제품" });
+  await status("/api/manual-requests?source=example", "POST", 201, { productName: " \t테스트 제품\n " });
   await limited("/api/contact-requests/", 60);
   await limited("/API/MANUAL-REQUESTS", 60);
 
@@ -122,6 +123,9 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await limited("/api/manual-requests", 15);
   now = 75_000;
   await status("/api/contact-requests", "POST", 201, contact);
+  const beforeBlankProduct = queries;
+  await status("/api/manual-requests", "POST", 400, { productName: " \t\n " });
+  assert.equal(queries, beforeBlankProduct);
 });
 
 test("quotas default independently and reject invalid overrides at startup", () => {

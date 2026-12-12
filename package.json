@@ -25,6 +25,7 @@
     "db:shell": "docker compose exec postgres psql -U seraph -d seraph",
     "db:migrate": "tsx backend/src/migrate.ts",
     "inventory:manuals": "node --import tsx backend/src/manualInventory.ts",
+    "inventory:requests": "node --import tsx backend/src/manualRequestTriage.ts",
     "import:manuall:categories": "tsx backend/src/importers/manuall.ts",
     "import:manuall:categories:dry": "tsx backend/src/importers/manuall.ts --dry-run",
     "import:manual-candidates": "tsx backend/src/importers/manualCandidates.ts",
