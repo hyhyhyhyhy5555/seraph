@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Raspberry Pi High Quality Camera 사용 안내",
+    "categorySlugPath": "digital-mobile/camera",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi High Quality Camera",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#hq-camera",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "High Quality Camera의 렌즈 마운트, 권장 렌즈, 적외선 필터와 여러 카메라의 동기 촬영을 안내합니다.",
+    "revisionKey": "raspberry-pi-high-quality-camera-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi High Quality Camera",
+      "High Quality Camera",
+      "HQ Camera"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 High Quality Camera 문서의 하드웨어, 렌즈와 동기 촬영 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "hq-camera",
+        "level": 1,
+        "ordinal": 0,
+        "title": "센서와 렌즈 마운트",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#hq-camera",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/high-quality-camera.adoc#L1-L4"
+        }
+      },
+      {
+        "sectionKey": "transmission-characteristics",
+        "level": 1,
+        "ordinal": 1,
+        "title": "적외선 필터 제거와 보증",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#transmission-characteristics",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/high-quality-camera.adoc#L11-L17"
+        }
+      },
+      {
+        "sectionKey": "ccs-lenses",
+        "level": 1,
+        "ordinal": 2,
+        "title": "권장 C/CS 마운트 렌즈",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#ccs-lenses",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/high-quality-camera.adoc#L29-L44"
+        }
+      },
+      {
+        "sectionKey": "m12-lenses",
+        "level": 1,
+        "ordinal": 3,
+        "title": "권장 M12 마운트 렌즈",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#m12-lenses",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/high-quality-camera.adoc#L47-L62"
+        }
+      },
+      {
+        "sectionKey": "synchronous-captures",
+        "level": 1,
+        "ordinal": 4,
+        "title": "XVS를 이용한 카메라 동기 촬영",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#synchronous-captures",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/high-quality-camera.adoc#L64-L71"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "hq-camera",
+        "contentType": "reference",
+        "content": "Raspberry Pi High Quality Camera는 M12 마운트 모델과 C/CS 마운트 모델이 있습니다. 두 모델 모두 Sony IMX477 센서를 쓰는 1,200만 화소 카메라이며 해상도는 4056 × 3040 픽셀입니다."
+      },
+      {
+        "sectionKey": "transmission-characteristics",
+        "contentType": "warning",
+        "content": "High Quality Camera에는 Hoya CM500 적외선 필터가 있습니다. 필터를 제거하면 적외선에 더 민감해지지만, 제조사 문서에 따르면 제거는 되돌릴 수 없고 보증이 무효가 됩니다."
+      },
+      {
+        "sectionKey": "ccs-lenses",
+        "contentType": "reference",
+        "content": "High Quality Camera에서 광각 렌즈의 초점거리는 6 mm이고 마운트는 CS입니다. 망원 렌즈의 초점거리는 16 mm이고 마운트는 C입니다. 피사체까지 필요한 최소 촬영 거리는 두 렌즈 모두 0.2 m입니다."
+      },
+      {
+        "sectionKey": "m12-lenses",
+        "contentType": "reference",
+        "content": "High Quality Camera의 M12 마운트용 권장 렌즈는 8 mm, 25 mm, 어안 렌즈입니다. 세 렌즈 모두 M12 마운트에 맞습니다."
+      },
+      {
+        "sectionKey": "synchronous-captures",
+        "contentType": "reference",
+        "content": "가까이 있는 여러 High Quality Camera를 유선으로 동기화할 때는 XVS(수직 동기 신호) 핀을 사용합니다. 신호를 보내는 카메라 한 대가 펄스를 출력하면 신호를 받는 카메라가 같은 시점에 촬영합니다. 제조사는 일반적으로 카메라가 멀리 떨어져 있어도 쓸 수 있는 소프트웨어 동기화를 안내합니다."
+      }
+    ]
+  }
+]

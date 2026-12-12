@@ -129,6 +129,19 @@ npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Starte
 
 등록 후 매니페스트와 동일한 소스 이름으로 `npm run import:manual-text -- --source=… --file=… --dry-run`을 실행합니다. 정상 검증 뒤 실제 적재하고 `npm run embed:manual-chunks -- --provider=local --revision-id=…`로 새 판본만 임베딩합니다. 업데이트 중 전원 차단 금지처럼 원문에서 경고로 표시한 구간은 `contentType: "warning"`으로 기록합니다. [경고 답변 규칙](rag-pipeline.md#4-답변과-폴백)
 
+#### Raspberry Pi 카메라와 Purism Librem 16
+
+Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 한국어로 요약했습니다. 매니페스트의 각 구간에 공개 웹 링크와 고정 소스 줄 범위를 기록했습니다. 카메라는 `012_camera_category.sql`이 등록하는 `digital-mobile/camera`에 넣습니다. Purism Librem 16은 CC BY-SA 4.0을 표시한 시작 안내와 하드웨어 사양의 2026-12-12 웹 열람본을 사용합니다. [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/) · [Purism 시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html) · [Purism 하드웨어 사양](https://docs.puri.sm/Hardware/l16/overview/specs.html#hardware)
+
+| 등록명 (`--source`) | 매니페스트 |
+| --- | --- |
+| Raspberry Pi Camera Module 3 사용 안내 | [Camera Module 3](../backend/examples/manual-raspberry-pi-camera-module-3.json) |
+| Raspberry Pi High Quality Camera 사용 안내 | [High Quality Camera](../backend/examples/manual-raspberry-pi-high-quality-camera.json) |
+| Raspberry Pi AI Camera 사용 안내 | [AI Camera](../backend/examples/manual-raspberry-pi-ai-camera.json) |
+| Purism Librem 16 시작 안내 | [Librem 16](../backend/examples/manual-purism-librem-16.json) |
+
+각 매니페스트의 `sourceUrl`과 `revisionMetadata.rightsEvidenceUrl`로 소스를 등록하고 권리 검토 이력을 남깁니다. 새 판본을 적재한 뒤 해당 판본만 로컬 임베딩합니다. 실제 원문과 권리·모델 검증 결과는 [설명서 인벤토리](data/manual-inventory.md#2026-12-12-카메라와-purism)에서 확인합니다.
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.
@@ -166,6 +179,17 @@ TAZ SideKick 289와 747은 매니페스트 한 건에 적용 모델로 등록합
 ```sh
 npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json --dry-run
 npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json
+```
+
+#### Purism Librem 5 빠른 시작 설명서
+
+공식 `1.3.5` PDF 20쪽의 CC BY-SA 4.0 표기와 문서 리비전 `b25d6cf`를 확인했습니다. 원본을 `.local/manuals/purism/Librem5-Quick-Start-1.3.5.pdf`에 저장합니다. 매니페스트의 SHA-256이 일치해야 적재하며 충전·전원 표시를 설명하는 5·6쪽에 한국어 요약을 추가합니다. [공식 PDF 권리 표시](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=20) · [매니페스트](../backend/examples/manual-purism-librem-5.json)
+
+`Purism Librem 5 빠른 시작 설명서`를 소스 이름으로 쓰고 권리 변경 API에 PDF 20쪽을 증빙으로 기록합니다. 건별 검증과 적재 뒤 새 판본 ID로 로컬 임베딩을 실행합니다.
+
+```sh
+npm run import:manual-pdf -- --source='Purism Librem 5 빠른 시작 설명서' --file=backend/examples/manual-purism-librem-5.json --dry-run
+npm run import:manual-pdf -- --source='Purism Librem 5 빠른 시작 설명서' --file=backend/examples/manual-purism-librem-5.json
 ```
 
 ### 임베딩 생성

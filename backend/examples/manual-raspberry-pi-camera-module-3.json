@@ -1,0 +1,86 @@
+[
+  {
+    "title": "Raspberry Pi Camera Module 3 사용 안내",
+    "categorySlugPath": "digital-mobile/camera",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi Camera Module 3",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Camera Module 3의 센서와 촬영 사양, 표준형과 NoIR의 차이, 자동 초점 동작을 안내합니다.",
+    "revisionKey": "raspberry-pi-camera-module-3-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi Camera Module 3",
+      "Camera Module 3",
+      "Raspberry Pi Camera Module 3 Wide",
+      "Camera Module 3 Wide",
+      "Raspberry Pi Camera Module 3 NoIR",
+      "Camera Module 3 NoIR",
+      "Raspberry Pi Camera Module 3 NoIR Wide",
+      "Camera Module 3 NoIR Wide"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Camera Module 3 문서의 센서, 모델별 차이와 자동 초점 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "camera-module-3",
+        "level": 1,
+        "ordinal": 0,
+        "title": "센서와 촬영 해상도",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/camera-module-3.adoc#L1-L2"
+        }
+      },
+      {
+        "sectionKey": "variants",
+        "level": 1,
+        "ordinal": 1,
+        "title": "표준형, 광각형과 NoIR",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#variants",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/camera-module-3.adoc#L4-L23"
+        }
+      },
+      {
+        "sectionKey": "camera-module-3-autofocus",
+        "level": 1,
+        "ordinal": 2,
+        "title": "가시광선과 적외선에서 자동 초점",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3-autofocus",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/camera/camera-module-3.adoc#L29-L37"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "camera-module-3",
+        "contentType": "reference",
+        "content": "Raspberry Pi Camera Module 3는 Sony IMX708 센서를 사용하는 1,200만 화소 카메라입니다. 이미지 해상도는 4608 × 2592 픽셀이며 자동 초점과 최대 112초 노출을 지원합니다."
+      },
+      {
+        "sectionKey": "variants",
+        "contentType": "reference",
+        "content": "표준형 Camera Module 3와 광각 Camera Module 3 Wide는 적외선 필터가 있어 가시광선만 촬영합니다. Camera Module 3 NoIR와 광각 Camera Module 3 NoIR Wide에는 적외선 필터가 없어 가시광선과 적외선을 모두 촬영할 수 있습니다. 표준형과 NoIR 모두 일반 화각과 광각을 고를 수 있습니다."
+      },
+      {
+        "sectionKey": "camera-module-3-autofocus",
+        "contentType": "reference",
+        "content": "Camera Module 3의 자동 초점은 보이스 코일 모터(VCM)로 렌즈를 움직입니다. 카메라 소프트웨어가 가시광선에서 빠른 위상차 검출(PDAF)과 가시광선·적외선에서 작동하는 대비 검출(CDAF) 사이를 자동으로 전환합니다. NoIR 모델을 적외선 조명에서 쓰면 CDAF에 의존하므로 가시광선에서보다 자동 초점이 느리고 신뢰도가 상대적으로 낮습니다."
+      }
+    ]
+  }
+]

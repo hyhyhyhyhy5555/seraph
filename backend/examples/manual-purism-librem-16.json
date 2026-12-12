@@ -1,0 +1,81 @@
+[
+  {
+    "title": "Purism Librem 16 시작 안내",
+    "categorySlugPath": "computer/laptop",
+    "manufacturerName": "Purism",
+    "modelName": "Librem 16",
+    "languageCode": "ko",
+    "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Librem 16을 충전하고 처음 켜는 방법, PureOS 설정, 하드웨어 킬 스위치와 저장 장치 규격을 안내합니다.",
+    "revisionKey": "purism-librem-16-web-2026-12-12",
+    "versionLabel": "2026-12-12 웹 열람본",
+    "applicableModels": ["Librem 16", "Purism Librem 16", "리브렘 16"],
+    "revisionMetadata": {
+      "sourceAccessedAt": "2026-12-12",
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html",
+      "rightsReviewedAt": "2026-12-12",
+      "attribution": {
+        "creator": "Purism SPC",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Purism의 Librem 16 Getting started와 Specifications 웹 설명서를 한국어로 요약했습니다. 두 원문의 하단에 CC BY-SA 4.0이 표시되며 요약에도 같은 라이선스를 적용합니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-on",
+        "level": 1,
+        "ordinal": 0,
+        "title": "충전과 첫 전원 켜기",
+        "metadata": { "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html#power-on-the-laptop" }
+      },
+      {
+        "sectionKey": "pureos-setup",
+        "level": 1,
+        "ordinal": 1,
+        "title": "PureOS 초기 설정",
+        "metadata": { "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html#start-using-pureos" }
+      },
+      {
+        "sectionKey": "kill-switches",
+        "level": 1,
+        "ordinal": 2,
+        "title": "하드웨어 킬 스위치",
+        "metadata": { "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html#hardware-kill-switches" }
+      },
+      {
+        "sectionKey": "internal-storage",
+        "level": 1,
+        "ordinal": 3,
+        "title": "M.2 저장 장치 규격",
+        "metadata": { "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/specs.html#hardware" }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-on",
+        "contentType": "procedure",
+        "content": "Librem 16을 처음 충전하려면 전원 어댑터를 콘센트와 노트북의 USB-C 포트 중 하나에 연결합니다. 노트북을 켜려면 전원 버튼을 누릅니다."
+      },
+      {
+        "sectionKey": "pureos-setup",
+        "contentType": "procedure",
+        "content": "Librem 16을 처음 켜면 화면 안내에 따라 PureOS 초기 설정을 진행합니다. 초기 설정을 위해 개인정보를 제공할 필요는 없습니다. 설정 후 Dash에서 앱을 실행하고, Activities 핫 코너에서 앱 개요와 Dash를 다시 열 수 있습니다."
+      },
+      {
+        "sectionKey": "kill-switches",
+        "contentType": "reference",
+        "content": "Librem 16의 하드웨어 킬 스위치를 OFF로 내리면 해당 부품의 연결이 물리적으로 끊겨 작동할 수 없습니다. 해당 부품을 다시 사용하려면 스위치를 ON으로 바꿉니다."
+      },
+      {
+        "sectionKey": "internal-storage",
+        "contentType": "reference",
+        "content": "Librem 16에 내장 저장 장치를 설치하는 M.2 슬롯은 두 개입니다. 두 슬롯 모두 길이 규격 2280이며 SATA와 NVMe 저장 장치를 지원합니다."
+      }
+    ]
+  }
+]

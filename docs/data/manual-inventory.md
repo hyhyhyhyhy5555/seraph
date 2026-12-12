@@ -33,6 +33,18 @@
 | `1 가전` (밥솥 분류 대기) | 쿠쿠 `CRP-P0620FDM` | `383-919A Rev.3` · `crp-p0620fdm_사용설명서.pdf` | 60쪽, OCR 점검 | [쿠쿠 제품 페이지](https://www.cuckoo.co.kr/mall/productView?productNo=3530) | 권리 확인 대기 · [쿠쿠 이용약관](https://www.cuckoo.co.kr/policy/service) |
 | `1.32 제습기` | 위닉스 `DXJE193-LMK`, `DXJP193-LMK`, `DXJH193-KWK`, `DXJW193-IWK` | `2610-0364-09 Rev.02` · `250722113813479-f24abd8a65f746debc7cb39e715c83ed.pdf` | 38쪽, 한글 추출 확인 | [위닉스 제품 페이지](https://www.winix.com/product/1374) | 권리 확인 대기 · [위닉스 이용약관](https://www.winix.com/terms/agree) |
 
+### 2026-12-12 카메라와 Purism
+
+다섯 판본의 원문 CC BY-SA 4.0 표시와 인용 위치를 확인했습니다. 개발 DB에서 각 판본의 로컬 벡터와 운영 설정의 질문 가능 상태를 확인했습니다. [20문항 평가](rag-evaluation-2026-12-05.md#2026-12-12-raspberry-pi-카메라와-purism)
+
+| 카테고리 | 제조사·적용 모델 | 판본·원본 | 검토 결과 |
+| --- | --- | --- | --- |
+| `2.3 카메라` | Raspberry Pi `Camera Module 3`, `Wide`, `NoIR`, `NoIR Wide` | Git `743d086` · [공식 웹 설명서](https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3) | [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#23-카메라) |
+| `2.3 카메라` | Raspberry Pi `High Quality Camera` | Git `743d086` · [공식 웹 설명서](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#hq-camera) | [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#23-카메라) |
+| `2.3 카메라` | Raspberry Pi `AI Camera` | Git `743d086` · [공식 웹 설명서](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#ai-camera) | [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#23-카메라) |
+| `2.1 스마트폰` | Purism `Librem 5` | `1.3.5` 문서 리비전 2023-06-21 · [공식 PDF](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf) | [PDF 20쪽의 권리 표시](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=20) · [개발 DB 적재](#21-스마트폰) |
+| `3.1 노트북` | Purism `Librem 16` | 2026-12-12 웹 열람본 · [시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html) · [사양](https://docs.puri.sm/Hardware/l16/overview/specs.html) | 두 원문의 하단에 권리 표시 · [개발 DB 적재](#31-노트북) |
+
 ## 고유 카테고리 번호
 
 카테고리 번호는 세라프 프로젝트 내부에서 사용하는 고유 식별자다. 앞으로 카테고리를 지칭할 때 이름과 함께 `1.2 세탁기`처럼 사용한다.
@@ -107,21 +119,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-12 16:43:31 KST
+조회 시각 2026-12-12 21:18:08 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 197개 |
-| 등록 판본 | 197개 |
+| 등록 설명서 | 202개 |
+| 등록 판본 | 202개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 190개 |
-| 개발 환경에서 질문 가능한 판본 | 190개 |
-| 공개 환경에서 질문 가능한 설명서 | 12개 |
-| 공개 환경에서 질문 가능한 판본 | 12개 |
-| 전체 청크 | 10,347개 |
+| 개발 환경에서 질문 가능한 설명서 | 195개 |
+| 개발 환경에서 질문 가능한 판본 | 195개 |
+| 공개 환경에서 질문 가능한 설명서 | 17개 |
+| 공개 환경에서 질문 가능한 판본 | 17개 |
+| 전체 청크 | 10,371개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,334개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 190개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,358개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 195개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -549,6 +561,8 @@ npm run inventory:manuals -- --write
 
 ## 2.1 스마트폰
 
+- `공개 라이선스 PDF` **Purism Librem 5 빠른 시작 설명서**
+  - 판본: `1.3.5 · 2023-06-21`. 원본 20쪽에서 추출한 청크 5개와 5·6쪽 한국어 요약 2개를 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-purism-librem-5.json)
 - `실제 PDF` **iPhone 사용 설명서**
   - 모델/판본: `iPhone` / `iPhone OS 3.1 한국어판`
   - 원본 파일: `Apple iPhone (iOS 3.1) Mobile Phone.pdf`
@@ -574,7 +588,10 @@ npm run inventory:manuals -- --write
 
 ## 2.3 카메라
 
-- 등록 제품 없음
+- Raspberry Pi의 `공개 라이선스 웹 문서` 3종을 고정 판본 `743d086`에서 요약해 로컬 임베딩했습니다.
+  - **Camera Module 3**. 화각·NoIR·자동 초점 등 3개 청크. [매니페스트](../../backend/examples/manual-raspberry-pi-camera-module-3.json)
+  - **High Quality Camera**. 렌즈 마운트·광각 초점거리·필터·동기 촬영 등 5개 청크. [매니페스트](../../backend/examples/manual-raspberry-pi-high-quality-camera.json)
+  - **AI Camera**. 시작 조건·펌웨어·객체 검출 등 5개 청크. [매니페스트](../../backend/examples/manual-raspberry-pi-ai-camera.json)
 
 # 3. 컴퓨터/주변기기
 
@@ -605,6 +622,8 @@ npm run inventory:manuals -- --write
 
 ## 3.1 노트북
 
+- `공개 라이선스 웹 문서` **Purism Librem 16 시작 안내**
+  - 2026-12-12 웹 열람본의 전원 켜기·초기 설정·킬 스위치·M.2 규격 4개 청크를 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-purism-librem-16.json)
 - `실제 PDF` **MacBook Pro (15-형) - 사용 설명서**
   - 모델: `MacBook Pro`
   - 원본 파일: `apple-ma144-macbook-pro-users-guide.pdf`

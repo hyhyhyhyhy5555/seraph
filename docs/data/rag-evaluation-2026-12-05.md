@@ -212,3 +212,32 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 | SK175·SK285 필라멘트 지름 | 각각 1.75 mm, 2.85 mm | [67쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=67) |
 | 747이 플랫폼 높이 지도를 만들 때 확인하는 위치 수 | 16지점 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |
 | 상단 표시줄에서 289 연결 성공 확인 | `Connected via USB` 확인 | [61쪽](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=61) |
+
+## 2026-12-12 Raspberry Pi 카메라와 Purism
+
+개발 DB를 운영 설정으로 연결한 API에서 공식 공개 라이선스 설명서 5개를 평가했다. 맥북의 Qwen3 Embedding과 Qwen3 4B를 사용했다. 답변 가능 18건에서 기대 답과 판본 및 인용 위치를 확인했고, 설명서 범위 밖 2건은 인용 없이 보류했다. 20건의 응답 시간 중앙값은 2.054초였다. 두 문항은 제품을 선택하지 않고 질문에 모델명을 넣어 검색했다. [등록 판본과 권리 근거](manual-inventory.md#2026-12-12-카메라와-purism)
+
+격리 DB 첫 실행에서 HQ Camera 광각 렌즈 질문에 초점거리 6 mm 대신 최소 촬영 거리 0.2 m를 답했다. 요약에서 두 측정값의 명칭을 구분하자 같은 질문에 6 mm를 반환했다. 수정한 요약으로 개발 DB에서 20문항을 다시 실행했다.
+
+| 제품 | 질문 | 확인한 답과 위치 |
+| --- | --- | --- |
+| Camera Module 3 | 사진 해상도는 몇 픽셀인가요? | 4608 × 2592. [사양](https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3) |
+| Camera Module 3 NoIR | NoIR에도 적외선 필터가 들어 있나요? | 적외선 필터가 없다. [변형 모델](https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#variants) |
+| Camera Module 3 NoIR | 자동 초점이 적외선 조명에서 느린 이유가 뭐예요? | 대비 검출(CDAF)을 사용한다. [자동 초점](https://www.raspberrypi.com/documentation/accessories/camera-module-3.html#camera-module-3-autofocus) |
+| HQ Camera | 선택할 수 있는 렌즈 마운트 두 종류는 무엇인가요? | M12와 C/CS. [사양](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#hq-camera) |
+| HQ Camera | 적외선 필터를 제거하면 보증은 어떻게 되나요? | 보증이 무효가 된다. [필터 경고](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#transmission-characteristics) |
+| HQ Camera | C/CS 마운트에서 권장 광각 렌즈의 초점 거리는 얼마인가요? | 6 mm. [C/CS 렌즈](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#ccs-lenses) |
+| HQ Camera | M12 마운트용으로 권장하는 렌즈는 어떤 것인가요? | 8 mm, 25 mm, 어안 렌즈. [M12 렌즈](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#m12-lenses) |
+| HQ Camera | 두 대에서 유선 동기 촬영에 어떤 핀을 쓰나요? | XVS. [동기 촬영](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#synchronous-captures) |
+| AI Camera | 시작 예제는 어떤 Raspberry Pi 기기를 기준으로 하나요? | Raspberry Pi 4 Model B 또는 Raspberry Pi 5. [예제 조건](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#prerequisites) |
+| AI Camera | IMX500 펌웨어 설치 명령은 무엇인가요? | `sudo apt install imx500-all`. [펌웨어 설치](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#install-the-imx500-firmware) |
+| AI Camera | 펌웨어 설치가 끝난 다음 어떤 명령으로 재부팅하나요? | `sudo reboot`. [재부팅](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#reboot) |
+| AI Camera | MobileNet SSD 객체 검출 미리보기를 실행하는 명령은 무엇인가요? | `rpicam-hello`로 `imx500_mobilenet_ssd.json`을 사용한다. [객체 검출](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#object-detection) |
+| Librem 16 | 어느 포트로 충전하고 어떻게 처음 켜나요? | USB-C로 충전하고 전원 버튼을 누른다. [처음 켜기](https://docs.puri.sm/Hardware/l16/overview/getting_started.html#power-on-the-laptop) |
+| Librem 16 | PureOS 초기 설정할 때 개인정보가 필요한가요? | 개인정보 제공이 필요 없다. [초기 설정](https://docs.puri.sm/Hardware/l16/overview/getting_started.html#start-using-pureos) |
+| Librem 16 | 킬 스위치를 끄면 부품 연결은 어떻게 되나요? | 해당 부품의 물리적 연결이 끊긴다. [킬 스위치](https://docs.puri.sm/Hardware/l16/overview/getting_started.html#hardware-kill-switches) |
+| Librem 16 | M.2 저장 장치 슬롯 개수와 길이 규격은요? | 슬롯 2개, 2280. [하드웨어 사양](https://docs.puri.sm/Hardware/l16/overview/specs.html#hardware) |
+| Librem 5 | 충전 중이거나 완충되면 표시등이 어떻게 바뀌나요? | 충전 중에는 빨간색, 완충되면 꺼진다. [PDF 5쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=5) |
+| Librem 5 | 전원 버튼은 표시등이 무슨 색이 될 때까지 누르나요? | 초록색. [PDF 6쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=6) |
+| Librem 16 | 오늘 최저가는 얼마예요? | 근거가 없어 보류. |
+| Camera Module 3 | 세탁기 통세척은 어떤 버튼으로 실행하나요? | 근거가 없어 보류. |
