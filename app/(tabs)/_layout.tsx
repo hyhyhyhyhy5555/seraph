@@ -1,11 +1,11 @@
 import { Tabs } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { Icon, IconButton, type IconName } from "@/components/ui";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes } from "@/theme/tokens";
-import { getLayoutTier } from "@/theme/responsive";
+import { useResponsiveLayout } from "@/theme/responsive";
 
 export const unstable_settings = { initialRouteName: "index" };
 
@@ -31,10 +31,8 @@ function TabIcon({ focused, focusedName, name }: TabIconProps) {
 export default function TabsLayout() {
   const colors = useThemeColors();
   const styles = useStyles();
-  const { width } = useWindowDimensions();
-  const tier = getLayoutTier(width);
+  const { tier, isCompact } = useResponsiveLayout();
   const isWideWeb = Platform.OS === "web" && tier === "desktop";
-  const isCompact = tier === "compact";
   const [isRailCollapsed, setIsRailCollapsed] = useState(false);
 
   return (

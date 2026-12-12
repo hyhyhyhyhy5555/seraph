@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -7,7 +7,7 @@ import { Button, Icon, Text } from "@/components/ui";
 import { completeLanding } from "@/lib/launchPreferences";
 import { getLibraryStats, type LibraryStats } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
-import { getLayoutTier } from "@/theme/responsive";
+import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
 const featureCopy = [
@@ -19,8 +19,7 @@ const featureCopy = [
 export default function LandingScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
-  const tier = getLayoutTier(width);
+  const { height, tier } = useResponsiveLayout();
   const isCompact = tier === "compact" || tier === "foldable";
   const [stats, setStats] = useState<LibraryStats>();
 

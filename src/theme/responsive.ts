@@ -1,6 +1,11 @@
-import { useWindowDimensions } from "react-native";
+import { useSyncExternalStore } from "react";
+import { Platform, useWindowDimensions } from "react-native";
 
 export type LayoutTier = "compact" | "foldable" | "tablet" | "desktop";
+
+const subscribeToHydration = () => () => undefined;
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function getLayoutTier(width: number): LayoutTier {
   if (width < 480) return "compact";
@@ -10,7 +15,11 @@ export function getLayoutTier(width: number): LayoutTier {
 }
 
 export function useResponsiveLayout() {
-  const { width, height } = useWindowDimensions();
+  const dimensions = useWindowDimensions();
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot);
+  const useInitialWebSize = Platform.OS === "web" && !hydrated;
+  const width = useInitialWebSize ? 0 : dimensions.width;
+  const height = useInitialWebSize ? 0 : dimensions.height;
   const tier = getLayoutTier(width);
 
   return {
