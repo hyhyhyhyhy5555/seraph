@@ -352,3 +352,15 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 첫 실행은 29건 중 28건이 통과했고 응답 시간 중앙값은 5.1초였습니다. 해상도가 빠진 문항에도 예상 원문 구간이 반환됐습니다. 가로×세로 픽셀 수와 최대 동시 터치 수를 명시해 다시 묻자 800×480 픽셀과 10점을 모두 답했습니다. [초대 Touch Display 사양](https://www.raspberrypi.com/documentation/accessories/display.html#features)
 
 맥북 개발 DB에서도 여섯 설명서별 대표 질문, Touch Display 2의 보드 호환성, 미등록 모델 질문까지 8건을 다시 실행해 모두 통과했습니다. 새 청크 39개는 전부 현재 본문 해시와 일치하는 로컬 벡터를 갖췄고 기존 Gemini 벡터 10,253개의 내용은 동일했습니다. [개발 DB 집계](manual-inventory.md#개발-db-집계)
+
+## 2026-12-12 복합 사양 질문과 화면 모델 선택
+
+개발 DB 복제본에서 동일한 Qwen3 4B로 `화면의 기본 해상도와 동시에 터치할 수 있는 지점은 몇 개인가요?`를 재현했습니다. 기존 API는 최대 10점만 답했습니다. 수정한 API는 같은 질문에 800×480 픽셀과 최대 10점을 답했고, 두 응답 모두 초대 모델의 사양 구간을 인용했습니다. [초대 Touch Display 사양](https://www.raspberrypi.com/documentation/accessories/display.html#features)
+
+Touch Display 2에서는 질문 문장을 그대로 두고 선택한 모델만 바꿨습니다. 7인치는 720×1280 픽셀·5점, 10인치는 1200×1920 픽셀·10점을 답했습니다. 화면 크기를 지정하지 않았을 때는 크기별 사양이 포함된 발췌문을 반환했습니다. [Touch Display 2 사양](https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#features)
+
+임베딩 포트를 연결할 수 없게 설정한 검증에서도 초대·7인치·10인치의 세 사양 질문이 키워드 검색으로 전환해 같은 수치와 원문 구간을 반환했습니다. 미등록 모델 질문도 인용 없이 보류해 총 4건이 통과했습니다.
+
+회귀 테스트는 한쪽 값만 답한 경우, 다른 화면 크기의 수치를 섞은 경우, 수치는 맞지만 모델 표기가 틀린 경우에 설명서 발췌문을 반환하는지 확인합니다. 전각 숫자나 줄바꿈 방지 하이픈이 포함된 화면 크기 표기도 선택한 모델로 처리합니다.
+
+38문항 전체 실행에서 37건이 통과했습니다. 화면 크기와 회전 메뉴를 함께 물은 1건은 크기에 픽셀 해상도를 적고 메뉴의 마지막 항목을 빠뜨렸습니다. 인용문에 나온 대각선 길이도 확인하도록 보완한 뒤, 같은 질문에서 7인치와 `Orientation`이 적힌 두 원문 구간을 반환했습니다. 이 보완 조건은 38문항 중 해당 질문에만 적용됐고, 최종 코드에서 대표 사양·설정과 근거가 부족한 질문 7건도 다시 확인했습니다. [화면 사양](https://www.raspberrypi.com/documentation/accessories/display.html#features) · [회전 메뉴](https://www.raspberrypi.com/documentation/accessories/display.html#with-the-desktop)

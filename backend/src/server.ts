@@ -19,7 +19,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
-import { hasGroundedElectricalValues } from "./groundedAnswer";
+import { hasGroundedDisplayMeasurements, hasGroundedElectricalValues } from "./groundedAnswer";
 import { connectionTargets, filterConnectionEvidence } from "./connectionEvidence";
 import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
@@ -864,11 +864,13 @@ async function buildRagAnswer(
     }));
     try {
       const localContext = !useGemini && previousQuestion ? { previousQuestion } : {};
-      const prompt = JSON.stringify({ question, ...localContext, evidence: context });
+      const selectedModel = !coversBothModels && modelAlias !== primary.modelName ? modelAlias : undefined;
+      const questionContext = { question, ...localContext, selectedModel };
+      const prompt = JSON.stringify({ ...questionContext, evidence: context });
       const canFocus = primaryCoversComparison && !useGemini && eligible.length > 1 && eligible.every((item) =>
         item.revisionId === primary.revisionId && item.contentType !== "warning"
       );
-      const primaryOnlyPrompt = canFocus ? JSON.stringify({ question, ...localContext, evidence: context.slice(0, 1) }) : undefined;
+      const primaryOnlyPrompt = canFocus ? JSON.stringify({ ...questionContext, evidence: context.slice(0, 1) }) : undefined;
       const generated = useGemini
         ? await generateGroundedAnswer(prompt, eligible.length)
         : await generateLocalAnswer(prompt, eligible.length, primaryOnlyPrompt);
@@ -880,7 +882,8 @@ async function buildRagAnswer(
         if (hasGroundedElectricalValues(generated.answer, excerpts) &&
           hasGroundedModelIdentifiers(generated.answer, question, cited, modelAlias)) {
           selectedEvidence = cited;
-          if (hasGroundedIndicatorConditions(question, generated.answer, excerpts)) {
+          if (hasGroundedIndicatorConditions(question, generated.answer, excerpts) &&
+            hasGroundedDisplayMeasurements(question, generated.answer, excerpts, selectedModel)) {
             answer = generated.answer;
             const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);
             generatedCitation = { answer, quotes: quotes ? new Map(quotes) : undefined };

@@ -1077,3 +1077,83 @@ test("chat replaces an ungrounded model number with the cited excerpt", () => {
   assert.equal(result.answer, `${row.title}에서 찾은 발췌문입니다.\n\n${row.content}`);
   assert.equal(result.citations[0].modelName, "Librem 16");
 });
+
+test("display questions requesting both measurements keep the cited specifications", () => {
+  const [display] = JSON.parse(readFileSync(new URL("../examples/manual-raspberry-pi-touch-display.json", import.meta.url), "utf8"));
+  const features = {
+    ...evidence,
+    modelName: display.modelName,
+    sectionUrl: display.sections.find(({ sectionKey }) => sectionKey === "features").metadata.sourceUrl,
+    content: display.chunks.find(({ sectionKey }) => sectionKey === "features").content
+  };
+  const question = "화면의 기본 해상도와 동시에 터치할 수 있는 지점은 몇 개인가요?";
+  const partial = "화면의 기본 해상도와 동시에 터치할 수 있는 지점은 최대 10개입니다.";
+  const complete = "해상도는 800 × 480 픽셀이고, 동시 터치는 최대 10점입니다.";
+  const control = { ...features, content: "콘솔 옵션은 video=DSI-1:800x480@60입니다. 최대 10점 동시 터치를 지원합니다." };
+  for (const [asked, generated, row, expected] of [
+    [question, partial, features, features.content],
+    [question, "해상도는 800 × 480 픽셀입니다.", features, features.content],
+    [question, "해상도는 800 × 480 픽셀이고, 동시 터치는 최대 2점입니다.", features, features.content],
+    [question, complete, features, complete],
+    ["동시에 터치할 수 있는 지점은 몇 개인가요?", "동시 터치는 최대 10점입니다.", features, "동시 터치는 최대 10점입니다."],
+    [question, partial, control, partial]
+  ]) {
+    const result = runRoute({
+      route: "/api/chat/ask", generation: "local", rows: [row], question: asked,
+      generationResult: { answer: generated, citationIndexes: [1] }
+    });
+    assert.equal(result.answerStatus, "answered");
+    assert.ok(result.answer.endsWith(expected), `${asked}\n${result.answer}`);
+    assert.deepEqual(result.citations.map(({ sectionUrl }) => sectionUrl), [features.sectionUrl]);
+  }
+});
+
+test("shared display guides keep resolution and touch count tied to the selected screen size", () => {
+  const [display] = JSON.parse(readFileSync(new URL("../examples/manual-raspberry-pi-touch-display-2.json", import.meta.url), "utf8"));
+  const features = {
+    ...evidence,
+    modelName: display.modelName,
+    sectionUrl: display.sections.find(({ sectionKey }) => sectionKey === "features").metadata.sourceUrl,
+    content: display.chunks.find(({ sectionKey }) => sectionKey === "features").content
+  };
+  const question = "What is the resolution and how many simultaneous touch points does it support?";
+  for (const [aliasSize, resolution, count] of [["７인치", "720 × 1280", 5], ["10‑inch", "1200 × 1920", 10]]) {
+    const alias = `Touch Display 2 ${aliasSize}`;
+    const correct = `The resolution is ${resolution} pixels and it supports ${count} simultaneous touch points.`;
+    const wrong = count === 10 ? correct.replace(resolution, "720 × 1280") : correct.replace("5 simultaneous", "10 simultaneous");
+    const wrongLabel = `The ${count === 10 ? 7 : 10}-inch model. ${correct}`;
+    for (const [generatedAnswer, expected] of [[correct, correct], [wrong, features.content], [wrongLabel, features.content]]) {
+      const result = runRoute({
+        route: "/api/chat/ask", generation: "local", rows: [features],
+        aliasScope: { value: alias, revisionId, revisions: [revisionId] },
+        question,
+        generationResult: { answer: generatedAnswer, citationIndexes: [1] }
+      });
+      assert.equal(result.generationRequests[0].prompt.selectedModel, alias);
+      assert.equal(result.answerStatus, "answered");
+      assert.ok(result.answer.endsWith(expected), result.answer);
+      assert.deepEqual(result.citations.map(({ sectionUrl }) => sectionUrl), [features.sectionUrl]);
+    }
+  }
+
+  const unspecifiedSize = runRoute({
+    route: "/api/chat/ask", generation: "local", rows: [features], question,
+    generationResult: { answer: "The resolution is 720 × 1280 pixels with 5 simultaneous touch points.", citationIndexes: [1] }
+  });
+  assert.equal(unspecifiedSize.answerStatus, "answered");
+  assert.ok(unspecifiedSize.answer.endsWith(features.content));
+  assert.deepEqual(unspecifiedSize.citations.map(({ sectionUrl }) => sectionUrl), [features.sectionUrl]);
+});
+
+test("chat uses the cited size and menu when the generated answer gives pixels as the screen size", () => {
+  const specs = { ...evidence, content: "The 7-inch display uses an 800 × 480 pixel panel." };
+  const procedure = { ...evidence, chunkId: "ch2", content: "Open Preferences > Control Centre > Screens and choose Orientation." };
+  const result = runRoute({
+    route: "/api/chat/ask", generation: "local", rows: [specs, procedure],
+    question: "Where is the rotation menu and what is the screen size?",
+    generationResult: { answer: "Open Preferences > Control Centre > Screens. The screen size is 800 × 480 pixels.", citationIndexes: [2, 1] }
+  });
+  assert.equal(result.answerStatus, "answered");
+  assert.match(result.answer, /choose Orientation[\s\S]*7-inch display/);
+  assert.deepEqual(result.citations.map(({ chunkId }) => chunkId), [procedure.chunkId, specs.chunkId]);
+});
