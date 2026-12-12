@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
-import { Button, Card, EmptyState, Icon, Screen, Text } from "@/components/ui";
-import { ApiError, getManualOverview, parseManualModelAlias, type ManualOverview } from "@/lib/api";
+import { Button, Card, Chip, EmptyState, Icon, Screen, Text } from "@/components/ui";
+import { ApiError, getManualOverview, modelIdentity, parseManualModelAlias, type ManualOverview } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -68,6 +68,14 @@ function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | nu
           <Button label="다시 시도" style={styles.action} onPress={() => setAttempt((current) => current + 1)} />
         </>
       ) : null}
+      {id && modelAlias !== undefined && (state.status === "missing" || state.status === "error") ? (
+        <Button
+          label="전체 모델 보기"
+          variant="secondary"
+          style={styles.action}
+          onPress={() => router.setParams({ modelAlias: undefined })}
+        />
+      ) : null}
       {state.status === "ready" ? (
         <ManualContent manual={state.manual} modelAlias={modelAlias ? state.manual.matchedModelName ?? undefined : undefined} />
       ) : null}
@@ -80,11 +88,19 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
   const { width } = useResponsiveLayout();
   const router = useRouter();
   const [linkError, setLinkError] = useState(false);
+  const [modelsOpen, setModelsOpen] = useState(false);
+  const modelOptions = manual.modelOptions ?? [];
+  const selectedModelKey = modelAlias && modelIdentity(modelAlias);
   const title = modelAlias ?? (manual.modelName || manual.title);
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
   const mainPdfUrl = manual.revisions.some((revision) => revision.pdfUrl === manual.pdfUrl) ? null : manual.pdfUrl;
   const hasLinks = Boolean(manual.sourceUrl || manual.pdfUrl || manual.revisions.some(({ sourceUrl, pdfUrl }) => sourceUrl || pdfUrl));
+
+  function selectModel(nextAlias?: string) {
+    setModelsOpen(false);
+    if ((nextAlias && modelIdentity(nextAlias)) !== selectedModelKey) router.setParams({ modelAlias: nextAlias });
+  }
 
   async function openLink(url: string) {
     setLinkError(false);
@@ -106,6 +122,32 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
         <Text accessibilityRole="header" variant={width < 360 ? "title" : "display"}>{title}</Text>
         {manual.title !== title ? <Text variant="bodyStrong">{manual.title}</Text> : null}
         {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
+        {modelOptions.length > 0 ? (
+          <>
+            <Button
+              label={modelAlias ? "적용 모델 변경" : "적용 모델 선택"}
+              variant="secondary"
+              size="sm"
+              trailingIcon={modelsOpen ? "chevron-up" : "chevron-down"}
+              aria-expanded={modelsOpen}
+              style={styles.action}
+              onPress={() => setModelsOpen((open) => !open)}
+            />
+            {modelsOpen ? (
+              <View style={styles.links}>
+                <Chip label="전체 모델" active={modelAlias === undefined} onPress={() => selectModel()} />
+                {modelOptions.map((option) => (
+                  <Chip
+                    key={option}
+                    label={option}
+                    active={modelIdentity(option) === selectedModelKey}
+                    onPress={() => selectModel(option)}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </>
+        ) : null}
         {manual.aiStatus === "ready" ? (
           <Button
             label="이 설명서로 AI 질문"

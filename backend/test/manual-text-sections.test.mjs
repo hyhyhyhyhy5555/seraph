@@ -30,3 +30,15 @@ test("rejects unpaginated imports with missing sections, chunks or conflicting p
     assert.equal(manualTextSchema.safeParse({ ...manual, ...changes }).success, false);
   }
 });
+
+test("accepts model options only when each is a distinct registered alias", () => {
+  const input = { ...manual, applicableModels: ["Series 5", "Series 7"] };
+  const chatModelOptions = ["Series 7", "Series 5"];
+  assert.deepEqual(manualTextSchema.parse({ ...input, revisionMetadata: { chatModelOptions } }).revisionMetadata.chatModelOptions, chatModelOptions);
+
+  for (const invalid of [["Series 8"], ["Series 5", "series ５"], [" "], "Series 5"]) {
+    const result = manualTextSchema.safeParse({ ...input, revisionMetadata: { chatModelOptions: invalid } });
+    assert.equal(result.success, false);
+    assert.deepEqual(result.error.issues[0].path, ["revisionMetadata", "chatModelOptions"]);
+  }
+});

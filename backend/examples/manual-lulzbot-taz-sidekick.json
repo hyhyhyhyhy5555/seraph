@@ -22,6 +22,7 @@
       "LulzBot TAZ SideKick 747"
     ],
     "revisionMetadata": {
+      "chatModelOptions": ["TAZ SideKick 289", "TAZ SideKick 747"],
       "allowExternalProcessing": false,
       "rightsEvidenceUrl": "https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4",
       "rightsReviewedAt": "2026-12-12",

@@ -27,7 +27,7 @@ import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddin
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
 import { developmentManualRights, pendingManualStatuses, pendingRevisionStatuses, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
-import { modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
+import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
 
 type CategoryRow = {
@@ -1752,6 +1752,43 @@ function publishedManualUrl(value: string | null, rightsStatus: string) {
   return publishedManualRights.includes(rightsStatus) ? webUrl(value) : null;
 }
 
+async function findManualModelOptions(manualId: string) {
+  const { rows } = await query<{ modelName: string }>(
+    `
+      select registered.model_name as "modelName"
+      from manual_revisions revision
+      join manuals on manuals.id = revision.manual_id
+      cross join lateral jsonb_array_elements(
+        case when jsonb_typeof(revision.metadata -> 'chatModelOptions') = 'array'
+          then revision.metadata -> 'chatModelOptions' else '[]'::jsonb end
+      ) with ordinality as candidate(value, ordinal)
+      join lateral (
+        select applicable.model_name
+        from manual_applicability applicable
+        where applicable.revision_id = revision.id
+          and ${modelKeySql("applicable.model_name")} = ${modelKeySql("(candidate.value #>> '{}')")}
+        order by (applicable.model_name = (candidate.value #>> '{}')) desc, applicable.model_name collate "C"
+        limit 1
+      ) registered on true
+      where revision.manual_id = $1
+        and manuals.rights_status = any($2::text[])
+        and ${searchableRevisionFilter("$2::text[]", "$3::text[]")}
+        and jsonb_typeof(candidate.value) = 'string'
+      order by revision.created_at desc, revision.id asc, candidate.ordinal
+    `,
+    [manualId, searchableManualRights, searchableRevisionStatuses]
+  );
+
+  const options = new Map<string, string>();
+  for (const { modelName } of rows) {
+    const alias = modelAliasSchema.safeParse(modelName);
+    if (!alias.success || !alias.data) continue;
+    const key = modelKey(alias.data);
+    if (key && !options.has(key)) options.set(key, alias.data);
+  }
+  return [...options.values()];
+}
+
 app.get(
   "/api/manuals/:id/overview",
   asyncHandler(async (request, response) => {
@@ -1841,6 +1878,7 @@ app.get(
       aiStatus = "pending";
     }
 
+    const modelOptions = canSearchManual && rows.length ? await findManualModelOptions(id) : [];
     response.json({
       data: {
         id: manual.id,
@@ -1857,6 +1895,7 @@ app.get(
         // A parent URL can be retained from an older revision with different rights.
         sourceUrl: revisions.length === 0 ? publishedManualUrl(manual.sourceUrl, manual.rightsStatus) : null,
         pdfUrl: revisions.length === 0 ? publishedManualUrl(manual.pdfUrl, manual.rightsStatus) : null,
+        modelOptions,
         revisions,
         aiStatus
       }

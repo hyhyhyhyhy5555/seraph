@@ -91,9 +91,11 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 ### `GET /api/manuals/:id/overview`
 
-제품 상세 화면의 조회 경로입니다. `data`에는 `id`, `title`, `modelName`, `summary`, `category`, `manufacturer`, `sourceUrl`, `pdfUrl`, `revisions`, `aiStatus`가 들어갑니다. `category`와 `manufacturer`는 목록과 같은 형식입니다. `revisions`는 생성일 내림차순이며 판본마다 `id`, `versionLabel`, `softwareVersion`, `languageCode`, `pageCount`, `sourceUrl`, `pdfUrl`, `aiStatus`를 담습니다. `softwareVersion`을 확인할 수 없으면 `null`입니다.
+제품 상세 화면의 조회 경로입니다. `data`에는 `id`, `title`, `modelName`, `summary`, `category`, `manufacturer`, `sourceUrl`, `pdfUrl`, `modelOptions`, `revisions`, `aiStatus`가 들어갑니다. `category`와 `manufacturer`는 목록과 같은 형식입니다. `revisions`는 생성일 내림차순이며 판본마다 `id`, `versionLabel`, `softwareVersion`, `languageCode`, `pageCount`, `sourceUrl`, `pdfUrl`, `aiStatus`를 담습니다. `softwareVersion`을 확인할 수 없으면 `null`입니다.
 
 목록에서 `matchedModelName`으로 찾은 모델은 상세 조회에 `?modelAlias=...`를 추가할 수 있습니다. 앞뒤 공백을 제외한 1~160자의 문자열을 대소문자 구분 없이 정확히 대조합니다. 응답의 `matchedModelName`은 등록된 별칭 표기이며, `revisions`와 `aiStatus`는 그 모델에 적용되고 검색이 허용된 판본으로 계산합니다. 형식 오류는 `400`, 조회 가능한 적용 판본이 없으면 `404`를 반환합니다. 쿼리를 생략하면 설명서 전체를 조회합니다.
+
+`modelOptions`는 설명서 전체에서 질문 가능한 판본의 대표 모델명 배열입니다. 판본의 매니페스트 순서를 따르고 같은 이름은 한 번만 반환합니다. `modelAlias`를 지정한 상세 응답에서도 다른 모델로 전환할 수 있도록 전체 선택지를 반환합니다. 대표 모델을 등록하지 않았거나 질문 가능한 선택지가 없으면 빈 배열입니다.
 
 원문 링크는 공개 가능한 `allowed` 또는 `licensed` 자료의 HTTP·HTTPS 주소를 제공합니다. 판본이 있으면 판본별 링크를 사용합니다. 설명서에 판본이 아직 없으면 설명서 자체의 링크를 사용합니다. 제공 가능한 링크는 없을 수 있으며, 이 경우 값은 `null`입니다. 판본의 `attribution`에는 제작자 `creator`, 라이선스명 `licenseName`, HTTPS 링크 `licenseUrl`, 선택 고지 `notice`가 들어갑니다. 공개할 출처 표기가 없으면 `null`입니다.
 

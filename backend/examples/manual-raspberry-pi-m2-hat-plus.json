@@ -20,6 +20,7 @@
       "M.2 HAT+ Compact M Key"
     ],
     "revisionMetadata": {
+      "chatModelOptions": ["Raspberry Pi M.2 HAT+", "Raspberry Pi M.2 HAT+ Compact"],
       "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
       "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
       "rightsReviewedAt": "2026-12-12",

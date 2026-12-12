@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
-import { parseManualModelAlias } from "../../lib/api.ts";
+import { modelIdentity, parseManualModelAlias } from "../../lib/api.ts";
 
 const require = createRequire(import.meta.url);
 const chatPath = require.resolve("../../../app/(tabs)/chat.tsx");
@@ -93,6 +93,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
     if (name === "@/components/ui" || name === "@/features/chat") return new Proxy({}, { get: (_, key) => key });
     if (name === "@/lib/api") return {
       ApiError,
+      modelIdentity,
       parseManualModelAlias,
       getLibraryStats: async () => ({ embeddedChunkCount: 1 }),
       getManualOverview: (id, signal, modelAlias) => new Promise((resolve, reject) => lookups.push({ id, signal, modelAlias, resolve, reject })),
@@ -437,6 +438,7 @@ test("detail displays the confirmed model and keeps it on both chat links", asyn
 
   const screen = view();
   assert.ok(find(screen, "Text", (props) => props.accessibilityRole === "header" && props.children === "ALT-08"));
+  assert.equal(find(screen, "Button", (props) => props.label === "적용 모델 변경"), undefined);
   find(screen, "Button", (props) => props.label === "이 설명서로 AI 질문").onPress();
   find(screen, "Button", (props) => props.accessibilityLabel === "v2 판본으로 AI 질문").onPress();
   assert.equal(find(screen, "Button", (props) => props.accessibilityLabel === "v3 판본으로 AI 질문"), undefined);
@@ -444,6 +446,73 @@ test("detail displays the confirmed model and keeps it on both chat links", asyn
     { pathname: "/chat", params: { manualId: "a", modelAlias: "ALT-08" } },
     { pathname: "/chat", params: { manualId: "a", revisionId: "edition", modelAlias: "ALT-08" } }
   ]);
+});
+
+test("detail selects and clears a model while both chat buttons follow the confirmed scope", async (t) => {
+  const { lookups, routes, view } = fixture(t, { id: "a" }, undefined, detailPath);
+  const editions = [
+    { id: "compact", aiStatus: "ready", versionLabel: "Compact V2" },
+    { id: "standard", aiStatus: "ready", versionLabel: "Standard V1" }
+  ];
+  const detail = {
+    ...overview("a", "공용 설명서", editions),
+    modelName: "기본 모델", category: { name: "프린터" }, modelOptions: ["ALT-08", "ALT-09"]
+  };
+  const button = (label) => find(view(), "Button", (props) => props.label === label);
+  const editionButton = (label) => find(view(), "Button", (props) => props.accessibilityLabel === `${label} 판본으로 AI 질문`);
+  const chip = (label) => find(view(), "Chip", (props) => props.label === label);
+
+  view();
+  lookups[0].resolve(detail);
+  await tick();
+  assert.equal(button("적용 모델 선택")["aria-expanded"], false);
+  button("적용 모델 선택").onPress();
+  assert.equal(button("적용 모델 선택")["aria-expanded"], true);
+  assert.equal(chip("전체 모델").active, true);
+  assert.equal(chip("ALT-09").active, false);
+  chip("ALT-09").onPress();
+  assert.equal(button("이 설명서로 AI 질문"), undefined);
+  assert.deepEqual([lookups[1].id, lookups[1].modelAlias], ["a", "ALT-09"]);
+
+  lookups[1].resolve({ ...detail, matchedModelName: "alt-09", revisions: [editions[0]] });
+  await tick();
+  button("이 설명서로 AI 질문").onPress();
+  editionButton("Compact V2").onPress();
+  assert.equal(editionButton("Standard V1"), undefined);
+  button("적용 모델 변경").onPress();
+  assert.equal(chip("ALT-09").active, true);
+  assert.equal(chip("ALT-08").active, false);
+  chip("전체 모델").onPress();
+  assert.equal(editionButton("Compact V2"), undefined);
+  assert.deepEqual([lookups[2].id, lookups[2].modelAlias], ["a", undefined]);
+
+  lookups[2].resolve(detail);
+  await tick();
+  editionButton("Standard V1").onPress();
+  assert.deepEqual(routes, [
+    { pathname: "/chat", params: { manualId: "a", modelAlias: "alt-09" } },
+    { pathname: "/chat", params: { manualId: "a", revisionId: "compact", modelAlias: "alt-09" } },
+    { pathname: "/chat", params: { manualId: "a", revisionId: "standard", modelAlias: undefined } }
+  ]);
+});
+
+test("a failed scoped detail can return to all models without losing the manual id", async (t) => {
+  const { ApiError, lookups, view } = fixture(t, { id: "a", modelAlias: "OLD-01" }, undefined, detailPath);
+  const button = (label) => find(view(), "Button", (props) => props.label === label);
+
+  view();
+  lookups[0].reject(new ApiError(503));
+  await tick();
+  button("다시 시도").onPress();
+  view();
+  assert.equal(lookups[1].modelAlias, "OLD-01");
+  lookups[1].reject(new ApiError(404));
+  await tick();
+
+  assert.equal(button("이 설명서로 AI 질문"), undefined);
+  button("전체 모델 보기").onPress();
+  view();
+  assert.deepEqual([lookups[2].id, lookups[2].modelAlias], ["a", undefined]);
 });
 
 test("detail with a duplicate alias stops before loading an overview", (t) => {

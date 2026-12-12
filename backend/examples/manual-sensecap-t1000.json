@@ -13,6 +13,7 @@
     "versionLabel": "6ce30d5",
     "applicableModels": ["SenseCAP T1000-A", "SenseCAP T1000-B", "T1000-A", "T1000-B", "T1000"],
     "revisionMetadata": {
+      "chatModelOptions": ["SenseCAP T1000-A", "SenseCAP T1000-B"],
       "sourceCommit": "6ce30d5c434cdb010096fe2c462e2a51232b3cb3",
       "allowExternalProcessing": false,
       "attribution": {

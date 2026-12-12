@@ -13,6 +13,7 @@
     "versionLabel": "5384f29",
     "applicableModels": ["Darter Pro darp10", "darp10", "Darter Pro darp10-b", "darp10-b"],
     "revisionMetadata": {
+      "chatModelOptions": ["Darter Pro darp10", "Darter Pro darp10-b"],
       "sourceCommit": "5384f29e6e8a03764522482b1b3d7cb2c5e3794f",
       "sourceAccessedAt": "2026-12-12",
       "rightsReviewedAt": "2026-12-12",

@@ -13,6 +13,7 @@
     "versionLabel": "5384f29",
     "applicableModels": ["Lemur Pro lemp13", "lemp13", "Lemur Pro lemp13-b", "lemp13-b"],
     "revisionMetadata": {
+      "chatModelOptions": ["Lemur Pro lemp13", "Lemur Pro lemp13-b"],
       "sourceCommit": "5384f29e6e8a03764522482b1b3d7cb2c5e3794f",
       "sourceAccessedAt": "2026-12-12",
       "rightsReviewedAt": "2026-12-12",

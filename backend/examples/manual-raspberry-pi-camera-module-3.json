@@ -22,6 +22,12 @@
       "Camera Module 3 NoIR Wide"
     ],
     "revisionMetadata": {
+      "chatModelOptions": [
+        "Raspberry Pi Camera Module 3",
+        "Raspberry Pi Camera Module 3 Wide",
+        "Raspberry Pi Camera Module 3 NoIR",
+        "Raspberry Pi Camera Module 3 NoIR Wide"
+      ],
       "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
       "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
       "allowExternalProcessing": false,

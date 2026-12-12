@@ -5,6 +5,7 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 
 import { closePool, pool, query } from "../db";
+import { modelKey } from "../modelIdentity";
 import { countTokens } from "../textTokens";
 import type { ManualChunkInput } from "./manualStructure";
 
@@ -54,6 +55,8 @@ export const chunkSchema = z.object({
   metadata: z.record(z.string(), z.unknown()).default({})
 });
 
+const chatModelOptionsSchema = z.array(z.string().trim().min(1).max(160));
+
 export const manualTextSchema = z.object({
   title: z.string().min(1).max(240),
   categorySlugPath: z.string().min(1),
@@ -85,6 +88,19 @@ export const manualTextSchema = z.object({
   sections: z.array(sectionSchema).default([]),
   chunks: z.array(chunkSchema).optional()
 }).superRefine((manual, context) => {
+  if (manual.revisionMetadata.chatModelOptions !== undefined) {
+    const options = chatModelOptionsSchema.safeParse(manual.revisionMetadata.chatModelOptions);
+    const applicable = new Set(manual.applicableModels.map(modelKey));
+    const keys = options.success ? options.data.map(modelKey) : [];
+    if (!options.success || new Set(keys).size !== keys.length || keys.some((key) => !applicable.has(key))) {
+      context.addIssue({
+        code: "custom",
+        path: ["revisionMetadata", "chatModelOptions"],
+        message: "Chat model options must be distinct entries from applicableModels."
+      });
+    }
+  }
+
   if (manual.pages.length > 0) return;
 
   const sectionKeys = new Set(manual.sections.map((section) => section.sectionKey));

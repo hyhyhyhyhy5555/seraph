@@ -49,6 +49,30 @@ function requestOverview(nodeEnv, fixtureManual, fixtureRevisions, requestQuery 
     express.application.listen = () => ({});
     Pool.prototype.query = async (sql, params) => {
       calls.push(params);
+      if (sql.includes("chatModelOptions")) {
+        assert.deepEqual(params, [manual.id, rights, ["parsed", "ready"]]);
+        assert.match(sql, /manuals\.rights_status = any\(\$2::text\[\]\)/);
+        assert.match(sql, /revision\.rights_status = any\(\$2::text\[\]\)/);
+        assert.match(sql, /revision\.ingestion_status = any\(\$3::text\[\]\)/);
+        assert.match(sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
+        assert.match(sql, /applicable\.revision_id = revision\.id/);
+        assert.ok(sql.includes(${JSON.stringify(`${modelKeySql("applicable.model_name")} = ${modelKeySql("(candidate.value #>> '{}')")}`)}));
+        assert.match(sql, /jsonb_typeof\(revision\.metadata -> 'chatModelOptions'\) = 'array'/);
+        assert.match(sql, /jsonb_typeof\(candidate\.value\) = 'string'/);
+        assert.match(sql, /order by revision\.created_at desc, revision\.id asc, candidate\.ordinal/);
+        if (!rights.includes(currentParentRights)) return { rows: [] };
+        return {
+          rows: revisions.flatMap(({ aliases = [], chatModelOptions, rightsStatus, ingestionStatus, hasChunks }) => {
+            if (!Array.isArray(chatModelOptions) || !rights.includes(rightsStatus) ||
+              !["parsed", "ready"].includes(ingestionStatus) || !hasChunks) return [];
+            return chatModelOptions.flatMap((option) => {
+              if (typeof option !== "string") return [];
+              const modelName = aliases.find((alias) => modelKey(alias) === modelKey(option));
+              return modelName === undefined ? [] : [{ modelName }];
+            });
+          })
+        };
+      }
       if (!sql.includes("from manual_revisions")) {
         assert.match(sql, /from manuals/);
         assert.deepEqual(params, [manual.id]);
@@ -171,6 +195,39 @@ test("an exact alias returns permitted matching revisions and their scoped readi
   assert.equal("matchedModelName" in unscoped, false);
   assert.equal(unscoped.aiStatus, "ready");
   assert.equal(unscoped.revisions.length, 3);
+});
+
+test("overview lists only curated aliases on ready revisions and keeps all options on a scoped view", () => {
+  const latest = {
+    ...revision,
+    aliases: ["Slate 10", "Slate 7", "Search synonym", "x".repeat(161)],
+    chatModelOptions: ["Slate 7", "Unregistered", { name: "Search synonym" }, "Slate 10", "x".repeat(161)]
+  };
+  const revisions = [
+    latest,
+    { ...revision, id: "older", aliases: ["Slate 5", "ＳＬＡＴＥ ７"], chatModelOptions: ["ＳＬＡＴＥ ７", "Slate 5"] },
+    { ...revision, id: "missing-metadata", aliases: ["Search only"] },
+    { ...revision, id: "bad-metadata", aliases: ["Not a list"], chatModelOptions: "Not a list" },
+    { ...revision, id: "pending", aliases: ["Pending"], chatModelOptions: ["Pending"], ingestionStatus: "embedding" },
+    { ...revision, id: "empty", aliases: ["Empty"], chatModelOptions: ["Empty"], hasChunks: false },
+    { ...revision, id: "private", aliases: ["Private"], chatModelOptions: ["Private"], rightsStatus: "user_provided" },
+    { ...revision, id: "blocked", aliases: ["Blocked"], chatModelOptions: ["Blocked"], rightsStatus: "blocked" }
+  ];
+  const productionOptions = ["Slate 7", "Slate 10", "Slate 5"];
+  const unscoped = getOverview("production", manual, revisions);
+  assert.deepEqual(unscoped.modelOptions, productionOptions);
+  assert.equal(unscoped.revisions.length, revisions.length);
+  assert.ok(unscoped.revisions.every((row) => !("chatModelOptions" in row)));
+
+  const scoped = getOverview("production", manual, revisions, { modelAlias: "Slate 5" });
+  assert.equal(scoped.matchedModelName, "Slate 5");
+  assert.deepEqual(scoped.revisions.map(({ id }) => id), ["older"]);
+  assert.deepEqual(scoped.modelOptions, productionOptions);
+
+  assert.deepEqual(getOverview("development", manual, revisions).modelOptions, [...productionOptions, "Private"]);
+  assert.deepEqual(getOverview("production", { ...manual, rightsStatus: "blocked" }, revisions).modelOptions, []);
+  const revoked = requestOverview("production", manual, revisions, {}, "blocked");
+  assert.deepEqual(revoked.body.data.modelOptions, []);
 });
 
 test("an unmatched or restricted alias cannot fall back to the parent manual", () => {

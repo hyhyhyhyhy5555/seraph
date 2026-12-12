@@ -133,6 +133,7 @@ export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | 
   sourceUrl: string | null;
   pdfUrl: string | null;
   aiStatus: ManualAiStatus;
+  modelOptions?: string[];
   revisions: ManualOverviewRevision[];
 };
 
@@ -178,7 +179,7 @@ export function parseManualModelAlias(value?: string | string[]) {
   return alias.length > 0 && alias.length <= 160 ? alias : null;
 }
 
-function modelIdentity(value: string) {
+export function modelIdentity(value: string) {
   return value.normalize("NFKC").replace(/[\u2010\u2011]/g, "-").trim().replace(/\s+/gu, " ").toLowerCase();
 }
 

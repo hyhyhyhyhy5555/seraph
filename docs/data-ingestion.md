@@ -81,6 +81,8 @@ npm run import:manual-candidates:promote -- --source="Manuall KR" --dry-run
 
 `manualText.ts`는 매니페스트의 페이지별 본문을 읽고 설명서와 판본, 페이지, 섹션, 청크, 적용 모델을 트랜잭션으로 저장합니다.
 
+여러 모델이 한 판본을 쓰는 PDF와 텍스트 매니페스트에는 `applicableModels`에 검색용 표기를 함께 등록합니다. 상세 화면에 보여 줄 대표 모델명은 모델당 하나씩 `revisionMetadata.chatModelOptions`에 원하는 순서로 넣습니다. 각 값은 해당 판본의 `applicableModels`에 있어야 합니다. [Touch Display 2 매니페스트](../backend/examples/manual-raspberry-pi-touch-display-2.json)
+
 ```bash
 npm run import:manual-text -- --file=backend/examples/manual-text.sample.json --dry-run
 ```

@@ -30,6 +30,7 @@
       "Raspberry Pi Touch Display 2 10인치"
     ],
     "revisionMetadata": {
+      "chatModelOptions": ["Touch Display 2 5인치", "Touch Display 2 7인치", "Touch Display 2 10인치"],
       "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
       "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
       "rightsReviewedAt": "2026-12-12",
