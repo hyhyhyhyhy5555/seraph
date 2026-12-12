@@ -4,7 +4,7 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 
 성공 응답은 상태 확인 경로를 제외하면 `{"data": ...}` 형식입니다. Zod 검증 실패는 `400`과 `{"error":"Invalid request","issues":[...]}`를 반환합니다. 처리되지 않은 서버 오류는 `500`과 `{"error":"Internal server error"}`를 반환합니다. 경로·쿼리의 UUID는 일부 핸들러에서 PostgreSQL이 검증합니다.
 
-수집 관리와 채팅 세션 경로는 배포 전에 접근 범위를 정합니다. 외부 공개 조건은 [공개 전 보안 절차](../운영/08-보안모니터링백업.md)를 따릅니다.
+로컬 진단용 경로는 `NODE_ENV=development`에서 API 프로세스에 직접 연결할 때 사용할 수 있습니다. 연결의 소켓 주소가 `127.0.0.1`, `::1` 또는 `::ffff:127.0.0.1`이고, 요청에 `Forwarded`, `X-Forwarded-For`, `X-Real-IP` 헤더가 없어야 합니다. 해당 경로는 조건을 충족하지 않으면 `404`와 `{"error":"Not found"}`를 반환합니다. 외부 공개 조건은 [공개 전 보안 절차](../운영/08-보안모니터링백업.md)를 따릅니다.
 
 ## 시스템
 
@@ -20,7 +20,7 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
 ```
 
-DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`입니다. 현재 오류 응답의 `message`에 DB 오류 내용이 포함될 수 있습니다.
+DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`, `message`는 `"Database unavailable"`입니다. 위 로컬 진단 조건을 충족하는 요청에는 DB 오류 메시지가 포함될 수 있습니다.
 
 ### `GET /api/library-stats`
 
@@ -71,7 +71,7 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 }
 ```
 
-제조사가 연결된 항목의 `manufacturer`에는 `id`, `name`, `slug`가 들어갑니다.
+제조사가 연결된 항목의 `manufacturer`에는 `id`, `name`, `slug`가 들어갑니다. 목록의 `sourceUrl`과 `pdfUrl`은 판본이 없는 `allowed` 또는 `licensed` 설명서의 유효한 HTTP·HTTPS 주소만 반환합니다. 사용자 정보가 들어간 URL이나 조건을 충족하지 않는 주소의 값은 `null`입니다. 판본별 링크는 제품 상세 응답에서 확인할 수 있습니다.
 
 ### `GET /api/manuals/:id/overview`
 
@@ -83,7 +83,7 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 
 ### `GET /api/manuals/:id`
 
-`200`의 `data`는 목록의 설명서 필드에 `normalizedModel`, `storagePath`, `createdAt`, `updatedAt`을 추가한 객체입니다. 연결된 제조사에는 `websiteUrl`이 추가됩니다. 아래 배열도 같은 객체에 포함됩니다.
+로컬 진단용 경로입니다. `200`의 `data`에는 원본 설명서 메타데이터, `normalizedModel`, `storagePath`, `createdAt`, `updatedAt`이 들어갑니다. 연결된 제조사에는 `websiteUrl`이 추가됩니다. 아래 배열도 같은 객체에 포함됩니다.
 
 | 배열 | 반환 필드 |
 | --- | --- |
@@ -94,6 +94,8 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 `fileSizeBytes`는 PostgreSQL `bigint` 값을 문자열로 직렬화하거나 `null`을 반환합니다. `chunks`는 `chunkIndex` 순으로 최대 20개입니다. 설명서가 없으면 `404`와 `{"error":"Manual not found"}`를 반환합니다.
 
 ## 외부 소스·권리
+
+이 절의 네 경로는 로컬 진단용입니다. 출처 점검과 권리 변경은 호스트의 개발 API에 직접 연결해 실행합니다.
 
 ### `GET /api/source-sites`
 
@@ -136,6 +138,8 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 
 ## 수집 작업·설명서 후보
 
+이 절의 두 경로는 로컬 진단용입니다.
+
 ### `GET /api/import-jobs`
 
 선택 쿼리는 `sourceSiteId`, `status`, `jobType`, `limit`입니다. `limit`은 기본 50, 최대 200입니다. 양의 정수가 아니면 기본값을 사용합니다. `200`의 `data`는 최근 생성순 목록입니다.
@@ -171,6 +175,8 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 `201`의 `data`는 `id`, `productName`, `manufacturerName`, `modelName`, `requesterEmail`, `note`, `status`, `createdAt`을 가진 객체입니다. 초기 상태는 `open`입니다.
 
 ## 채팅 세션·메시지
+
+이 절의 세 경로는 로컬 진단용입니다. 앱의 AI 검색과 후속 질문에는 `POST /api/chat/ask`를 사용합니다.
 
 ### `POST /api/chat/sessions`
 
@@ -244,7 +250,7 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 
 `score`는 키워드 검색에서는 정수이며 하이브리드 검색에서는 PostgreSQL `numeric` 값이 문자열로 전달됩니다. 검색 경로마다 점수 척도가 다릅니다.
 
-검색 근거와 채팅 인용에서 `attribution`은 판본의 출처 표기와 같은 형식을 사용합니다. 구간 정보가 있는 경우 `sectionTitle`과 `sectionUrl`에 섹션 이름과 원문 링크가 들어갑니다. 웹 설명서처럼 페이지가 없는 경우 `pageStart`, `pageEnd`, 상세의 `pageCount`는 `null`입니다.
+검색 근거와 채팅 인용은 설명서와 판본이 모두 `allowed` 또는 `licensed`일 때 해당 판본과 구간의 링크와 판본의 `attribution`을 반환합니다. 링크는 사용자 정보가 없는 유효한 HTTP·HTTPS 주소로 제한합니다. 조건을 충족하지 않는 링크와 출처 표기는 `null`입니다. 개발 환경의 `user_provided` 발췌문은 같은 검색 조건에서 계속 조회할 수 있습니다. `sectionTitle`은 섹션 이름을 나타냅니다. 웹 설명서처럼 페이지가 없는 경우 `pageStart`, `pageEnd`, 상세의 `pageCount`는 `null`입니다.
 
 ### `POST /api/chat/ask`
 

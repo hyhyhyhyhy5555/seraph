@@ -139,6 +139,19 @@ app.use(
 );
 app.use(express.json({ limit: "1mb" }));
 
+function isLocalDevelopmentRequest(request: Request) {
+  const address = request.socket.remoteAddress;
+  return env.nodeEnv === "development" &&
+    (address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1") &&
+    request.headers.forwarded === undefined && request.headers["x-forwarded-for"] === undefined &&
+    request.headers["x-real-ip"] === undefined;
+}
+
+const requireLocalDevelopment: RequestHandler = (request, response, next) => {
+  if (isLocalDevelopmentRequest(request)) return next();
+  response.status(404).json({ error: "Not found" });
+};
+
 const asyncHandler =
   (handler: RequestHandler): RequestHandler =>
   (request, response, next) => {
@@ -344,13 +357,19 @@ function literalSearchPattern(question: string) {
   return `%${question.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
+type RagEvidenceRow = Omit<RagEvidence, "attribution"> & {
+  attribution: unknown;
+  manualRightsStatus: string;
+  revisionRightsStatus: string;
+};
+
 async function retrieveLexicalRagEvidence(
   question: string,
   terms: string[],
   limit = 5,
   options: RagSearchOptions = {}
 ) {
-  const result = await query<RagEvidence>(
+  const result = await query<RagEvidenceRow>(
     `
       with ranked_chunks as (
         select
@@ -364,10 +383,10 @@ async function retrieveLexicalRagEvidence(
           manufacturers.name as "manufacturerName",
           categories.name as "categoryName",
           categories.slug_path as "categorySlugPath",
-          coalesce(manual_revisions.source_url,
-            case when $4::uuid is null and $5::uuid is null and $8::uuid[] is null then manuals.source_url end) as "sourceUrl",
-          coalesce(manual_revisions.pdf_url,
-            case when $4::uuid is null and $5::uuid is null and $8::uuid[] is null then manuals.pdf_url end) as "pdfUrl",
+          manual_revisions.source_url as "sourceUrl",
+          manual_revisions.pdf_url as "pdfUrl",
+          manuals.rights_status as "manualRightsStatus",
+          manual_revisions.rights_status as "revisionRightsStatus",
           manual_revisions.metadata -> 'attribution' as attribution,
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as "localOnly",
           manual_chunks.page_start as "pageStart",
@@ -422,6 +441,7 @@ async function retrieveLexicalRagEvidence(
           )::int as metadata_score
         from manual_chunks
         join manual_revisions on manual_revisions.id = manual_chunks.revision_id
+          and manual_revisions.manual_id = manual_chunks.manual_id
         left join manual_sections on manual_sections.id = manual_chunks.section_id
           and manual_sections.revision_id = manual_chunks.revision_id
         join manuals on manuals.id = manual_chunks.manual_id
@@ -449,6 +469,8 @@ async function retrieveLexicalRagEvidence(
         "categorySlugPath",
         "sourceUrl",
         "pdfUrl",
+        "manualRightsStatus",
+        "revisionRightsStatus",
         attribution,
         "localOnly",
         "pageStart",
@@ -492,7 +514,7 @@ async function retrieveHybridRagEvidence(
           and local_manual_embeddings.model_key = $12
           and local_manual_embeddings.content_hash = manual_chunks.content_hash
   ` : "";
-  const result = await query<RagEvidence>(
+  const result = await query<RagEvidenceRow>(
     `
       with eligible as (
         select
@@ -506,10 +528,10 @@ async function retrieveHybridRagEvidence(
           manufacturers.name as manufacturer_name,
           categories.name as category_name,
           categories.slug_path as category_slug_path,
-          coalesce(manual_revisions.source_url,
-            case when $5::uuid is null and $6::uuid is null and $11::uuid[] is null then manuals.source_url end) as source_url,
-          coalesce(manual_revisions.pdf_url,
-            case when $5::uuid is null and $6::uuid is null and $11::uuid[] is null then manuals.pdf_url end) as pdf_url,
+          manual_revisions.source_url,
+          manual_revisions.pdf_url,
+          manuals.rights_status as manual_rights_status,
+          manual_revisions.rights_status as revision_rights_status,
           manual_revisions.metadata -> 'attribution' as attribution,
           (manual_revisions.metadata -> 'allowExternalProcessing' is not distinct from 'false'::jsonb) as local_only,
           manual_chunks.page_start,
@@ -550,6 +572,7 @@ async function retrieveHybridRagEvidence(
         from manual_chunks
         ${embeddingJoin}
         join manual_revisions on manual_revisions.id = manual_chunks.revision_id
+          and manual_revisions.manual_id = manual_chunks.manual_id
         left join manual_sections on manual_sections.id = manual_chunks.section_id
           and manual_sections.revision_id = manual_chunks.revision_id
         join manuals on manuals.id = manual_chunks.manual_id
@@ -608,6 +631,8 @@ async function retrieveHybridRagEvidence(
         eligible.category_slug_path as "categorySlugPath",
         eligible.source_url as "sourceUrl",
         eligible.pdf_url as "pdfUrl",
+        eligible.manual_rights_status as "manualRightsStatus",
+        eligible.revision_rights_status as "revisionRightsStatus",
         eligible.attribution,
         eligible.local_only as "localOnly",
         eligible.page_start as "pageStart",
@@ -641,8 +666,15 @@ async function retrieveHybridRagEvidence(
   return result.rows.map(readRagEvidence);
 }
 
-function readRagEvidence(item: RagEvidence) {
-  return { ...item, attribution: readManualAttribution(item.attribution), sectionUrl: webUrl(item.sectionUrl) };
+function readRagEvidence({ manualRightsStatus, revisionRightsStatus, ...item }: RagEvidenceRow): RagEvidence {
+  const rights = publishedManualRights.includes(manualRightsStatus) ? revisionRightsStatus : manualRightsStatus;
+  return {
+    ...item,
+    sourceUrl: publishedManualUrl(item.sourceUrl, rights),
+    pdfUrl: publishedManualUrl(item.pdfUrl, rights),
+    sectionUrl: publishedManualUrl(item.sectionUrl, rights),
+    attribution: publishedManualRights.includes(rights) ? readManualAttribution(item.attribution) : null
+  };
 }
 
 async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSearchOptions) {
@@ -789,7 +821,7 @@ app.get(
 
 app.get(
   "/health",
-  asyncHandler(async (_request, response) => {
+  asyncHandler(async (request, response) => {
     const startedAt = Date.now();
 
     try {
@@ -808,7 +840,7 @@ app.get(
         ok: false,
         service: "seraph-backend",
         db: "down",
-        message: error instanceof Error ? error.message : "Database unavailable"
+        message: isLocalDevelopmentRequest(request) && error instanceof Error ? error.message : "Database unavailable"
       });
     }
   })
@@ -887,6 +919,7 @@ app.get(
 
 app.get(
   "/api/source-sites",
+  requireLocalDevelopment,
   asyncHandler(async (_request, response) => {
     const result = await query(`
       select
@@ -946,6 +979,7 @@ app.get(
 
 app.get(
   "/api/source-sites/:id/categories",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const result = await query<SourceCategoryRow>(
       `
@@ -996,6 +1030,7 @@ app.get(
 
 app.get(
   "/api/source-sites/:id/rights-events",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const limit = toPositiveInteger(request.query.limit, 50, 200);
 
@@ -1052,6 +1087,7 @@ const updateSourceRightsSchema = z
 
 app.patch(
   "/api/source-sites/:id/rights",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const body = updateSourceRightsSchema.parse(request.body);
     const nextImportPolicy =
@@ -1188,6 +1224,7 @@ app.patch(
 
 app.get(
   "/api/import-jobs",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const sourceSiteId =
       typeof request.query.sourceSiteId === "string" ? request.query.sourceSiteId : "";
@@ -1253,6 +1290,7 @@ app.get(
 
 app.get(
   "/api/manual-import-candidates",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const sourceSiteId =
       typeof request.query.sourceSiteId === "string" ? request.query.sourceSiteId : "";
@@ -1374,7 +1412,7 @@ app.get(
     params.push(limit);
     const where = filters.length > 0 ? `where ${filters.join(" and ")}` : "";
 
-    const result = await query(
+    const result = await query<{ sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean }>(
       `
         select
           manuals.id,
@@ -1383,6 +1421,7 @@ app.get(
           manuals.language_code as "languageCode",
           manuals.source_url as "sourceUrl",
           manuals.pdf_url as "pdfUrl",
+          exists (select 1 from manual_revisions where manual_id = manuals.id) as "hasRevisions",
           manuals.source_type as "sourceType",
           manuals.ingestion_status as "ingestionStatus",
           manuals.rights_status as "rightsStatus",
@@ -1407,7 +1446,11 @@ app.get(
       params
     );
 
-    response.json({ data: result.rows });
+    response.json({ data: result.rows.map(({ hasRevisions, ...manual }) => ({
+      ...manual,
+      sourceUrl: hasRevisions ? null : publishedManualUrl(manual.sourceUrl, manual.rightsStatus),
+      pdfUrl: hasRevisions ? null : publishedManualUrl(manual.pdfUrl, manual.rightsStatus)
+    })) });
   })
 );
 
@@ -1581,6 +1624,7 @@ app.get(
 
 app.get(
   "/api/manuals/:id",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const manual = await findManualMetadata(String(request.params.id));
 
@@ -1746,6 +1790,7 @@ const createChatSessionSchema = z.object({
 
 app.post(
   "/api/chat/sessions",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const body = createChatSessionSchema.parse(request.body);
     const result = await query(
@@ -1763,6 +1808,7 @@ app.post(
 
 app.get(
   "/api/chat/sessions/:id/messages",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const result = await query(
       `
@@ -1786,6 +1832,7 @@ const createChatMessageSchema = z.object({
 
 app.post(
   "/api/chat/sessions/:id/messages",
+  requireLocalDevelopment,
   asyncHandler(async (request, response) => {
     const body = createChatMessageSchema.parse(request.body);
     const result = await query(
