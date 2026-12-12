@@ -14,9 +14,10 @@ type ChatMessageListProps = {
   isSending: boolean;
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
+  onRequestManual?: () => void;
 };
 
-export function ChatMessageList({ isSending, messages, onClarificationSelect }: ChatMessageListProps) {
+export function ChatMessageList({ isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -36,6 +37,7 @@ export function ChatMessageList({ isSending, messages, onClarificationSelect }: 
           message={message}
           isSending={isSending}
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
+          onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
         />
       ))}
       {isSending ? <LoadingMessage /> : null}
@@ -43,10 +45,11 @@ export function ChatMessageList({ isSending, messages, onClarificationSelect }: 
   );
 }
 
-function MessageBubble({ message, isSending, onClarificationSelect }: {
+function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual }: {
   message: ChatMessage;
   isSending: boolean;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
+  onRequestManual?: ChatMessageListProps["onRequestManual"];
 }) {
   const styles = useStyles();
   const isUser = message.role === "user";
@@ -84,6 +87,12 @@ function MessageBubble({ message, isSending, onClarificationSelect }: {
                 답변을 불러오지 못했어요. 설명서를 다시 선택해 주세요.
               </Text>
             ) : null}
+          </View>
+        ) : null}
+        {onRequestManual ? (
+          <View style={styles.responseDetails}>
+            <Text variant="caption" color="textSecondary">찾는 설명서가 없으면 요청할 수 있어요.</Text>
+            <Button label="설명서 요청하기" leadingIcon="add-outline" variant="secondary" size="sm" onPress={onRequestManual} />
           </View>
         ) : null}
       </View>

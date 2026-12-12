@@ -208,6 +208,9 @@ export default function ChatScreen() {
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
   const scopeLabel = displayedRevision ? chatManualLabel(displayedRevision) : selectedManual?.modelName || selectedManual?.title;
+  const latestMessage = messages.at(-1);
+  const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
+    latestMessage?.answerStatus === "insufficient_evidence" && !latestMessage.clarification;
 
   return (
     <Screen>
@@ -267,7 +270,12 @@ export default function ChatScreen() {
             onIssueSelect={(issue) => setInput(`${selectedManual?.modelName ?? selectedManual?.title ?? "이 기기"}에서 ${issue}`)}
           />
         ) : null}
-        <ChatMessageList messages={messages} isSending={isSending} onClarificationSelect={retryTurn ? undefined : chooseManualOption} />
+        <ChatMessageList
+          messages={messages}
+          isSending={isSending}
+          onClarificationSelect={retryTurn ? undefined : chooseManualOption}
+          onRequestManual={canRequestManual ? () => router.push({ pathname: "/manual-request", params: { returnTo: "chat" } }) : undefined}
+        />
         {retryTurn ? (
           <View style={styles.status}>
             <Text accessibilityLiveRegion="polite" accessibilityRole="alert" color="textSecondary">

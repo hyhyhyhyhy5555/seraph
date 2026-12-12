@@ -28,7 +28,7 @@ test("request transport sends only trimmed product fields and omits empty option
 test("keeps the draft on 429, prevents a duplicate submission and provides an explicit return after success", async (t) => {
   const pending = [];
   const fetch = t.mock.method(globalThis, "fetch", () => new Promise((resolve) => pending.push(resolve)));
-  const { render, routes } = fixture(t, " X1 ");
+  const { render, routes } = fixture(t, { productName: " X1 " });
   let view = render();
   assert.equal(find(view, "TextField", "제품명 (필수)").value, "X1");
   find(view, "TextField", "제조사 (선택)").onChangeText("제조사");
@@ -63,7 +63,35 @@ test("keeps the draft on 429, prevents a duplicate submission and provides an ex
   assert.deepEqual(routes, ["/"]);
 });
 
-function fixture(t, productName) {
+test("a chat request starts with a blank form and returns to chat on cancel", (t) => {
+  const { render, routes } = fixture(t, { returnTo: "chat" });
+  const view = render();
+
+  assert.equal(find(view, "TextField", "제품명 (필수)").value, "");
+  find(view, "Button", "채팅으로 돌아가기").onPress();
+  assert.deepEqual(routes, ["/chat"]);
+});
+
+test("a successful chat request returns to chat", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 201 }));
+  const { render, routes } = fixture(t, { returnTo: "chat" });
+  find(render(), "TextField", "제품명 (필수)").onChangeText("X1");
+  find(render(), "Button", "요청 보내기").onPress();
+  await tick();
+
+  const view = render();
+  assert.ok(find(view, "Text", "설명서 요청을 접수했어요"));
+  find(view, "Button", "채팅으로 돌아가기").onPress();
+  assert.deepEqual(routes, ["/chat"]);
+});
+
+test("an ambiguous return parameter uses the search destination", (t) => {
+  const { render, routes } = fixture(t, { returnTo: ["chat", "search"] });
+  find(render(), "Button", "검색으로 돌아가기").onPress();
+  assert.deepEqual(routes, ["/"]);
+});
+
+function fixture(t, params) {
   const state = [];
   const routes = [];
   let cursor = 0;
@@ -84,7 +112,7 @@ function fixture(t, productName) {
     };
     if (module === "react/jsx-runtime") return { jsx: element, jsxs: element };
     if (module === "expo-router") return {
-      useLocalSearchParams: () => ({ productName }),
+      useLocalSearchParams: () => params,
       useRouter: () => ({ dismissTo: (href) => routes.push(href) })
     };
     if (module === "react-native") return {

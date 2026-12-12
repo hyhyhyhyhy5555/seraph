@@ -11,13 +11,16 @@ type RequestState = { status: "idle" | "sending" | "sent" } | { status: "failed"
 
 export default function ManualRequestScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ productName?: string | string[] }>();
+  const params = useLocalSearchParams<{ productName?: string | string[]; returnTo?: string | string[] }>();
   const [productName, setProductName] = useState(() => getManualRequestPrefill(params.productName));
   const [manufacturerName, setManufacturerName] = useState("");
   const [modelName, setModelName] = useState("");
   const [state, setState] = useState<RequestState>({ status: "idle" });
   const submitted = useRef(false);
   const sending = state.status === "sending";
+  const returningToChat = params.returnTo === "chat";
+  const backLabel = returningToChat ? "채팅으로 돌아가기" : "검색으로 돌아가기";
+  const returnToSource = () => router.dismissTo(returningToChat ? "/chat" : "/");
 
   async function submit() {
     if (submitted.current || !productName.trim()) return;
@@ -45,7 +48,7 @@ export default function ManualRequestScreen() {
         <Card padding="lg" style={styles.form}>
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" variant="title">설명서 요청을 접수했어요</Text>
           <Text color="textSecondary">{productName.trim()}의 설명서를 찾을 때 요청을 참고할게요.</Text>
-          <Button label="검색으로 돌아가기" onPress={() => router.dismissTo("/")} />
+          <Button label={backLabel} onPress={returnToSource} />
         </Card>
       </Screen>
     );
@@ -54,11 +57,11 @@ export default function ManualRequestScreen() {
   return (
     <Screen scroll contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Button
-        label="검색으로 돌아가기"
+        label={backLabel}
         leadingIcon="arrow-back"
         variant="ghost"
         style={styles.back}
-        onPress={() => router.dismissTo("/")}
+        onPress={returnToSource}
       />
       <View style={styles.heading}>
         <Text accessibilityRole="header" variant="display">설명서 요청</Text>

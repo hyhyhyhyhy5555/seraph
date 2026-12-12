@@ -14,6 +14,7 @@ function fixture(t, initialParams, answerQuestion) {
   const effects = [];
   const lookups = [];
   const questions = [];
+  const routes = [];
 
   function remember(value, deps) {
     const index = cursor++;
@@ -70,7 +71,10 @@ function fixture(t, initialParams, answerQuestion) {
     if (name === "expo-router") {
       return {
         useLocalSearchParams: () => params,
-        useRouter: () => ({ setParams: (update) => { params = { ...params, ...update }; } })
+        useRouter: () => ({
+          setParams: (update) => { params = { ...params, ...update }; },
+          push: (route) => routes.push(route)
+        })
       };
     }
     if (name === "react-native") return {
@@ -106,7 +110,7 @@ function fixture(t, initialParams, answerQuestion) {
     return tree;
   }
 
-  return { ApiError, lookups, questions, view, navigate: (next) => { params = next; } };
+  return { ApiError, lookups, questions, routes, view, navigate: (next) => { params = next; } };
 }
 
 function find(tree, type, predicate = () => true) {
@@ -357,4 +361,44 @@ test("rate-limited clarification and follow-up retries keep the original scope a
     ["후속 질문", "session", sessionToken, "ready"], ["후속 질문", "session", sessionToken, "ready"]
   ]);
   assert.deepEqual(find(view(), "ChatMessageList").messages.filter(({ role }) => role === "user").map(({ text }) => text), ["처음 질문", "후속 질문"]);
+});
+
+const noEvidence = { sessionId: "session", answer: "설명서에서 근거를 찾지 못했어요.", citations: [], answerStatus: "insufficient_evidence" };
+
+test("offers manual intake from the latest unscoped miss without sending the question or session to the form", async (t) => {
+  const { view, questions, routes } = fixture(t, {}, (_request, turn, ApiError) => {
+    if (turn === 2) return { ...noEvidence, clarification: { options: [manualOption] } };
+    if (turn === 3) throw new ApiError(429);
+    return { ...noEvidence, sessionToken };
+  });
+  const requestAction = () => find(view(), "ChatMessageList").onRequestManual;
+
+  assert.equal(requestAction(), undefined);
+  compose(view, "접수 양식에 전달하지 않을 질문");
+  assert.equal(requestAction(), undefined);
+  await tick();
+  requestAction()();
+  assert.deepEqual(routes, [{ pathname: "/manual-request", params: { returnTo: "chat" } }]);
+
+  compose(view, "판본을 확인해 주세요");
+  await tick();
+  assert.equal(requestAction(), undefined);
+  pickRevision(view);
+  await tick();
+  assert.equal(requestAction(), undefined);
+  find(view(), "Button", (props) => props.label === "선택한 판본으로 다시 시도").onPress();
+  await tick();
+  assert.equal(requestAction(), undefined);
+  assert.equal(questions.at(-1).revisionId, "ready");
+  assert.equal(questions.at(-1).sessionToken, sessionToken);
+});
+
+test("does not offer manual intake for a known manual even with insufficient evidence", async (t) => {
+  const { lookups, view } = fixture(t, { manualId: "a" }, () => noEvidence);
+  view();
+  lookups[0].resolve(overview("a", "등록된 설명서"));
+  await tick();
+  compose(view);
+  await tick();
+  assert.equal(find(view(), "ChatMessageList").onRequestManual, undefined);
 });
