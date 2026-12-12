@@ -82,6 +82,18 @@ export function stripIdentifierParticle(term: string) {
   return koreanParticle.exec(suffix)?.[0] === suffix ? identifier : term;
 }
 
+export function stripSearchTermParticle(term: string) {
+  const match = /^([가-힣]{3,})([은는을를])$/u.exec(term);
+  if (!match) return stripIdentifierParticle(term);
+  if (term.endsWith("하는")) return term;
+
+  const [, stem, particle] = match;
+  // Hangul syllables without a final consonant start each group of 28 code points.
+  const hasFinalConsonant = (stem.charCodeAt(stem.length - 1) - 0xac00) % 28 !== 0;
+  const requiresFinalConsonant = particle === "은" || particle === "을";
+  return hasFinalConsonant === requiresFinalConsonant ? stem : term;
+}
+
 function topicWithoutMentions(question: string, mentions: Mention[]) {
   let end = 0;
   const pieces: string[] = [];

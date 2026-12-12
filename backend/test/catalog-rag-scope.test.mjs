@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle } = await import("../src/catalogRagScope.ts");
+const { catalogModelKeys, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -164,6 +164,13 @@ test("does not inherit when the question names a manufacturer or device category
 });
 
 test("searches alphanumeric identifiers without a trailing Korean particle", () => {
-  assert.deepEqual(["Spotlight에서", "USB를", "dE1은", "Spotlight검색", "Spotlight", "설정"].map(stripIdentifierParticle),
+  assert.deepEqual(["Spotlight에서", "USB를", "dE1은", "Spotlight검색", "Spotlight", "설정"].map(stripSearchTermParticle),
     ["Spotlight", "USB", "dE1", "Spotlight검색", "Spotlight", "설정"]);
+});
+
+test("strips a topic or object particle from longer Hangul terms when the syllables agree", () => {
+  assert.deepEqual(["스피커는", "스피커를", "전원선은", "전원선을"].map(stripSearchTermParticle),
+    ["스피커", "스피커", "전원선", "전원선"]);
+  assert.deepEqual(["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"].map(stripSearchTermParticle),
+    ["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"]);
 });

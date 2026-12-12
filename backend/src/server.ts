@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { planChatEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
@@ -257,12 +257,12 @@ function defaultImportPolicyForRights(rightsStatus: z.infer<typeof rightsStatusS
   return "metadata_only";
 }
 
-function extractSearchTerms(question: string) {
+function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
   const normalized = question
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .map(stripIdentifierParticle)
+    .map(normalizeTerm)
     .filter(Boolean);
 
   const stopWords = new Set([
@@ -711,7 +711,8 @@ async function retrieveRagEvidence(
   if (liveCommerceQuestion.test(question)) return [];
 
   const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
-  const terms = extractSearchTerms(catalogScope?.topic ?? question);
+  const topic = catalogScope?.topic ?? question;
+  const terms = extractSearchTerms(topic);
   if (!terms.length || catalogScope?.revisionIds.length === 0) return [];
 
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : options;
@@ -740,7 +741,14 @@ async function retrieveRagEvidence(
     }
   }
 
-  return retrieveLexicalRagEvidence(question, terms, limit, scope);
+  const lexicalEvidence = await retrieveLexicalRagEvidence(question, terms, limit, scope);
+  if (lexicalEvidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
+    return lexicalEvidence;
+  }
+
+  const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return lexicalEvidence;
+  return retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope);
 }
 
 const insufficientEvidenceAnswer = {
@@ -758,7 +766,8 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
 
   const useGemini = isGenerationConfigured() && !primary.localOnly;
   const generate = useGemini ? generateGroundedAnswer : env.localGenerationModel ? generateLocalAnswer : null;
-  if (generate) {
+  // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
+  if (generate && primary.contentType !== "warning") {
     const eligible = useGemini ? evidence.filter((item) => !item.localOnly) : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,

@@ -1,0 +1,61 @@
+[
+  {
+    "title": "SenseCAP T1000-E Meshtastic 시작 안내",
+    "categorySlugPath": "digital-mobile",
+    "manufacturerName": "Seeed Studio",
+    "modelName": "SenseCAP T1000-E",
+    "languageCode": "ko",
+    "sourceUrl": "https://wiki.seeedstudio.com/sensecap_t1000_e/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Meshtastic을 사용하는 SenseCAP T1000-E의 전원 켜기와 알림음 설정을 안내합니다.",
+    "revisionKey": "sensecap-t1000-e-meshtastic-0eb84e6",
+    "versionLabel": "0eb84e6",
+    "applicableModels": ["T1000-E", "SenseCAP Card Tracker T1000-E"],
+    "revisionMetadata": {
+      "sourceCommit": "0eb84e6ee5ca0899d6ba316192fdb228db38e29b",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Seeed Studio",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Get Started with Meshtastic에서 T1000-E의 전원 켜기와 알림음 설정을 한국어로 요약했습니다. 요약도 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-on-the-device",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전원 켜기와 시작 표시등",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/sensecap_t1000_e/#power-on-the-device",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/0eb84e6ee5ca0899d6ba316192fdb228db38e29b/sites/en/docs/Network/Mesh_Network/T1000-E/Meshtastic_Network/sensecap_t1000_e.md#L63-L65"
+        }
+      },
+      {
+        "sectionKey": "configure-ringtone",
+        "level": 1,
+        "ordinal": 1,
+        "title": "Meshtastic 알림음 설정",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/sensecap_t1000_e/#configure-ringtone",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/0eb84e6ee5ca0899d6ba316192fdb228db38e29b/sites/en/docs/Network/Mesh_Network/T1000-E/Meshtastic_Network/sensecap_t1000_e.md#L228-L230"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-on-the-device",
+        "contentType": "procedure",
+        "content": "T1000-E의 전원을 켜려면 버튼을 한 번 누릅니다. 시작할 때 음이 높아지는 멜로디가 들리고 LED가 약 1초 동안 켜집니다."
+      },
+      {
+        "sectionKey": "configure-ringtone",
+        "contentType": "procedure",
+        "content": "외부 알림에 쓸 알림음을 바꾸려면 Meshtastic 앱에서 Settings를 열고 Ringtone Config로 이동합니다. 사용할 알림음을 RTTTL 형식의 문자열로 입력합니다."
+      }
+    ]
+  }
+]

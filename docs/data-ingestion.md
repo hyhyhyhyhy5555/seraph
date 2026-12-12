@@ -87,6 +87,20 @@ npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Starte
 npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Started' --file=backend/examples/manual-wio-terminal.json
 ```
 
+#### 트래커·마이크·공유기 설명서
+
+원문 판본과 구간이 확인된 본문을 한국어로 요약했습니다. 요약에는 원 저작자, 변경 내용과 CC BY-SA 4.0을 표시합니다. 각 행의 등록명으로 `source_sites`에 원문 주소를 등록하고 권리 API로 `licensed`와 `licensed_full_text`를 적용합니다. 모든 판본은 로컬 모델로 처리합니다. [Seeed Studio 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images) · [Turris 문서 라이선스](https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/LICENSE) · [권리 API](backend-api.md#patch-apisource-sitesidrights)
+
+| 등록명 (`--source`) | 매니페스트 |
+| --- | --- |
+| SenseCAP T1000 트래커 시작 안내 | [T1000-A/B](../backend/examples/manual-sensecap-t1000.json) |
+| SenseCAP T1000-E Meshtastic 시작 안내 | [T1000-E](../backend/examples/manual-sensecap-t1000-e.json) |
+| reSpeaker XVF3800 USB 마이크 어레이 사용 안내 | [XVF3800](../backend/examples/manual-respeaker-xvf3800.json) |
+| Turris Omnia 첫 설정과 LED 밝기 안내 | [Omnia](../backend/examples/manual-turris-omnia.json) |
+| Turris Omnia NG 표시등과 화면 안내 | [Omnia NG](../backend/examples/manual-turris-omnia-ng.json) |
+
+등록 후 매니페스트와 동일한 소스 이름으로 `npm run import:manual-text -- --source=… --file=… --dry-run`을 실행합니다. 정상 검증 뒤 실제 적재하고 `npm run embed:manual-chunks -- --provider=local --revision-id=…`로 새 판본만 임베딩합니다. 업데이트 중 전원 차단 금지처럼 원문에서 경고로 표시한 구간은 `contentType: "warning"`으로 기록합니다. [경고 답변 규칙](rag-pipeline.md#4-답변과-폴백)
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.

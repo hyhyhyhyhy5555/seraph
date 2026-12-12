@@ -1,0 +1,61 @@
+[
+  {
+    "title": "SenseCAP T1000 트래커 시작 안내",
+    "categorySlugPath": "digital-mobile",
+    "manufacturerName": "Seeed Studio",
+    "modelName": "SenseCAP T1000",
+    "languageCode": "ko",
+    "sourceUrl": "https://wiki.seeedstudio.com/Get_Started_with_SenseCAP_T1000_tracker/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "SenseCAP T1000-A와 T1000-B의 전원 버튼, 블루투스 페어링과 오프라인 데이터 저장을 안내합니다.",
+    "revisionKey": "sensecap-t1000-getting-started-6ce30d5",
+    "versionLabel": "6ce30d5",
+    "applicableModels": ["SenseCAP T1000-A", "SenseCAP T1000-B", "T1000-A", "T1000-B", "T1000"],
+    "revisionMetadata": {
+      "sourceCommit": "6ce30d5c434cdb010096fe2c462e2a51232b3cb3",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Seeed Studio",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "SenseCAP T1000 Tracker Quick Started의 버튼 조작과 데이터 캐시를 한국어로 요약했습니다. 요약도 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "data-cache",
+        "level": 1,
+        "ordinal": 0,
+        "title": "오프라인 데이터 저장과 재전송",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/Get_Started_with_SenseCAP_T1000_tracker/#data-cache",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/6ce30d5c434cdb010096fe2c462e2a51232b3cb3/sites/en/docs/Sensor/SenseCAP/SenseCAP_T1000_Tracker/User_Guide/Get_Started.md#L61-L63"
+        }
+      },
+      {
+        "sectionKey": "button-function",
+        "level": 1,
+        "ordinal": 1,
+        "title": "전원 버튼과 블루투스 페어링",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/Get_Started_with_SenseCAP_T1000_tracker/#button-function",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/6ce30d5c434cdb010096fe2c462e2a51232b3cb3/sites/en/docs/Sensor/SenseCAP/SenseCAP_T1000_Tracker/User_Guide/Get_Started.md#L67-L73"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "data-cache",
+        "contentType": "reference",
+        "content": "블루투스 설정에서 GNSS Data Cache를 켜면 LoRaWAN 신호가 약하거나 끊겨 전송 확인 응답을 받지 못할 때 기록을 기기에 임시 저장합니다. 나중에 전송에 성공하면 오프라인 동안 쌓인 기록도 전송합니다. 저장 한도는 1,000건입니다."
+      },
+      {
+        "sectionKey": "button-function",
+        "contentType": "procedure",
+        "content": "전원이 꺼진 트래커에서 버튼을 3초간 누르면 전원이 켜지면서 블루투스 페어링도 시작됩니다. 이미 켜져 있을 때는 버튼을 3초간 눌러 페어링을 시작합니다. 페어링 중에는 LED가 1초에 한 번 깜박입니다. 전원을 끄려면 버튼을 9초간 누릅니다."
+      }
+    ]
+  }
+]

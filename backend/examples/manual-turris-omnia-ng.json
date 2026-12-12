@@ -1,0 +1,61 @@
+[
+  {
+    "title": "Turris Omnia NG 표시등과 화면 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "CZ.NIC",
+    "modelName": "Turris Omnia NG",
+    "languageCode": "ko",
+    "sourceUrl": "https://docs.turris.cz/basics/omnia-ng-faq/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Turris Omnia NG의 표시등 밝기를 낮추고 절전으로 꺼진 화면을 다시 켜는 방법입니다.",
+    "revisionKey": "turris-omnia-ng-faq-0dfa15c",
+    "versionLabel": "0dfa15c",
+    "applicableModels": ["Turris Omnia NG", "Omnia NG"],
+    "revisionMetadata": {
+      "sourceCommit": "0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "CZ.NIC, z. s. p. o. 및 Turris Documentation 기여자",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Turris Documentation의 Omnia NG FAQ 중 두 항목을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "display-saver",
+        "level": 1,
+        "ordinal": 0,
+        "title": "절전으로 꺼진 화면 다시 켜기",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/omnia-ng-faq/#my-display-is-broken-it-keeps-turning-off",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/omnia-ng-faq.md#L50-L56"
+        }
+      },
+      {
+        "sectionKey": "led-brightness",
+        "level": 1,
+        "ordinal": 1,
+        "title": "LED 밝기 낮추기",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/omnia-ng-faq/#leds-are-too-bright-how-do-i-tune-them-down",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/omnia-ng-faq.md#L83-L87"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "display-saver",
+        "contentType": "procedure",
+        "content": "Turris Omnia NG는 기본 화면 보호 설정으로 사용하지 않을 때 디스플레이가 꺼집니다. 화면이 꺼졌으면 버튼을 눌러 다시 켭니다."
+      },
+      {
+        "sectionKey": "led-brightness",
+        "contentType": "procedure",
+        "content": "기본 설정의 Turris Omnia NG에서 LED 밝기를 낮추려면 공유기 뒷면에 있는 밝기 조절 버튼을 누릅니다. 뒷면에는 리셋 버튼도 있으므로 버튼을 구분합니다."
+      }
+    ]
+  }
+]

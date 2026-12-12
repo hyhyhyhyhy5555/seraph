@@ -74,7 +74,7 @@
 
 ## 전체 현황
 
-2026-12-12 개발 DB에서 설명서 188개와 청크 10,261개를 확인했다. 기존 Gemini 벡터 10,253개와 이용 범위를 확인한 181개 판본의 로컬 벡터 10,248개가 저장돼 있다. 아래 표는 2026-11-22 적재 당시의 스냅샷이다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략) · [Wio Terminal 적재](#3-컴퓨터주변기기)
+2026-12-12 개발 DB에서 설명서·판본 각 193개와 청크 10,273개를 확인했다. 기존 Gemini 벡터 10,253개와 이용 범위를 확인한 186개 판본의 로컬 벡터 10,260개가 저장돼 있다. 아래 표는 2026-11-22 적재 당시의 스냅샷이다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략) · [트래커·마이크·공유기 평가](rag-evaluation-2026-12-05.md#2026-12-12-트래커마이크공유기-20문항)
 
 | 구분 | 수량 |
 | --- | ---: |
@@ -487,6 +487,13 @@
 
 # 2. 디지털/모바일
 
+- `공개 라이선스 웹 문서` **SenseCAP T1000 트래커 시작 안내**
+  - 제조사/모델: `Seeed Studio` / `T1000-A`, `T1000-B`
+  - Git `6ce30d5`의 전원·페어링과 오프라인 캐시 2개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://wiki.seeedstudio.com/Get_Started_with_SenseCAP_T1000_tracker/) · [매니페스트](../../backend/examples/manual-sensecap-t1000.json)
+- `공개 라이선스 웹 문서` **SenseCAP T1000-E Meshtastic 시작 안내**
+  - 제조사/모델: `Seeed Studio` / `T1000-E`
+  - Git `0eb84e6`의 전원·표시등과 알림음 설정 2개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://wiki.seeedstudio.com/sensecap_t1000_e/) · [매니페스트](../../backend/examples/manual-sensecap-t1000-e.json)
+
 ## 2.1 스마트폰
 
 - `실제 PDF` **iPhone 사용 설명서**
@@ -533,6 +540,12 @@
   - 판본: Git `448cd6d`, 개발 DB 적재: 2026-12-12 KST
   - 상태: 컴퓨터 연결과 부트로더 진입의 한국어 요약 2개 섹션·2개 청크. 키워드 검색과 로컬 벡터·생성 답변에서 섹션 링크 및 CC BY-SA 4.0 출처를 확인했다.
   - 원문과 라이선스. [컴퓨터 연결](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#hardware) · [부트로더 진입](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#enter-bootloader) · [Seeed Studio 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images)
+- `공개 라이선스 웹 문서` **Turris Omnia 첫 설정과 LED 밝기 안내**
+  - 제조사/모델: `CZ.NIC` / `Turris Omnia`
+  - Git `0dfa15c`의 밝기 조절·설정 주소·업데이트 경고 3개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://docs.turris.cz/basics/first-setup/simple-setup/) · [매니페스트](../../backend/examples/manual-turris-omnia.json)
+- `공개 라이선스 웹 문서` **Turris Omnia NG 표시등과 화면 안내**
+  - 제조사/모델: `CZ.NIC` / `Turris Omnia NG`
+  - Git `0dfa15c`의 LED 밝기 조절·화면 다시 켜기 2개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://docs.turris.cz/basics/omnia-ng-faq/) · [매니페스트](../../backend/examples/manual-turris-omnia-ng.json)
 
 ## 3.1 노트북
 
@@ -547,6 +560,10 @@
 - 등록 제품 없음
 
 # 4. TV/음향
+
+- `공개 라이선스 웹 문서` **reSpeaker XVF3800 USB 마이크 어레이 사용 안내**
+  - 제조사/모델: `Seeed Studio` / `reSpeaker XVF3800`
+  - Git `ceb30a0`의 음소거·재시작·스피커 연결 3개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/) · [매니페스트](../../backend/examples/manual-respeaker-xvf3800.json)
 
 ## 4.1 TV
 

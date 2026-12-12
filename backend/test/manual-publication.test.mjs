@@ -22,14 +22,15 @@ const evidence = {
   revisionRightsStatus: "allowed",
   localOnly: true
 };
+const generatedAnswer = "Press the start button.";
 
-function runRoute({ route, rows, hybrid = false, environment = "development" }) {
+function runRoute({ route, rows, hybrid = false, environment = "development", generation, question = "How do I start it?", expectedTerms, scoped = true, catalogRows }) {
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment } = ${JSON.stringify({ route, rows, hybrid, environment })};
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows })};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
     let handler;
@@ -42,18 +43,29 @@ function runRoute({ route, rows, hybrid = false, environment = "development" }) 
     }
     express.application.listen = () => ({});
 
+    let generationCalls = 0;
+    async function generateAnswer() {
+      generationCalls += 1;
+      return { answer: ${JSON.stringify(generatedAnswer)}, citationIndexes: [1] };
+    }
     const load = Module._load;
     Module._load = function (path, ...args) {
       if (path === "./localEmbeddings") return {
         getLocalEmbeddingProfile: () => hybrid ? "test-profile" : undefined,
         createLocalEmbeddings: async () => [Array(1024).fill(0.1)]
       };
+      if (path === "./gemini" && generation === "gemini") return {
+        isGenerationConfigured: () => true,
+        generateGroundedAnswer: generateAnswer
+      };
+      if (path === "./localGeneration" && generation === "local") return { generateLocalAnswer: generateAnswer };
       return load.call(this, path, ...args);
     };
 
     Pool.prototype.query = async (sql, params) => {
       if (sql.includes("insert into chat_sessions")) return { rows: [{ id: manualId }] };
       if (sql.includes("insert into chat_messages")) return { rows: [{ id: manualId }] };
+      if (catalogRows && sql.includes("with matching_models as")) return { rows: catalogRows };
       if (route === "/api/manuals") {
         assert.match(sql, /exists \(select 1 from manual_revisions where manual_id = manuals.id\) as "hasRevisions"/);
         assert.match(sql, /order by manuals.updated_at desc, manuals.title asc/);
@@ -67,6 +79,12 @@ function runRoute({ route, rows, hybrid = false, environment = "development" }) 
       assert.match(sql, /manual_revisions\.rights_status = any/);
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
+      if (expectedTerms) {
+        assert.deepEqual(params[2], expectedTerms.shift());
+        assert.deepEqual(params.slice(hybrid ? 4 : 3, hybrid ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
+        if (catalogRows) assert.deepEqual(params[hybrid ? 10 : 7], [revisionId]);
+        if (expectedTerms.length) return { rows: [] };
+      }
       const rights = params[hybrid ? 7 : 6];
       assert.deepEqual(rights, environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"]);
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus)) };
@@ -74,8 +92,11 @@ function runRoute({ route, rows, hybrid = false, environment = "development" }) 
 
     require("./backend/src/server.ts");
     assert.equal(typeof handler, "function");
-    handler({ query: {}, body: { question: "How do I start it?", manualId, revisionId } },
-      { set() {}, status() { return this; }, json: (result) => console.log(JSON.stringify(result.data)) },
+    handler({ query: {}, body: { question, ...(scoped && { manualId, revisionId }) } },
+      { set() {}, status() { return this; }, json: ({ data }) => {
+        if (expectedTerms) assert.equal(expectedTerms.length, 0);
+        console.log(JSON.stringify(generation ? { ...data, generationCalls } : data));
+      } },
       (error) => { console.error(error); process.exitCode = 1; });
   `;
   const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {
@@ -90,7 +111,7 @@ function runRoute({ route, rows, hybrid = false, environment = "development" }) 
       GEMINI_API_KEY: "",
       LOCAL_EMBEDDING_MODEL: "",
       LOCAL_EMBEDDING_DIGEST: "",
-      LOCAL_GENERATION_MODEL: ""
+      LOCAL_GENERATION_MODEL: generation === "local" ? "test-model" : ""
     }
   });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
@@ -145,6 +166,49 @@ for (const hybrid of [false, true]) {
   });
 }
 
+test("scoped lexical search retries with the speaker noun after an empty first pass", () => {
+  const result = runRoute({
+    route: "/api/rag/search",
+    rows: [evidence],
+    question: "XVF3800 스피커는 어느 단자에 연결하나요?",
+    expectedTerms: [
+      ["xvf3800", "스피커는", "어느", "단자에", "연결하나요"],
+      ["xvf3800", "스피커", "어느", "단자에", "연결하나요"]
+    ]
+  });
+  assert.equal(result.evidence[0].chunkId, evidence.chunkId);
+});
+
+test("scoped lexical search preserves evidence from original terms", () => {
+  const result = runRoute({
+    route: "/api/rag/search",
+    rows: [{ ...evidence, pageStart: 16 }],
+    question: "본체 외부와 출수구를 어떻게 청소하나요?",
+    expectedTerms: [["본체", "외부와", "출수구를", "청소하나요"]]
+  });
+  assert.equal(result.evidence[0].pageStart, 16);
+});
+
+test("empty hybrid or unscoped results and unchanged terms do not trigger a second pass", () => {
+  for (const { hybrid = false, scoped = true, question, term } of [
+    { hybrid: true, question: "스피커는", term: "스피커는" },
+    { scoped: false, question: "스피커는", term: "스피커는" },
+    { question: "스피커", term: "스피커" }
+  ]) {
+    const result = runRoute({ route: "/api/rag/search", rows: [], hybrid, scoped, question, expectedTerms: [[term]] });
+    assert.deepEqual(result.evidence, []);
+  }
+});
+
+test("a known catalog product can retry within its eligible revision only", () => {
+  const options = { route: "/api/rag/search", scoped: false, question: "XVF3800 스피커는?", rows: [evidence] };
+  const candidate = { alias: "xvf3800", product: "xvf3800", versions: [], revisionId };
+  const eligible = runRoute({ ...options, catalogRows: [candidate], expectedTerms: [["스피커는"], ["스피커"]] });
+  assert.equal(eligible.evidence[0].chunkId, evidence.chunkId);
+  const unavailable = runRoute({ ...options, catalogRows: [{ ...candidate, revisionId: null }], expectedTerms: [] });
+  assert.deepEqual(unavailable.evidence, []);
+});
+
 test("production excludes uploaded evidence and chat citations use the same link boundary", () => {
   const upload = { ...evidence, manualRightsStatus: "user_provided" };
   const production = runRoute({ route: "/api/rag/search", rows: [upload], environment: "production" });
@@ -154,3 +218,34 @@ test("production excludes uploaded evidence and chat citations use the same link
   for (const key of Object.keys(publishedLinks)) assert.equal(answer.citations[0][key], null);
   assert.equal(answer.citations[0].excerpt, evidence.content);
 });
+
+for (const generation of ["gemini", "local"]) {
+  test(`chat returns a primary warning verbatim with its citation even when ${generation} generation is enabled`, () => {
+    const procedure = { ...evidence, contentType: "procedure", localOnly: generation === "local" };
+    const warning = {
+      ...procedure,
+      chunkId: "ch2",
+      content: "Do not disconnect power during an update.\n\nWait until the status light stops blinking.",
+      contentType: "warning",
+      pageStart: 7,
+      pageEnd: 7,
+      sectionUrl: "https://example.test/guide#update"
+    };
+    const warningAnswer = runRoute({ route: "/api/chat/ask", rows: [warning, procedure], generation });
+    assert.equal(warningAnswer.generationCalls, 0);
+    assert.equal(warningAnswer.answerStatus, "answered");
+    assert.equal(warningAnswer.answer, `${warning.title}에서 찾은 발췌문입니다.\n\n${warning.content}`);
+    assert.equal(warningAnswer.citations.length, 1);
+    const [citation] = warningAnswer.citations;
+    assert.equal(citation.chunkId, warning.chunkId);
+    assert.equal(citation.contentType, "warning");
+    assert.equal(citation.excerpt, warning.content);
+    assert.equal(citation.pageStart, warning.pageStart);
+    assert.equal(citation.sectionUrl, warning.sectionUrl);
+
+    const procedureAnswer = runRoute({ route: "/api/chat/ask", rows: [procedure, warning], generation });
+    assert.equal(procedureAnswer.generationCalls, 1);
+    assert.equal(procedureAnswer.answer, generatedAnswer);
+    assert.equal(procedureAnswer.citations[0].chunkId, procedure.chunkId);
+  });
+}

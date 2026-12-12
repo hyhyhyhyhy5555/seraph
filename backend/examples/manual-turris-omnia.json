@@ -1,0 +1,76 @@
+[
+  {
+    "title": "Turris Omnia 첫 설정과 LED 밝기 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "CZ.NIC",
+    "modelName": "Turris Omnia",
+    "languageCode": "ko",
+    "sourceUrl": "https://docs.turris.cz/basics/first-setup/simple-setup/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Turris Omnia의 전면 LED 밝기를 조절하고, 컴퓨터에서 유선으로 첫 설정을 진행하는 방법입니다.",
+    "revisionKey": "turris-omnia-setup-0dfa15c",
+    "versionLabel": "0dfa15c",
+    "applicableModels": ["Turris Omnia"],
+    "revisionMetadata": {
+      "sourceCommit": "0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "CZ.NIC, z. s. p. o. 및 Turris Documentation 기여자",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Turris Documentation의 Omnia FAQ와 첫 설정 문서에서 Omnia 대상 설명을 골라 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "led-brightness",
+        "level": 1,
+        "ordinal": 0,
+        "title": "LED 밝기 낮추기",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/omnia-faq/#leds-are-too-bright-how-do-i-tune-them-down",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/omnia-faq.md#L20-L23"
+        }
+      },
+      {
+        "sectionKey": "first-setup",
+        "level": 1,
+        "ordinal": 1,
+        "title": "컴퓨터 연결과 첫 설정 주소",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/simple-setup/",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/simple-setup.md#L12-L25"
+        }
+      },
+      {
+        "sectionKey": "update-in-progress",
+        "level": 1,
+        "ordinal": 2,
+        "title": "첫 업데이트 중 재부팅",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/simple-setup/",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/simple-setup.md#L32-L38"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "led-brightness",
+        "contentType": "procedure",
+        "content": "기본 설정의 Turris Omnia에서 LED 불빛이 너무 밝으면 기기 앞면의 밝기 조절 버튼을 눌러 밝기를 낮춥니다."
+      },
+      {
+        "sectionKey": "first-setup",
+        "contentType": "procedure",
+        "content": "컴퓨터를 Turris Omnia 뒷면에 LAN이라고 표시된 포트에 연결합니다. 공유기를 켜고 컴퓨터의 브라우저에서 기본 주소 http://192.168.1.1을 열면 초기 설정을 시작할 수 있습니다. Turris OS 4.0 이상에서는 http://turris.local로 열 수도 있습니다."
+      },
+      {
+        "sectionKey": "update-in-progress",
+        "contentType": "warning",
+        "content": "Turris Omnia의 첫 설정에서 업데이트가 진행되는 동안 공유기가 재부팅되거나 웹 설정 화면이 잠시 열리지 않을 수 있습니다. 그동안 공유기를 직접 재부팅하거나 전원 케이블을 뽑지 말고 업데이트가 끝날 때까지 기다립니다."
+      }
+    ]
+  }
+]

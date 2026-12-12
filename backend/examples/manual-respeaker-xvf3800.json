@@ -1,0 +1,76 @@
+[
+  {
+    "title": "reSpeaker XVF3800 USB 마이크 어레이 사용 안내",
+    "categorySlugPath": "tv-audio",
+    "manufacturerName": "Seeed Studio",
+    "modelName": "reSpeaker XVF3800",
+    "languageCode": "ko",
+    "sourceUrl": "https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "XIAO ESP32S3가 없는 reSpeaker XVF3800 USB 모델의 마이크 음소거, 재시작과 스피커 연결을 안내합니다.",
+    "revisionKey": "respeaker-xvf3800-usb-getting-started-ceb30a0",
+    "versionLabel": "ceb30a0",
+    "applicableModels": ["reSpeaker XVF3800 USB", "reSpeaker XVF3800 USB Mic Array", "XVF3800"],
+    "revisionMetadata": {
+      "sourceCommit": "ceb30a0f4711d2462b4c83da2008d6c6b5ffec1a",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Seeed Studio",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Getting Started with reSpeaker XVF3800 USB Mic Array의 세 섹션을 한국어로 요약했습니다. 요약도 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "mute-button",
+        "level": 1,
+        "ordinal": 0,
+        "title": "마이크 음소거와 표시등",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/#mute-button",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/ceb30a0f4711d2462b4c83da2008d6c6b5ffec1a/sites/en/docs/Sensor/reSpeaker_XVF3800_USB_4_Mic_Array/respeaker_xvf3800_usb_4_mic_array.md#L143-L152"
+        }
+      },
+      {
+        "sectionKey": "reset-button",
+        "level": 1,
+        "ordinal": 1,
+        "title": "RST 버튼으로 재시작하기",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/#reset-button",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/ceb30a0f4711d2462b4c83da2008d6c6b5ffec1a/sites/en/docs/Sensor/reSpeaker_XVF3800_USB_4_Mic_Array/respeaker_xvf3800_usb_4_mic_array.md#L158-L160"
+        }
+      },
+      {
+        "sectionKey": "speaker-connection",
+        "level": 1,
+        "ordinal": 2,
+        "title": "스피커 연결 단자",
+        "metadata": {
+          "sourceUrl": "https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/#speaker-connection",
+          "sourceRevisionUrl": "https://github.com/Seeed-Studio/wiki-documents/blob/ceb30a0f4711d2462b4c83da2008d6c6b5ffec1a/sites/en/docs/Sensor/reSpeaker_XVF3800_USB_4_Mic_Array/respeaker_xvf3800_usb_4_mic_array.md#L164-L166"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "mute-button",
+        "contentType": "procedure",
+        "content": "Mute 버튼을 누르면 마이크가 음소거되고 빨간색 LED가 켜집니다. 음소거 중에는 마이크가 외부 음성을 수집하거나 처리하지 않으며 컴퓨터 등 연결된 호스트로 마이크 입력을 보내지 않습니다."
+      },
+      {
+        "sectionKey": "reset-button",
+        "contentType": "procedure",
+        "content": "RST 버튼을 누르면 전원을 껐다 켠 것처럼 XVF3800 칩이 재시작되고 시스템이 처음부터 다시 구동됩니다."
+      },
+      {
+        "sectionKey": "speaker-connection",
+        "contentType": "reference",
+        "content": "스피커 연결에는 3.5mm AUX 헤드폰 단자와 보드의 JST 스피커 커넥터 중 하나를 사용할 수 있습니다."
+      }
+    ]
+  }
+]
