@@ -48,7 +48,7 @@ function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | nu
 
   function goBack() {
     if (router.canGoBack()) router.back();
-    else router.replace("/");
+    else router.replace("/search");
   }
 
   return (

@@ -215,7 +215,7 @@ test("searches model names across categories and fetches the next page of six re
   assert.equal(app.requests[2].params.q, "MODEL");
 });
 
-test("retries a failed product lookup and hides empty results after clearing the scope", async (t) => {
+test("retries within the category and keeps model text when only the category is cleared", async (t) => {
   const app = fixture(t);
   await app.start();
   button(app.view(), /^태블릿$/).onPress();
@@ -234,14 +234,32 @@ test("retries a failed product lookup and hides empty results after clearing the
   searchField(app.view()).onChangeText("두 번째 모델");
   app.advance();
   const abandoned = app.requests[2];
-  button(app.view(), /^잘 모르겠어요$/).onPress();
+  assert.deepEqual(abandoned.params, { q: "두 번째 모델", categoryId: "tablets", offset: 0, limit: 7, aiReady: true });
+  searchField(app.view()).onChangeText("");
   app.advance();
   assert.equal(abandoned.signal.aborted, true);
-  abandoned.resolve([manual("ABANDONED-42")]);
-  await tick();
+  assert.deepEqual(app.requests[3].params, { q: undefined, categoryId: "tablets", offset: 0, limit: 7, aiReady: true });
+  assert.equal(button(app.view(), /^태블릿$/).accessibilityState.selected, true);
 
-  assert.equal(app.requests.length, 3);
-  assert.equal(searchField(app.view()).value, "");
+  searchField(app.view()).onChangeText("두 번째 모델");
+  app.advance();
+  const scoped = app.requests[4];
+  button(app.view(), /^잘 모르겠어요$/).onPress();
+  app.advance();
+  assert.equal(scoped.signal.aborted, true);
+  assert.equal(searchField(app.view()).value, "두 번째 모델");
+  assert.deepEqual(app.requests[5].params, { q: "두 번째 모델", categoryId: undefined, offset: 0, limit: 7, aiReady: true });
+  app.requests[5].resolve([manual("GLOBAL-42")]);
+  abandoned.resolve([manual("ABANDONED-42")]);
+  scoped.resolve([manual("SCOPED-42")]);
+  await tick();
+  assert.ok(button(app.view(), /GLOBAL-42/));
   assert.equal(button(app.view(), /ABANDONED-42/), undefined);
+  assert.equal(button(app.view(), /SCOPED-42/), undefined);
+
+  searchField(app.view()).onChangeText("");
+  app.advance();
+  assert.equal(app.requests.length, 6);
+  assert.equal(button(app.view(), /GLOBAL-42/), undefined);
   assert.equal(app.selected.filter(Boolean).length, 0);
 });

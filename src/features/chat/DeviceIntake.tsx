@@ -159,7 +159,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, sh
               }}
             />
           ))}
-          <ChoiceChip label="잘 모르겠어요" onPress={() => setFilter({ query: "", offset: 0 })} />
+          <ChoiceChip label="잘 모르겠어요" onPress={() => setFilter((current) => current.category ? { query: current.query, offset: 0 } : current)} />
         </View>
       </View>
 

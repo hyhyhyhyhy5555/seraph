@@ -58,6 +58,51 @@ test("category facets keep full counts and apply a late-page manufacturer from o
   assert.deepEqual(requests[0].params, { q: undefined, categoryId: "child", manufacturerId: "late", offset: 0, limit: 21 });
   assert.equal(facetRequests.length, 1);
   assert.ok(find(screen(), "Chip", "전체 제조사 135"));
+
+  find(screen(), "TextField").props.onChangeText("  X1  ");
+  const pending = find(screen(), "ManualResults");
+  assert.equal(pending.key, filtered.key);
+  assert.equal(pending.props.pendingQuery, true);
+  find(screen(), "TextField").props.onSubmitEditing();
+  const matches = find(screen(), "ManualResults");
+  assert.notEqual(matches.key, filtered.key);
+  assert.equal(find(screen(), "Chip", "다른 제조사").props.active, true);
+  mount(matches)();
+  assert.deepEqual(requests[1].params, { q: "X1", categoryId: "child", manufacturerId: "late", offset: 0, limit: 21 });
+  assert.equal(facetRequests.length, 1);
+
+  find(screen(), "Button", "제품 분류").props.onPress();
+  find(screen(), "CategoryGrid", "컴퓨터 제품군").props.onPress(child);
+  assert.equal(find(screen(), "ManualResults").key, matches.key);
+
+  find(screen(), "TextField").props.endAdornment.props.onPress();
+  const cleared = find(screen(), "ManualResults");
+  assert.equal(cleared.key, filtered.key);
+  assert.equal(find(screen(), "Chip", "다른 제조사 2").props.active, true);
+});
+
+test("an existing query can be narrowed, and a new incoming search link starts its own scope", async (t) => {
+  const child = { id: "child", name: "태블릿", slugPath: "digital-mobile/tablet", manualCount: 2, children: [] };
+  const major = { id: "major", name: "디지털/모바일", slugPath: "digital-mobile", manualCount: 0, children: [child] };
+  const { screen, changeRoute } = fixture(t, { q: "Apple" }, [major]);
+  screen();
+  await tick();
+  assert.equal(find(screen(), "CategoryGrid"), undefined);
+  find(screen(), "Button", "제품 분류").props.onPress();
+  find(screen(), "CategoryGrid", "전체 제품").props.onPress(major);
+  find(screen(), "CategoryGrid", "디지털/모바일 제품군").props.onPress(child);
+
+  const scoped = find(screen(), "ManualResults");
+  assert.equal(scoped.props.query, "Apple");
+  assert.equal(scoped.props.categoryId, "child");
+  assert.equal(find(screen(), "CategoryGrid"), undefined);
+
+  changeRoute({ q: "LipSync" });
+  assert.equal(find(screen(), "TextField").props.value, "LipSync");
+  const next = find(screen(), "ManualResults");
+  assert.equal(next.props.query, "LipSync");
+  assert.equal(next.props.categoryId, undefined);
+  assert.equal(next.props.manufacturerId, undefined);
 });
 
 function fixture(t, params, categories = []) {
@@ -67,6 +112,7 @@ function fixture(t, params, categories = []) {
   const jsx = (type, props, key) => ({ type, props, key });
   const originalLoad = Module._load;
   let hooks;
+  let currentParams = params;
 
   t.mock.method(Module, "_load", function (name, ...args) {
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "Fragment" };
@@ -86,7 +132,7 @@ function fixture(t, params, categories = []) {
       },
       useMemo: (read) => read()
     };
-    if (name === "expo-router") return { useLocalSearchParams: () => params, useRouter: () => ({}) };
+    if (name === "expo-router") return { useLocalSearchParams: () => currentParams, useRouter: () => ({}) };
     if (name === "react-native") return {
       Platform: { select: (options) => options.default }, StyleSheet: { create: (styles) => styles }, View: "View"
     };
@@ -116,12 +162,20 @@ function fixture(t, params, categories = []) {
     };
   }
 
-  return { screen: mount(SearchScreen()), mount, requests, facetRequests };
+  let route;
+  let render;
+  function screen() {
+    const next = SearchScreen();
+    if (!route || route.key !== next.key) render = mount(next);
+    route = next;
+    return render();
+  }
+  return { screen, changeRoute: (next) => { currentParams = next; }, mount, requests, facetRequests };
 }
 
 function find(tree, type, label) {
   if (Array.isArray(tree)) return tree.map((item) => find(item, type, label)).find(Boolean);
   if (!tree?.props) return undefined;
-  if ((tree.type?.name ?? tree.type) === type && (label === undefined || [tree.props.label, tree.props.title].includes(label))) return tree;
+  if ((tree.type?.name ?? tree.type) === type && (label === undefined || [tree.props.label, tree.props.title, tree.props.accessibilityLabel].includes(label))) return tree;
   return find(tree.props.children, type, label);
 }

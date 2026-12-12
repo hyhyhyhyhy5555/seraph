@@ -77,6 +77,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
         useRouter: () => ({
           canGoBack: () => false,
           setParams: (update) => { params = { ...params, ...update }; },
+          replace: (route) => routes.push(route),
           push: (route) => routes.push(route)
         })
       };
@@ -449,6 +450,12 @@ test("detail with a duplicate alias stops before loading an overview", (t) => {
   const { lookups, view } = fixture(t, { id: "a", modelAlias: ["ALT-08", "ALT-09"] }, undefined, detailPath);
   assert.ok(find(view(), "EmptyState", (props) => props.title === "설명서를 찾을 수 없어요"));
   assert.equal(lookups.length, 0);
+});
+
+test("a detail link with no back history opens the catalogue search", (t) => {
+  const { routes, view } = fixture(t, { id: "a" }, undefined, detailPath);
+  find(view(), "Button", (props) => props.label === "검색으로").onPress();
+  assert.deepEqual(routes, ["/search"]);
 });
 
 test("retains the first capability across clarification and follow-up, and clears it on reset or navigation", async (t) => {

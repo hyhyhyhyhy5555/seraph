@@ -31,16 +31,17 @@ function getSubtreeManualCount(category: Category): number {
 }
 
 export default function SearchScreen() {
-  return useHydrated() ? <SearchResults /> : null;
+  const params = useLocalSearchParams<{ q?: string | string[]; product?: string | string[] }>();
+  const query = typeof params.q === "string" ? params.q.trim() : "";
+  const product = typeof params.product === "string" ? params.product.trim() : "";
+  return useHydrated() ? <SearchResults key={JSON.stringify([query, product])} initialQuery={query} initialProduct={product} /> : null;
 }
 
-function SearchResults() {
+function SearchResults({ initialQuery, initialProduct }: { initialQuery: string; initialProduct: string }) {
   const styles = useStyles();
   const { width } = useResponsiveLayout();
   const router = useRouter();
-  const params = useLocalSearchParams<{ q?: string; product?: string }>();
-  const initialQuery = typeof params.q === "string" ? params.q.trim() : "";
-  const [product, setProduct] = useState(typeof params.product === "string" ? params.product : "");
+  const [product, setProduct] = useState(initialProduct);
   const [query, setQuery] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [categories, setCategories] = useState<Category[]>();
@@ -52,6 +53,7 @@ function SearchResults() {
   const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
   const [selectedManufacturerId, setSelectedManufacturerId] = useState<string | null>(null);
   const [showEmptySubcategories, setShowEmptySubcategories] = useState(false);
+  const [choosingCategory, setChoosingCategory] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query.trim()), 200);
@@ -75,13 +77,13 @@ function SearchResults() {
     if (match) {
       setSelectedMajorId(match.major.id);
       setSelectedSubId(match.sub.id);
-    } else {
+    } else if (!query.trim()) {
       // A shortcut can still find matching titles before it has its own category.
       setQuery(product);
       setDebouncedQuery(product);
     }
     setProduct("");
-  }, [product, categories]);
+  }, [product, categories, query]);
 
   const selectedMajor = useMemo(
     () => categories?.find((category) => category.id === selectedMajorId) ?? null,
@@ -93,9 +95,11 @@ function SearchResults() {
     [selectedMajor, selectedSubId]
   );
 
-  const isSearching = debouncedQuery.length > 0;
-  const activeCategoryId = isSearching ? undefined : (selectedSub?.id ?? selectedMajor?.id);
-  const facetCategoryId = !isSearching && !product ? selectedSub?.id : undefined;
+  const searchQuery = debouncedQuery || undefined;
+  const isSearching = Boolean(searchQuery || query.trim());
+  const showCategories = !isSearching || choosingCategory;
+  const activeCategory = selectedSub ?? selectedMajor;
+  const facetCategoryId = selectedSub?.id;
 
   useEffect(() => {
     if (!facetCategoryId) return;
@@ -130,9 +134,7 @@ function SearchResults() {
   const selectedManufacturer = facets?.manufacturers.find((item) => item.id === selectedManufacturerId);
 
   function changeQuery(value: string) {
-    setProduct("");
     setQuery(value);
-    setSelectedManufacturerId(null);
     if (!value.trim()) setDebouncedQuery("");
   }
 
@@ -144,8 +146,11 @@ function SearchResults() {
   }
 
   function selectSub(category: Category) {
-    setSelectedSubId(category.id);
-    setSelectedManufacturerId(null);
+    if (category.id !== selectedSubId) {
+      setSelectedSubId(category.id);
+      setSelectedManufacturerId(null);
+    }
+    setChoosingCategory(false);
   }
 
   function askAboutManual(manual: ManualSummary) {
@@ -170,6 +175,7 @@ function SearchResults() {
         accessibilityLabel="설명서 검색"
         leadingIcon="search-outline"
         placeholder={width < 360 ? "제품명 또는 모델명" : "제품명이나 모델명을 검색하세요"}
+        autoCorrect={false}
         returnKeyType="search"
         value={query}
         endAdornment={query ? (
@@ -178,51 +184,45 @@ function SearchResults() {
         onChangeText={changeQuery}
         onSubmitEditing={() => setDebouncedQuery(query.trim())}
       />
-      {!isSearching && categoryFailed ? (
+      {categoryFailed ? (
         <View style={styles.error}>
           <Text accessibilityRole="alert" color="textSecondary">제품 목록을 불러오지 못했어요.</Text>
           <Button label="다시 시도" onPress={() => setAttempt(current => current + 1)} />
         </View>
-      ) : product || query.trim() !== debouncedQuery ? (
+      ) : null}
+      {product && !categoryFailed ? (
         <Text style={styles.loading} color="textSecondary" accessibilityLiveRegion="polite">설명서를 찾고 있어요…</Text>
-      ) : isSearching ? (
-        <ManualResults
-          key={debouncedQuery}
-          query={debouncedQuery}
-          title={`‘${debouncedQuery}’ 검색 결과`}
-          onAskManual={askAboutManual}
-          emptyTitle="일치하는 설명서가 없습니다"
-          emptyDescription="제조사, 제품군 또는 모델명을 다른 표현으로 입력해보세요."
-          emptyAction={
-            <Button
-              label="설명서 요청하기"
-              leadingIcon="add-outline"
-              onPress={() => router.navigate({
-                pathname: "/manual-request",
-                params: { productName: getManualRequestPrefill(debouncedQuery) }
-              })}
-            />
-          }
-        />
       ) : (
         <>
-          <SearchPath
-            selectedMajor={selectedMajor}
-            selectedSub={selectedSub}
-            selectedManufacturerName={selectedManufacturer?.name ?? null}
-            onReset={() => {
-              setSelectedMajorId(null);
-              setSelectedSubId(null);
-              setSelectedManufacturerId(null);
-            }}
-            onMajor={() => {
-              setSelectedSubId(null);
-              setSelectedManufacturerId(null);
-            }}
-            onSub={() => setSelectedManufacturerId(null)}
-          />
+          <View style={styles.scopeBar}>
+            <SearchPath
+              selectedMajor={selectedMajor}
+              selectedSub={selectedSub}
+              selectedManufacturerName={selectedManufacturer?.name ?? null}
+              onReset={() => {
+                setSelectedMajorId(null);
+                setSelectedSubId(null);
+                setSelectedManufacturerId(null);
+              }}
+              onMajor={() => {
+                setSelectedSubId(null);
+                setSelectedManufacturerId(null);
+              }}
+              onSub={() => setSelectedManufacturerId(null)}
+            />
+            {isSearching ? (
+              <Button
+                label={choosingCategory ? "제품 분류 닫기" : "제품 분류"}
+                variant="ghost"
+                size="sm"
+                aria-expanded={choosingCategory}
+                trailingIcon={choosingCategory ? "chevron-up" : "chevron-down"}
+                onPress={() => setChoosingCategory((current) => !current)}
+              />
+            ) : null}
+          </View>
 
-          {!selectedMajor ? (
+          {showCategories && !selectedMajor ? (
             <CategoryGrid
               title="전체 제품"
               items={categories ?? []}
@@ -237,7 +237,7 @@ function SearchResults() {
             />
           ) : null}
 
-          {selectedMajor && !selectedSub ? (
+          {showCategories && selectedMajor && (!selectedSub || isSearching) ? (
             <>
               {sortedSubcategories.length > activeSubcategories.length && activeSubcategories.length > 0 ? (
                 <View style={styles.filterBar}>
@@ -274,14 +274,14 @@ function SearchResults() {
           {facets && facets.manufacturers.length > 0 ? (
             <View style={styles.filterBar}>
               <Chip
-                label={`전체 제조사 ${facets.total.toLocaleString()}`}
+                label={isSearching ? "전체 제조사" : `전체 제조사 ${facets.total.toLocaleString()}`}
                 active={!selectedManufacturerId}
                 onPress={() => setSelectedManufacturerId(null)}
               />
               {facets.manufacturers.map((manufacturer) => (
                 <Chip
                   key={manufacturer.id}
-                  label={`${manufacturer.name} ${manufacturer.count.toLocaleString()}`}
+                  label={isSearching ? manufacturer.name : `${manufacturer.name} ${manufacturer.count.toLocaleString()}`}
                   active={selectedManufacturerId === manufacturer.id}
                   onPress={() => setSelectedManufacturerId(manufacturer.id)}
                 />
@@ -290,20 +290,27 @@ function SearchResults() {
           ) : null}
 
           <ManualResults
-            key={JSON.stringify([activeCategoryId, selectedManufacturerId])}
-            categoryId={activeCategoryId}
+            key={JSON.stringify([searchQuery, activeCategory?.id, selectedManufacturerId])}
+            query={searchQuery}
+            pendingQuery={query.trim() !== debouncedQuery}
+            categoryId={activeCategory?.id}
             manufacturerId={selectedManufacturerId ?? undefined}
             title={
-              selectedSub
-                ? `${selectedSub.name} 설명서`
-                : selectedMajor
-                  ? `${selectedMajor.name} 설명서`
+              searchQuery
+                ? `‘${searchQuery}’ 검색 결과`
+                : activeCategory
+                  ? `${activeCategory.name} 설명서`
                   : "최근 등록된 설명서"
             }
             onAskManual={askAboutManual}
-            emptyTitle="등록된 설명서가 없습니다"
-            emptyDescription="필요한 설명서를 요청해 주세요."
-            emptyAction={<Button label="설명서 요청하기" leadingIcon="add-outline" onPress={() => router.navigate({ pathname: "/manual-request", params: { productName: selectedSub?.name ?? "" } })} />}
+            emptyTitle={searchQuery ? "일치하는 설명서가 없습니다" : "등록된 설명서가 없습니다"}
+            emptyDescription={searchQuery ? "다른 모델명으로 찾아보거나 제품 분류와 제조사를 바꿔 보세요." : "필요한 설명서를 요청해 주세요."}
+            emptyAction={(
+              <Button label="설명서 요청하기" leadingIcon="add-outline" onPress={() => router.navigate({
+                pathname: "/manual-request",
+                params: { productName: getManualRequestPrefill(searchQuery ?? selectedSub?.name) }
+              })} />
+            )}
           />
         </>
       )}
@@ -313,6 +320,7 @@ function SearchResults() {
 
 type ManualResultsProps = Omit<ComponentProps<typeof ManualList>, "manuals" | "loading"> & {
   query?: string;
+  pendingQuery?: boolean;
   categoryId?: string;
   manufacturerId?: string;
 };
@@ -325,7 +333,7 @@ type ManualPage = {
   failed?: boolean;
 };
 
-function ManualResults({ query, categoryId, manufacturerId, ...list }: ManualResultsProps) {
+function ManualResults({ query, pendingQuery, categoryId, manufacturerId, ...list }: ManualResultsProps) {
   const styles = useStyles();
   const [offset, setOffset] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -356,6 +364,8 @@ function ManualResults({ query, categoryId, manufacturerId, ...list }: ManualRes
   function retry() {
     setAttempt(attempt + 1);
   }
+
+  if (pendingQuery) return <Text style={styles.loading} color="textSecondary" accessibilityLiveRegion="polite">설명서를 찾고 있어요…</Text>;
 
   if (offset === 0 && failed) {
     return (
@@ -391,6 +401,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     marginBottom: spacing.md
   },
   loading: { marginTop: spacing.xl, textAlign: "center" },
+  scopeBar: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginBottom: spacing.xs },
   error: { alignItems: "center", gap: spacing.md, paddingVertical: spacing.xxl, backgroundColor: colors.background },
   listActions: { alignItems: "center", gap: spacing.xs, marginTop: spacing.md },
   filterBar: {
