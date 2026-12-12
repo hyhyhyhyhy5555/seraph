@@ -520,6 +520,100 @@ test("chat rejects a comparison against an unregistered qualifier of a known pro
   assert.deepEqual(answer.generationRequests, []);
 });
 
+const steadyYellowCondition = "노란색으로 계속 켜져 있으면 전원이 꺼진 상태에서 충전 중입니다.";
+const lemurLedGuide = {
+  ...wioGuide,
+  chunkId: "lemur-led",
+  title: "Lemur Pro 외관과 단축키 안내",
+  modelName: "lemp14-b",
+  pdfUrl: null,
+  sectionUrl: "https://example.test/lemur#led-indicators",
+  content: `전원·충전 LED가 녹색으로 계속 켜져 있으면 노트북이 작동 중입니다. ${steadyYellowCondition}`
+};
+const lipSyncLedGuide = {
+  ...lipSyncGuide,
+  chunkId: "lipsync-led",
+  pageStart: 14,
+  pageEnd: 14,
+  content: "LipSync의 USB Mouse 모드 표시등은 보라색이고 USB Gamepad 모드 표시등은 노란색입니다."
+};
+const ledComparison = {
+  ...lipSyncRequest,
+  question: "LipSync와 lemp14-b의 표시등 색을 비교해 주세요.",
+  catalogRows: [lipSyncCandidate, { alias: "lemp14-b", product: "lemp14-b", revisionId: lemurLedGuide.revisionId, versions: [] }],
+  expectedRevisionIds: [lipSyncLedGuide.revisionId, lemurLedGuide.revisionId]
+};
+
+test("chat preserves the power-off requirement in a comparison even when a complete quote accompanies an incomplete answer", () => {
+  const unused = { ...lipSyncLedGuide, chunkId: "unused-led-manual-setup", content: "기기 설정 메뉴에서 언어를 바꿀 수 있습니다." };
+  const generated = {
+    answer: "LipSync의 USB Gamepad 모드 표시등은 노란색입니다. lemp14-b의 전원 LED는 노란색으로 계속 켜져 있으면 충전 중입니다.",
+    citationIndexes: [1, 3],
+    citationQuotes: [{ index: 3, text: steadyYellowCondition }]
+  };
+  for (const generation of ["local", "gemini"]) {
+    const rows = [lipSyncLedGuide, unused, lemurLedGuide].map((row) => ({ ...row, localOnly: generation === "local" }));
+    const answer = runRoute({ ...ledComparison, rows, generation, generationResult: generated });
+    assert.equal(answer.answerStatus, "answered");
+    assert.equal(answer.generationRequests.length, 1);
+    assert.ok(answer.answer.includes(lipSyncLedGuide.content));
+    assert.ok(answer.answer.includes(lemurLedGuide.content));
+    assert.ok(!answer.answer.includes(unused.content));
+    assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [lipSyncLedGuide.chunkId, lemurLedGuide.chunkId]);
+    assert.equal(answer.citations[0].pdfPageUrl, `${lipSyncLedGuide.pdfUrl}#page=14`);
+    assert.equal(answer.citations[1].sectionUrl, lemurLedGuide.sectionUrl);
+    for (const row of [lipSyncLedGuide, lemurLedGuide]) assert.ok(answer.answer.includes(row.title));
+  }
+});
+
+test("chat does not borrow a power-off condition from the other product in a comparison", () => {
+  const firstSource = {
+    ...lipSyncLedGuide,
+    content: "LipSync의 USB Gamepad 모드 표시등은 노란색입니다. 전원이 꺼진 상태에서는 설정할 수 없습니다."
+  };
+  const answer = runRoute({ ...ledComparison, rows: [firstSource, lemurLedGuide], generationResult: {
+    answer: "LipSync는 전원이 꺼진 상태에서는 설정할 수 없습니다. lemp14-b의 노란색 표시등이 계속 켜져 있으면 충전 중입니다.",
+    citationIndexes: [1, 2]
+  } });
+  assert.equal(answer.answerStatus, "answered");
+  assert.ok(answer.answer.includes(steadyYellowCondition));
+  assert.deepEqual(answer.citations.map(({ chunkId, excerpt }) => [chunkId, excerpt]), [
+    [firstSource.chunkId, firstSource.content], [lemurLedGuide.chunkId, lemurLedGuide.content]
+  ]);
+});
+
+test("chat uses the cited lower-ranked excerpt when generation reverses an operating condition", () => {
+  const scope = { ...lemurLedGuide, manualId: id, revisionId };
+  const unrelated = { ...scope, chunkId: "unrelated-top-result", content: "Fn+F2는 마이크 음소거를 전환합니다." };
+  const answer = runRoute({ route: "/api/chat/ask", generation: "local", rows: [unrelated, scope],
+    question: "lemp14-b의 노란색 전원 LED가 계속 켜져 있으면 무슨 뜻인가요?",
+    generationResult: {
+      answer: "노란색 전원 LED가 계속 켜져 있으면 전원이 켜진 상태에서 충전 중입니다.", citationIndexes: [2]
+    }
+  });
+  assert.equal(answer.answerStatus, "answered");
+  assert.ok(answer.answer.includes(steadyYellowCondition));
+  assert.ok(!answer.answer.includes(unrelated.content));
+  assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [scope.chunkId]);
+});
+
+test("chat keeps translations that preserve the operating condition and claims that do not use it", () => {
+  const scope = { ...lemurLedGuide, manualId: id, revisionId,
+    content: `${lemurLedGuide.content} USB-C 포트는 노트북 왼쪽에 있습니다.` };
+  for (const [question, expected] of [
+    ["What does the solid yellow power LED mean?", "A solid yellow power LED means the laptop is charging while powered off."],
+    ["노란색 전원 LED가 계속 켜져 있으면 무슨 뜻인가요?", "노란색 전원 LED가 계속 켜져 있으면 노트북을 끈 채 충전 중이라는 뜻입니다."],
+    ["녹색 전원 LED가 계속 켜져 있으면 무슨 뜻인가요?", "녹색 전원 LED가 계속 켜져 있으면 작동 중입니다."],
+    ["USB-C 포트는 어디에 있나요?", "USB-C 포트는 왼쪽에 있습니다."]
+  ]) {
+    const answer = runRoute({ route: "/api/chat/ask", generation: "local", question, rows: [scope],
+      generationResult: { answer: expected, citationIndexes: [1] } });
+    assert.equal(answer.answerStatus, "answered", question);
+    assert.equal(answer.answer, expected, question);
+    assert.equal(answer.citations[0].sectionUrl, scope.sectionUrl);
+  }
+});
+
 test("production excludes uploaded evidence and chat citations use the same link boundary", () => {
   const upload = { ...physicalPdf, manualRightsStatus: "user_provided" };
   const production = runRoute({ route: "/api/rag/search", rows: [upload], environment: "production" });

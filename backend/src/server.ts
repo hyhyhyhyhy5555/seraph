@@ -20,6 +20,7 @@ import {
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
 import { hasGroundedElectricalValues } from "./groundedAnswer";
+import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
@@ -835,6 +836,16 @@ async function locatePdfEvidencePages(evidence: RagEvidence[], answer: string, q
   return locations;
 }
 
+function formatRagExcerpts(evidence: RagEvidence[], heading: (title: string) => string) {
+  const byRevision = new Map<string, { title: string; excerpts: string[] }>();
+  for (const { revisionId, title, content } of evidence) {
+    const group = byRevision.get(revisionId) ?? { title, excerpts: [] };
+    group.excerpts.push(content);
+    byRevision.set(revisionId, group);
+  }
+  return [...byRevision.values()].map(({ title, excerpts }) => [heading(title), ...excerpts].join("\n\n")).join("\n\n");
+}
+
 async function buildRagAnswer(
   question: string, evidence: RagEvidence[], copy: ReturnType<typeof getChatAnswerCopy>,
   { previousQuestion, modelAlias, coversBothModels }: {
@@ -849,7 +860,7 @@ async function buildRagAnswer(
 
   const primaryCoversComparison = !coversBothModels || coversBothModels([primary]);
   let selectedEvidence = primaryCoversComparison ? [primary] : evidence;
-  let answer = `${copy.excerpt(primary.title)}\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
+  let answer = formatRagExcerpts(selectedEvidence, copy.excerpt);
   let generatedCitation: { answer: string; quotes?: ReadonlyMap<string, string> } | undefined;
 
   const shareable = evidence.filter((item) => !item.localOnly);
@@ -884,12 +895,17 @@ async function buildRagAnswer(
 
       const cited = generated.citationIndexes.map((index) => eligible[index - 1]);
       if (!coversBothModels || coversBothModels(cited)) {
-        if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content)) &&
+        const excerpts = cited.map(({ content }) => content);
+        if (hasGroundedElectricalValues(generated.answer, excerpts) &&
           hasGroundedModelIdentifiers(generated.answer, question, cited, modelAlias)) {
-          answer = generated.answer;
           selectedEvidence = cited;
-          const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);
-          generatedCitation = { answer, quotes: quotes ? new Map(quotes) : undefined };
+          if (hasGroundedIndicatorConditions(question, generated.answer, excerpts)) {
+            answer = generated.answer;
+            const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);
+            generatedCitation = { answer, quotes: quotes ? new Map(quotes) : undefined };
+          } else {
+            answer = formatRagExcerpts(cited, copy.excerpt);
+          }
         } else if ("usedPrimaryOnly" in generated) {
           return missing;
         }

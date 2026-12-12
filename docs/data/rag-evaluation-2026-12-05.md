@@ -291,3 +291,13 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 | LipSync와 미등록 V7 비교, 두 제품의 키보드 백라이트 비교 | 미등록 모델 비교와 한쪽 설명서에서만 관련 정보를 찾은 비교 모두 인용 없이 보류했다. |
 
 기존 카메라·Purism 평가 20문항과 System76·LipSync 평가 11문항을 같은 복제본에서 다시 통과했다. System76·LipSync 평가에는 직전 개발 DB에서 제품 선택으로 돌아갔던 `LipSync` 단일 모델명 질문이 포함됐다.
+
+## 2026-12-12 표시등의 전원 조건
+
+설명서 205개가 있는 개발 DB 복제본과 로컬 Qwen3를 사용했다. `bd913a4`에서 LipSync와 `lemp14-b`의 표시등을 비교하면 두 곳을 인용하면서도 Lemur의 노란색 LED를 단순히 충전 중으로 설명했다. 인용된 설명서는 노란색이 계속 켜질 때 전원이 꺼진 채 충전 중이라고 안내한다. [LipSync PDF 14쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=14) · [System76 전원 상태 안내](https://system76.com/tech-docs/models/lemp14/external-overview/#led-indicators)
+
+수정 API는 같은 비교에서 인용한 두 설명서의 발췌문을 제목별로 표시했다. Chrome 채팅 본문에서 `노란색으로 계속 켜져 있으면 전원이 꺼진 상태에서 충전 중입니다.`를 읽을 수 있었고, LipSync PDF와 System76 섹션의 인용 버튼이 각각 표시됐다.
+
+같은 판본으로 노란색과 불이 꺼진 경우를 각각 물었다. 한국어 답변은 전원·충전 상태를 함께 설명했고, 영어 질문은 기존과 같이 영어 안내와 저장된 한국어 발췌문을 반환했다. LipSync의 모드별 색은 조건 없이 답했으며, 미등록 V7 비교는 인용 없이 보류했다. 표시에 필요한 전원 상태를 생략하거나 뒤집고 다른 제품이나 다른 색의 조건을 가져오는 형태도 테스트에 포함했다.
+
+카메라·Purism 20문항과 System76·LipSync 11문항을 재실행했다. 31문항이 모두 통과했고 System76·LipSync의 PDF 문항 다섯 개에서 정확한 파일 쪽 링크가 유지됐다.
