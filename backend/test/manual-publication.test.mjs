@@ -36,16 +36,17 @@ const physicalPdf = {
 
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
-  question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope, applicability
+  question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope, applicability, recentQuestions
 }) {
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability })};
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability, recentQuestions } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, catalogRows, requestQuery, aliasScope, applicability, recentQuestions })};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
+    const sessionToken = "A".repeat(43);
     let handler;
     let catalogQuery;
     let aliasLookups = 0;
@@ -65,7 +66,7 @@ function runRoute({
         prompt: JSON.parse(prompt), evidenceCount,
         primaryOnlyPrompt: primaryOnlyPrompt === undefined ? undefined : JSON.parse(primaryOnlyPrompt)
       });
-      return ${JSON.stringify(generationResult ?? { answer: generatedAnswer, citationIndexes: [1] })};
+      return ${JSON.stringify(generationResult === undefined ? { answer: generatedAnswer, citationIndexes: [1] } : generationResult)};
     }
     const load = Module._load;
     Module._load = function (path, ...args) {
@@ -84,7 +85,19 @@ function runRoute({
     Pool.prototype.query = async (sql, params) => {
       if (sql.includes("insert into chat_sessions")) return { rows: [{ id: manualId }] };
       if (sql.includes("insert into chat_messages")) return { rows: [{ id: manualId }] };
+      if (sql.startsWith("select owner_token_hash")) {
+        assert.deepEqual(params, [manualId]);
+        return { rows: [{ owner_token_hash: require("node:crypto").createHash("sha256").update(sessionToken).digest() }] };
+      }
+      if (sql.includes("where session_id = $1 and role = 'user'")) {
+        assert.deepEqual(params, [manualId]);
+        return { rows: recentQuestions.map((content) => ({ content })) };
+      }
       if (catalogRows && sql.includes("with matching_models as")) return { rows: catalogRows };
+      if (recentQuestions && sql.includes("labels where strpos")) {
+        assert.deepEqual(params, [[question, ...recentQuestions].join("\n").normalize("NFKC").toLowerCase()]);
+        return { rows: [] };
+      }
       if (sql.includes('as "applicableModels"')) {
         assert.ok(applicability);
         assert.deepEqual(params, [[revisionId], ["allowed", "licensed"], ["parsed", "ready"]]);
@@ -143,7 +156,8 @@ function runRoute({
     const selector = aliasScope
       ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
       : scoped ? { manualId, revisionId } : {};
-    handler({ query: requestQuery ?? {}, body: { question, ...selector } },
+    handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
+      body: { question, ...selector, ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (aliasScope) assert.equal(aliasLookups, 1);
@@ -408,7 +422,7 @@ for (const generation of ["gemini", "local"]) {
     const warningAnswer = runRoute({ route: "/api/chat/ask", rows: [warning, procedure], generation });
     assert.deepEqual(warningAnswer.generationRequests, []);
     assert.equal(warningAnswer.answerStatus, "answered");
-    assert.equal(warningAnswer.answer, `${warning.title}에서 찾은 발췌문입니다.\n\n${warning.content}`);
+    assert.equal(warningAnswer.answer, `Excerpt from ${warning.title}.\n\n${warning.content}`);
     assert.equal(warningAnswer.citations.length, 1);
     const [citation] = warningAnswer.citations;
     assert.equal(citation.chunkId, warning.chunkId);
@@ -445,6 +459,57 @@ test("chat offers a local focused retry with the first excerpt of the same revis
   assert.equal(singleExcerptAnswer.generationRequests.length, 1);
   assert.equal(singleExcerptAnswer.generationRequests[0].evidenceCount, 1);
   assert.equal(singleExcerptAnswer.generationRequests[0].primaryOnlyPrompt, undefined);
+});
+
+test("chat chooses the notice language from the question, including mixed model labels", () => {
+  const request = { route: "/api/chat/ask", question: "How do I charge 리브렘 5?" };
+  const missing = runRoute({ ...request, rows: [] });
+  const declined = runRoute({ ...request, rows: [evidence], generation: "local", generationResult: null });
+  for (const answer of [missing, declined]) {
+    assert.equal(answer.answerStatus, "insufficient_evidence");
+    assert.match(answer.answer, /^I couldn’t find an answer/);
+    assert.deepEqual(answer.citations, []);
+  }
+
+  const korean = runRoute({ ...request, rows: [], question: "Raspberry Pi AI Camera의 설정 방법을 알려주세요." });
+  assert.match(korean.answer, /^설명서에서/);
+
+  const other = { ...evidence, manualId: "509cdcd7-2ff5-4671-a855-9ac9121b9905", revisionId: "f84b2de6-33c0-4a50-8a62-47131782ceee" };
+  const clarify = runRoute({ ...request, question: "Power: how do I start the device?", scoped: false, catalogRows: [], rows: [evidence, other] });
+  assert.equal(clarify.answerStatus, "insufficient_evidence");
+  assert.match(clarify.answer, /^Choose a product or manual edition/);
+  assert.equal(clarify.clarification.options.length, 2);
+  assert.deepEqual(clarify.citations, []);
+
+  const warning = { ...evidence, contentType: "warning", content: "업데이트 중에는 전원을 끄지 마세요." };
+  const quoted = runRoute({ ...request, rows: [warning], generation: "local" });
+  assert.deepEqual(quoted.generationRequests, []);
+  assert.equal(quoted.answer, `Excerpt from ${warning.title}.\n\n${warning.content}`);
+  assert.equal(quoted.citations[0].excerpt, warning.content);
+});
+
+test("chat sends one inherited question only to the local model on authenticated follow-ups", () => {
+  const previousQuestion = "리브렘 5의 충전 표시등은 어떤 색인가요?";
+  const question = "What about when it is fully charged?";
+  const request = {
+    route: "/api/chat/ask", question, scoped: false,
+    catalogRows: [{ alias: "리브렘 5", product: "librem 5", revisionId, versions: [] }],
+    recentQuestions: [previousQuestion, "Should I install an operating system on an unrelated device?"]
+  };
+  const content = "The indicator turns off when the battery is fully charged.";
+  const row = { ...evidence, modelName: "Librem 5", content };
+  const local = runRoute({ ...request, generation: "local", rows: [row, { ...row, chunkId: "ch2" }] });
+  assert.equal(local.generationRequests[0].prompt.question, question);
+  assert.equal(local.generationRequests[0].prompt.previousQuestion, previousQuestion);
+  assert.equal(local.generationRequests[0].primaryOnlyPrompt.previousQuestion, previousQuestion);
+  assert.equal(local.citations[0].excerpt, content);
+
+  const cloud = runRoute({ ...request, generation: "gemini", rows: [{ ...row, localOnly: false }] });
+  assert.equal(cloud.generationRequests[0].prompt.question, question);
+  assert.equal(Object.hasOwn(cloud.generationRequests[0].prompt, "previousQuestion"), false);
+
+  const explicit = runRoute({ ...request, scoped: true, generation: "local", rows: [row] });
+  assert.equal(Object.hasOwn(explicit.generationRequests[0].prompt, "previousQuestion"), false);
 });
 
 test("chat keeps both sides of a comparison in local generation", () => {
@@ -534,7 +599,19 @@ test("chat rejects an unsupported electrical value after a focused retry", () =>
 
   const firstAttempt = runRoute({ ...options, generationResult: invalidAnswer });
   assert.equal(firstAttempt.answerStatus, "answered");
-  assert.equal(firstAttempt.answer, `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`);
+  assert.equal(firstAttempt.answer, `Excerpt from ${primary.title}.\n\n${primary.content}`);
   assert.equal(firstAttempt.citations.length, 1);
   assert.equal(firstAttempt.citations[0].excerpt, primary.content);
+});
+
+test("chat replaces an ungrounded model number with the cited excerpt", () => {
+  const row = { ...evidence, modelName: "Librem 16", content: "Librem 16에는 2280 규격 M.2 슬롯이 두 개 있습니다." };
+  const result = runRoute({
+    route: "/api/chat/ask", generation: "local", rows: [row],
+    question: "리브렘 16의 M.2 슬롯은 몇 개인가요?",
+    generationResult: { answer: "리브렘 1: 슬롯은 두 개입니다.", citationIndexes: [1] }
+  });
+  assert.equal(result.answerStatus, "answered");
+  assert.equal(result.answer, `${row.title}에서 찾은 발췌문입니다.\n\n${row.content}`);
+  assert.equal(result.citations[0].modelName, "Librem 16");
 });

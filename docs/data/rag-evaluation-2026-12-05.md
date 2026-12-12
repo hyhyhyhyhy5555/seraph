@@ -241,3 +241,19 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 | Librem 5 | 전원 버튼은 표시등이 무슨 색이 될 때까지 누르나요? | 초록색. [PDF 6쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=6) |
 | Librem 16 | 오늘 최저가는 얼마예요? | 근거가 없어 보류. |
 | Camera Module 3 | 세탁기 통세척은 어떤 버튼으로 실행하나요? | 근거가 없어 보류. |
+
+## 2026-12-12 한글 제품 별칭과 영어 후속 질문
+
+같은 격리 PostgreSQL과 Qwen3를 사용해 이전 커밋 `d760d90`과 수정본을 비교했다. 이전 API는 `리브렘 5`의 저장 장치 질문에 Librem 16 근거도 검색했고, 한국어 모델명으로 충전 표시를 물으면 판본 선택을 안내했다. 영어 질문에도 한국어로 답했다.
+
+최종 API에서 11개 확인 항목을 통과했고, 위의 카메라·Purism 20문항도 다시 통과했다. 한국어 질문에 이어 `What about when it is fully charged?`라고 묻는 과정은 Chrome에서도 확인했다. Gemini의 언어 지침과 이전 질문 제외는 공급자 요청을 모의한 테스트에서 확인했다.
+
+| 확인 항목 | 결과 |
+| --- | --- |
+| `리브렘 5`로 노트북 전용 M.2 슬롯을 검색하고 질문 | 검색은 Librem 5 판본으로 제한됐고 채팅은 근거 없이 답을 보류했다. |
+| 설명서를 지정하지 않고 `리브렘 5의 충전 표시등은 어떤 색인가요?`라고 질문 | 빨간색으로 답하고 [Librem 5 PDF 5쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=5)을 인용했다. |
+| 같은 대화에서 영어로 완충 상태를 후속 질문 | 표시등이 꺼진다고 영어로 답했다. 인용은 끝까지 같은 판본이었으며 PDF 3–7쪽 범위에 물리 5쪽이 포함됐다. |
+| 같은 대화에서 `리브렘 16`의 M.2 슬롯을 질문하고 길이 규격을 다시 질문 | 두 슬롯과 2280 규격을 [Librem 16 사양](https://docs.puri.sm/Hardware/l16/overview/specs.html#hardware)에서 인용했다. 생성 답변이 `리브렘 1`로 잘못 적은 문항에는 확인된 원문 발췌를 반환했다. |
+| Librem 5 충전 질문을 영어로 보내고, 한글 별칭이 섞인 영어 질문도 전송 | 충전 중에는 빨간색, 완충되면 꺼진다고 영어로 답했다. 두 인용의 범위에 PDF 5쪽이 포함됐다. |
+| AI Camera IMX500의 설치 방법을 영어로 질문 | 한국어 요약 청크에서 명령어 `sudo apt install imx500-all`을 찾아 영어로 설치 항목을 설명했다. [펌웨어 설치](https://www.raspberrypi.com/documentation/accessories/ai-camera.html#install-the-imx500-firmware) |
+| HQ Camera 필터 제거 경고와 제품 범위 밖 질문을 영어로 요청 | 발췌 안내와 근거 부족 안내는 영어로 표시했다. [필터 제거 경고](https://www.raspberrypi.com/documentation/accessories/high-quality-camera.html#transmission-characteristics)의 저장 본문은 그대로 인용했다. |

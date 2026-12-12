@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogModelKeys, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -26,6 +26,15 @@ const records = [
   { alias: "ww90t", product: "ww90t", revisionId: null, versions: [] }
 ];
 
+const localizedRecords = [
+  ...records,
+  { alias: "리브렘 5", product: "librem 5", revisionId: "librem5", versions: [] },
+  { alias: "리브렘 16", product: "librem 16", revisionId: "librem16", versions: [] },
+  { alias: "갤럭시 s24", product: "galaxy s24", revisionId: "galaxy24", versions: [] },
+  { alias: "갤럭시 s24 울트라", product: "galaxy s24 ultra", revisionId: "galaxy24ultra", versions: [] },
+  { alias: "리브렘5", product: "librem 5", revisionId: "librem5", versions: [] }
+];
+
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {
   assert.ok(catalogModelKeys("Arduino UNO R4 WiFi의 Qwiic 커넥터").includes("uno r4 wifi"));
   assert.ok(catalogModelKeys("FX4VC에서 탈수 중 헹굼이 반복돼요").includes("fx4vc"));
@@ -33,6 +42,75 @@ test("offers full catalog keys without consuming Korean particles or a model num
   assert.ok(catalogModelKeys("iPad 20은 어떤 앱을 설치하나요?").includes("ipad 20"));
   assert.ok(!catalogModelKeys("iPad 20은 어떤 앱을 설치하나요?").includes("ipad 2"));
   assert.deepEqual(catalogModelKeys("5 V 전원 공급 장치를 사용하세요"), []);
+});
+
+test("matches exactly registered numbered Korean and mixed-script aliases beside particles", () => {
+  assert.ok(catalogModelKeys("리브렘 ５에서는 충전 표시등이 어떻게 바뀌나요?").includes("리브렘 5"));
+  assert.ok(!catalogModelKeys("리브렘 50은 어떻게 충전하나요?").includes("리브렘 5"));
+  assert.ok(!catalogModelKeys("리브렘 5+에서는 어떻게 충전하나요?").includes("리브렘 5"));
+  assert.deepEqual(inferCatalogRagScope("리브렘5의 충전 상태는요?", localizedRecords), {
+    revisionIds: ["librem5"], topic: "충전 상태는요?"
+  });
+  assert.deepEqual(inferCatalogRagScope("갤럭시 S24에서 화면 설정을 열려면?", localizedRecords), {
+    revisionIds: ["galaxy24"], topic: "화면 설정을 열려면?"
+  });
+  assert.deepEqual(inferCatalogRagScope("갤럭시 S24 울트라에서 화면 설정을 열려면?", localizedRecords), {
+    revisionIds: ["galaxy24ultra"], topic: "화면 설정을 열려면?"
+  });
+  for (const question of ["리브렘 5초 동안 누르면 켜지나요?", "리브렘 5-플러스의 충전 상태는요?", "X리브렘 5 충전 상태는요?"]) {
+    assert.equal(inferCatalogRagScope(question, localizedRecords), undefined, question);
+  }
+});
+
+test("retains the Korean model for topical follow-ups and avoids guessing across a new model", () => {
+  const history = ["리브렘 5에서는 충전 표시등이 어떻게 바뀌나요?"];
+  const topic = "전원 버튼을 5초 동안 누르나요?";
+  assert.deepEqual(inferCatalogRagScope(topic, localizedRecords, history), { revisionIds: ["librem5"], topic, previousQuestion: history[0] });
+  assert.deepEqual(inferCatalogRagScope("리브렘 16은 어느 포트로 충전하나요?", localizedRecords, history), {
+    revisionIds: ["librem16"], topic: "어느 포트로 충전하나요?"
+  });
+  for (const question of ["리브렘 99 충전 방법", "리브렘 5와 리브렘 16 비교", "리브렘 5와 리브렘 16 충전 방법"]) {
+    assert.equal(inferCatalogRagScope(question, localizedRecords, history), undefined, question);
+    assert.equal(inferCatalogRagScope(topic, localizedRecords, [question, ...history]), undefined, question);
+  }
+  assert.equal(catalogComparison("전원 5 와 배터리 16 용량 차이")?.multipleNumberedModels, false);
+});
+
+test("blocks stale scope across ambiguously named catalogue models without digits", () => {
+  const namedRecords = [...localizedRecords,
+    { alias: "hq camera", product: "hq camera", revisionId: "hq-camera", versions: [] },
+    { alias: "ai camera", product: "ai camera", revisionId: "ai-camera", versions: [] }
+  ];
+  const question = "How do I use HQ Camera and AI Camera?";
+  const history = ["RH10WTW 전원을 켜는 법"];
+  assert.equal(inferCatalogRagScope(question, namedRecords, history), undefined);
+  assert.equal(inferCatalogRagScope("처음에는 어떻게 켜나요?", namedRecords, [question, ...history]), undefined);
+});
+
+test("checks generated model numbers against the cited model and a corroborated Korean spelling", () => {
+  const cited = [{ modelName: "Librem 16", content: "Librem 16의 M.2 슬롯은 2280 규격입니다." }];
+  const question = "리브렘 16의 M.2 슬롯 길이는요?";
+  assert.equal(hasGroundedModelIdentifiers("리브렘 １: M.2 2280 규격입니다.", question, cited), false);
+  assert.equal(hasGroundedModelIdentifiers("Librem 15 uses M.2 2280.", question, cited), false);
+  assert.equal(hasGroundedModelIdentifiers("리브렘 16은 M.2 2280 규격입니다.", question, cited), true);
+  assert.equal(hasGroundedModelIdentifiers("M.2 슬롯 2개와 2280 규격이 있습니다.", question, cited), true);
+  assert.equal(hasGroundedModelIdentifiers("Other Model 1은 M.2 2280 규격입니다.", question, cited), true);
+  assert.equal(hasGroundedModelIdentifiers("리브렘 1: 2280", "길이 규격은 어떻게 되나요?", cited, "리브렘 16"), false);
+  assert.equal(hasGroundedModelIdentifiers("Librem 160: 2280", question, cited, "Librem 160"), true);
+  assert.equal(hasGroundedModelIdentifiers("리브렘 1: 2280", "이전 질문은 16개였나요?", cited), true);
+});
+
+test("retains explicitly cited secondary models and distinguishes literal model suffixes", () => {
+  const cited = [{ modelName: "Librem 16", content: "Librem 16 and Librem 5 support the feature." }];
+  assert.equal(hasGroundedModelIdentifiers("Librem 5 also supports it.", "How do I use Librem 16?", cited), true);
+  assert.equal(hasGroundedModelIdentifiers("리브렘 5도 지원합니다.", "리브렘 16의 사용법은요?", cited), true);
+  assert.equal(hasGroundedModelIdentifiers("리브렘 5도 지원합니다.", "사용법은요?", cited, "리브렘 16"), true);
+  assert.equal(hasGroundedModelIdentifiers("Librem 6 supports it.", "How do I use Librem 16?", cited), false);
+  assert.equal(hasGroundedModelIdentifiers("Librem 6 supports it.", "Compare Librem 16 and Librem 6", cited), true);
+
+  const plus = [{ modelName: "Raspberry Pi 500+", content: "Keyboard backlight." }];
+  assert.equal(hasGroundedModelIdentifiers("Raspberry Pi 500 includes this key.", "Where is the key?", plus), false);
+  assert.equal(hasGroundedModelIdentifiers("Raspberry Pi 500+ includes this key.", "Where is the key?", plus), true);
 });
 
 test("looks up the longest model phrase and removes only the matched mention", () => {
@@ -85,7 +163,8 @@ test("distinguishes a literal plus suffix from the base model in questions and f
     });
     assert.deepEqual(inferCatalogRagScope("키캡도 바꿀 수 있나요?", records, [question]), {
       revisionIds: ["pi500plus"],
-      topic: "키캡도 바꿀 수 있나요?"
+      topic: "키캡도 바꿀 수 있나요?",
+      previousQuestion: question
     });
   }
   assert.deepEqual(inferCatalogRagScope("Raspberry Pi 500의 전원 키는 어디에 있나요?", records), {
@@ -149,7 +228,8 @@ const followUp = "Spotlight에서 앱은 어떻게 검색해?";
 test("keeps the last named product and revision across topical follow-up questions", () => {
   assert.deepEqual(inferCatalogRagScope(followUp, records, ["앱도 찾을 수 있어?", ios61Question]), {
     revisionIds: ["ios61"],
-    topic: followUp
+    topic: followUp,
+    previousQuestion: "앱도 찾을 수 있어?"
   });
   assert.equal(inferCatalogRagScope(followUp, records), undefined);
 });
@@ -160,7 +240,9 @@ test("a version-only follow-up changes the revision of the same product", () => 
     revisionIds: ["ios71"],
     topic: "Spotlight를 어떻게 열어?"
   });
-  assert.deepEqual(inferCatalogRagScope(followUp, records, [changeVersion, ios61Question]).revisionIds, ["ios71"]);
+  const changed = inferCatalogRagScope(followUp, records, [changeVersion, ios61Question]);
+  assert.deepEqual(changed.revisionIds, ["ios71"]);
+  assert.equal(changed.previousQuestion, undefined);
   assert.deepEqual(inferCatalogRagScope("iOS 99에서는 Spotlight를 어떻게 열어?", records, [ios61Question]).revisionIds, []);
 });
 

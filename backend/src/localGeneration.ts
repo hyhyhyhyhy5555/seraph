@@ -9,7 +9,11 @@ const ollamaAnswerSchema = z.object({
   done_reason: z.literal("stop"),
   message: z.object({ content: z.string() })
 });
-const localAnswerInstructions = `${groundedAnswerInstructions} 질문에 직접 답하는 설명서 문장을 찾아 필요한 사실이 전부 들어간 완전한 문장으로 답하세요. 메뉴는 최종 항목까지 경로를, 호환되는 단자가 여럿이면 각 단자의 이름을 모두 적으세요.`;
+const localAnswerInstructions = [
+  groundedAnswerInstructions,
+  "previousQuestion이 있으면 생략된 대상이나 기능을 파악하는 데만 참고하고, 발췌문을 근거로 현재 question의 언어로 답하세요.",
+  "질문에 직접 답하는 설명서 문장을 찾아 필요한 사실이 전부 들어간 완전한 문장으로 답하세요. 메뉴는 최종 항목까지 경로를, 호환되는 단자가 여럿이면 각 단자의 이름을 모두 적으세요."
+].join(" ");
 
 export async function generateLocalAnswer(prompt: string, evidenceCount: number, primaryOnlyPrompt?: string) {
   if (!env.localGenerationModel) {

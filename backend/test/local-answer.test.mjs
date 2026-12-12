@@ -7,11 +7,14 @@ process.env.LOCAL_GENERATION_PORT = "14999";
 const { generateLocalAnswer } = await import("../src/localGeneration.ts");
 const { groundedAnswerInstructions } = await import("../src/groundedAnswer.ts");
 
-const answer = { status: "answered", answer: "테스트 장치의 전압은 5V입니다.", citationIndexes: [2] };
+const answer = { status: "answered", answer: "The test device uses 5V.", citationIndexes: [2] };
 const abstention = { status: "insufficient_evidence", answer: "", citationIndexes: [] };
-const fullPrompt = "Synthetic excerpts";
-const primaryPrompt = "Primary synthetic excerpt";
-const localInstruction = "질문에 직접 답하는 설명서 문장을 찾아 필요한 사실이 전부 들어간 완전한 문장으로 답하세요. 메뉴는 최종 항목까지 경로를, 호환되는 단자가 여럿이면 각 단자의 이름을 모두 적으세요.";
+const question = "What voltage does it use?";
+const previousQuestion = "테스트 장치는 어떻게 켜나요?";
+const excerpt = { number: 1, excerpt: "테스트 장치의 전압은 5V입니다." };
+const fullPrompt = JSON.stringify({ question, previousQuestion, evidence: [excerpt, { number: 2, excerpt: "테스트 장치에는 5V를 공급하세요." }] });
+const primaryPrompt = JSON.stringify({ question, previousQuestion, evidence: [excerpt] });
+const localInstruction = "previousQuestion이 있으면 생략된 대상이나 기능을 파악하는 데만 참고하고, 발췌문을 근거로 현재 question의 언어로 답하세요. 질문에 직접 답하는 설명서 문장을 찾아 필요한 사실이 전부 들어간 완전한 문장으로 답하세요. 메뉴는 최종 항목까지 경로를, 호환되는 단자가 여럿이면 각 단자의 이름을 모두 적으세요.";
 const completed = (result) => ({ done: true, done_reason: "stop", message: { content: JSON.stringify(result) } });
 
 function replyWith(t, body, status = 200, retry) {
@@ -40,6 +43,7 @@ function replyWith(t, body, status = 200, retry) {
     assert.equal(request.model, "qwen-test:3b");
     assert.equal(request.stream, false);
     assert.equal(request.think, false);
+    assert.match(request.messages[0].content, /질문 문장과 같은 언어로 답하세요/);
     assert.deepEqual(request.messages, [
       { role: "system", content: `${groundedAnswerInstructions} ${localInstruction}` },
       { role: "user", content: chats === 1 ? fullPrompt : primaryPrompt }

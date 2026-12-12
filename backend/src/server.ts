@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { planChatEvidence, planSharedModelEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
@@ -721,13 +721,13 @@ async function retrieveRagEvidence(
   limit = 5,
   options: RagSearchOptions = {},
   previousQuestions: readonly string[] = []
-) {
-  if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return [];
+): Promise<{ evidence: RagEvidence[]; previousQuestion?: string }> {
+  if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
   const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
   const topic = catalogScope?.topic ?? question;
   const terms = extractSearchTerms(topic);
-  if (!terms.length || catalogScope?.revisionIds.length === 0) return [];
+  if (!terms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : options;
 
@@ -757,28 +757,57 @@ async function retrieveRagEvidence(
   }
 
   evidence ??= await retrieveLexicalRagEvidence(question, terms, limit, scope);
+  const previousQuestion = catalogScope?.previousQuestion;
   if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
-    return evidence;
+    return { evidence, previousQuestion };
   }
 
   const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return evidence;
-  return retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope);
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion };
+  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope), previousQuestion };
 }
 
-const insufficientEvidenceAnswer = {
+const insufficientEvidence = {
   answerStatus: "insufficient_evidence",
-  answer: "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
   citations: []
 } as const;
 
-async function buildRagAnswer(question: string, evidence: RagEvidence[], coversBothModels?: (excerpts: RagEvidence[]) => boolean) {
+const chatAnswerCopy = {
+  ko: {
+    missing: "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
+    choose: "제품이나 판본을 골라 주세요. 찾는 제품이 없으면 모델명을 입력해 주세요.",
+    excerpt: (title: string) => `${title}에서 찾은 발췌문입니다.`
+  },
+  en: {
+    missing: "I couldn’t find an answer in the manual. Tell me the model and the feature or issue you want to check.",
+    choose: "Choose a product or manual edition. If yours isn’t listed, enter its model name.",
+    excerpt: (title: string) => `Excerpt from ${title}.`
+  }
+};
+
+function getChatAnswerCopy(question: string) {
+  const sentence = question.trimStart();
+  const englishOpening = /(?:^|[.!?,:;]\s*)(?:please\s+)?(?:how|what|where|when|which|who|why|can|could|do|does|did|is|are|should|will|would|explain|show me|tell me|compare)\b/i;
+  const englishGrammar = /\b(?:the|and|with|from|after|before|does|it|you|my|your)\b/gi;
+  return englishOpening.test(sentence) || (sentence.match(englishGrammar)?.length ?? 0) >= 3
+    ? chatAnswerCopy.en : chatAnswerCopy.ko;
+}
+
+async function buildRagAnswer(
+  question: string, evidence: RagEvidence[], copy: ReturnType<typeof getChatAnswerCopy>,
+  { previousQuestion, modelAlias, coversBothModels }: {
+    previousQuestion?: string;
+    modelAlias?: string;
+    coversBothModels?: (excerpts: RagEvidence[]) => boolean;
+  }
+) {
+  const missing = { ...insufficientEvidence, answer: copy.missing };
   const primary = evidence[0];
-  if (!primary) return insufficientEvidenceAnswer;
+  if (!primary) return missing;
 
   const primaryCoversComparison = !coversBothModels || coversBothModels([primary]);
   let selectedEvidence = primaryCoversComparison ? [primary] : evidence;
-  let answer = `${primary.title}에서 찾은 발췌문입니다.\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
+  let answer = `${copy.excerpt(primary.title)}\n\n${selectedEvidence.map(({ content }) => content).join("\n\n")}`;
 
   const useGemini = isGenerationConfigured() && !primary.localOnly;
   // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
@@ -797,23 +826,25 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[], coversB
       excerpt: item.content
     }));
     try {
-      const prompt = JSON.stringify({ question, evidence: context });
+      const localContext = !useGemini && previousQuestion ? { previousQuestion } : {};
+      const prompt = JSON.stringify({ question, ...localContext, evidence: context });
       const canFocus = primaryCoversComparison && !useGemini && eligible.length > 1 && eligible.every((item) =>
         item.revisionId === primary.revisionId && item.contentType !== "warning"
       );
-      const primaryOnlyPrompt = canFocus ? JSON.stringify({ question, evidence: context.slice(0, 1) }) : undefined;
+      const primaryOnlyPrompt = canFocus ? JSON.stringify({ question, ...localContext, evidence: context.slice(0, 1) }) : undefined;
       const generated = useGemini
         ? await generateGroundedAnswer(prompt, eligible.length)
         : await generateLocalAnswer(prompt, eligible.length, primaryOnlyPrompt);
-      if (!generated) return insufficientEvidenceAnswer;
+      if (!generated) return missing;
 
       const cited = generated.citationIndexes.map((index) => eligible[index - 1]);
       if (!coversBothModels || coversBothModels(cited)) {
-        if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content))) {
+        if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content)) &&
+          hasGroundedModelIdentifiers(generated.answer, question, cited, modelAlias)) {
           answer = generated.answer;
           selectedEvidence = cited;
         } else if ("usedPrimaryOnly" in generated) {
-          return insufficientEvidenceAnswer;
+          return missing;
         }
       }
     } catch (error) {
@@ -1995,7 +2026,7 @@ app.post(
   ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
-    const evidence = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, {
+    const { evidence } = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, {
       manualId: body.manualId,
       revisionId: body.revisionId
     });
@@ -2074,18 +2105,21 @@ app.post(
       : undefined;
     const comparison = catalogComparison(body.question);
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
-    const evidence = await retrieveRagEvidence(body.question, sharedRequest ? maxRagEvidence : defaultRagEvidenceLimit, {
+    const { evidence, previousQuestion } = await retrieveRagEvidence(body.question, sharedRequest ? maxRagEvidence : defaultRagEvidenceLimit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds
     }, previousQuestions);
     const plan = planChatEvidence(comparison, evidence.slice(0, defaultRagEvidenceLimit), body.manualId);
     const sharedComparison = sharedRequest && !plan.evidence?.length ? await findSharedModelComparison(sharedRequest, evidence) : undefined;
+    const copy = getChatAnswerCopy(body.question);
     const ragResponse = plan.clarification && !sharedComparison ? {
-      ...insufficientEvidenceAnswer,
-      answer: "제품이나 판본을 골라 주세요. 찾는 제품이 없으면 모델명을 입력해 주세요.",
+      ...insufficientEvidence,
+      answer: copy.choose,
       clarification: plan.clarification
-    } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? plan.evidence ?? [], sharedComparison?.coversBothModels);
+    } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? plan.evidence ?? [], copy, {
+      previousQuestion, modelAlias: body.modelAlias, coversBothModels: sharedComparison?.coversBothModels
+    });
 
     let sessionToken: string | undefined;
     if (!sessionId) {

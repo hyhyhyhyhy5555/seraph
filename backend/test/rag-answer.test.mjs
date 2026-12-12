@@ -3,11 +3,22 @@ import { test } from "node:test";
 
 process.env.GEMINI_API_KEY = "synthetic-test-key";
 const { generateGroundedAnswer } = await import("../src/gemini.ts");
+const prompt = JSON.stringify({
+  question: "Device 5의 전원을 어떻게 켜나요?",
+  evidence: [
+    { number: 1, excerpt: "Press the power button." },
+    { number: 2, excerpt: "A light shows whether the device has power." },
+    { number: 3, excerpt: "The device starts when you press the power button." }
+  ]
+});
 
 function replyWith(t, answer, finishReason = "STOP") {
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.match(String(url), /generativelanguage\.googleapis\.com\/.*:generateContent/);
     const request = JSON.parse(options.body);
+    assert.match(request.systemInstruction.parts[0].text, /질문 문장과 같은 언어로 답하세요/);
+    assert.match(request.systemInstruction.parts[0].text, /모델명은 답에 필요할 때만 근거의 model 필드에 적힌 그대로/);
+    assert.equal(request.contents[0].parts[0].text, prompt);
     assert.equal(request.generationConfig.responseMimeType, "application/json");
     assert.ok(request.generationConfig.responseJsonSchema.properties.citationIndexes);
     return Response.json({
@@ -22,7 +33,7 @@ test("keeps the explicitly selected source indexes in the answer's order", async
     answer: "전원 버튼을 누릅니다.",
     citationIndexes: [3, 1, 3]
   }));
-  assert.deepEqual(await generateGroundedAnswer("Synthetic excerpts", 3), {
+  assert.deepEqual(await generateGroundedAnswer(prompt, 3), {
     answer: "전원 버튼을 누릅니다.",
     citationIndexes: [3, 1]
   });
@@ -37,6 +48,6 @@ for (const [name, answer, finishReason] of [
 ]) {
   test(name, async (t) => {
     replyWith(t, typeof answer === "string" ? answer : JSON.stringify(answer), finishReason);
-    assert.equal(await generateGroundedAnswer("Synthetic excerpts", 3), null);
+    assert.equal(await generateGroundedAnswer(prompt, 3), null);
   });
 }
