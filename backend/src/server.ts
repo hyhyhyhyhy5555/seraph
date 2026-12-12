@@ -20,6 +20,7 @@ import {
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
 import { hasGroundedElectricalValues } from "./groundedAnswer";
+import { connectionTargets, filterConnectionEvidence } from "./connectionEvidence";
 import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
@@ -2141,10 +2142,11 @@ async function findManualAliasRevisions(manualId: string, modelAlias: string, re
   return rows.map(({ id }) => id);
 }
 
-async function findSharedModelComparison(requested: NonNullable<ReturnType<typeof catalogComparison>>, evidence: RagEvidence[]) {
-  if (!evidence.length) return undefined;
-
+async function findEvidenceModels(evidence: RagEvidence[], modelAlias?: string) {
   const revisionIds = [...new Set(evidence.map(({ revisionId }) => revisionId))];
+  if (!revisionIds.length) return new Map<string, string[]>();
+  if (modelAlias) return new Map(revisionIds.map((revisionId) => [revisionId, [modelAlias]]));
+
   const { rows } = await query<{ revisionId: string; applicableModels: string[] }>(`
     select revision.id as "revisionId", array_agg(distinct applicable.model_name) as "applicableModels"
     from manual_applicability applicable
@@ -2156,8 +2158,7 @@ async function findSharedModelComparison(requested: NonNullable<ReturnType<typeo
       and ${searchableRevisionFilter("$2::text[]", "$3::text[]")}
     group by revision.id
   `, [revisionIds, searchableManualRights, searchableRevisionStatuses]);
-  const applicability = new Map(rows.map(({ revisionId, applicableModels }) => [revisionId, applicableModels]));
-  return planSharedModelEvidence(requested, evidence, applicability);
+  return new Map(rows.map(({ revisionId, applicableModels }) => [revisionId, applicableModels]));
 }
 
 app.post(
@@ -2179,18 +2180,21 @@ app.post(
       : undefined;
     const comparison = catalogComparison(body.question);
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
-    const { evidence, previousQuestion, comparisonRevisions } = await retrieveRagEvidence(body.question, comparison ? maxRagEvidence : defaultRagEvidenceLimit, {
+    const targets = comparison ? [] : connectionTargets(body.question);
+    const limit = comparison || targets.length ? maxRagEvidence : defaultRagEvidenceLimit;
+    const { evidence, previousQuestion, comparisonRevisions } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds
     }, previousQuestions);
     const coversCatalogComparison = comparisonRevisions && ((items: RagEvidence[]) => comparisonRevisions.every((revisions) =>
       items.some(({ revisionId }) => revisions.includes(revisionId))));
+    const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias)) : evidence;
     const plan = comparisonRevisions
       ? { evidence: selectCatalogComparisonEvidence(comparisonRevisions, evidence, defaultRagEvidenceLimit) }
-      : planChatEvidence(comparison, evidence.slice(0, defaultRagEvidenceLimit), body.manualId);
+      : planChatEvidence(comparison, matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
     const sharedComparison = !coversCatalogComparison && sharedRequest && !plan.evidence?.length
-      ? await findSharedModelComparison(sharedRequest, evidence) : undefined;
+      ? planSharedModelEvidence(sharedRequest, evidence, await findEvidenceModels(evidence)) : undefined;
     const copy = getChatAnswerCopy(body.question);
     const ragResponse = plan.clarification && !sharedComparison ? {
       ...insufficientEvidence,

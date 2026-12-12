@@ -122,13 +122,13 @@ function runRoute({
         return { rows: [] };
       }
       if (sql.includes('as "applicableModels"')) {
-        assert.ok(applicability);
-        assert.deepEqual(params, [[revisionId], ["allowed", "licensed"], ["parsed", "ready"]]);
+        const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
+        assert.deepEqual(params, [[revisionId], rights, ["parsed", "ready"]]);
         assert.match(sql, /revision\.id = any\(\$1::uuid\[\]\)/);
         assert.match(sql, /manuals\.rights_status = any\(\$2::text\[\]\)/);
         assert.match(sql, /revision\.rights_status = any\(\$2::text\[\]\)/);
         assert.match(sql, /revision\.ingestion_status = any\(\$3::text\[\]\)/);
-        return { rows: [{ revisionId, applicableModels: applicability }] };
+        return { rows: applicability ? [{ revisionId, applicableModels: applicability }] : [] };
       }
       if (sql.includes("select distinct revision.id")) {
         assert.ok(aliasScope);
@@ -489,6 +489,126 @@ const lipSyncGuide = {
   pageEnd: 11
 };
 const lipSyncCandidate = { alias: "lipsync", product: "lipsync", revisionId, versions: [] };
+
+const joystickConnection = {
+  ...lipSyncGuide,
+  localOnly: false,
+  content: 'Connect the LipSync Joystick to the Hub with the Interface Cable. The Joystick Port on the Hub is labeled JOY.'
+};
+
+for (const generation of [undefined, "local", "gemini"]) {
+  test(`chat rejects a substituted connection target with ${generation ?? "excerpt fallback"}`, () => {
+    const cases = [
+      "How do I connect a refrigerator to the LipSync Hub?",
+      "Where does the LipSync holographic scanner plug in?",
+      "Where in the dishwasher should I connect my joystick?",
+      "Where do I plug the refrigerator's RJ11 cable into the LipSync Hub?",
+      "Where do I plug the sticks into the LipSync Hub?",
+      "Where does the joystick go? Where do I connect the refrigerator?"
+    ];
+    for (const question of cases) {
+      const response = runRoute({ route: "/api/chat/ask", question, rows: [joystickConnection], generation });
+      assert.equal(response.answerStatus, "insufficient_evidence");
+      assert.deepEqual(response.citations, []);
+      if (generation) assert.deepEqual(response.generationRequests, []);
+    }
+  });
+}
+
+test("chat gives generation only excerpts supporting the requested connections", () => {
+  const rows = [{ ...joystickConnection, chunkId: "hub-only", content: "The hub has several ports." }, joystickConnection];
+  const response = runRoute({ route: "/api/chat/ask", rows, generation: "gemini",
+    question: "Where should I connect the joystick to the LipSync Hub?",
+    generationResult: { answer: "Use the JOY port on the hub.", citationIndexes: [1] } });
+  assert.equal(response.answerStatus, "answered");
+  assert.deepEqual(response.generationRequests[0].prompt.evidence.map(({ excerpt }) => excerpt), [joystickConnection.content]);
+  assert.deepEqual(response.citations.map(({ chunkId }) => chunkId), [joystickConnection.chunkId]);
+});
+
+test("chat recognizes the named cable in an indirect question and never combines separate endpoint excerpts", () => {
+  const yes = runRoute({ route: "/api/chat/ask", rows: [joystickConnection],
+    question: "Which connector should the joystick cable go into, please?", expectedLimit: 10 });
+  assert.equal(yes.answerStatus, "answered");
+  assert.match(yes.answer, /JOY/);
+
+  const switches = runRoute({ route: "/api/chat/ask", question: "Where do I plug in the switches?", rows: [
+    { ...evidence, content: "Plug an external switch into the jack marked S1." }
+  ] });
+  assert.equal(switches.answerStatus, "answered");
+  assert.match(switches.answer, /S1/);
+
+  const no = runRoute({ route: "/api/chat/ask", question: "How can I connect the speakers to the audio board?", rows: [
+    { ...evidence, content: "The speaker is mounted on the front panel." },
+    { ...evidence, chunkId: "audio-board", content: "The audio board carries power to the headphone jack." }
+  ] });
+  assert.equal(no.answerStatus, "insufficient_evidence");
+  assert.deepEqual(no.citations, []);
+});
+
+test("chat checks fronted and indirect connection destinations", () => {
+  for (const question of [
+    "What port on the refrigerator can I plug the joystick into?",
+    "Where on the refrigerator does the joystick plug in?",
+    "Where does the joystick plug into the refrigerator?",
+    "How does the joystick connect to the refrigerator?",
+    "How do I connect to the refrigerator?",
+    "Can the joystick plug into the refrigerator?",
+    "Can I attach my fridge to the LipSync Hub?"
+  ]) {
+    const response = runRoute({ route: "/api/chat/ask", rows: [joystickConnection], question });
+    assert.equal(response.answerStatus, "insufficient_evidence", question);
+    assert.deepEqual(response.citations, []);
+  }
+
+  const wireless = runRoute({ route: "/api/chat/ask", question: "How do I connect to Wi-Fi?", rows: [
+    { ...evidence, content: "Connect to a WiFi network by opening Settings." }
+  ] });
+  assert.equal(wireless.answerStatus, "answered");
+});
+
+test("chat connects a part definition to its instruction without joining separate cable connections", () => {
+  const rows = [{ ...joystickConnection, content: "Connect the LipSync Interface Cable to the LipSync Joystick and LipSync Hub. " +
+    "Connect the USB-C cable to the LipSync Hub. If a replacement is required, the LipSync Interface Cable is a 4 conductor RJ11 phone cable." }];
+  const ask = (part) => runRoute({ route: "/api/chat/ask", rows, question: `Can I plug the ${part} into the LipSync Joystick?` });
+  assert.equal(ask("RJ11 cable").answerStatus, "answered");
+  const wrong = ask("USB-C cable");
+  assert.equal(wrong.answerStatus, "insufficient_evidence");
+  assert.deepEqual(wrong.citations, []);
+
+  const withCable = (part) => runRoute({ route: "/api/chat/ask", rows,
+    question: `Can I connect the LipSync Joystick to the LipSync Hub using an ${part}?` });
+  assert.equal(withCable("RJ11 cable").answerStatus, "answered");
+  assert.equal(withCable("USB-C cable").answerStatus, "insufficient_evidence");
+});
+
+test("chat uses the selected revision's registered model on a connection endpoint", () => {
+  const rows = [{ ...evidence, modelName: "LulzBot TAZ SideKick", manufacturerName: "LulzBot",
+    content: "Plug the USB cable into the top of the electronics enclosure on the back of the printer." }];
+  const ask = (name) => runRoute({ route: "/api/chat/ask", rows, applicability: ["TAZ SideKick 747"],
+    question: `Where do I plug the USB cable into the LulzBot TAZ SideKick ${name}?` });
+  assert.equal(ask("747").answerStatus, "answered");
+  const wrong = ask("289");
+  assert.equal(wrong.answerStatus, "insufficient_evidence");
+  assert.deepEqual(wrong.citations, []);
+
+  const chosen = runRoute({ route: "/api/chat/ask", rows, applicability: ["TAZ SideKick 289", "TAZ SideKick 747"],
+    aliasScope: { value: "TAZ SideKick 747", revisions: [revisionId], revisionId },
+    question: "Where do I plug the USB cable into the LulzBot TAZ SideKick 289?" });
+  assert.equal(chosen.answerStatus, "insufficient_evidence");
+  assert.deepEqual(chosen.citations, []);
+});
+
+test("chat does not skip the primary warning to offer a procedure", () => {
+  const response = runRoute({ route: "/api/chat/ask", generation: "local",
+    question: "How do I connect the joystick to the LipSync Hub?", rows: [
+      { ...joystickConnection, chunkId: "precaution", contentType: "warning", content: "Disconnect the power before starting." },
+      joystickConnection
+    ] });
+  assert.equal(response.answerStatus, "insufficient_evidence");
+  assert.deepEqual(response.citations, []);
+  assert.deepEqual(response.generationRequests, []);
+});
+
 const lipSyncRequest = {
   route: "/api/chat/ask", scoped: false, generation: "local", environment: "production",
   question: "LipSync 인터페이스 케이블을 어느 포트에 꽂나요?",
