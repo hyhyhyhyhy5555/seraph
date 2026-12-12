@@ -57,6 +57,7 @@ TODO 수정 시 아래 규칙만 지킨다.
 
 | 상태 | 우선순위 | ID | 항목 | 내용 | 생성일자 | 최종 편집일자 |
 | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
+| ⬜ | **P1** | `DATA-10` | 숫자 없는 단일 모델명으로 바로 질문 | 채팅 검색 범위 추론에서 카탈로그의 `LipSync`·`립싱크` 같은 모델명을 처리한다. 개발 DB에서 상세를 선택하지 않고 `LipSync`만 넣으면 제품 선택으로 돌아갔다. 동일한 질문이 해당 판본과 PDF 11쪽을 인용하고, Classic·미등록 판본·여러 제품을 넣은 질문에서는 범위를 잘못 좁히지 않는지 검증한다. [재현 기록](../data/rag-evaluation-2026-12-05.md#2026-12-12-system76과-lipsync) | 2026-12-12 | 2026-12-12 |
 | 🔄 | **P1** | `UI-01` | KREAM 기반 `DESIGN.md` 공식 채택 및 shim 3종 설치 | 어디서: 프로젝트 루트 `DESIGN.md`, `.omd/system/*`, `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/omd-design.mdc`. 무엇을: KREAM 무채색 테마 기반 Core v2 리뷰 프리뷰(`review-kream`, Portable Core 14/14 PASS)를 소유자 승인 후 컴파일·원자적 채택·검증하고 에이전트 shim 3종을 동기화한다. 왜: 이후 모든 UI 작업이 단일 디자인 계약(`DESIGN.md` + `.omd/system/graph.json`)을 기준으로 일관되게 유지되도록 하기 위해서. 현재: KREAM UI 코드 반영 및 리뷰 프리뷰 생성 완료, 소유자 승인 대기. DoD: `approve-review → compile → adopt → validate-project-design-system` 통과 및 shim 3종·`.omd/sync.lock.json` 생성 완료. | 2026-11-23 | 2026-11-23 |
 
 맥북 Compose 검증은 [빈 DB 초기화](../../운영/12-작업기록과점검표.md#2026-12-09-빈-db와-compose-재생성-검증)와 [실제 개발 DB 재생성·휴대폰 LAN 접속](../../운영/12-작업기록과점검표.md#2026-12-09-실제-개발-db-재생성과-휴대폰-lan-검증)에 기록했다.

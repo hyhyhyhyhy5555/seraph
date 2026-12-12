@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Makers Making Change LipSync 4.1 사용 설명서",
+    "categorySlugPath": "computer/input-device",
+    "manufacturerName": "Makers Making Change",
+    "modelName": "LipSync",
+    "languageCode": "en",
+    "sourceUrl": "https://github.com/makersmakingchange/LipSync/blob/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/README.md#documentation",
+    "pdfUrl": "https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf",
+    "pdfPath": ".local/manuals/makers-making-change/LipSync_User_Guide_4.1.pdf",
+    "expectedSha256": "e8d9d9d85ba2155c1bd9f4df8133eab85499848e7369d4a6c9332d3d6ce6c968",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "마우스와 게임패드로 사용하는 LipSync 조이스틱의 Hub 연결, Bluetooth 페어링, 작동 모드와 메뉴 조작을 안내합니다.",
+    "revisionKey": "makers-making-change-lipsync-user-guide-4.1",
+    "versionLabel": "4.1 · 2025-03",
+    "applicableModels": ["LipSync", "LipSync V4", "LipSync 4", "LipSync 4.0", "Makers Making Change LipSync", "립싱크"],
+    "revisionMetadata": {
+      "sourceCommit": "eb158862de0eed5a05579fa49f0ec45a6a1fe7c7",
+      "sourceRevisionDate": "2025-03",
+      "sourcePageCount": 51,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://github.com/makersmakingchange/LipSync/blob/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/README.md#license",
+      "rightsReviewedAt": "2026-12-12",
+      "attribution": {
+        "creator": "Neil Squire / Makers Making Change",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Makers Making Change의 LipSync User Guide V4.1(2025년 3월)에서 본문을 발췌하고 연결·모드·메뉴 안내를 한국어로 요약했습니다. 발췌와 요약에 CC BY-SA 4.0을 적용합니다."
+      }
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 11,
+        "contentType": "procedure",
+        "content": "LipSync 조이스틱을 허브와 연결하려면 4선 RJ11 인터페이스 케이블을 LipSync 허브의 JOY 포트에 꽂습니다."
+      },
+      {
+        "pageNumber": 14,
+        "contentType": "reference",
+        "content": "LipSync의 USB Mouse 모드 표시등은 보라색, Wireless Mouse 모드 표시등은 파란색, USB Gamepad 모드 표시등은 노란색입니다. Wireless Mouse 모드는 연결 중에 파란색으로 깜박이고 연결되면 파란색이 계속 켜집니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "procedure",
+        "content": "LipSync를 USB 마우스로 사용하려면 먼저 조이스틱을 허브에 연결하고, 허브를 호스트 기기에 USB로 연결합니다. 약 3초 뒤 허브 화면에 사용 준비 완료(Ready for use)가 표시됩니다."
+      },
+      {
+        "pageNumber": 17,
+        "contentType": "procedure",
+        "content": "LipSync를 Bluetooth 마우스로 연결할 때 호스트 기기의 Bluetooth 설정에서 LS_<Device-ID>를 찾아 페어링합니다. Device-ID는 기기마다 다른 영문자와 숫자 8자리입니다. 연결 대기 중 파란색 표시등이 깜박이고 연결이 되면 파란색이 계속 켜집니다. iOS에서 마우스를 사용하려면 AssistiveTouch를 활성화합니다."
+      },
+      {
+        "pageNumber": 30,
+        "contentType": "procedure",
+        "content": "LipSync 허브 메뉴에 들어가려면 Select를 3초 넘게 누르거나 Next와 Sel을 동시에 누릅니다. Next는 다음 메뉴 항목으로 이동하고 Sel은 현재 항목을 선택합니다."
+      }
+    ]
+  }
+]

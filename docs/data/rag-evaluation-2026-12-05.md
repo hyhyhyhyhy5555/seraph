@@ -263,3 +263,17 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 같은 격리 PostgreSQL, 로컬 Qwen3와 Librem 5 빠른 시작 설명서 1.3.5 판본으로 충전 표시등의 색을 영어로 물었다. 이전 API(`ca388ad`)와 수정 API는 모두 충전 중 빨간색, 완충 후 꺼짐이라고 답했다. 이전 API의 채팅 링크는 PDF 3쪽을 열었다. 수정 API는 근거 범위 3–7쪽과 발췌문을 유지하고 해당 설명이 있는 PDF 5쪽을 열었다. 검색 API는 인용 시작 쪽인 3쪽을 반환했다. [Librem 5 빠른 시작 PDF 5쪽](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=5)
 
 한국어 첫 질문은 기존 단일 쪽 근거로 PDF 5쪽을 열었다. 같은 대화에서 완충 상태를 영어로 물었을 때 표시등이 꺼진다고 답했고, 3–7쪽 범위에 있는 원문 구절을 확인해 채팅 링크로 5쪽을 반환했다.
+
+## 2026-12-12 System76과 LipSync
+
+외부 AI를 비활성화한 운영 설정의 격리 PostgreSQL과 로컬 Qwen3에서 11문항을 확인했다. 답변 가능 10건에서 판본, 답변과 인용 위치가 모두 일치했고 범위 밖 1건은 인용 없이 보류했다. 카탈로그에서 `입력 장치` 하위 분류의 LipSync를 확인했고, System76의 네 모델 코드가 각각 해당 계열 판본을 선택했다.
+
+기존 설명서가 포함된 개발 DB에서 같은 11문항 중 10개를 통과했다. 판본을 선택하지 않고 `LipSync`만 입력한 한 문항은 Wio Terminal과 Turris Omnia 근거도 검색해 제품·판본 선택 안내를 표시했다. `LipSync V4`를 명시해 같은 질문을 추가로 보냈을 때 `JOY`와 PDF 11쪽을 반환했다. 숫자 없는 단일 모델명 추론은 `DATA-10`에서 추적한다. [개발 TODO](../agent/todo.md#-현재-최우선-개발-항목)
+
+| 질문 범위 | 확인한 답과 위치 |
+| --- | --- |
+| LipSync 조이스틱과 Hub 연결 | `JOY` 포트. Chrome에서 검색 결과, 4.1 판본 상세, 채팅 답변을 거쳐 PDF 뷰어가 51쪽 중 11쪽을 여는 것을 확인했다. [11쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=11) |
+| LipSync 작동 모드와 USB 준비 상태 | USB Mouse 보라색, Wireless Mouse 파란색, USB Gamepad 노란색. USB 연결 후 `Ready for use`를 표시. [14쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=14) · [15쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=15) |
+| LipSync Bluetooth 이름과 메뉴 버튼 | `LS_<Device-ID>`의 ID는 영숫자 8자리이며, 인용 범위 17–19쪽에서 17쪽을 직접 열었다. `Next`로 다음 메뉴 이동, `Sel`로 현재 항목 선택. [17쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=17) · [30쪽](https://cdn.jsdelivr.net/gh/makersmakingchange/LipSync@eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf#page=30) |
+| System76 `lemp13-b` 전원 LED와 키보드 백라이트 | 노란색이 계속 켜지면 전원이 꺼진 상태에서 충전 중. 백라이트는 `Fn+F4`. [전원 LED](https://system76.com/tech-docs/models/lemp13/external-overview/#led-indicators) · [단축키](https://system76.com/tech-docs/models/lemp13/external-overview/#keyboard-shortcuts) |
+| System76 `lemp14`·`lemp14-b` 백라이트와 화면 밝기 | 14인치 백라이트는 `Fn+F4`, 16인치 백라이트는 `Fn+*`·`Fn+-`·`Fn++`. 화면 밝기는 `Fn+F8`·`Fn+F9`. [14인치](https://system76.com/tech-docs/models/lemp14/external-overview/#14-model-lemp14-only) · [16인치](https://system76.com/tech-docs/models/lemp14/external-overview/#16-model-lemp14-b-only) · [공통 단축키](https://system76.com/tech-docs/models/lemp14/external-overview/#both-models) |

@@ -1,0 +1,94 @@
+[
+  {
+    "title": "System76 Lemur Pro lemp13 외관과 단축키 안내",
+    "categorySlugPath": "computer/laptop",
+    "manufacturerName": "System76",
+    "modelName": "Lemur Pro lemp13",
+    "languageCode": "ko",
+    "sourceUrl": "https://system76.com/tech-docs/models/lemp13/external-overview/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Lemur Pro lemp13과 lemp13-b의 전원·충전 LED, 스피커 위치와 키보드 단축키를 안내합니다.",
+    "revisionKey": "system76-lemur-pro-lemp13-5384f29",
+    "versionLabel": "5384f29",
+    "applicableModels": ["Lemur Pro lemp13", "lemp13", "Lemur Pro lemp13-b", "lemp13-b"],
+    "revisionMetadata": {
+      "sourceCommit": "5384f29e6e8a03764522482b1b3d7cb2c5e3794f",
+      "sourceAccessedAt": "2026-12-12",
+      "rightsReviewedAt": "2026-12-12",
+      "rightsEvidenceUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "System76",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "System76의 Lemur Pro (lemp13) External Overview에서 스피커, 상태 LED와 단축키 본문을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공합니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "speakers",
+        "level": 1,
+        "ordinal": 0,
+        "title": "내장 스피커 위치",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/lemp13/external-overview/#speakers",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/lemp13/external-overview.mdx#L35-L37"
+        }
+      },
+      {
+        "sectionKey": "led-indicators",
+        "level": 1,
+        "ordinal": 1,
+        "title": "전원과 충전 상태 LED",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/lemp13/external-overview/#led-indicators",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/lemp13/external-overview.mdx#L50-L57"
+        }
+      },
+      {
+        "sectionKey": "keyboard-backlight",
+        "level": 1,
+        "ordinal": 2,
+        "title": "키보드 백라이트 밝기",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/lemp13/external-overview/#keyboard-shortcuts",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/lemp13/external-overview.mdx#L59-L68"
+        }
+      },
+      {
+        "sectionKey": "keyboard-shortcuts",
+        "level": 1,
+        "ordinal": 3,
+        "title": "화면·트랙패드·마이크·웹캠 단축키",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/lemp13/external-overview/#keyboard-shortcuts",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/lemp13/external-overview.mdx#L59-L76"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "speakers",
+        "contentType": "reference",
+        "content": "Lemur Pro lemp13과 lemp13-b의 내장 스피커는 두 개입니다. 노트북 앞쪽에 가까운 하판에 있고, 소리가 바깥쪽을 향하도록 기울어 있습니다."
+      },
+      {
+        "sectionKey": "led-indicators",
+        "contentType": "reference",
+        "content": "Lemur Pro lemp13과 lemp13-b에서 전원·충전 LED가 녹색으로 계속 켜져 있으면 노트북이 작동 중입니다. 녹색으로 깜빡이면 전원이 켜진 채 절전 상태입니다. 노란색으로 계속 켜져 있으면 전원이 꺼진 상태에서 충전 중입니다. LED가 꺼져 있으면 전원이 꺼져 있고 충전 중이 아닙니다."
+      },
+      {
+        "sectionKey": "keyboard-backlight",
+        "contentType": "procedure",
+        "content": "Lemur Pro lemp13과 lemp13-b에서 키보드 백라이트 밝기를 바꾸려면 Fn+F4를 누릅니다. 누를 때마다 밝기 설정이 순서대로 바뀝니다."
+      },
+      {
+        "sectionKey": "keyboard-shortcuts",
+        "contentType": "reference",
+        "content": "Lemur Pro lemp13과 lemp13-b에서 Fn+F1은 트랙패드를 켜거나 끕니다. Fn+F2는 마이크 음소거를 전환하고 Fn+F3은 스피커 음소거를 전환합니다. Fn+F5와 Fn+F6은 각각 볼륨을 낮추고 높이며, Fn+F7은 디스플레이를 전환합니다. Fn+F8과 Fn+F9는 각각 화면 밝기를 낮추고 높입니다. Fn+F10은 웹캠, Fn+F11은 비행기 모드를 켜거나 끕니다. Fn+F12는 절전 모드로 전환합니다."
+      }
+    ]
+  }
+]

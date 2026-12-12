@@ -4,7 +4,7 @@
 
 ## 수집과 적재 흐름
 
-새로 찾은 설명서와 권리 검토 결과는 [매뉴얼 인벤토리의 수집 후보 표](data/manual-inventory.md#수집-후보와-권리-검토)에 기록합니다. 개발 DB에 적재하면 같은 인벤토리의 해당 카테고리에 판본과 임베딩 상태를 기록하고, `npm run inventory:manuals -- --write`로 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
+새로 찾았거나 받은 설명서는 [인벤토리의 새 후보 기록](data/manual-inventory.md#새-후보-기록)에 한 판본당 한 행으로 기록합니다. 제조사·모델과 공식 URL 또는 받은 파일명부터 적고, 같은 행에서 권리와 추출 결과를 갱신합니다. 개발 DB에 적재하면 같은 인벤토리의 해당 카테고리에 판본과 임베딩 상태를 기록하고, `npm run inventory:manuals -- --write`로 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
 ## 출처와 권리
 
 - 외부 소스는 `source_sites`에서 관리합니다. Manuall의 초기 설정은 `metadata_only`, `needs_permission`입니다. 이 단계에서는 카테고리와 URL 후보의 메타데이터만 등록합니다.
-- 제3자 본문을 적재하려면 매니페스트의 `rightsStatus`와 등록된 소스의 권리 상태가 각각 `allowed` 또는 `licensed`여야 합니다. 각 항목에 원 출처인 `sourceUrl`을 적고 실행 시 등록된 이름을 `--source`로 지정합니다. 실제 이용 범위가 증빙에 포함되는지 확인합니다.
+- 제3자 본문을 적재하려면 매니페스트의 `rightsStatus`와 등록된 소스의 권리 상태가 각각 `allowed` 또는 `licensed`여야 합니다. 각 항목에 원 출처인 `sourceUrl`을 적고 실행 시 등록된 이름을 `--source`로 지정합니다. 수집 대장의 증빙을 기준으로 본문 저장·검색, 공개 답변·인용, 외부 AI 전송의 허용 범위를 각각 확인합니다.
 - 사용자가 권리를 확인해 제공한 자료는 `rightsStatus: "user_provided"`로 적재할 수 있습니다. 등록된 외부 소스 이름은 선택 사항입니다.
 - 소스의 권리 상태 변경은 `source_rights_events`에 기록합니다. `allowed` 또는 `licensed` 변경에는 `licenseUrl` 또는 `permissionDocumentUrl`이 필요합니다. 호스트에서 `NODE_ENV=development npm run backend:dev`로 개발 API를 실행하고 같은 호스트에서 `127.0.0.1`로 직접 호출합니다. Compose와 K3s의 운영 예시는 `NODE_ENV=production`으로 실행하므로 권리 변경 경로가 `404`를 반환합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
 
@@ -142,6 +142,10 @@ Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 �
 
 각 매니페스트의 `sourceUrl`과 `revisionMetadata.rightsEvidenceUrl`로 소스를 등록하고 권리 검토 이력을 남깁니다. 새 판본을 적재한 뒤 해당 판본만 로컬 임베딩합니다. 실제 원문과 권리·모델 검증 결과는 [설명서 인벤토리](data/manual-inventory.md#2026-12-12-카메라와-purism)에서 확인합니다.
 
+#### System76 Lemur Pro 노트북
+
+공식 기술 문서 Git 판본 `5384f29`에서 외부 구성, 전원 표시등과 단축키를 한국어로 요약했습니다. `lemp13`·`lemp13-b`와 `lemp14`·`lemp14-b`는 각각의 판본에 연결합니다. `lemp14` 판본은 14인치 `lemp14`와 16인치 `lemp14-b`의 단축키를 모델별로 구분합니다. 각 매니페스트의 제목을 등록 소스 이름으로 사용하고 해당 판본만 로컬로 임베딩합니다. [원문 라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · [`lemp13` 계열 매니페스트](../backend/examples/manual-system76-lemur-pro-lemp13.json) · [`lemp14` 계열 매니페스트](../backend/examples/manual-system76-lemur-pro-lemp14.json)
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.
@@ -156,6 +160,14 @@ npm run import:manual-pdf -- --file="$manifest_path" --dry-run
 `manualPdf.ts`는 PDF의 SHA-256과 페이지 수를 확인하고, 페이지별 추출 텍스트를 구조화합니다. 목차·섹션 경계를 복원하고 경고·절차·참고 등을 나눕니다. 청크 목표는 450토큰이며 최대 720토큰, 겹침은 80토큰입니다. 임베딩 입력에는 제목·소프트웨어 버전·섹션 경로를 붙입니다.
 
 추출된 텍스트가 한 페이지에도 없으면 적재가 시작되기 전에 실패합니다. 페이지별 품질 기준과 OCR 대상 분류는 [DATA-03](agent/todo.md#-현재-최우선-개발-항목)에서 추적합니다.
+
+#### Makers Making Change LipSync
+
+공식 Git 판본 `eb15886`의 LipSync User Guide V4.1을 `.local/manuals/makers-making-change/LipSync_User_Guide_4.1.pdf`에 저장합니다. `013_input_device_category.sql`이 만드는 `computer/input-device`에 적재합니다. 매니페스트는 공식 PDF의 SHA-256을 검증하고 연결·모드·메뉴를 한국어로 요약한 쪽별 청크를 함께 적재합니다. 쪽 링크는 동일한 PDF를 `application/pdf`로 응답하는 고정 CDN 주소를 사용합니다. [공식 PDF](https://raw.githubusercontent.com/makersmakingchange/LipSync/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf) · [발행자 권리 표시](https://github.com/makersmakingchange/LipSync/blob/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/README.md#license) · [매니페스트](../backend/examples/manual-makers-making-change-lipsync-4-1.json)
+
+```sh
+npm run import:manual-pdf -- --source='Makers Making Change LipSync 4.1 사용 설명서' --file=backend/examples/manual-makers-making-change-lipsync-4-1.json --dry-run
+```
 
 #### 공개 라이선스 파일럿
 
