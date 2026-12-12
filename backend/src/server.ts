@@ -765,9 +765,8 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
   let selectedEvidence = [primary];
 
   const useGemini = isGenerationConfigured() && !primary.localOnly;
-  const generate = useGemini ? generateGroundedAnswer : env.localGenerationModel ? generateLocalAnswer : null;
   // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
-  if (generate && primary.contentType !== "warning") {
+  if ((useGemini || env.localGenerationModel) && primary.contentType !== "warning") {
     const eligible = useGemini ? evidence.filter((item) => !item.localOnly) : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,
@@ -782,13 +781,22 @@ async function buildRagAnswer(question: string, evidence: RagEvidence[]) {
       excerpt: item.content
     }));
     try {
-      const generated = await generate(JSON.stringify({ question, evidence: context }), eligible.length);
+      const prompt = JSON.stringify({ question, evidence: context });
+      const canFocus = !useGemini && eligible.length > 1 && eligible.every((item) =>
+        item.revisionId === primary.revisionId && item.contentType !== "warning"
+      );
+      const primaryOnlyPrompt = canFocus ? JSON.stringify({ question, evidence: context.slice(0, 1) }) : undefined;
+      const generated = useGemini
+        ? await generateGroundedAnswer(prompt, eligible.length)
+        : await generateLocalAnswer(prompt, eligible.length, primaryOnlyPrompt);
       if (!generated) return insufficientEvidenceAnswer;
 
       const cited = generated.citationIndexes.map((index) => eligible[index - 1]);
       if (hasGroundedElectricalValues(generated.answer, cited.map((item) => item.content))) {
         answer = generated.answer;
         selectedEvidence = cited;
+      } else if ("usedPrimaryOnly" in generated) {
+        return insufficientEvidenceAnswer;
       }
     } catch (error) {
       console.warn(

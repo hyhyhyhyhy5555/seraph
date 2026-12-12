@@ -24,7 +24,10 @@ const evidence = {
 };
 const generatedAnswer = "Press the start button.";
 
-function runRoute({ route, rows, hybrid = false, environment = "development", generation, question = "How do I start it?", expectedTerms, scoped = true, catalogRows }) {
+function runRoute({
+  route, rows, hybrid = false, environment = "development", generation, generationResult,
+  question = "How do I start it?", expectedTerms, scoped = true, catalogRows
+}) {
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
@@ -43,10 +46,13 @@ function runRoute({ route, rows, hybrid = false, environment = "development", ge
     }
     express.application.listen = () => ({});
 
-    let generationCalls = 0;
-    async function generateAnswer() {
-      generationCalls += 1;
-      return { answer: ${JSON.stringify(generatedAnswer)}, citationIndexes: [1] };
+    const generationRequests = [];
+    async function generateAnswer(prompt, evidenceCount, primaryOnlyPrompt) {
+      generationRequests.push({
+        prompt: JSON.parse(prompt), evidenceCount,
+        primaryOnlyPrompt: primaryOnlyPrompt === undefined ? undefined : JSON.parse(primaryOnlyPrompt)
+      });
+      return ${JSON.stringify(generationResult ?? { answer: generatedAnswer, citationIndexes: [1] })};
     }
     const load = Module._load;
     Module._load = function (path, ...args) {
@@ -95,7 +101,7 @@ function runRoute({ route, rows, hybrid = false, environment = "development", ge
     handler({ query: {}, body: { question, ...(scoped && { manualId, revisionId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
-        console.log(JSON.stringify(generation ? { ...data, generationCalls } : data));
+        console.log(JSON.stringify(generation ? { ...data, generationRequests } : data));
       } },
       (error) => { console.error(error); process.exitCode = 1; });
   `;
@@ -232,7 +238,7 @@ for (const generation of ["gemini", "local"]) {
       sectionUrl: "https://example.test/guide#update"
     };
     const warningAnswer = runRoute({ route: "/api/chat/ask", rows: [warning, procedure], generation });
-    assert.equal(warningAnswer.generationCalls, 0);
+    assert.deepEqual(warningAnswer.generationRequests, []);
     assert.equal(warningAnswer.answerStatus, "answered");
     assert.equal(warningAnswer.answer, `${warning.title}에서 찾은 발췌문입니다.\n\n${warning.content}`);
     assert.equal(warningAnswer.citations.length, 1);
@@ -244,8 +250,69 @@ for (const generation of ["gemini", "local"]) {
     assert.equal(citation.sectionUrl, warning.sectionUrl);
 
     const procedureAnswer = runRoute({ route: "/api/chat/ask", rows: [procedure, warning], generation });
-    assert.equal(procedureAnswer.generationCalls, 1);
+    assert.equal(procedureAnswer.generationRequests.length, 1);
     assert.equal(procedureAnswer.answer, generatedAnswer);
     assert.equal(procedureAnswer.citations[0].chunkId, procedure.chunkId);
+    const [request] = procedureAnswer.generationRequests;
+    assert.equal(request.evidenceCount, 2);
+    assert.deepEqual(request.prompt.evidence.map((row) => row.excerpt), [procedure.content, warning.content]);
+    assert.equal(request.primaryOnlyPrompt, undefined);
   });
 }
+
+test("chat offers a local focused retry with the first excerpt of the same revision", () => {
+  const question = "How do I start it?";
+  const nextExcerpt = { ...evidence, chunkId: "ch2", content: "Wait for the ready light." };
+  const options = { route: "/api/chat/ask", generation: "local", question };
+  const answer = runRoute({ ...options, rows: [evidence, nextExcerpt] });
+  assert.equal(answer.generationRequests.length, 1);
+  const [request] = answer.generationRequests;
+  assert.equal(request.evidenceCount, 2);
+  assert.equal(request.prompt.question, question);
+  assert.deepEqual(request.prompt.evidence.map((row) => row.excerpt), [evidence.content, nextExcerpt.content]);
+  assert.deepEqual(request.primaryOnlyPrompt, { question, evidence: [request.prompt.evidence[0]] });
+  assert.equal(request.primaryOnlyPrompt.evidence[0].number, 1);
+
+  const singleExcerptAnswer = runRoute({ ...options, rows: [evidence] });
+  assert.equal(singleExcerptAnswer.generationRequests.length, 1);
+  assert.equal(singleExcerptAnswer.generationRequests[0].evidenceCount, 1);
+  assert.equal(singleExcerptAnswer.generationRequests[0].primaryOnlyPrompt, undefined);
+});
+
+test("chat keeps both sides of a comparison in local generation", () => {
+  const primary = { ...evidence, modelName: "Model A1" };
+  const sameRevision = { ...primary, chunkId: "ch2", content: "Wait for the ready light." };
+  const differentRevision = {
+    ...evidence, manualId: "509cdcd7-2ff5-4671-a855-9ac9121b9905", revisionId: "f84b2de6-33c0-4a50-8a62-47131782ceee",
+    chunkId: "ch3", modelName: "Model B2", content: "Press the start button twice to start."
+  };
+  const answer = runRoute({
+    route: "/api/chat/ask", generation: "local", scoped: false,
+    question: "Compare Model A1 vs Model B2 startup.", rows: [primary, sameRevision, differentRevision]
+  });
+  assert.equal(answer.generationRequests.length, 1);
+  const [request] = answer.generationRequests;
+  assert.equal(request.evidenceCount, 3);
+  assert.deepEqual(request.prompt.evidence.map((row) => row.model), ["Model A1", "Model A1", "Model B2"]);
+  assert.equal(request.primaryOnlyPrompt, undefined);
+});
+
+test("chat rejects an unsupported electrical value after a focused retry", () => {
+  const primary = { ...evidence, content: "Supply 5 V to the device." };
+  const options = {
+    route: "/api/chat/ask", generation: "local", question: "What voltage do I supply?",
+    rows: [primary, { ...evidence, chunkId: "ch2", content: "Check the power indicator." }]
+  };
+  const invalidAnswer = { answer: "Supply 50 V to the device.", citationIndexes: [1] };
+  const focused = runRoute({ ...options, generationResult: { ...invalidAnswer, usedPrimaryOnly: true } });
+  assert.ok(focused.generationRequests[0].primaryOnlyPrompt);
+  assert.equal(focused.answerStatus, "insufficient_evidence");
+  assert.deepEqual(focused.citations, []);
+  assert.doesNotMatch(focused.answer, /50 V/);
+
+  const firstAttempt = runRoute({ ...options, generationResult: invalidAnswer });
+  assert.equal(firstAttempt.answerStatus, "answered");
+  assert.equal(firstAttempt.answer, `${primary.title}에서 찾은 발췌문입니다.\n\n${primary.content}`);
+  assert.equal(firstAttempt.citations.length, 1);
+  assert.equal(firstAttempt.citations[0].excerpt, primary.content);
+});

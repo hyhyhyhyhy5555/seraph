@@ -45,7 +45,7 @@ export function hasGroundedElectricalValues(answer: string, excerpts: readonly s
   return stated.every((value) => supported.has(value));
 }
 
-export function parseGroundedAnswer(text: string, evidenceCount: number) {
+export function readGroundedAnswer(text: string, evidenceCount: number) {
   let decoded: unknown;
   try {
     decoded = JSON.parse(text);
@@ -54,13 +54,19 @@ export function parseGroundedAnswer(text: string, evidenceCount: number) {
   }
 
   const result = groundedAnswerSchema.safeParse(decoded);
-  if (!result.success || result.data.status === "insufficient_evidence") {
-    return null;
-  }
+  if (!result.success) return null;
 
-  const { answer, citationIndexes } = result.data;
+  const { status, answer, citationIndexes } = result.data;
+  if (status === "insufficient_evidence") {
+    return !answer && citationIndexes.length === 0 ? { status } : null;
+  }
   if (!answer || citationIndexes.length === 0 || citationIndexes.some((index) => index > evidenceCount)) {
     return null;
   }
-  return { answer, citationIndexes: [...new Set(citationIndexes)] };
+  return { status, answer, citationIndexes: [...new Set(citationIndexes)] };
+}
+
+export function parseGroundedAnswer(text: string, evidenceCount: number) {
+  const result = readGroundedAnswer(text, evidenceCount);
+  return result?.status === "answered" ? { answer: result.answer, citationIndexes: result.citationIndexes } : null;
 }
