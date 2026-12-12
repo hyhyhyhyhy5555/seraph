@@ -1,0 +1,170 @@
+[
+  {
+    "title": "Raspberry Pi Touch Display 2 사용 안내",
+    "categorySlugPath": "computer/display",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi Touch Display 2",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Touch Display 2의 5·7·10인치 호환성, DSI 케이블, 화면 방향과 가상 키보드를 안내합니다.",
+    "revisionKey": "raspberry-pi-touch-display-2-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi Touch Display 2",
+      "Touch Display 2",
+      "Raspberry Pi 터치 디스플레이 2",
+      "라즈베리파이 터치 디스플레이 2",
+      "Touch Display 2 5-inch",
+      "Touch Display 2 5인치",
+      "Raspberry Pi Touch Display 2 5-inch",
+      "Raspberry Pi Touch Display 2 5인치",
+      "Touch Display 2 7-inch",
+      "Touch Display 2 7인치",
+      "Raspberry Pi Touch Display 2 7-inch",
+      "Raspberry Pi Touch Display 2 7인치",
+      "Touch Display 2 10-inch",
+      "Touch Display 2 10인치",
+      "Raspberry Pi Touch Display 2 10-inch",
+      "Raspberry Pi Touch Display 2 10인치"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "rightsReviewedAt": "2026-12-12",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Touch Display 2 웹 설명서의 사용 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "compatibility",
+        "level": 1,
+        "ordinal": 0,
+        "title": "크기별 보드 호환성",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#compatibility",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L8-L44"
+        }
+      },
+      {
+        "sectionKey": "features",
+        "level": 1,
+        "ordinal": 1,
+        "title": "5·7·10인치 해상도와 동시 터치",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#features",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L58-L68"
+        }
+      },
+      {
+        "sectionKey": "connections",
+        "level": 1,
+        "ordinal": 2,
+        "title": "화면 크기에 맞는 DSI 케이블",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#connections",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L123-L138"
+        }
+      },
+      {
+        "sectionKey": "update-software",
+        "level": 1,
+        "ordinal": 3,
+        "title": "10인치 설치 전 OS와 부트로더 업데이트",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#update-software",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L319-L344"
+        }
+      },
+      {
+        "sectionKey": "connect-to-raspberry-pi",
+        "level": 1,
+        "ordinal": 4,
+        "title": "디스플레이 케이블을 연결하기 전 전원 분리",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#connect-to-raspberry-pi",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L140-L213"
+        }
+      },
+      {
+        "sectionKey": "with-the-desktop",
+        "level": 1,
+        "ordinal": 5,
+        "title": "데스크톱 화면 방향 설정",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#with-the-desktop",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L522-L543"
+        }
+      },
+      {
+        "sectionKey": "on-screen-keyboard",
+        "level": 1,
+        "ordinal": 6,
+        "title": "가상 키보드가 항상 보이도록 설정",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#on-screen-keyboard",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L504-L520"
+        }
+      },
+      {
+        "sectionKey": "change-display-brightness",
+        "level": 1,
+        "ordinal": 7,
+        "title": "화면 밝기 조절",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/touch-display-2.html#change-display-brightness",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/touch-display-2/about.adoc#L559-L566"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "compatibility",
+        "contentType": "reference",
+        "content": "Touch Display 2 5인치와 7인치는 Raspberry Pi B+ 이후 일반 보드와 모든 Compute Module IO 보드에 연결할 수 있습니다. 10인치는 Raspberry Pi 5 이후 일반 보드에 연결하며 Raspberry Pi 4B와 이전 일반 보드는 지원하지 않습니다. Compute Module의 10인치 연결은 CM4IO와 이전 IO 보드의 DISP1만 사용하고 CM5IO 이후에는 어느 DISP 단자든 선택할 수 있습니다. Zero 시리즈와 Raspberry Pi Keyboard 컴퓨터는 지원 대상이 아닙니다."
+      },
+      {
+        "sectionKey": "features",
+        "contentType": "reference",
+        "content": "Touch Display 2 5인치와 7인치의 해상도는 720 × 1280이며 최대 5점 동시 터치를 지원합니다. 10인치는 1200 × 1920 해상도와 최대 10점 동시 터치를 지원합니다. 세 크기 모두 연결된 Raspberry Pi에서 전원을 받습니다."
+      },
+      {
+        "sectionKey": "connections",
+        "contentType": "reference",
+        "content": "Touch Display 2의 DSI 케이블은 영상과 터치 데이터를 전달하고 전원은 GPIO 케이블로 받습니다. 5인치와 7인치를 Raspberry Pi 5에 연결할 때는 동봉된 22핀–15핀 Standard–Mini Display FFC, Raspberry Pi 4와 이전 보드에는 15핀–15핀 FFC를 씁니다. 10인치를 Raspberry Pi 5에 연결할 때는 동봉된 22핀–22핀 Mini–Mini FFC를 사용합니다."
+      },
+      {
+        "sectionKey": "update-software",
+        "contentType": "procedure",
+        "content": "Touch Display 2 10인치를 Raspberry Pi 5 이후 보드에 붙이기 전에 Raspberry Pi OS와 EEPROM 부트로더를 업데이트합니다. OS는 `sudo apt update && sudo apt full-upgrade`, EEPROM은 `sudo rpi-eeprom-update -a`로 갱신합니다."
+      },
+      {
+        "sectionKey": "connect-to-raspberry-pi",
+        "contentType": "warning",
+        "content": "Touch Display 2의 DSI 플랫 케이블이나 GPIO 전원 케이블을 연결하기 전에 Raspberry Pi 전원을 분리합니다. 화면 크기에 맞는 평면 케이블을 사용하고 전원 연결의 배치와 방향을 제조사 그림과 대조합니다."
+      },
+      {
+        "sectionKey": "with-the-desktop",
+        "contentType": "procedure",
+        "content": "Touch Display 2의 화면 방향을 바꾸려면 Raspberry Pi OS 데스크톱에서 Preferences > Control Centre > Screens를 엽니다. 배치에서 보통 DSI-1로 표시되는 화면을 오른쪽 클릭하고 Orientation에서 Normal, Left, Inverted, Right 중 하나를 고릅니다. Apply 후 OK로 변경을 확정합니다. 여러 디스플레이의 방향을 독립적으로 설정할 수 있습니다."
+      },
+      {
+        "sectionKey": "on-screen-keyboard",
+        "contentType": "procedure",
+        "content": "Raspberry Pi OS Bookworm 이후에는 Touch Display 2에서 사용할 수 있는 Squeekboard 화면 키보드가 들어 있습니다. 항상 표시하려면 Preferences > Control Centre > Display에서 Enabled always를 고릅니다. 터미널에서는 `sudo raspi-config`의 Display 메뉴에서 키보드 표시 상태를 조정할 수 있습니다."
+      },
+      {
+        "sectionKey": "change-display-brightness",
+        "contentType": "procedure",
+        "content": "Touch Display 2 밝기는 Preferences > Control Centre > Screens에서 해당 DSI 화면을 오른쪽 클릭하고 Brightness를 선택해 조절합니다. 원하는 밝기 단계는 고르는 즉시 적용됩니다."
+      }
+    ]
+  }
+]

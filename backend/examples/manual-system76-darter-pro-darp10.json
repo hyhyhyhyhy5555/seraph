@@ -1,0 +1,124 @@
+[
+  {
+    "title": "System76 Darter Pro darp10 사용과 부품 안내",
+    "categorySlugPath": "computer/laptop",
+    "manufacturerName": "System76",
+    "modelName": "Darter Pro darp10",
+    "languageCode": "ko",
+    "sourceUrl": "https://system76.com/tech-docs/models/darp10/specs/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Darter Pro 16인치 darp10과 14인치 darp10-b의 표시등, 키보드 단축키, 외부 모니터 단자, 메모리와 SSD 규격을 안내합니다.",
+    "revisionKey": "system76-darter-pro-darp10-5384f29",
+    "versionLabel": "5384f29",
+    "applicableModels": ["Darter Pro darp10", "darp10", "Darter Pro darp10-b", "darp10-b"],
+    "revisionMetadata": {
+      "sourceCommit": "5384f29e6e8a03764522482b1b3d7cb2c5e3794f",
+      "sourceAccessedAt": "2026-12-12",
+      "rightsReviewedAt": "2026-12-12",
+      "rightsEvidenceUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "System76",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "System76의 Darter Pro (darp10 & darp10-b) 사양, External Overview, Parts & Repairs 중 본문을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공합니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "led-indicators",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전원과 배터리 충전 표시등",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/external-overview/#led-indicators",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/external-overview.mdx#L68-L76"
+        }
+      },
+      {
+        "sectionKey": "keyboard-shortcuts",
+        "level": 1,
+        "ordinal": 1,
+        "title": "트랙패드·화면·웹캠 공통 단축키",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/external-overview/#keyboard-shortcuts",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/external-overview.mdx#L78-L99"
+        }
+      },
+      {
+        "sectionKey": "keyboard-backlight",
+        "level": 1,
+        "ordinal": 2,
+        "title": "14인치·16인치 키보드 백라이트 단축키",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/external-overview/#keyboard-shortcuts",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/external-overview.mdx#L82-L98"
+        }
+      },
+      {
+        "sectionKey": "external-display",
+        "level": 1,
+        "ordinal": 3,
+        "title": "외부 모니터 단자",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/specs/",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/specs.md#L24-L37"
+        }
+      },
+      {
+        "sectionKey": "memory",
+        "level": 1,
+        "ordinal": 4,
+        "title": "교체용 메모리 규격과 최대 용량",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/repairs/#replacing-the-ram",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/repairs.md#L37-L43"
+        }
+      },
+      {
+        "sectionKey": "ssd",
+        "level": 1,
+        "ordinal": 5,
+        "title": "M.2 SSD 슬롯 규격과 위치",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/darp10/repairs/#replacing-an-m2nvme-ssd",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/darp10/repairs.md#L55-L74"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "led-indicators",
+        "contentType": "reference",
+        "content": "Darter Pro darp10과 darp10-b의 전원 LED가 주황색이면 노트북 전원이 꺼져 있고 DC 전원이 연결된 상태입니다. 녹색으로 계속 켜지면 전원이 켜져 있고, 녹색으로 깜빡이면 절전 상태입니다. 배터리 LED의 주황색은 배터리 충전 중, 녹색은 완전 충전을 뜻합니다."
+      },
+      {
+        "sectionKey": "keyboard-shortcuts",
+        "contentType": "reference",
+        "content": "Darter Pro darp10과 darp10-b에서 트랙패드는 Fn+F1, 마이크 음소거는 Fn+F2로 전환합니다. Fn+F7은 디스플레이를 전환합니다. 화면 밝기를 낮추려면 Fn+F8, 높이려면 Fn+F9를 누릅니다. 웹캠은 Fn+F10, 비행기 모드는 Fn+F11로 켜거나 끌 수 있습니다."
+      },
+      {
+        "sectionKey": "keyboard-backlight",
+        "contentType": "procedure",
+        "content": "16인치 Darter Pro darp10은 Fn+*로 키보드 백라이트를 켜거나 끕니다. Fn+/를 누르면 밝기 단계가 순환합니다. 밝기를 낮추려면 Fn+-, 높이려면 Fn++를 누릅니다. 14인치 Darter Pro darp10-b는 Fn+F4로 키보드 백라이트를 켜거나 끕니다."
+      },
+      {
+        "sectionKey": "external-display",
+        "contentType": "reference",
+        "content": "Darter Pro darp10과 darp10-b의 외부 모니터는 HDMI 2.1 단자 또는 USB-C를 통한 DisplayPort 2.1에 연결할 수 있습니다. 두 영상 출력이 각각 하나씩 있습니다."
+      },
+      {
+        "sectionKey": "memory",
+        "contentType": "reference",
+        "content": "Darter Pro darp10과 darp10-b의 교체용 메모리는 5600 MHz DDR5 SO-DIMM입니다. 48 GB 모듈 두 개를 장착하면 최대 96 GB까지 지원합니다."
+      },
+      {
+        "sectionKey": "ssd",
+        "contentType": "reference",
+        "content": "Darter Pro darp10과 darp10-b에는 M.2 SSD 슬롯이 두 개 있습니다. 둘 다 2280 크기와 PCIe NVMe Gen 4를 지원합니다. SSD-1은 RAM에 더 가깝고 SSD-2는 배터리에 더 가깝습니다. SSD-1에서는 드라이브를 비스듬히 들어 빼지만, SSD-2에서는 메인보드와 평행하게 밀어 빼는 구조입니다."
+      }
+    ]
+  }
+]

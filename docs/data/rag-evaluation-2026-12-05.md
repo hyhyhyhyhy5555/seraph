@@ -334,3 +334,21 @@ SideKick 두 모델 별칭은 같은 영문 PDF 판본을 반환한다. 초기 4
 연결 대상을 그대로 두고 케이블만 바꿔 물었다. `using a USB cable`에는 답변을 보류했고, `using an RJ11 cable`에는 PDF 11쪽과 케이블 정의가 있는 4–6쪽을 인용했다.
 
 기존 카메라·Purism 및 System76·LipSync 평가 31문항의 답변과 인용도 유지됐다. LipSync PDF 평가 5건에서 해당 파일 쪽 링크를 확인했다.
+
+## 2026-12-12 디스플레이와 개방형 기기
+
+개발 DB 복제본에 공식 웹 설명서 6개를 적재하고 운영 설정의 API에서 로컬 Qwen3 4B와 Qwen3 Embedding 0.6B로 질문 29건을 실행했습니다. 정답을 확인할 수 있는 문항은 예상 원문 구간과 선택한 설명서·판본의 인용을 함께 검사했습니다. [원문과 판본](manual-inventory.md#2026-12-12-디스플레이확장-보드와-개방형-기기)
+
+| 설명서 | 첫 실행 | 확인한 내용 |
+| --- | ---: | --- |
+| Raspberry Pi Touch Display | 3/4 | Pi 5 연결 케이블, 콘솔 회전, 터치 끄기. 해상도와 최대 동시 터치 수를 함께 물은 문항은 해상도가 빠졌습니다. |
+| Raspberry Pi Touch Display 2 | 5/5 | 10인치 해상도와 터치 수, 7인치 케이블, 10인치의 Pi 4B 연결 제한, 화면 회전과 가상 키보드. |
+| Raspberry Pi M.2 HAT+ | 6/6 | Compact의 2230 SSD, 표준형의 케이스 장착, NVMe 인식·부팅, 전원 분리와 PCIe Gen 3 불안정 가능성. |
+| System76 Darter Pro | 4/4 | `darp10`과 `darp10-b` 백라이트 키 차이, SSD 슬롯과 메모리 규격. |
+| Turris MOX | 4/4 | SFP 구성의 WAN·LAN 포트, 단일 포트 초기 설정, 부팅 LED와 로컬 설정 주소. |
+| AirGradient Open Air O-1PST | 4/4 | PM1·PM2 센서 단자, 5 V·2 A 전원, 외함과 Home Assistant 자동 검색. |
+| 설명서 범위 밖 질문 | 2/2 | 현재 최저가와 미등록 Touch Display 3 질문을 인용 없이 보류했습니다. |
+
+첫 실행은 29건 중 28건이 통과했고 응답 시간 중앙값은 5.1초였습니다. 해상도가 빠진 문항에도 예상 원문 구간이 반환됐습니다. 가로×세로 픽셀 수와 최대 동시 터치 수를 명시해 다시 묻자 800×480 픽셀과 10점을 모두 답했습니다. [초대 Touch Display 사양](https://www.raspberrypi.com/documentation/accessories/display.html#features)
+
+맥북 개발 DB에서도 여섯 설명서별 대표 질문, Touch Display 2의 보드 호환성, 미등록 모델 질문까지 8건을 다시 실행해 모두 통과했습니다. 새 청크 39개는 전부 현재 본문 해시와 일치하는 로컬 벡터를 갖췄고 기존 Gemini 벡터 10,253개의 내용은 동일했습니다. [개발 DB 집계](manual-inventory.md#개발-db-집계)

@@ -63,6 +63,19 @@
 | `2.1 스마트폰` | Purism `Librem 5` | `1.3.5` 문서 리비전 2023-06-21 · [공식 PDF](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf) | [PDF 20쪽의 권리 표시](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=20) · [개발 DB 적재](#21-스마트폰) |
 | `3.1 노트북` | Purism `Librem 16` | 2026-12-12 웹 열람본 · [시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html) · [사양](https://docs.puri.sm/Hardware/l16/overview/specs.html) | 두 원문의 하단에 권리 표시 · [개발 DB 적재](#31-노트북) |
 
+### 2026-12-12 디스플레이·확장 보드와 개방형 기기
+
+공식 웹 설명서 6개에서 39개 구간을 한국어로 요약해 개발 DB에 등록했습니다. 각 판본에 CC BY-SA 4.0 출처 표시를 저장하고 로컬에서 임베딩했습니다. [채팅 평가](rag-evaluation-2026-12-05.md#2026-12-12-디스플레이와-개방형-기기)
+
+| 카테고리 | 제조사·적용 모델 | 판본·원본 | 검토 결과 |
+| --- | --- | --- | --- |
+| `3.4 디스플레이` | Raspberry Pi `Touch Display` | Git `743d086` · [원문](https://www.raspberrypi.com/documentation/accessories/display.html) | [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#34-디스플레이) |
+| `3.4 디스플레이` | Raspberry Pi `Touch Display 2` 5·7·10인치 | Git `743d086` · [원문](https://www.raspberrypi.com/documentation/accessories/touch-display-2.html) | [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#34-디스플레이) |
+| `3.5 확장 보드` | Raspberry Pi `M.2 HAT+`, `M.2 HAT+ Compact` | Git `743d086` · [원문](https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html) | [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · [개발 DB 적재](#35-확장-보드) |
+| `3.1 노트북` | System76 `Darter Pro darp10`, `darp10-b` | Git `5384f29` · [원문](https://system76.com/tech-docs/models/darp10/specs/) | [라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · [개발 DB 적재](#31-노트북) |
+| `3 컴퓨터/주변기기` | CZ.NIC `Turris MOX` | Git `0dfa15c` · [원문](https://docs.turris.cz/basics/first-setup/mox-first-setup/) | [라이선스](https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/LICENSE) · [개발 DB 적재](#3-컴퓨터주변기기) |
+| `1.42 공기질 측정기` | AirGradient `Open Air O-1PST` | PCB `1.3` · [원문과 라이선스](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-open-air-outdoor-air-quality-monitor-o-1pst-kit-pcb-version-1-3#cc-by-sa-40-attribution-sharealike-40-international) | [하드웨어 인증과 문서 라이선스](https://certification.oshwa.org/th000014.html) · [개발 DB 적재](#142-공기질-측정기) |
+
 ## 고유 카테고리 번호
 
 카테고리 번호는 세라프 프로젝트 내부에서 사용하는 고유 식별자다. 앞으로 카테고리를 지칭할 때 이름과 함께 `1.2 세탁기`처럼 사용한다.
@@ -111,6 +124,7 @@
 | `1.39` | 티 머신 | `appliances/tea-machine` |
 | `1.40` | 휴대용 진공청소기 | `appliances/handheld-vacuum` |
 | `1.41` | 히터 | `appliances/heater` |
+| `1.42` | 공기질 측정기 | `appliances/air-quality-monitor` |
 | `2` | 디지털/모바일 | `digital-mobile` |
 | `2.1` | 스마트폰 | `digital-mobile/smartphone` |
 | `2.2` | 태블릿 | `digital-mobile/tablet` |
@@ -119,6 +133,8 @@
 | `3.1` | 노트북 | `computer/laptop` |
 | `3.2` | 프린터 | `computer/printer` |
 | `3.3` | 입력 장치 | `computer/input-device` |
+| `3.4` | 디스플레이 | `computer/display` |
+| `3.5` | 확장 보드 | `computer/expansion-board` |
 | `4` | TV/음향 | `tv-audio` |
 | `4.1` | TV | `tv-audio/tv` |
 | `4.2` | 사운드바 | `tv-audio/soundbar` |
@@ -138,21 +154,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-12 21:52:29 KST
+조회 시각 2026-12-12 23:20:41 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 205개 |
-| 등록 판본 | 205개 |
+| 등록 설명서 | 211개 |
+| 등록 판본 | 211개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 198개 |
-| 개발 환경에서 질문 가능한 판본 | 198개 |
-| 공개 환경에서 질문 가능한 설명서 | 20개 |
-| 공개 환경에서 질문 가능한 판본 | 20개 |
-| 전체 청크 | 10,430개 |
+| 개발 환경에서 질문 가능한 설명서 | 204개 |
+| 개발 환경에서 질문 가능한 판본 | 204개 |
+| 공개 환경에서 질문 가능한 설명서 | 26개 |
+| 공개 환경에서 질문 가능한 판본 | 26개 |
+| 전체 청크 | 10,469개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,417개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 198개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,456개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 204개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -569,6 +585,11 @@ npm run inventory:manuals -- --write
 
 - 등록 제품 없음
 
+## 1.42 공기질 측정기
+
+- `공개 라이선스 웹 문서` **AirGradient Open Air O-1PST PCB 1.3 설치 안내**
+  - 센서 단자, 외함 조립, 전원, Wi-Fi와 로컬 연동 등 6개 구간을 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-airgradient-open-air-o1pst.json)
+
 # 2. 디지털/모바일
 
 - `공개 라이선스 웹 문서` **SenseCAP T1000 트래커 시작 안내**
@@ -638,6 +659,8 @@ npm run inventory:manuals -- --write
 - `공개 라이선스 웹 문서` **Turris Omnia NG 표시등과 화면 안내**
   - 제조사/모델: `CZ.NIC` / `Turris Omnia NG`
   - Git `0dfa15c`의 LED 밝기 조절·화면 다시 켜기 2개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://docs.turris.cz/basics/omnia-ng-faq/) · [매니페스트](../../backend/examples/manual-turris-omnia-ng.json)
+- `공개 라이선스 웹 문서` **Turris MOX 공유기 초기 설정 안내**
+  - Git `0dfa15c`의 WAN·LAN 배치, 단일 이더넷 포트 설정, 부팅 LED와 접속 주소 등 6개 구간을 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-turris-mox.json)
 
 ## 3.1 노트북
 
@@ -645,6 +668,8 @@ npm run inventory:manuals -- --write
   - 2026-12-12 웹 열람본의 전원 켜기·초기 설정·킬 스위치·M.2 규격 4개 청크를 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-purism-librem-16.json)
 - `공개 라이선스 웹 문서` **System76 Lemur Pro `lemp13` 계열 및 `lemp14` 계열**
   - 같은 Git 판본 `5384f29`에서 계열별로 4개 청크를 적재하고 로컬 임베딩했습니다. `lemp13-b`는 `lemp13` 판본, `lemp14-b`는 `lemp14` 판본에 연결됩니다. 14인치 `lemp14`와 16인치 `lemp14-b`의 단축키는 원문 구간을 나눠 기록했습니다. [lemp13 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp13.json) · [lemp14 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp14.json)
+- `공개 라이선스 웹 문서` **System76 Darter Pro `darp10` 계열**
+  - Git `5384f29`의 6개 구간을 적재하고 로컬 임베딩했습니다. 16인치 `darp10`과 14인치 `darp10-b`는 같은 판본을 쓰며 키보드 백라이트 단축키가 다릅니다. [매니페스트](../../backend/examples/manual-system76-darter-pro-darp10.json)
 - `실제 PDF` **MacBook Pro (15-형) - 사용 설명서**
   - 모델: `MacBook Pro`
   - 원본 파일: `apple-ma144-macbook-pro-users-guide.pdf`
@@ -661,6 +686,18 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 PDF` **Makers Making Change LipSync 4 사용 설명서**
   - V4.1 원본 51쪽과 청크 51개를 개발 DB에 적재했습니다. 청크에는 연결·표시등·메뉴의 한국어 쪽별 요약 5개가 포함되며 전부 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-makers-making-change-lipsync-4-1.json) · [평가](rag-evaluation-2026-12-05.md#2026-12-12-system76과-lipsync)
+
+## 3.4 디스플레이
+
+- `공개 라이선스 웹 문서` **Raspberry Pi Touch Display**
+  - Git `743d086`의 화면 사양, 보드 호환성, 회전과 터치 설정 7개 구간을 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-raspberry-pi-touch-display.json)
+- `공개 라이선스 웹 문서` **Raspberry Pi Touch Display 2**
+  - Git `743d086`의 호환 보드, 케이블과 화면 설정 등 8개 구간을 적재하고 로컬 임베딩했습니다. 5·7·10인치 모델은 원문과 판본을 공유합니다. [매니페스트](../../backend/examples/manual-raspberry-pi-touch-display-2.json)
+
+## 3.5 확장 보드
+
+- `공개 라이선스 웹 문서` **Raspberry Pi M.2 HAT+ 사용 안내**
+  - Git `743d086`의 장착, 전원 주의 사항과 NVMe 부팅 등 6개 구간을 적재하고 로컬 임베딩했습니다. 표준형과 Compact는 같은 판본에 연결하고 사용할 수 있는 SSD 길이를 구분합니다. [매니페스트](../../backend/examples/manual-raspberry-pi-m2-hat-plus.json)
 
 # 4. TV/음향
 

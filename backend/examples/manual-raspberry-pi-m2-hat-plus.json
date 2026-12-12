@@ -1,0 +1,130 @@
+[
+  {
+    "title": "Raspberry Pi M.2 HAT+ 사용 안내",
+    "categorySlugPath": "computer/expansion-board",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi M.2 HAT+",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Raspberry Pi 5용 M.2 HAT+ 표준·Compact의 규격 차이, NVMe 인식 확인과 부팅을 안내합니다.",
+    "revisionKey": "raspberry-pi-m2-hat-plus-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi M.2 HAT+",
+      "M.2 HAT+",
+      "Raspberry Pi M.2 HAT+ Compact",
+      "M.2 HAT+ Compact",
+      "Raspberry Pi M.2 HAT+ M Key",
+      "M.2 HAT+ Compact M Key"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "rightsReviewedAt": "2026-12-12",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 M.2 HAT+ 웹 설명서의 사용 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "m2-hat-plus",
+        "level": 1,
+        "ordinal": 0,
+        "title": "표준형과 Compact의 M Key 규격·냉각 차이",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#m2-hat-plus",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L14-L24"
+        }
+      },
+      {
+        "sectionKey": "m2-hat-plus-installation",
+        "level": 1,
+        "ordinal": 1,
+        "title": "설치 전 소프트웨어와 EEPROM 확인",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#m2-hat-plus-installation",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L54-L89"
+        }
+      },
+      {
+        "sectionKey": "start-your-raspberry-pi",
+        "level": 1,
+        "ordinal": 2,
+        "title": "NVMe 인식 확인과 새 디스크 상태",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#start-your-raspberry-pi",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L200-L216"
+        }
+      },
+      {
+        "sectionKey": "m2-slot-power",
+        "level": 1,
+        "ordinal": 3,
+        "title": "M.2 장착 또는 분리 전 전원 끄기",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#start-your-raspberry-pi",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L218-L220"
+        }
+      },
+      {
+        "sectionKey": "boot-from-nvme",
+        "level": 1,
+        "ordinal": 4,
+        "title": "NVMe에 OS 설치와 부팅 순서",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#boot-from-nvme",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L222-L239"
+        }
+      },
+      {
+        "sectionKey": "enable-pcie-gen-3",
+        "level": 1,
+        "ordinal": 5,
+        "title": "PCIe Gen 3 동작 범위",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/m2-hat-plus.html#enable-pcie-gen-3",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/m2-hat-plus/about.adoc#L241-L245"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "m2-hat-plus",
+        "contentType": "reference",
+        "content": "Raspberry Pi 5용 M.2 HAT+ 표준형은 M Key 2230과 2242 길이를 지원합니다. M.2 HAT+ Compact는 M Key 2230만 지원하며 2242는 맞지 않습니다. 표준형 아래에는 Raspberry Pi Active Cooler를 달 수 있지만 공식 케이스를 쓰려면 케이스 뚜껑과 기본 팬을 제거해야 합니다. Compact는 공식 케이스의 기본 팬과 함께 장착할 수 있지만 Active Cooler를 밑에 넣을 공간은 없습니다."
+      },
+      {
+        "sectionKey": "m2-hat-plus-installation",
+        "contentType": "procedure",
+        "content": "M.2 HAT+를 설치하기 전에 Raspberry Pi OS를 갱신하고 `sudo rpi-eeprom-update`로 EEPROM 날짜를 확인합니다. 2023년 12월 6일 이전이면 `sudo raspi-config`의 Advanced Options > Bootloader Version에서 Latest를 선택한 뒤 `sudo rpi-eeprom-update -a`를 실행하고 재부팅합니다. 실제 장착은 Raspberry Pi 전원을 분리한 뒤 시작합니다."
+      },
+      {
+        "sectionKey": "start-your-raspberry-pi",
+        "contentType": "procedure",
+        "content": "M.2 HAT+나 Compact에 붙인 NVMe가 인식됐는지 확인하려면 Raspberry Pi OS 터미널에서 `ls -l /dev/nvme*`를 실행합니다. 드라이브와 네임스페이스가 인식되면 `/dev/nvme0`와 `/dev/nvme0n1` 같은 장치가 나타납니다. 새 디스크에 파티션이나 파일시스템이 없으면 인식됐더라도 데스크톱 아이콘은 보이지 않을 수 있습니다."
+      },
+      {
+        "sectionKey": "m2-slot-power",
+        "contentType": "warning",
+        "content": "M.2 HAT+와 M.2 HAT+ Compact의 슬롯에 NVMe 장치를 끼우거나 빼기 전에는 Raspberry Pi에서 전원을 분리해야 합니다. 전원을 켠 채 슬롯의 장치를 교체하지 않습니다."
+      },
+      {
+        "sectionKey": "boot-from-nvme",
+        "contentType": "procedure",
+        "content": "M.2 HAT+로 NVMe 부팅을 하려면 Raspberry Pi Imager에서 NVMe를 대상 드라이브로 골라 Raspberry Pi OS를 설치합니다. SD 카드가 없으면 Raspberry Pi 5가 NVMe에서 부팅합니다. SD 카드를 함께 꽂아 NVMe를 우선하려면 `sudo raspi-config`에서 Advanced Options > Boot Order > NVMe/USB boot를 선택하고 종료한 뒤 재부팅합니다."
+      },
+      {
+        "sectionKey": "enable-pcie-gen-3",
+        "contentType": "warning",
+        "content": "Raspberry Pi 5는 PCIe Gen 3.0 속도 인증을 받지 않았습니다. M.2 HAT+에서 Gen 3을 켜는 방법은 문서에 있지만, Gen 3 연결이 불안정할 수 있습니다."
+      }
+    ]
+  }
+]

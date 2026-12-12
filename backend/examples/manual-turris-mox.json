@@ -1,0 +1,128 @@
+[
+  {
+    "title": "Turris MOX 공유기 초기 설정 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "CZ.NIC",
+    "modelName": "Turris MOX",
+    "languageCode": "ko",
+    "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Turris MOX 모듈 교체 전 전원 분리, LAN·WAN 포트 구분, 이더넷 케이블 종류와 첫 부팅 후 설정 화면을 여는 방법입니다.",
+    "revisionKey": "turris-mox-first-setup-0dfa15c",
+    "versionLabel": "0dfa15c",
+    "applicableModels": [
+      "Turris MOX",
+      "MOX",
+      "MOX Start",
+      "MOX Pocket Wi-Fi",
+      "MOX Power Wi-Fi"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd",
+      "rightsEvidenceUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/LICENSE",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "CZ.NIC, z. s. p. o. 및 Turris Documentation 기여자",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Turris Documentation의 MOX 초기 설정 안내와 이더넷 포트가 하나인 모델의 초기 설정 안내를 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "before-you-start",
+        "level": 1,
+        "ordinal": 0,
+        "title": "모듈을 연결하기 전에 전원 분리",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/#before-you-start",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/mox-first-setup-warning.md#L1-L12"
+        }
+      },
+      {
+        "sectionKey": "lan-wan-ports",
+        "level": 1,
+        "ordinal": 1,
+        "title": "모듈 구성에 따른 LAN과 WAN 포트",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/#connecting-cables",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/mox-first-setup.md#L10-L23"
+        }
+      },
+      {
+        "sectionKey": "ethernet-cable",
+        "level": 1,
+        "ordinal": 2,
+        "title": "기가비트 이더넷 케이블 규격",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/#connecting-cables",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/cables.md#L1-L6"
+        }
+      },
+      {
+        "sectionKey": "single-port-cable-setup",
+        "level": 1,
+        "ordinal": 3,
+        "title": "이더넷 포트가 하나인 MOX의 초기 연결",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-cpu-only/#cable-setup-for-configuration",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/mox-cpu-only.md#L14-L37"
+        }
+      },
+      {
+        "sectionKey": "boot-led",
+        "level": 1,
+        "ordinal": 4,
+        "title": "첫 부팅 중 표시등과 완료 표시",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/#entering-guide",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/mox-first-setup.md#L45-L54"
+        }
+      },
+      {
+        "sectionKey": "setup-address",
+        "level": 1,
+        "ordinal": 5,
+        "title": "DHCP 동작과 설정 화면 접속 주소",
+        "metadata": {
+          "sourceUrl": "https://docs.turris.cz/basics/first-setup/mox-first-setup/#entering-guide",
+          "sourceRevisionUrl": "https://github.com/turris-cz/user-docs/blob/0dfa15c6d8a57a78bfa1acf0c7954cddc74c29dd/docs/basics/first-setup/mox-first-setup.md#L52-L67"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "before-you-start",
+        "contentType": "warning",
+        "content": "Turris MOX에 모듈을 끼우거나 빼기 전에는 기기를 종료하고 전원 공급 장치를 분리합니다. 전원이 연결된 채로 하드웨어 구성을 바꾸지 않습니다. 조립 전에는 MOX 구성 도구에서 모듈 순서와 호환성을 확인합니다."
+      },
+      {
+        "sectionKey": "lan-wan-ports",
+        "contentType": "reference",
+        "content": "Turris MOX의 LAN·WAN 포트는 모듈 구성에 따라 달라집니다. SFP 모듈이 있으면 SFP 포트가 WAN이고, MOX A 전원 옆 이더넷 포트를 포함한 나머지는 LAN입니다. 스위치 모듈만 있고 SFP가 없으면 스위치의 포트가 LAN이고, MOX A 전원 옆 이더넷 포트가 WAN입니다. 이더넷 포트가 하나뿐이면 초기 설정에서 해당 포트를 LAN으로 사용합니다. WAN 포트가 있는 구성에서는 인터넷 회선을 WAN에, 설정에 사용하는 신뢰할 수 있는 컴퓨터를 LAN에 연결합니다."
+      },
+      {
+        "sectionKey": "ethernet-cable",
+        "contentType": "reference",
+        "content": "Turris MOX를 컴퓨터나 모뎀과 연결할 때는 Cat 5e 또는 Cat 6 규격의 기가비트 이더넷 직결 케이블을 사용합니다. 제조사 안내 기준은 차폐되지 않은 꼬임선(UTP)과 8가닥이 연결된 8P8C 커넥터입니다."
+      },
+      {
+        "sectionKey": "single-port-cable-setup",
+        "contentType": "warning",
+        "content": "MOX Start, MOX Pocket Wi-Fi, MOX Power Wi-Fi처럼 이더넷 포트가 하나인 구성은 처음에 해당 포트가 LAN으로 동작합니다. 초기 설정 중 이 포트를 인터넷 회선에 직접 연결하지 않습니다. 방화벽 뒤에서 DHCP가 동작하고 새 장치의 IP를 확인할 수 있는 로컬 네트워크를 사용하는 것이 권장됩니다. 컴퓨터와 직접 연결해서도 설정할 수 있지만, 그 상태에서는 MOX가 인터넷으로 업데이트를 내려받을 수 없습니다."
+      },
+      {
+        "sectionKey": "boot-led",
+        "contentType": "reference",
+        "content": "케이블 연결을 마친 다음 Turris MOX에 전원을 연결합니다. 부팅 중에는 빨간 표시등이 켜집니다. 부팅이 끝나면 표시등이 두 번 깜빡이고 잠시 멈추는 동작을 반복합니다. 첫 부팅은 하드웨어를 감지해야 하므로 시간이 걸릴 수 있습니다."
+      },
+      {
+        "sectionKey": "setup-address",
+        "contentType": "procedure",
+        "content": "Turris MOX가 부팅 중 LAN에서 DHCP 서버를 발견하면 DHCP 클라이언트로 동작합니다. 기존 DHCP 서버를 찾지 못하면 MOX가 DHCP 서버로 동작하며, 웹 브라우저에서 http://192.168.1.1 주소로 초기 설정을 시작합니다. 컴퓨터에서 제로컨프를 쓸 수 있으면 http://turris.local 주소로도 접속할 수 있습니다."
+      }
+    ]
+  }
+]

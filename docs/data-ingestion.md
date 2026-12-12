@@ -146,6 +146,21 @@ Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 �
 
 공식 기술 문서 Git 판본 `5384f29`에서 외부 구성, 전원 표시등과 단축키를 한국어로 요약했습니다. `lemp13`·`lemp13-b`와 `lemp14`·`lemp14-b`는 각각의 판본에 연결합니다. `lemp14` 판본은 14인치 `lemp14`와 16인치 `lemp14-b`의 단축키를 모델별로 구분합니다. 각 매니페스트의 제목을 등록 소스 이름으로 사용하고 해당 판본만 로컬로 임베딩합니다. [원문 라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · [`lemp13` 계열 매니페스트](../backend/examples/manual-system76-lemur-pro-lemp13.json) · [`lemp14` 계열 매니페스트](../backend/examples/manual-system76-lemur-pro-lemp14.json)
 
+#### 디스플레이·확장 보드와 개방형 기기
+
+아래 공식 웹 설명서의 한국어 요약과 CC BY-SA 4.0 출처 표시를 매니페스트에 함께 저장합니다. `014_accessory_and_air_quality_categories.sql`이 디스플레이, 확장 보드, 공기질 측정기 분류를 등록합니다. Touch Display 2의 화면 크기와 M.2 HAT+의 표준형·Compact는 각각 같은 원문 판본 안에서 모델 별칭을 나눕니다. [원문·판본·권리 증빙](data/manual-inventory.md#2026-12-12-디스플레이확장-보드와-개방형-기기)
+
+| 등록명 (`--source`) | 매니페스트 |
+| --- | --- |
+| Raspberry Pi Touch Display 사용 안내 | [Touch Display](../backend/examples/manual-raspberry-pi-touch-display.json) |
+| Raspberry Pi Touch Display 2 사용 안내 | [Touch Display 2](../backend/examples/manual-raspberry-pi-touch-display-2.json) |
+| Raspberry Pi M.2 HAT+ 사용 안내 | [M.2 HAT+](../backend/examples/manual-raspberry-pi-m2-hat-plus.json) |
+| System76 Darter Pro darp10 사용과 부품 안내 | [Darter Pro](../backend/examples/manual-system76-darter-pro-darp10.json) |
+| Turris MOX 공유기 초기 설정 안내 | [Turris MOX](../backend/examples/manual-turris-mox.json) |
+| AirGradient Open Air O-1PST PCB 1.3 설치 안내 | [Open Air O-1PST](../backend/examples/manual-airgradient-open-air-o1pst.json) |
+
+`sourceUrl`과 `revisionMetadata.rightsEvidenceUrl`을 사용해 소스를 등록하고 `licensed` 권리 검토 이력을 남깁니다. `allowExternalProcessing`을 `false`로 유지하고 새 판본 ID로 범위를 지정해 로컬 임베딩을 실행합니다.
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.

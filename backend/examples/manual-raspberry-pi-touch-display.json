@@ -1,0 +1,143 @@
+[
+  {
+    "title": "Raspberry Pi Touch Display 사용 안내",
+    "categorySlugPath": "computer/display",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi Touch Display",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "7인치 초대 Touch Display의 호환성, 화면 회전, 밝기와 터치 설정을 안내합니다.",
+    "revisionKey": "raspberry-pi-touch-display-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi Touch Display",
+      "Touch Display",
+      "Raspberry Pi 터치 디스플레이",
+      "라즈베리파이 터치 디스플레이"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "rightsReviewedAt": "2026-12-12",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Touch Display 웹 설명서의 사용 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "compatibility",
+        "level": 1,
+        "ordinal": 0,
+        "title": "호환 기기와 Raspberry Pi 5용 케이블",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#compatibility",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L12-L20"
+        }
+      },
+      {
+        "sectionKey": "features",
+        "level": 1,
+        "ordinal": 1,
+        "title": "초대 모델 해상도와 터치",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#features",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L36-L45"
+        }
+      },
+      {
+        "sectionKey": "with-the-desktop",
+        "level": 1,
+        "ordinal": 2,
+        "title": "데스크톱 화면 방향 바꾸기",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#with-the-desktop",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L349-L370"
+        }
+      },
+      {
+        "sectionKey": "with-the-kernel-command-line",
+        "level": 1,
+        "ordinal": 3,
+        "title": "OS Lite에서 콘솔 방향 바꾸기",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#with-the-kernel-command-line",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L372-L386"
+        }
+      },
+      {
+        "sectionKey": "disable-touchscreen",
+        "level": 1,
+        "ordinal": 4,
+        "title": "화면은 유지하고 터치만 끄기",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#disable-touchscreen",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L339-L347"
+        }
+      },
+      {
+        "sectionKey": "change-display-brightness",
+        "level": 1,
+        "ordinal": 5,
+        "title": "밝기 조절 메뉴",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#change-display-brightness",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L388-L395"
+        }
+      },
+      {
+        "sectionKey": "raspberry-pi-touch-display",
+        "level": 1,
+        "ordinal": 6,
+        "title": "사용 중 회로 기판 보호",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/accessories/display.html#raspberry-pi-touch-display",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/accessories/display/display_intro.adoc#L1-L10"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "compatibility",
+        "contentType": "reference",
+        "content": "Raspberry Pi Touch Display 초대 모델은 Raspberry Pi B+ 이후 일반 보드와 호환됩니다. DSI 단자가 없는 Raspberry Pi Zero 시리즈와 Raspberry Pi Keyboard 컴퓨터는 지원하지 않습니다. Raspberry Pi 5에 연결할 때는 기본 15핀 케이블 대신 별매 22핀–15핀 디스플레이용 FFC가 필요합니다."
+      },
+      {
+        "sectionKey": "features",
+        "contentType": "reference",
+        "content": "초대 Raspberry Pi Touch Display는 7인치 모델로 800 × 480 픽셀 RGB LCD를 사용합니다. 동시에 최대 10개의 터치 지점을 인식합니다. 화면 키보드를 이용할 수 있고 디스플레이에는 Raspberry Pi에서 전원을 공급할 수 있습니다."
+      },
+      {
+        "sectionKey": "with-the-desktop",
+        "contentType": "procedure",
+        "content": "초대 Touch Display의 화면 방향은 데스크톱 메뉴 Preferences > Control Centre > Screens에서 변경합니다. 배치 화면에서 `DSI-1`에 해당하는 디스플레이를 오른쪽 클릭한 뒤 Orientation을 고릅니다. 원하는 방향을 선택하고 Apply를 누른 다음 OK를 눌러 유지합니다."
+      },
+      {
+        "sectionKey": "with-the-kernel-command-line",
+        "contentType": "procedure",
+        "content": "Raspberry Pi OS Lite에서 초대 Touch Display의 콘솔 화면만 회전하려면 `/boot/firmware/cmdline.txt`의 기존 한 줄 끝에 `video=DSI-1:800x480@60,rotate=<회전각>`을 추가합니다. 회전각은 시계 방향 0, 90, 180, 270 중 하나입니다. 이 설정에서는 DSI와 HDMI를 동시에 연결하면 같은 회전값이 적용됩니다. DRM 앱에 적용하려면 앱 자체 회전 옵션을 확인합니다."
+      },
+      {
+        "sectionKey": "disable-touchscreen",
+        "contentType": "procedure",
+        "content": "초대 Touch Display를 일반 모니터로 계속 쓰면서 터치 입력만 끄려면 `/boot/firmware/config.txt`에 `disable_touchscreen=1`을 추가한 뒤 `sudo reboot`로 재시작합니다."
+      },
+      {
+        "sectionKey": "change-display-brightness",
+        "contentType": "procedure",
+        "content": "Preferences > Control Centre > Screens에서 초대 Touch Display에 대응하는 화면을 오른쪽 클릭하고 Brightness를 고릅니다. 선택한 밝기는 즉시 적용됩니다."
+      },
+      {
+        "sectionKey": "raspberry-pi-touch-display",
+        "contentType": "warning",
+        "content": "초대 Raspberry Pi Touch Display는 회로 기판이 노출되지 않도록 알맞은 케이스에 넣어 사용합니다. 케이블 입구나 통풍구를 통해서도 작동 중 기판에 손이 닿을 수 없도록 설치해야 합니다."
+      }
+    ]
+  }
+]
