@@ -1,21 +1,22 @@
 import { useRef, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Icon, Text } from "@/components/ui";
-import type { RagCitation } from "@/lib/api";
+import type { ChatManualOption, RagCitation } from "@/lib/api";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
-import { radii, spacing } from "@/theme/tokens";
+import { radii, sizes, spacing } from "@/theme/tokens";
 
-import type { ChatMessage } from "./types";
+import { chatManualLabel, type ChatMessage } from "./types";
 
 type ChatMessageListProps = {
   isSending: boolean;
   messages: ChatMessage[];
+  onClarificationSelect: (messageId: string, option: ChatManualOption) => void;
 };
 
-export function ChatMessageList({ isSending, messages }: ChatMessageListProps) {
+export function ChatMessageList({ isSending, messages, onClarificationSelect }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -29,18 +30,28 @@ export function ChatMessageList({ isSending, messages }: ChatMessageListProps) {
       showsVerticalScrollIndicator={false}
       style={styles.scroll}
     >
-      {messages.map((message) => (
-        <MessageBubble key={message.id} message={message} />
+      {messages.map((message, index) => (
+        <MessageBubble
+          key={message.id}
+          message={message}
+          isSending={isSending}
+          onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
+        />
       ))}
       {isSending ? <LoadingMessage /> : null}
     </ScrollView>
   );
 }
 
-function MessageBubble({ message }: { message: ChatMessage }) {
+function MessageBubble({ message, isSending, onClarificationSelect }: {
+  message: ChatMessage;
+  isSending: boolean;
+  onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
+}) {
   const styles = useStyles();
   const isUser = message.role === "user";
   const citations = !isUser && message.answerStatus !== "insufficient_evidence" ? message.citations : undefined;
+  const options = !isUser && onClarificationSelect ? message.clarification?.options : undefined;
 
   return (
     <View style={[styles.messageRow, isUser && styles.userMessageRow]}>
@@ -52,14 +63,55 @@ function MessageBubble({ message }: { message: ChatMessage }) {
       <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
         <Text color={isUser ? "onPrimary" : "text"}>{message.text}</Text>
         {citations?.length ? (
-          <View style={styles.citationList}>
+          <View style={styles.responseDetails}>
             {citations.map((citation) => (
               <CitationCard citation={citation} key={citation.chunkId} />
             ))}
           </View>
         ) : null}
+        {options?.length && onClarificationSelect ? (
+          <View style={styles.responseDetails}>
+            {options.map((option) => (
+              <ManualOptionButton
+                key={`${option.manualId}-${option.revisionId}`}
+                option={option}
+                disabled={isSending}
+                onPress={() => onClarificationSelect(message.id, option)}
+              />
+            ))}
+            {message.clarificationFailed && !isSending ? (
+              <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">
+                답변을 불러오지 못했어요. 설명서를 다시 선택해 주세요.
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </View>
+  );
+}
+
+function ManualOptionButton({ option, disabled, onPress }: {
+  option: ChatManualOption;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const label = chatManualLabel(option);
+  const title = option.modelName && !label.includes(option.title) ? option.title : null;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[label, title].filter(Boolean).join(", ")}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.option, (pressed || disabled) && styles.optionDimmed]}
+    >
+      <Text variant="label">{label}</Text>
+      {title ? <Text variant="caption" color="textSecondary">{title}</Text> : null}
+    </Pressable>
   );
 }
 
@@ -188,9 +240,23 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     flexDirection: "row",
     gap: spacing.xs
   },
-  citationList: {
+  responseDetails: {
     gap: spacing.xs,
     marginTop: spacing.sm
+  },
+  option: {
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    gap: spacing.xxs,
+    justifyContent: "center",
+    minHeight: sizes.touchTarget,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs
+  },
+  optionDimmed: {
+    opacity: 0.55
   },
   citationCard: {
     gap: spacing.xs

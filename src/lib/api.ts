@@ -2,6 +2,17 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export type ChatAnswerStatus = "answered" | "insufficient_evidence";
 
+export type ChatManualOption = {
+  manualId: string;
+  revisionId: string;
+  title: string;
+  modelName: string | null;
+  versionLabel: string | null;
+  softwareVersion: string | null;
+};
+
+export type ChatClarification = { options: ChatManualOption[] };
+
 export type ManualAttribution = {
   creator: string;
   licenseName: string;
@@ -36,6 +47,7 @@ type AskResponse = {
     answer: string;
     answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
+    clarification?: ChatClarification;
   };
 };
 
@@ -43,6 +55,7 @@ export async function askManualQuestion(params: {
   question: string;
   sessionId?: string;
   manualId?: string;
+  revisionId?: string;
 }) {
   const response = await fetch(`${API_URL}/api/chat/ask`, {
     method: "POST",

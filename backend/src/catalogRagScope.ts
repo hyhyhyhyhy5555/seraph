@@ -20,8 +20,8 @@ function versionMentions(text: string): Mention[] {
   }));
 }
 
-function modelMentions(text: string): Mention[] {
-  if (text.length > 1500 || comparison.test(text)) return [];
+function modelMentions(text: string, includeNamedPhrases = false): Mention[] {
+  if (text.length > 1500) return [];
 
   const versions = versionMentions(text);
   const words = Array.from(text.matchAll(/[a-z0-9]+(?:[./_-][a-z0-9]+)*/gi));
@@ -42,7 +42,7 @@ function modelMentions(text: string): Mention[] {
       if (versions.some((version) => version.start < end && start < version.end)) break;
 
       containsNumber ||= /\d/.test(word[0]);
-      if (containsNumber) {
+      if (containsNumber || (includeNamedPhrases && index > first)) {
         const key = text.slice(start, end).replace(/\s+/g, " ").toLowerCase();
         mentions.push({ key, start, end });
         if (text[end] === ")" && key.lastIndexOf("(") > key.lastIndexOf(")")) {
@@ -57,7 +57,22 @@ function modelMentions(text: string): Mention[] {
 }
 
 export function catalogModelKeys(question: string): string[] {
-  return [...new Set(modelMentions(question.normalize("NFKC")).map((mention) => mention.key))];
+  const text = question.normalize("NFKC");
+  return comparison.test(text) ? [] : [...new Set(modelMentions(text, true).map((mention) => mention.key))];
+}
+
+export function catalogComparison(question: string) {
+  const text = question.normalize("NFKC");
+  const versions = new Set(versionMentions(text).map((mention) => mention.key));
+  if (!comparison.test(text) && versions.size < 2) return undefined;
+  const models = new Set(modelMentions(text, true).map((mention) => mention.key));
+  const multipleNumberedModels = text.split(/\b(?:vs|versus|and)\b\.?|(?:와|과)(?=\s)/i)
+    .filter((part) => modelMentions(part).length > 0).length > 1;
+  return { models, versions, multipleNumberedModels };
+}
+
+export function matchesCatalogVersion(label: string | null, versions: ReadonlySet<string>) {
+  return label !== null && versionMentions(label.normalize("NFKC")).some((mention) => versions.has(mention.key));
 }
 
 export function stripIdentifierParticle(term: string) {
@@ -80,7 +95,8 @@ function topicWithoutMentions(question: string, mentions: Mention[]) {
 }
 
 function resolveScope(text: string, byAlias: Map<string, CatalogModelCandidate[]>, followUpVersions: Mention[] = []) {
-  const matches = modelMentions(text)
+  if (comparison.test(text)) return undefined;
+  const matches = modelMentions(text, true)
     .filter((mention) => byAlias.has(mention.key))
     .sort((left, right) => left.start - right.start || right.end - left.end);
   let widestEnd = 0;

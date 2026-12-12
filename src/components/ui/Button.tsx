@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import type { PressableProps, StyleProp, ViewStyle } from "react-native";
+import type { PressableProps, StyleProp, TextStyle, ViewStyle } from "react-native";
 
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
@@ -12,6 +12,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   label: string;
+  labelStyle?: StyleProp<TextStyle>;
   leadingIcon?: IconName;
   loading?: boolean;
   size?: ButtonSize;
@@ -49,6 +50,7 @@ const palette = {
 
 export function Button({
   label,
+  labelStyle,
   leadingIcon,
   loading = false,
   size = "md",
@@ -87,7 +89,7 @@ export function Button({
       ) : (
         <View style={styles.content}>
           {leadingIcon ? <Icon name={leadingIcon} size="sm" color={variantPalette.icon} /> : null}
-          <Text color={variantPalette.text} variant="label">
+          <Text color={variantPalette.text} style={labelStyle} variant="label">
             {label}
           </Text>
           {trailingIcon ? <Icon name={trailingIcon} size="sm" color={variantPalette.icon} /> : null}

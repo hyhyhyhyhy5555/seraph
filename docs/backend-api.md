@@ -264,6 +264,8 @@ DB에 연결하지 못하거나 로컬 임베딩 스키마 조회에 실패하�
 - `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 사용할 수 있는 모델이 없거나 생성 요청에 실패했거나 생성한 전기 단위 수치를 인용문에서 확인할 수 없으면 첫 근거의 발췌문과 그 출처를 반환합니다.
 - `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
+검색 근거가 여러 제품 또는 판본에 걸쳐 대상을 고를 수 없으면 `insufficient_evidence`와 함께 `clarification.options`를 반환합니다. 상위 검색 근거에서 최대 4개의 설명서·판본을 고르며 각 선택지에는 `manualId`, `revisionId`, `title`, `modelName`, `versionLabel`, `softwareVersion`이 있습니다. 같은 질문과 `sessionId`에 선택한 `manualId`와 `revisionId`를 보내면 그 판본으로 답변합니다. 질문에 비교 대상 제품 또는 같은 제품의 여러 OS 판본이 명시됐고 해당 근거가 함께 검색되면 그 근거로 비교 답변을 생성합니다.
+
 ```json
 {
   "data": {

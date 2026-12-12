@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { IconButton, Text, TextField } from "@/components/ui";
 import { createThemedStyles } from "@/theme/ThemeProvider";
@@ -30,8 +30,10 @@ export function ChatComposer({ disabled, onChangeText, onSend, value }: ChatComp
         }
         multiline
         onChangeText={onChangeText}
+        onSubmitEditing={canSend ? onSend : undefined}
         placeholder="기기나 증상을 자유롭게 질문해보세요"
         returnKeyType="send"
+        submitBehavior={Platform.OS === "web" ? undefined : "blurAndSubmit"}
         value={value}
       />
       <Text variant="caption" color="textTertiary" style={styles.hint}>

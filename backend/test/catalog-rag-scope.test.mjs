@@ -6,6 +6,7 @@ const { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle } = awai
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
   { alias: "rh10wtw", product: "lg rh10wtw", revisionId: "dryer", versions: [] },
+  { alias: "wio terminal", product: "wio terminal", revisionId: "wio", versions: [] },
   { alias: "uno r4 wifi", product: "uno r4 wifi", revisionId: "arduino", versions: [] },
   { alias: "abx00087", product: "uno r4 wifi", revisionId: "arduino", versions: [] },
   { alias: "r4 wifi", product: "some other model", revisionId: "short-alias", versions: [] },
@@ -41,6 +42,14 @@ test("looks up the longest model phrase and removes only the matched mention", (
 test("groups two aliases for the same model and removes an alias-only question", () => {
   assert.deepEqual(inferCatalogRagScope("UNO R4 WiFi (ABX00087)의 Qwiic 전압", records).revisionIds, ["arduino"]);
   assert.deepEqual(inferCatalogRagScope("ABX00087", records), { revisionIds: ["arduino"], topic: "" });
+});
+
+test("recognizes registered multi-word product names without digits", () => {
+  assert.deepEqual(inferCatalogRagScope("Seeed Wio Terminal에서 부트로더 모드로 들어가려면?", records), {
+    revisionIds: ["wio"],
+    topic: "Seeed 부트로더 모드로 들어가려면?"
+  });
+  assert.deepEqual(inferCatalogRagScope("bootloader mode 확인", records, ["Wio Terminal을 연결하는 법"])?.revisionIds, ["wio"]);
 });
 
 test("retains all catalog revisions for a model without an explicit operating-system version", () => {

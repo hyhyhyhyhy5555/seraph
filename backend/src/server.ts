@@ -8,6 +8,7 @@ import express, {
 import { z } from "zod";
 
 import { catalogModelKeys, inferCatalogRagScope, stripIdentifierParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { planChatEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -1834,7 +1835,12 @@ app.post(
       manualId: body.manualId,
       revisionId: body.revisionId
     }, previousQuestions);
-    const ragResponse = await buildRagAnswer(body.question, evidence);
+    const plan = planChatEvidence(body.question, evidence, body.manualId);
+    const ragResponse = plan.clarification ? {
+      ...insufficientEvidenceAnswer,
+      answer: "제품이나 판본을 골라 주세요. 찾는 제품이 없으면 모델명을 입력해 주세요.",
+      clarification: plan.clarification
+    } : await buildRagAnswer(body.question, plan.evidence);
 
     const userMessage = await insertChatMessage(sessionId, "user", body.question, []);
     const assistantMessage = await insertChatMessage(
@@ -1847,9 +1853,7 @@ app.post(
     response.status(201).json({
       data: {
         sessionId,
-        answer: ragResponse.answer,
-        answerStatus: ragResponse.answerStatus,
-        citations: ragResponse.citations,
+        ...ragResponse,
         messages: [userMessage, assistantMessage]
       }
     });
