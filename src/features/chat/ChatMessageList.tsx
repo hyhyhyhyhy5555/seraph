@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
@@ -11,18 +11,24 @@ import { radii, sizes, spacing } from "@/theme/tokens";
 import { chatManualLabel, type ChatMessage } from "./types";
 
 type ChatMessageListProps = {
+  header?: ReactNode;
   isSending: boolean;
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
   onRequestManual?: () => void;
 };
 
-export function ChatMessageList({ isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
+export function ChatMessageList({ header, isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
 
   function scrollToLatestMessage() {
+    if (messages.length === 0 && !isSending) {
+      if (lastAutoScroll.current) scrollRef.current?.scrollTo({ y: 0, animated: false });
+      lastAutoScroll.current = null;
+      return;
+    }
     if (lastAutoScroll.current?.messages === messages && lastAutoScroll.current.isSending === isSending) return;
     lastAutoScroll.current = { messages, isSending };
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -38,6 +44,7 @@ export function ChatMessageList({ isSending, messages, onClarificationSelect, on
       showsVerticalScrollIndicator={false}
       style={styles.scroll}
     >
+      {header}
       {messages.map((message, index) => (
         <MessageBubble
           key={message.id}

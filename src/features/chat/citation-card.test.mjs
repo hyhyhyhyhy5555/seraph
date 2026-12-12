@@ -43,7 +43,10 @@ function fixture(t) {
 
   function element(type, props) {
     if (typeof type === "function") return type(props);
-    if (type === "ScrollView") props.ref.current = { scrollToEnd: (options) => scrolls.push(options) };
+    if (type === "ScrollView") props.ref.current = {
+      scrollTo: (options) => scrolls.push(options),
+      scrollToEnd: (options) => scrolls.push(options)
+    };
     return { type, props };
   }
 
@@ -93,9 +96,9 @@ function fixture(t) {
   return {
     opened,
     scrolls,
-    render(messages, isSending = false) {
+    render(messages, isSending = false, header) {
       cursor = 0;
-      return ChatMessageList({ messages, isSending });
+      return ChatMessageList({ header, messages, isSending });
     }
   };
 }
@@ -110,6 +113,21 @@ function find(tree, type, predicate = () => true) {
 function button(tree, label) {
   return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
 }
+
+test("product picker changes keep the scroll position until a chat turn", (t) => {
+  const { render, scrolls } = fixture(t);
+  const header = { type: "View", props: { children: "제품 선택" } };
+  const firstView = render([], false, header);
+  assert.equal(firstView.props.children[0], header);
+  firstView.props.onContentSizeChange();
+  render([], false, { ...header, props: { children: "검색 결과" } }).props.onContentSizeChange();
+  assert.deepEqual(scrolls, []);
+
+  render([{ id: "question", role: "user", text: "사용 방법" }], true).props.onContentSizeChange();
+  render([], false, header).props.onContentSizeChange();
+  render([], false, header).props.onContentSizeChange();
+  assert.deepEqual(scrolls, [{ animated: true }, { y: 0, animated: false }]);
+});
 
 test("citation expands selectable text without scrolling the chat and collapses it again", (t) => {
   const { render, scrolls } = fixture(t);

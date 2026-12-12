@@ -59,6 +59,7 @@ export async function askManualQuestion({ sessionToken, ...params }: {
   sessionToken?: string;
   manualId?: string;
   revisionId?: string;
+  modelAlias?: string;
 }) {
   const response = await fetch(`${API_URL}/api/chat/ask`, {
     method: "POST",
@@ -94,6 +95,7 @@ export type ManualSummary = {
   id: string;
   title: string;
   modelName: string | null;
+  matchedModelName?: string | null;
   languageCode?: string | null;
   sourceUrl?: string | null;
   pdfUrl?: string | null;
@@ -151,12 +153,8 @@ async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
   return payload.data;
 }
 
-export function getCategories() {
-  return getData<Category[]>("/api/categories");
-}
-
-export function getManuals(categoryId: string) {
-  return getData<ManualSummary[]>(`/api/manuals?categoryId=${encodeURIComponent(categoryId)}&limit=20`);
+export function getCategories(signal?: AbortSignal) {
+  return getData<Category[]>("/api/categories", signal);
 }
 
 export function getManualOverview(id: string, signal?: AbortSignal): Promise<ManualOverview> {
@@ -168,13 +166,17 @@ export function searchDbManuals(params: {
   categoryId?: string;
   manufacturerId?: string;
   limit?: number;
-} = {}) {
+  offset?: number;
+  aiReady?: boolean;
+} = {}, signal?: AbortSignal) {
   const searchParams = new URLSearchParams();
   if (params.q?.trim()) searchParams.set("q", params.q.trim());
   if (params.categoryId) searchParams.set("categoryId", params.categoryId);
   if (params.manufacturerId) searchParams.set("manufacturerId", params.manufacturerId);
+  if (params.offset !== undefined) searchParams.set("offset", String(params.offset));
+  if (params.aiReady) searchParams.set("aiReady", "true");
   searchParams.set("limit", String(params.limit ?? 60));
-  return getData<ManualSummary[]>(`/api/manuals?${searchParams.toString()}`);
+  return getData<ManualSummary[]>(`/api/manuals?${searchParams.toString()}`, signal);
 }
 
 export function getLibraryStats() {

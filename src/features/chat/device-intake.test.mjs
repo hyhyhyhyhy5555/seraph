@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import { createRequire, Module } from "node:module";
+import { test } from "node:test";
+
+const require = createRequire(import.meta.url);
+const intakePath = require.resolve("./DeviceIntake.tsx");
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+const categories = [
+  { id: "washers", name: "세탁기", slugPath: "appliances/washer", manualCount: 8, children: [] },
+  {
+    id: "devices", name: "디지털 기기", slugPath: "digital-mobile", manualCount: 1,
+    children: [{ id: "tablets", name: "태블릿", slugPath: "digital-mobile/tablet", manualCount: 8, children: [] }]
+  }
+];
+
+function manual(modelName) {
+  return { id: `id-${modelName}`, modelName, title: `${modelName} 설명서`, manufacturer: null };
+}
+
+function fixture(t, platform = "android") {
+  const slots = [];
+  const effects = [];
+  const requests = [];
+  const selected = [];
+  let cursor;
+  let dirty;
+
+  const react = {
+    useState(initial) {
+      const index = cursor++;
+      slots[index] ??= { value: typeof initial === "function" ? initial() : initial };
+      return [slots[index].value, (update) => {
+        const previous = slots[index].value;
+        const value = typeof update === "function" ? update(previous) : update;
+        if (Object.is(previous, value)) return;
+        slots[index].value = value;
+        dirty = true;
+      }];
+    },
+    useEffect(run, deps) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (previous && deps.every((dep, offset) => Object.is(dep, previous.deps[offset]))) return;
+      const effect = { deps };
+      slots[index] = effect;
+      effects.push(() => {
+        previous?.cleanup?.();
+        effect.cleanup = run();
+      });
+    }
+  };
+  const element = (type, props) => typeof type === "function" ? type(props) : { type, props };
+  const dismissKeyboard = t.mock.fn();
+  const load = Module._load;
+  t.mock.method(Module, "_load", function (name, ...args) {
+    if (name === "react") return react;
+    if (name === "react/jsx-runtime") return { Fragment: "Fragment", jsx: element, jsxs: element };
+    if (name === "react-native") return {
+      Pressable: "Pressable", ScrollView: "ScrollView", View: "View",
+      Keyboard: { dismiss: dismissKeyboard },
+      Platform: { OS: platform, select: (options) => options[platform] ?? options.default },
+      StyleSheet: { create: (styles) => styles }
+    };
+    if (name === "@/components/ui") return new Proxy({}, { get: (_, key) => key });
+    if (name === "@/theme/ThemeProvider") return { createThemedStyles: (create) => () => create({}) };
+    if (name === "@/theme/responsive") return { useResponsiveLayout: () => ({ isCompact: true }) };
+    if (name === "@/lib/api") return {
+      getCategories: async () => categories,
+      searchDbManuals: (params, signal) => new Promise((resolve, reject) => requests.push({ params, signal, resolve, reject }))
+    };
+    return load.call(this, name, ...args);
+  });
+
+  delete require.cache[intakePath];
+  t.after(() => {
+    for (const slot of slots) slot.cleanup?.();
+    delete require.cache[intakePath];
+  });
+  const { DeviceIntake } = require(intakePath);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+
+  function view() {
+    let tree;
+    do {
+      dirty = false;
+      cursor = 0;
+      tree = DeviceIntake({ onManualSelect: (item) => selected.push(item), onIssueSelect() {} });
+      for (const effect of effects.splice(0)) effect();
+    } while (dirty);
+    return tree;
+  }
+
+  return {
+    requests, selected, view, dismissKeyboard,
+    async start() { view(); await tick(); return view(); },
+    advance() { view(); t.mock.timers.tick(1000); }
+  };
+}
+
+function find(tree, predicate) {
+  if (Array.isArray(tree)) return tree.map((child) => find(child, predicate)).find(Boolean);
+  if (!tree?.props) return undefined;
+  if (predicate(tree)) return tree.props;
+  return find(tree.props.children, predicate);
+}
+
+function button(tree, label) {
+  return find(tree, ({ type, props }) => {
+    if (type !== "Button" && type !== "Pressable") return false;
+    return [props.label, props.accessibilityLabel].some((name) => typeof name === "string" && label.test(name)) ||
+      Boolean(find(props.children, (node) => typeof node.props.children === "string" && label.test(node.props.children)));
+  });
+}
+
+function searchField(tree) {
+  return find(tree, (node) => node.type === "TextField");
+}
+
+test("aborts a category lookup and ignores a late result after switching categories", async (t) => {
+  const app = fixture(t);
+  await app.start();
+  assert.ok(button(app.view(), /^디지털 기기$/));
+  button(app.view(), /^세탁기$/).onPress();
+  app.advance();
+  const first = app.requests[0];
+  assert.equal(first.params.categoryId, "washers");
+
+  button(app.view(), /^태블릿$/).onPress();
+  app.advance();
+  const second = app.requests[1];
+  assert.equal(second.params.categoryId, "tablets");
+  assert.equal(first.signal.aborted, true);
+  assert.equal(button(app.view(), /^태블릿$/).accessibilityState.selected, true);
+  assert.equal(button(app.view(), /^세탁기$/).accessibilityState.selected, false);
+  second.resolve([manual("TABLET-42")]);
+  await tick();
+  first.resolve([manual("WASHER-42")]);
+  await tick();
+
+  assert.ok(button(app.view(), /TABLET-42/));
+  assert.equal(button(app.view(), /WASHER-42/), undefined);
+});
+
+test("searches model names across categories and fetches the next page of six results", async (t) => {
+  const app = fixture(t, "web");
+  await app.start();
+  searchField(app.view()).onChangeText("MO");
+  searchField(app.view()).onChangeText("  MODEL  ");
+  searchField(app.view()).onSubmitEditing();
+  assert.equal(app.dismissKeyboard.mock.callCount(), 1);
+  app.view();
+  assert.equal(app.requests.length, 0);
+  app.advance();
+  const first = app.requests[0];
+  assert.equal(app.requests.length, 1);
+  assert.deepEqual(first.params, { q: "MODEL", categoryId: undefined, offset: 0, limit: 7, aiReady: true });
+
+  first.resolve(Array.from({ length: 7 }, (_, index) => manual(`MODEL-${index + 1}`)));
+  await tick();
+  for (let index = 1; index <= 6; index++) assert.ok(button(app.view(), new RegExp(`^MODEL-${index}$`)));
+  assert.equal(button(app.view(), /MODEL-7/), undefined);
+  button(app.view(), /^다음 제품$/).onPress();
+  app.advance();
+  const second = app.requests[1];
+  assert.equal(second.params.offset, 6);
+  assert.equal(second.params.q, "MODEL");
+  second.resolve([manual("MODEL-7")]);
+  await tick();
+  assert.equal(button(app.view(), /^다음 제품$/).disabled, true);
+  button(app.view(), /MODEL-7/).onPress();
+  assert.equal(app.selected.at(-1).id, "id-MODEL-7");
+
+  button(app.view(), /^태블릿$/).onPress();
+  assert.equal(button(app.view(), /^태블릿$/)["aria-pressed"], true);
+  assert.equal(button(app.view(), /MODEL-7/), undefined);
+  app.advance();
+  assert.equal(app.requests[2].params.categoryId, "tablets");
+  assert.equal(app.requests[2].params.offset, 0);
+  assert.equal(app.requests[2].params.q, "MODEL");
+});
+
+test("retries a failed product lookup and hides empty results after clearing the scope", async (t) => {
+  const app = fixture(t);
+  await app.start();
+  button(app.view(), /^태블릿$/).onPress();
+  app.advance();
+  app.requests[0].reject(new Error("offline"));
+  await tick();
+
+  button(app.view(), /^제품 목록 다시 불러오기$/).onPress();
+  app.advance();
+  assert.equal(app.requests[1].params.categoryId, "tablets");
+  app.requests[1].resolve([]);
+  await tick();
+  assert.ok(find(app.view(), ({ type, props }) => type === "Text" &&
+    props.children === "질문할 수 있는 제품을 찾지 못했어요. 모델명이나 분류를 바꿔 보세요."));
+
+  searchField(app.view()).onChangeText("두 번째 모델");
+  app.advance();
+  const abandoned = app.requests[2];
+  button(app.view(), /^잘 모르겠어요$/).onPress();
+  app.advance();
+  assert.equal(abandoned.signal.aborted, true);
+  abandoned.resolve([manual("ABANDONED-42")]);
+  await tick();
+
+  assert.equal(app.requests.length, 3);
+  assert.equal(searchField(app.view()).value, "");
+  assert.equal(button(app.view(), /ABANDONED-42/), undefined);
+  assert.equal(app.selected.filter(Boolean).length, 0);
+});

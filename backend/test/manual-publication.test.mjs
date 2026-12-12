@@ -35,17 +35,19 @@ const physicalPdf = {
 
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
-  question = "How do I start it?", expectedTerms, scoped = true, catalogRows
+  question = "How do I start it?", expectedTerms, scoped = true, catalogRows, requestQuery, aliasScope
 }) {
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows })};
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows, requestQuery, aliasScope } = ${JSON.stringify({ route, rows, hybrid, environment, generation, question, expectedTerms, scoped, catalogRows, requestQuery, aliasScope })};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
     let handler;
+    let catalogQuery;
+    let aliasLookups = 0;
     for (const method of ["get", "post"]) {
       const register = express.application[method];
       express.application[method] = function (path, ...handlers) {
@@ -81,9 +83,18 @@ function runRoute({
       if (sql.includes("insert into chat_sessions")) return { rows: [{ id: manualId }] };
       if (sql.includes("insert into chat_messages")) return { rows: [{ id: manualId }] };
       if (catalogRows && sql.includes("with matching_models as")) return { rows: catalogRows };
+      if (sql.includes("select distinct revision.id")) {
+        assert.ok(aliasScope);
+        aliasLookups++;
+        const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
+        assert.deepEqual(params, [manualId, aliasScope.value.trim(), aliasScope.revisionId ?? null, rights, ["parsed", "ready"]]);
+        assert.match(sql, /where manuals\.id = \$1\s+and lower\(applicable\.model_name\) = lower\(\$2\)\s+and \(\$3::uuid is null or revision\.id = \$3\)/);
+        assert.match(sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
+        return { rows: aliasScope.revisions.map((id) => ({ id })) };
+      }
       if (route === "/api/manuals") {
         assert.match(sql, /exists \(select 1 from manual_revisions where manual_id = manuals.id\) as "hasRevisions"/);
-        assert.match(sql, /order by manuals.updated_at desc, manuals.title asc/);
+        catalogQuery = { sql, params };
         return { rows };
       }
 
@@ -103,17 +114,35 @@ function runRoute({
       }
       const rights = params[hybrid ? 7 : 6];
       assert.deepEqual(rights, environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"]);
-      return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus)) };
+      if (aliasScope) {
+        assert.ok(aliasScope.revisions.length > 0, "an unmatched alias must skip retrieval");
+        assert.deepEqual(params[hybrid ? 10 : 7], aliasScope.revisions);
+        assert.deepEqual(params.slice(hybrid ? 4 : 3, hybrid ? 6 : 5), [manualId, aliasScope.revisionId ?? null]);
+      }
+      return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
+        (!aliasScope || aliasScope.revisions.includes(row.revisionId))) };
     };
 
     require("./backend/src/server.ts");
     assert.equal(typeof handler, "function");
-    handler({ query: {}, body: { question, ...(scoped && { manualId, revisionId }) } },
+    const selector = aliasScope
+      ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
+      : scoped ? { manualId, revisionId } : {};
+    handler({ query: requestQuery ?? {}, body: { question, ...selector } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
-        console.log(JSON.stringify(generation ? { ...data, generationRequests } : data));
+        if (aliasScope) assert.equal(aliasLookups, 1);
+        if (requestQuery) console.log(JSON.stringify({ data, ...catalogQuery }));
+        else console.log(JSON.stringify(generation ? { ...data, generationRequests } : data));
       } },
-      (error) => { console.error(error); process.exitCode = 1; });
+      (error) => {
+        if (aliasScope?.invalidPath) {
+          assert.equal(aliasLookups, 0);
+          assert.equal(error.name, "ZodError");
+          assert.ok(error.issues.some(({ path }) => path[0] === aliasScope.invalidPath));
+          console.log(JSON.stringify(error.issues));
+        } else { console.error(error); process.exitCode = 1; }
+      });
   `;
   const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {
     encoding: "utf8",
@@ -154,6 +183,68 @@ test("catalog keeps metadata and shows only approved parent links without revisi
     assert.equal(entry.pdfUrl, null);
   }
   assert.ok(result.every((entry) => entry.title === row.title && !Object.hasOwn(entry, "hasRevisions")));
+});
+
+test("catalog pages ready model matches by exact model, recency, title and ID", () => {
+  const categoryId = "f2919534-329a-40be-b182-6880b1704ade";
+  const manufacturerId = "a1234567-b234-4567-8abc-123456789002";
+  const { sql, params, data } = runRoute({
+    route: "/api/manuals", rows: [], environment: "production",
+    requestQuery: { q: "  ABX_0087  ", limit: "7", offset: "6", aiReady: "true", categoryId, manufacturerId }
+  });
+
+  assert.deepEqual(params, [7, 6, ["allowed", "licensed"], ["parsed", "ready"], "ABX_0087", "%ABX_0087%", categoryId, manufacturerId]);
+  assert.deepEqual(data, []);
+  assert.match(sql, /select revision\.manual_id, min\(applicable\.model_name collate "C"\) as model_name\s+from manual_applicability applicable/);
+  assert.match(sql, /case when lower\(manuals\.model_name\) is distinct from lower\(\$5\) then model_alias\.model_name end as "matchedModelName"/);
+  assert.match(sql, /lower\(applicable\.model_name\) = lower\(\$5\)/);
+  assert.match(sql, /model_alias on model_alias\.manual_id = manuals\.id and manuals\.rights_status = any\(\$3::text\[\]\)/);
+  assert.match(sql, /where manuals\.rights_status = any\(\$3::text\[\]\) and exists \(\s*select 1 from manual_revisions revision\s*where revision\.manual_id = manuals\.id and revision\.rights_status = any\(\$3::text\[\]\)/);
+  assert.match(sql, /revision\.ingestion_status = any\(\$4::text\[\]\)\s+and exists \(\s*select 1 from manual_chunks\s+where manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
+  assert.match(sql, /select id from categories where id = \$7/);
+  assert.match(sql, /manuals\.manufacturer_id = \$8/);
+  assert.match(sql, /order by case when lower\(manuals\.model_name\) = lower\(\$5\) or model_alias\.manual_id is not null then 0 else 1 end, manuals\.updated_at desc, manuals\.title asc, manuals\.id asc\s+limit \$1 offset \$2/);
+  assert.doesNotMatch(sql, /ABX_0087/);
+});
+
+test("catalog enables ready filtering only for scalar true and uses zero for invalid offsets", () => {
+  for (const offset of ["-1", "1.5", "9007199254740992", ["2", "3"]]) {
+    const { sql, params } = runRoute({
+      route: "/api/manuals", rows: [], requestQuery: { offset, aiReady: ["true"] }
+    });
+    assert.deepEqual(params, [30, 0]);
+    assert.doesNotMatch(sql, /manual_applicability|rights_status = any/);
+    assert.match(sql, /order by manuals\.updated_at desc, manuals\.title asc, manuals\.id asc\s+limit \$1 offset \$2/);
+  }
+
+  const { sql, params } = runRoute({
+    route: "/api/manuals", rows: [], requestQuery: { aiReady: "true" }
+  });
+  assert.deepEqual(params, [30, 0, ["allowed", "licensed", "user_provided"], ["parsed", "ready"]]);
+  assert.match(sql, /where manuals\.rights_status = any\(\$3::text\[\]\)/);
+  assert.doesNotMatch(sql, /manual_applicability/);
+});
+
+for (const hybrid of [false, true]) {
+  test(`chat binds the selected alias to eligible editions in ${hybrid ? "hybrid" : "lexical"} retrieval`, () => {
+    const incompatible = { ...evidence, revisionId: "1342eec5-7ed9-49bd-92e2-731a4fb84fa8", chunkId: "other-edition" };
+    const options = { route: "/api/chat/ask", rows: [incompatible, evidence], environment: "production", hybrid };
+    const answer = runRoute({ ...options, aliasScope: { value: "  QA_EDGE_42  ", revisions: [revisionId] } });
+    assert.equal(answer.answerStatus, "answered");
+    assert.deepEqual(answer.citations.map(({ revisionId }) => revisionId), [revisionId]);
+
+    const unavailable = runRoute({ ...options, aliasScope: { value: "QA_EDGE_42", revisions: [], revisionId: incompatible.revisionId } });
+    assert.equal(unavailable.answerStatus, "insufficient_evidence");
+    assert.deepEqual(unavailable.citations, []);
+  });
+}
+
+test("chat requires a valid manual selection and bounded alias", () => {
+  const route = "/api/chat/ask";
+  for (const [value, scoped, invalidPath] of [["QA_EDGE_42", false, "manualId"], ["  ", true, "modelAlias"], ["x".repeat(161), true, "modelAlias"]]) {
+    const issues = runRoute({ route, rows: [], scoped, aliasScope: { value, invalidPath } });
+    assert.ok(issues.length > 0);
+  }
 });
 
 for (const hybrid of [false, true]) {

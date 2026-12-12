@@ -187,9 +187,13 @@ test("pins a ready linked revision across new chat and blocks a different or pen
 test("rejects duplicate IDs and retries a catalog selection that fails to load", async (t) => {
   const { ApiError, lookups, questions, view } = fixture(t, { manualId: ["a", "b"] });
   assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(find(view(), "ChatMessageList").header, undefined);
   assert.equal(lookups.length, 0);
   find(view(), "Button", (props) => props.label === "설명서 선택 해제").onPress();
-  find(view(), "DeviceIntake").onManualSelect({ id: "a", title: "목록의 설명서" });
+  let screen = view();
+  assert.ok(find(screen, "ChatComposer"));
+  assert.equal(find(screen, "DeviceIntake"), undefined);
+  find(find(screen, "ChatMessageList").header, "DeviceIntake").onManualSelect({ id: "a", title: "목록의 설명서" });
   assert.equal(find(view(), "ChatComposer"), undefined);
 
   lookups[0].reject(new ApiError(503));
@@ -201,8 +205,15 @@ test("rejects duplicate IDs and retries a catalog selection that fails to load",
   lookups[1].resolve(overview("a", "서버가 확인한 설명서"));
   await tick();
 
-  compose(view);
+  screen = view();
+  const picker = find(find(screen, "ChatMessageList").header, "DeviceIntake");
+  assert.equal(picker.selectedManual.id, "a");
+  picker.onIssueSelect("사용 방법");
+  const composer = find(view(), "ChatComposer");
+  assert.equal(composer.value, "서버가 확인한 설명서에서 사용 방법");
+  composer.onSend();
   assert.equal(questions[0].manualId, "a");
+  assert.equal(find(view(), "ChatMessageList").header, undefined);
 });
 
 const sessionToken = "fixture-capability";
@@ -213,6 +224,40 @@ function pickRevision(view) {
   const clarification = list.messages.at(-1);
   list.onClarificationSelect(clarification.id, clarification.clarification.options[0]);
 }
+
+test("pins an applicable model alias for new and follow-up questions, and clears it with the selected manual", async (t) => {
+  const { lookups, questions, view } = fixture(t, {}, () => ({
+    sessionId: "session", sessionToken, answer: "답변", citations: []
+  }));
+  find(find(view(), "ChatMessageList").header, "DeviceIntake").onManualSelect({ id: "a", title: "설명서", matchedModelName: "ALT-08" });
+  view();
+  lookups[0].resolve(overview("a", "서버가 확인한 설명서"));
+  await tick();
+
+  find(find(view(), "ChatMessageList").header, "DeviceIntake").onIssueSelect("사용 방법");
+  find(view(), "ChatComposer").onSend();
+  await tick();
+  assert.equal(questions[0].question, "ALT-08에서 사용 방법");
+  compose(view, "다음 질문");
+  await tick();
+  find(view(), "Button", (props) => props.accessibilityLabel === "ALT-08 질문 대상 해제").onPress();
+  compose(view, "범위 없는 질문");
+
+  assert.deepEqual(questions.map(({ manualId, revisionId, modelAlias, sessionId }) => [manualId, revisionId, modelAlias, sessionId]), [
+    ["a", undefined, "ALT-08", undefined],
+    ["a", undefined, "ALT-08", "session"],
+    [undefined, undefined, undefined, undefined]
+  ]);
+});
+
+test("does not treat a blank or repeated model alias link as a broader manual selection", (t) => {
+  const { lookups, navigate, view } = fixture(t, { manualId: "a", modelAlias: "  " });
+  for (const modelAlias of ["  ", ["ALT-08", "ALT-09"]]) {
+    navigate({ manualId: "a", modelAlias });
+    assert.equal(find(view(), "ChatComposer"), undefined);
+    assert.equal(lookups.length, 0);
+  }
+});
 
 test("retains the first capability across clarification and follow-up, and clears it on reset or navigation", async (t) => {
   const { lookups, questions, view, navigate } = fixture(t, {}, (_request, turn) => ({

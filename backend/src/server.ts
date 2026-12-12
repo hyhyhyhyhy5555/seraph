@@ -118,6 +118,8 @@ const publishedManualRights = ["allowed", "licensed"];
 const searchableManualRights = env.nodeEnv === "development"
   ? [...publishedManualRights, "user_provided"]
   : publishedManualRights;
+const searchableRevisionStatuses = ["parsed", "ready"];
+const maxModelAliasLength = 160;
 
 const manualAttributionSchema = z.object({
   creator: z.string().trim().min(1).max(160),
@@ -720,7 +722,7 @@ async function retrieveRagEvidence(
   options: RagSearchOptions = {},
   previousQuestions: readonly string[] = []
 ) {
-  if (liveCommerceQuestion.test(question)) return [];
+  if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return [];
 
   const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
   const topic = catalogScope?.topic ?? question;
@@ -1398,6 +1400,15 @@ app.get(
   })
 );
 
+function searchableRevisionFilter(rightsParam: string, statusesParam: string) {
+  return `revision.rights_status = any(${rightsParam})
+    and revision.ingestion_status = any(${statusesParam})
+    and exists (
+      select 1 from manual_chunks
+      where manual_chunks.manual_id = revision.manual_id and manual_chunks.revision_id = revision.id
+    )`;
+}
+
 app.get(
   "/api/manuals",
   asyncHandler(async (request, response) => {
@@ -1409,24 +1420,58 @@ app.get(
         ? request.query.manufacturerId
         : "";
     const limit = toPositiveInteger(request.query.limit, 30, 100);
+    const offsetInput = request.query.offset;
+    const parsedOffset = typeof offsetInput === "string" && /^\d+$/.test(offsetInput) ? Number(offsetInput) : 0;
+    const offset = Number.isSafeInteger(parsedOffset) ? parsedOffset : 0;
+    const aiReady = request.query.aiReady === "true";
 
-    const params: unknown[] = [];
+    const params: unknown[] = [limit, offset];
     const filters: string[] = [];
+    let aliasJoin = "";
+    let matchOrder = "";
+    let matchedModelName = "null::text";
 
-    if (search) {
-      params.push(search);
-      const textParam = `$${params.length}`;
-      params.push(`%${search}%`);
-      const likeParam = `$${params.length}`;
+    if (search || aiReady) {
+      params.push(searchableManualRights, searchableRevisionStatuses);
+      const rightsParam = `$${params.length - 1}::text[]`;
+      const statusesParam = `$${params.length}::text[]`;
+      const searchableManual = `manuals.rights_status = any(${rightsParam})`;
+      const searchableRevision = searchableRevisionFilter(rightsParam, statusesParam);
 
-      filters.push(`(
-        manuals.search_vector @@ plainto_tsquery('simple', ${textParam}) or
-        manuals.title ilike ${likeParam} or
-        coalesce(manuals.model_name, '') ilike ${likeParam} or
-        coalesce(manuals.summary, '') ilike ${likeParam} or
-        coalesce(manufacturers.name, '') ilike ${likeParam} or
-        categories.name ilike ${likeParam}
-      )`);
+      if (aiReady) {
+        filters.push(searchableManual, `exists (
+          select 1 from manual_revisions revision
+          where revision.manual_id = manuals.id and ${searchableRevision}
+        )`);
+      }
+
+      if (search) {
+        params.push(search, `%${search}%`);
+        const textParam = `$${params.length - 1}`;
+        const likeParam = `$${params.length}`;
+        const exactModel = `lower(manuals.model_name) = lower(${textParam}) or model_alias.manual_id is not null`;
+        aliasJoin = `left join (
+          select revision.manual_id, min(applicable.model_name collate "C") as model_name
+          from manual_applicability applicable
+          join manual_revisions revision on revision.id = applicable.revision_id
+          where lower(applicable.model_name) = lower(${textParam}) and ${searchableRevision}
+          group by revision.manual_id
+        ) model_alias on model_alias.manual_id = manuals.id and ${searchableManual}`;
+        matchOrder = `case when ${exactModel} then 0 else 1 end, `;
+        if (search.length <= maxModelAliasLength) {
+          matchedModelName = `case when lower(manuals.model_name) is distinct from lower(${textParam}) then model_alias.model_name end`;
+        }
+
+        filters.push(`(
+          ${exactModel} or
+          manuals.search_vector @@ plainto_tsquery('simple', ${textParam}) or
+          manuals.title ilike ${likeParam} or
+          coalesce(manuals.model_name, '') ilike ${likeParam} or
+          coalesce(manuals.summary, '') ilike ${likeParam} or
+          coalesce(manufacturers.name, '') ilike ${likeParam} or
+          categories.name ilike ${likeParam}
+        )`);
+      }
     }
 
     if (categoryId) {
@@ -1450,7 +1495,6 @@ app.get(
       filters.push(`manuals.manufacturer_id = $${params.length}`);
     }
 
-    params.push(limit);
     const where = filters.length > 0 ? `where ${filters.join(" and ")}` : "";
 
     const result = await query<{ sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean }>(
@@ -1459,6 +1503,7 @@ app.get(
           manuals.id,
           manuals.title,
           manuals.model_name as "modelName",
+          ${matchedModelName} as "matchedModelName",
           manuals.language_code as "languageCode",
           manuals.source_url as "sourceUrl",
           manuals.pdf_url as "pdfUrl",
@@ -1480,9 +1525,10 @@ app.get(
         from manuals
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
+        ${aliasJoin}
         ${where}
-        order by manuals.updated_at desc, manuals.title asc
-        limit $${params.length}
+        order by ${matchOrder}manuals.updated_at desc, manuals.title asc, manuals.id asc
+        limit $1 offset $2
       `,
       params
     );
@@ -1612,7 +1658,7 @@ app.get(
     const revisions = rows.map((revision) => {
       let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
       if (canSearchManual && searchableManualRights.includes(revision.rightsStatus)) {
-        if (revision.hasChunks && ["parsed", "ready"].includes(revision.ingestionStatus)) {
+        if (revision.hasChunks && searchableRevisionStatuses.includes(revision.ingestionStatus)) {
           aiStatus = "ready";
         } else if (["pending", "processing", "parsed", "embedding"].includes(revision.ingestionStatus)) {
           aiStatus = "pending";
@@ -1919,8 +1965,27 @@ const askSchema = z.object({
   question: z.string().min(1).max(12000),
   clientId: z.string().max(120).optional(),
   manualId: z.string().uuid().optional(),
-  revisionId: z.string().uuid().optional()
+  revisionId: z.string().uuid().optional(),
+  modelAlias: z.string().trim().min(1).max(maxModelAliasLength).optional()
+}).refine(({ modelAlias, manualId }) => modelAlias === undefined || manualId !== undefined, {
+  path: ["manualId"],
+  message: "manualId is required when modelAlias is provided"
 });
+
+async function findManualAliasRevisions(manualId: string, modelAlias: string, revisionId?: string) {
+  const { rows } = await query<{ id: string }>(`
+    select distinct revision.id
+    from manual_applicability applicable
+    join manual_revisions revision on revision.id = applicable.revision_id
+    join manuals on manuals.id = revision.manual_id
+    where manuals.id = $1
+      and lower(applicable.model_name) = lower($2)
+      and ($3::uuid is null or revision.id = $3)
+      and manuals.rights_status = any($4::text[])
+      and ${searchableRevisionFilter("$4::text[]", "$5::text[]")}
+  `, [manualId, modelAlias, revisionId ?? null, searchableManualRights, searchableRevisionStatuses]);
+  return rows.map(({ id }) => id);
+}
 
 app.post(
   chatAskPath,
@@ -1936,9 +2001,13 @@ app.post(
     const previousQuestions = sessionId && !body.manualId && !body.revisionId
       ? await readRecentChatQuestions(sessionId)
       : [];
+    const revisionIds = body.modelAlias && body.manualId
+      ? await findManualAliasRevisions(body.manualId, body.modelAlias, body.revisionId)
+      : undefined;
     const evidence = await retrieveRagEvidence(body.question, 5, {
       manualId: body.manualId,
-      revisionId: body.revisionId
+      revisionId: body.revisionId,
+      revisionIds
     }, previousQuestions);
     const plan = planChatEvidence(body.question, evidence, body.manualId);
     const ragResponse = plan.clarification ? {

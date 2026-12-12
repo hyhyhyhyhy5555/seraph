@@ -35,12 +35,14 @@ const linkedTargetMessage = {
 
 export default function ChatScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ manualId?: string | string[]; revisionId?: string | string[] }>();
+  const params = useLocalSearchParams<{ manualId?: string | string[]; revisionId?: string | string[]; modelAlias?: string | string[] }>();
   const manualId = Array.isArray(params.manualId) ? null : params.manualId?.toLowerCase() || undefined;
   const revisionId = Array.isArray(params.revisionId) ? null : params.revisionId?.toLowerCase() || undefined;
+  const aliasParam = params.modelAlias;
+  const modelAlias = aliasParam === undefined ? undefined : Array.isArray(aliasParam) ? null : aliasParam.trim() || null;
   const [attempt, setAttempt] = useState(0);
-  const linkKey = JSON.stringify({ manualId, revisionId, attempt });
-  const hasLink = manualId !== undefined || revisionId !== undefined;
+  const linkKey = JSON.stringify({ manualId, revisionId, modelAlias, attempt });
+  const hasLink = manualId !== undefined || revisionId !== undefined || modelAlias !== undefined;
   const [linkedTarget, setLinkedTarget] = useState<LinkedTarget>();
   const currentTarget = linkedTarget?.key === linkKey ? linkedTarget : undefined;
   const readyTarget = currentTarget?.status === "ready" ? currentTarget : undefined;
@@ -74,7 +76,7 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (!hasLink) return;
-    if (!manualId || revisionId === null) {
+    if (!manualId || revisionId === null || modelAlias === null || (modelAlias?.length ?? 0) > 160) {
       setLinkedTarget({ key: linkKey, status: "missing" });
       return;
     }
@@ -112,15 +114,16 @@ export default function ChatScreen() {
     });
 
     return () => controller.abort();
-  }, [hasLink, linkKey, manualId, revisionId]);
+  }, [hasLink, linkKey, manualId, modelAlias, revisionId]);
 
   function changeManual(manual?: ManualSummary) {
-    if (manualId === manual?.id && revisionId === undefined) {
+    const nextAlias = manual?.matchedModelName ?? undefined;
+    if (manualId === manual?.id && revisionId === undefined && modelAlias === nextAlias) {
       if (activeConversation.current.revision) resetConversation(linkKey);
       return;
     }
     resetConversation();
-    router.setParams({ manualId: manual?.id, revisionId: undefined, manualTitle: undefined, manualModel: undefined });
+    router.setParams({ manualId: manual?.id, revisionId: undefined, modelAlias: nextAlias, manualTitle: undefined, manualModel: undefined });
   }
 
   async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
@@ -147,11 +150,15 @@ export default function ChatScreen() {
         sessionId: conversation.session?.id,
         sessionToken: conversation.session?.token,
         manualId: revision?.manualId ?? readyTarget?.manual.id,
-        revisionId: revision?.revisionId
+        revisionId: revision?.revisionId,
+        modelAlias: modelAlias ?? undefined
       });
       if (activeConversation.current !== conversation) return;
       setRetryTurn(undefined);
-      const clarification = result.clarification?.options.length ? result.clarification : undefined;
+      const options = result.clarification?.options;
+      const clarification = options?.length ? {
+        options: typeof modelAlias === "string" ? options.map((option) => ({ ...option, modelName: modelAlias })) : options
+      } : undefined;
       conversation.session ??= { id: result.sessionId, token: result.sessionToken };
       conversation.clarification = clarification && { messageId: id, question, options: clarification.options };
       if (choice && !clarification) {
@@ -207,17 +214,19 @@ export default function ChatScreen() {
 
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
-  const scopeLabel = displayedRevision ? chatManualLabel(displayedRevision) : selectedManual?.modelName || selectedManual?.title;
+  const selectedAlias = selectedManual && typeof modelAlias === "string" ? modelAlias : undefined;
+  const selectedModel = selectedAlias || selectedManual?.modelName || selectedManual?.title;
+  const scopeLabel = displayedRevision ? chatManualLabel({
+    ...displayedRevision,
+    modelName: selectedAlias ?? displayedRevision.modelName
+  }) : selectedModel;
   const latestMessage = messages.at(-1);
   const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
     latestMessage?.answerStatus === "insufficient_evidence" && !latestMessage.clarification;
 
   return (
-    <Screen>
-      <KeyboardAvoidingView
-        behavior={Platform.select({ ios: "padding", default: undefined })}
-        style={styles.keyboard}
-      >
+    <KeyboardAvoidingView behavior={Platform.select({ ios: "padding", android: "height" })} style={styles.keyboard}>
+      <Screen>
         <ScreenHeader
           eyebrow="GROUNDED ASSISTANT"
           title="답보다 근거가 먼저입니다."
@@ -263,14 +272,14 @@ export default function ChatScreen() {
             </View>
           </View>
         ) : null}
-        {messages.length === 0 && !scopeBlocked ? (
-          <DeviceIntake
-            selectedManual={selectedManual}
-            onManualSelect={changeManual}
-            onIssueSelect={(issue) => setInput(`${selectedManual?.modelName ?? selectedManual?.title ?? "이 기기"}에서 ${issue}`)}
-          />
-        ) : null}
         <ChatMessageList
+          header={messages.length === 0 && !scopeBlocked ? (
+            <DeviceIntake
+              selectedManual={selectedManual}
+              onManualSelect={changeManual}
+              onIssueSelect={(issue) => setInput(`${selectedModel || "이 기기"}에서 ${issue}`)}
+            />
+          ) : undefined}
           messages={messages}
           isSending={isSending}
           onClarificationSelect={retryTurn ? undefined : chooseManualOption}
@@ -302,8 +311,8 @@ export default function ChatScreen() {
             onSend={() => void requestAnswer(input.trim())}
           />
         ) : null}
-      </KeyboardAvoidingView>
-    </Screen>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
 

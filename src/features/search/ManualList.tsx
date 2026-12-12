@@ -78,13 +78,14 @@ function ManualCard({ manual, onAskManual }: ManualCardProps) {
   const pathLabel = manual.manufacturer
     ? `${manual.category.name}  /  ${manual.manufacturer.name}`
     : manual.category.name;
+  const modelLabel = manual.matchedModelName ?? manual.modelName;
 
   return (
     <Card variant="outlined" padding="lg" style={styles.card}>
       <Link href={{ pathname: "/manual", params: { id: manual.id } }} asChild>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={`${manual.modelName ?? manual.title} 상세보기`}
+          accessibilityLabel={`${modelLabel ?? manual.title} 상세보기`}
           style={({ pressed }) => [styles.details, pressed && styles.pressed]}
         >
           <View style={styles.cardHeader}>
@@ -101,7 +102,7 @@ function ManualCard({ manual, onAskManual }: ManualCardProps) {
           {manual.summary?.trim() ? <Text color="textSecondary">{manual.summary}</Text> : null}
           <View style={styles.model}>
             <Icon name="hardware-chip-outline" size="sm" color="textTertiary" />
-            <Text variant="caption" color="textSecondary">{manual.modelName ?? "공용 모델"}</Text>
+            <Text variant="caption" color="textSecondary">{modelLabel ?? "공용 모델"}</Text>
           </View>
         </Pressable>
       </Link>
