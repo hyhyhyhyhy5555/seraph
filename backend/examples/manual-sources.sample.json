@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Raspberry Pi Debug Probe 사용 안내",
+    "baseUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html",
+    "ownerName": "Raspberry Pi Ltd",
+    "notes": "공식 웹 안내. 적재할 원문 구간과 판본 확인 대기."
+  },
+  {
+    "name": "System76 Meerkat meer10 부품 교체 안내",
+    "baseUrl": "https://system76.com/tech-docs/models/meer10/repairs",
+    "ownerName": "System76",
+    "notes": "공식 웹 부품 교체 안내. 적재할 원문 구간과 판본 확인 대기."
+  }
+]

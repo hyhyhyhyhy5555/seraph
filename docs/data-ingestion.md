@@ -25,6 +25,24 @@ flowchart TD
 - 사용자가 권리를 확인해 제공한 자료는 `rightsStatus: "user_provided"`로 적재할 수 있습니다. 등록된 외부 소스 이름은 선택 사항입니다.
 - 소스의 권리 상태 변경은 `source_rights_events`에 기록합니다. `allowed` 또는 `licensed` 변경에는 `licenseUrl` 또는 `permissionDocumentUrl`이 필요합니다. 호스트에서 `NODE_ENV=development npm run backend:dev`로 개발 API를 실행하고 같은 호스트에서 `127.0.0.1`로 직접 호출합니다. Compose와 K3s의 운영 예시는 `NODE_ENV=production`으로 실행하므로 권리 변경 경로가 `404`를 반환합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
 
+### 공식 출처 일괄 등록
+
+수집 대장에 기록한 공식 출처를 JSON 배열이나 JSONL로 준비합니다. 각 항목에 `name`과 `baseUrl`을 적습니다. `ownerName`, `robotsTxtUrl`, `termsUrl`, `contactUrl`, `notes`도 함께 기록할 수 있습니다. `baseUrl`에는 공개 제조사 페이지의 실제 주소를 사용합니다. 끝의 슬래시나 `#` 구간까지 입력 표기 그대로 저장하고 대조합니다. [등록 입력 예시](../backend/examples/manual-sources.sample.json)
+
+`DATABASE_URL` 또는 `PGHOST`·`PGPORT`·`PGDATABASE`가 대상 개발 DB에 연결되는지 확인하고 미리보기를 실행합니다.
+
+```sh
+npm run --silent register:manual-sources -- --file=backend/examples/manual-sources.sample.json
+```
+
+미리보기 결과에서 이름과 URL을 확인한 뒤 적용합니다.
+
+```sh
+npm run --silent register:manual-sources -- --file=backend/examples/manual-sources.sample.json --apply
+```
+
+미리보기는 등록 후보와 기존 소스를 읽기 전용으로 확인합니다. `--apply`는 새 소스를 `metadata_only`와 `needs_permission`으로 등록합니다. 이름·URL·권리자가 같은 기존 소스는 그 ID와 현재 권리 상태를 반환합니다. 이름이나 URL이 다른 소스와 충돌하면 일괄 등록이 취소됩니다. 원문을 내려받기 전에 권리 범위를 확인하고, 등록 결과의 `id`를 기존 권리 변경 API에 사용합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
+
 ## 접수된 설명서 요청 검토
 
 검색 결과가 비었거나, 설명서 대상을 정하지 않은 채팅에서 충분한 근거와 판본 선택지를 찾지 못하면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갑니다.
