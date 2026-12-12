@@ -85,7 +85,7 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
 
   return (
     <Card variant="outlined" padding="md" style={[styles.card, twoColumns && styles.half]}>
-      <Link href={{ pathname: "/manual", params: { id: manual.id } }} asChild>
+      <Link href={{ pathname: "/manual", params: { id: manual.id, modelAlias: manual.matchedModelName ?? undefined } }} asChild>
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={`${modelLabel ?? manual.title} 상세보기`}

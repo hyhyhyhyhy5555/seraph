@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { Button, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { ApiError, askManualQuestion, getManualOverview, type ChatManualOption, type ManualOverview, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualSummary } from "@/lib/api";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
 
@@ -40,14 +40,14 @@ export default function ChatScreen() {
   const params = useLocalSearchParams<{ manualId?: string | string[]; revisionId?: string | string[]; modelAlias?: string | string[] }>();
   const manualId = Array.isArray(params.manualId) ? null : params.manualId?.toLowerCase() || undefined;
   const revisionId = Array.isArray(params.revisionId) ? null : params.revisionId?.toLowerCase() || undefined;
-  const aliasParam = params.modelAlias;
-  const modelAlias = aliasParam === undefined ? undefined : Array.isArray(aliasParam) ? null : aliasParam.trim() || null;
+  const modelAlias = parseManualModelAlias(params.modelAlias);
   const [attempt, setAttempt] = useState(0);
   const linkKey = JSON.stringify({ manualId, revisionId, modelAlias, attempt });
   const hasLink = useHydrated() && (manualId !== undefined || revisionId !== undefined || modelAlias !== undefined);
   const [linkedTarget, setLinkedTarget] = useState<LinkedTarget>();
   const currentTarget = linkedTarget?.key === linkKey ? linkedTarget : undefined;
   const readyTarget = currentTarget?.status === "ready" ? currentTarget : undefined;
+  const selectedAlias = modelAlias ? readyTarget?.manual.matchedModelName ?? undefined : undefined;
   const scopeBlocked = hasLink && !readyTarget;
   const [messages, setMessages] = useState(initialMessages);
   const [short, setShort] = useState(false);
@@ -74,13 +74,13 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (!hasLink) return;
-    if (!manualId || revisionId === null || modelAlias === null || (modelAlias?.length ?? 0) > 160) {
+    if (!manualId || revisionId === null || modelAlias === null) {
       setLinkedTarget({ key: linkKey, status: "missing" });
       return;
     }
 
     const controller = new AbortController();
-    void getManualOverview(manualId, controller.signal).then((manual) => {
+    void getManualOverview(manualId, controller.signal, modelAlias).then((manual) => {
       if (controller.signal.aborted) return;
       const revision = manual.revisions.find(({ id }) => id === revisionId);
       if (manual.id !== manualId || (revisionId && !revision)) {
@@ -149,13 +149,13 @@ export default function ChatScreen() {
         sessionToken: conversation.session?.token,
         manualId: revision?.manualId ?? readyTarget?.manual.id,
         revisionId: revision?.revisionId,
-        modelAlias: modelAlias ?? undefined
+        modelAlias: selectedAlias
       });
       if (activeConversation.current !== conversation) return;
       setRetryTurn(undefined);
       const options = result.clarification?.options;
       const clarification = options?.length ? {
-        options: typeof modelAlias === "string" ? options.map((option) => ({ ...option, modelName: modelAlias })) : options
+        options: selectedAlias ? options.map((option) => ({ ...option, modelName: selectedAlias })) : options
       } : undefined;
       conversation.session ??= { id: result.sessionId, token: result.sessionToken };
       conversation.clarification = clarification && { messageId: id, question, options: clarification.options };
@@ -212,7 +212,6 @@ export default function ChatScreen() {
 
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
-  const selectedAlias = selectedManual && typeof modelAlias === "string" ? modelAlias : undefined;
   const selectedModel = selectedAlias || selectedManual?.modelName || selectedManual?.title;
   const scopeLabel = displayedRevision ? chatManualLabel({
     ...displayedRevision,

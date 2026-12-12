@@ -1,7 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ApiError, askManualQuestion } from "../../lib/api.ts";
+import { ApiError, askManualQuestion, getManualOverview } from "../../lib/api.ts";
+
+test("overview preserves alias punctuation and accepts only a confirmed alias scope", async (t) => {
+  const controller = new AbortController();
+  let data = { id: "manual", matchedModelName: "PI 500+" };
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data }));
+
+  assert.deepEqual(await getManualOverview("manual", controller.signal, "Pi 500+"), data);
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(new URL(url).searchParams.get("modelAlias"), "Pi 500+");
+  assert.equal(request.signal, controller.signal);
+
+  for (data of [{ id: "manual" }, { id: "manual", matchedModelName: "PI 500" }]) {
+    await assert.rejects(getManualOverview("manual", undefined, "Pi 500+"), { status: 404 });
+  }
+
+  await getManualOverview("manual");
+  assert.equal(new URL(fetch.mock.calls.at(-1).arguments[0]).search, "");
+});
 
 test("chat transport sends the continuation capability only in the authorization header", async (t) => {
   const token = "fixture-capability";

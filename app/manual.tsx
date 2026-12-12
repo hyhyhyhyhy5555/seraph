@@ -4,7 +4,7 @@ import { Linking, StyleSheet, View } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, EmptyState, Icon, Screen, Text } from "@/components/ui";
-import { ApiError, getManualOverview, type ManualOverview } from "@/lib/api";
+import { ApiError, getManualOverview, parseManualModelAlias, type ManualOverview } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -14,24 +14,25 @@ type DetailState =
   | { status: "ready"; manual: ManualOverview };
 
 export default function ManualScreen() {
-  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; modelAlias?: string | string[] }>();
   if (!useHydrated()) return null;
   const id = typeof params.id === "string" ? params.id : "";
-  return <ManualDetail key={id} id={id} />;
+  const modelAlias = parseManualModelAlias(params.modelAlias);
+  return <ManualDetail key={JSON.stringify({ id, modelAlias })} id={id} modelAlias={modelAlias} />;
 }
 
-function ManualDetail({ id }: { id: string }) {
+function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | null }) {
   const styles = useStyles();
   const router = useRouter();
-  const [state, setState] = useState<DetailState>({ status: id ? "loading" : "missing" });
+  const [state, setState] = useState<DetailState>({ status: id && modelAlias !== null ? "loading" : "missing" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || modelAlias === null) return;
 
     const controller = new AbortController();
     setState({ status: "loading" });
-    void getManualOverview(id, controller.signal).then(
+    void getManualOverview(id, controller.signal, modelAlias).then(
       (manual) => {
         if (!controller.signal.aborted) setState({ status: "ready", manual });
       },
@@ -43,7 +44,7 @@ function ManualDetail({ id }: { id: string }) {
     );
 
     return () => controller.abort();
-  }, [id, attempt]);
+  }, [id, modelAlias, attempt]);
 
   function goBack() {
     if (router.canGoBack()) router.back();
@@ -67,17 +68,19 @@ function ManualDetail({ id }: { id: string }) {
           <Button label="다시 시도" style={styles.action} onPress={() => setAttempt((current) => current + 1)} />
         </>
       ) : null}
-      {state.status === "ready" ? <ManualContent manual={state.manual} /> : null}
+      {state.status === "ready" ? (
+        <ManualContent manual={state.manual} modelAlias={modelAlias ? state.manual.matchedModelName ?? undefined : undefined} />
+      ) : null}
     </Screen>
   );
 }
 
-function ManualContent({ manual }: { manual: ManualOverview }) {
+function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAlias?: string }) {
   const styles = useStyles();
   const { width } = useResponsiveLayout();
   const router = useRouter();
   const [linkError, setLinkError] = useState(false);
-  const title = manual.modelName || manual.title;
+  const title = modelAlias ?? (manual.modelName || manual.title);
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
   const mainPdfUrl = manual.revisions.some((revision) => revision.pdfUrl === manual.pdfUrl) ? null : manual.pdfUrl;
@@ -110,7 +113,7 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
             style={styles.action}
             onPress={() => router.push({
               pathname: "/chat",
-              params: { manualId: manual.id }
+              params: { manualId: manual.id, modelAlias }
             })}
           />
         ) : (
@@ -139,7 +142,7 @@ function ManualContent({ manual }: { manual: ManualOverview }) {
                     accessibilityLabel={`${version} 판본으로 AI 질문`}
                     variant="secondary"
                     leadingIcon="sparkles-outline"
-                    onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id } })}
+                    onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id, modelAlias } })}
                   />
                 ) : null}
               </View>

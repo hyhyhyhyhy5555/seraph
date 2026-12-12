@@ -119,7 +119,7 @@ export type ManualOverviewRevision = {
   aiStatus: "ready" | "pending" | "unavailable";
 };
 
-export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "category" | "manufacturer"> & {
+export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | "matchedModelName" | "category" | "manufacturer"> & {
   summary: string | null;
   sourceUrl: string | null;
   pdfUrl: string | null;
@@ -157,8 +157,21 @@ export function getCategories(signal?: AbortSignal) {
   return getData<Category[]>("/api/categories", signal);
 }
 
-export function getManualOverview(id: string, signal?: AbortSignal): Promise<ManualOverview> {
-  return getData<ManualOverview>(`/api/manuals/${encodeURIComponent(id)}/overview`, signal);
+export function parseManualModelAlias(value?: string | string[]) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") return null;
+  const alias = value.trim();
+  return alias.length > 0 && alias.length <= 160 ? alias : null;
+}
+
+export async function getManualOverview(id: string, signal?: AbortSignal, modelAlias?: string): Promise<ManualOverview> {
+  const query = modelAlias === undefined ? "" : `?modelAlias=${encodeURIComponent(modelAlias)}`;
+  const manual = await getData<ManualOverview>(`/api/manuals/${encodeURIComponent(id)}/overview${query}`, signal);
+  if (modelAlias !== undefined && (typeof manual.matchedModelName !== "string" ||
+    manual.matchedModelName.toLowerCase() !== modelAlias.toLowerCase())) {
+    throw new ApiError(404, "설명서 모델을 확인할 수 없습니다.");
+  }
+  return manual;
 }
 
 export function searchDbManuals(params: {

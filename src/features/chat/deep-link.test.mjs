@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
+import { parseManualModelAlias } from "../../lib/api.ts";
+
 const require = createRequire(import.meta.url);
-const screenPath = require.resolve("../../../app/(tabs)/chat.tsx");
+const chatPath = require.resolve("../../../app/(tabs)/chat.tsx");
+const detailPath = require.resolve("../../../app/manual.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture(t, initialParams, answerQuestion) {
+function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
   let params = initialParams;
   let cursor;
   let dirty;
@@ -72,6 +75,7 @@ function fixture(t, initialParams, answerQuestion) {
       return {
         useLocalSearchParams: () => params,
         useRouter: () => ({
+          canGoBack: () => false,
           setParams: (update) => { params = { ...params, ...update }; },
           push: (route) => routes.push(route)
         })
@@ -81,13 +85,16 @@ function fixture(t, initialParams, answerQuestion) {
       KeyboardAvoidingView: "KeyboardAvoidingView",
       Platform: { select: (settings) => settings.default },
       StyleSheet: { create: (style) => style },
+      useWindowDimensions: () => ({ width: 390, height: 844 }),
       View: "View"
     };
+    if (name === "@/theme/ThemeProvider") return { createThemedStyles: (create) => () => create({}) };
     if (name === "@/components/ui" || name === "@/features/chat") return new Proxy({}, { get: (_, key) => key });
     if (name === "@/lib/api") return {
       ApiError,
+      parseManualModelAlias,
       getLibraryStats: async () => ({ embeddedChunkCount: 1 }),
-      getManualOverview: (id, signal) => new Promise((resolve, reject) => lookups.push({ id, signal, resolve, reject })),
+      getManualOverview: (id, signal, modelAlias) => new Promise((resolve, reject) => lookups.push({ id, signal, modelAlias, resolve, reject })),
       askManualQuestion: async (request) => {
         questions.push(request);
         if (answerQuestion) return answerQuestion(request, questions.length, ApiError);
@@ -98,13 +105,20 @@ function fixture(t, initialParams, answerQuestion) {
   });
 
   delete require.cache[screenPath];
-  const { default: ChatScreen } = require(screenPath);
+  const { default: Screen } = require(screenPath);
+  function expandDetail(tree) {
+    if (Array.isArray(tree)) return tree.map(expandDetail);
+    if (!tree?.props) return tree;
+    if (["ManualDetail", "ManualContent"].includes(tree.type?.name)) return expandDetail(tree.type(tree.props));
+    return { ...tree, props: { ...tree.props, children: expandDetail(tree.props.children) } };
+  }
   function view() {
     let tree;
     do {
       dirty = false;
       cursor = 0;
-      tree = ChatScreen();
+      tree = Screen();
+      if (screenPath === detailPath) tree = expandDetail(tree);
       for (const run of effects.splice(0)) run();
     } while (dirty);
     return tree;
@@ -252,9 +266,10 @@ test("pins an applicable model alias for new and follow-up questions, and clears
   const { lookups, questions, view } = fixture(t, {}, () => ({
     sessionId: "session", sessionToken, answer: "답변", citations: []
   }));
-  find(find(view(), "ChatMessageList").header, "DeviceIntake").onManualSelect({ id: "a", title: "설명서", matchedModelName: "ALT-08" });
+  find(find(view(), "ChatMessageList").header, "DeviceIntake").onManualSelect({ id: "a", title: "설명서", matchedModelName: "alt-08" });
   view();
-  lookups[0].resolve(overview("a", "서버가 확인한 설명서"));
+  assert.equal(lookups[0].modelAlias, "alt-08");
+  lookups[0].resolve({ ...overview("a", "서버가 확인한 설명서"), matchedModelName: "ALT-08" });
   await tick();
 
   find(find(view(), "ChatMessageList").header, "DeviceIntake").onIssueSelect("사용 방법");
@@ -273,13 +288,80 @@ test("pins an applicable model alias for new and follow-up questions, and clears
   ]);
 });
 
-test("does not treat a blank or repeated model alias link as a broader manual selection", (t) => {
+test("does not treat a blank, repeated, or oversized model alias link as a broader manual selection", (t) => {
   const { lookups, navigate, view } = fixture(t, { manualId: "a", modelAlias: "  " });
-  for (const modelAlias of ["  ", ["ALT-08", "ALT-09"]]) {
+  for (const modelAlias of ["  ", ["ALT-08", "ALT-09"], "A".repeat(161)]) {
     navigate({ manualId: "a", modelAlias });
     assert.equal(find(view(), "ChatComposer"), undefined);
     assert.equal(lookups.length, 0);
   }
+});
+
+test("an alias link blocks pending, incompatible, or missing editions before showing the composer", async (t) => {
+  const { ApiError, lookups, navigate, view } = fixture(t, {});
+  const revisions = [{ id: "matching", aiStatus: "pending" }];
+  for (const [index, revisionId] of [undefined, "sibling", "matching"].entries()) {
+    navigate({ manualId: "a", modelAlias: "ALT-08", revisionId });
+    assert.equal(find(view(), "ChatComposer"), undefined);
+    assert.equal(lookups[index].modelAlias, "ALT-08");
+    lookups[index].resolve({ ...overview("a", "설명서", revisions, "pending"), matchedModelName: "ALT-08" });
+    await tick();
+    assert.equal(find(view(), "ChatComposer"), undefined);
+  }
+
+  navigate({ manualId: "a", modelAlias: "UNKNOWN" });
+  view();
+  lookups[3].reject(new ApiError(404));
+  await tick();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(find(view(), "Button", (props) => props.label === "UNKNOWN"), undefined);
+});
+
+test("a compatible edition and its confirmed alias persist across chat turns", async (t) => {
+  const { lookups, questions, view } = fixture(t, { manualId: "a", modelAlias: "alt-08", revisionId: "edition" });
+  view();
+  lookups[0].resolve({
+    ...overview("a", "공용 설명서", [{ id: "edition", aiStatus: "ready", versionLabel: "v2" }]),
+    matchedModelName: "ALT-08"
+  });
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "ALT-08 · v2"));
+  compose(view);
+  await tick();
+  compose(view, "다음 질문");
+  assert.deepEqual(questions.map(({ manualId, revisionId, modelAlias }) => [manualId, revisionId, modelAlias]), [
+    ["a", "edition", "ALT-08"], ["a", "edition", "ALT-08"]
+  ]);
+});
+
+test("detail displays the confirmed model and keeps it on both chat links", async (t) => {
+  const { lookups, routes, view } = fixture(t, { id: "a", modelAlias: "  alt-08  " }, undefined, detailPath);
+  view();
+  assert.equal(lookups[0].modelAlias, "alt-08");
+  lookups[0].resolve({
+    ...overview("a", "공용 설명서", [
+      { id: "edition", aiStatus: "ready", versionLabel: "v2" },
+      { id: "pending", aiStatus: "pending", versionLabel: "v3" }
+    ]),
+    modelName: "대표 모델", matchedModelName: "ALT-08", category: { name: "프린터" }
+  });
+  await tick();
+
+  const screen = view();
+  assert.ok(find(screen, "Text", (props) => props.accessibilityRole === "header" && props.children === "ALT-08"));
+  find(screen, "Button", (props) => props.label === "이 설명서로 AI 질문").onPress();
+  find(screen, "Button", (props) => props.accessibilityLabel === "v2 판본으로 AI 질문").onPress();
+  assert.equal(find(screen, "Button", (props) => props.accessibilityLabel === "v3 판본으로 AI 질문"), undefined);
+  assert.deepEqual(routes, [
+    { pathname: "/chat", params: { manualId: "a", modelAlias: "ALT-08" } },
+    { pathname: "/chat", params: { manualId: "a", revisionId: "edition", modelAlias: "ALT-08" } }
+  ]);
+});
+
+test("detail with a duplicate alias stops before loading an overview", (t) => {
+  const { lookups, view } = fixture(t, { id: "a", modelAlias: ["ALT-08", "ALT-09"] }, undefined, detailPath);
+  assert.ok(find(view(), "EmptyState", (props) => props.title === "설명서를 찾을 수 없어요"));
+  assert.equal(lookups.length, 0);
 });
 
 test("retains the first capability across clarification and follow-up, and clears it on reset or navigation", async (t) => {

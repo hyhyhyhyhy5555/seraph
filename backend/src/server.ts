@@ -119,6 +119,7 @@ const searchableManualRights = env.nodeEnv === "development"
   ? developmentManualRights
   : publishedManualRights;
 const maxModelAliasLength = 160;
+const modelAliasSchema = z.string().trim().min(1).max(maxModelAliasLength).optional();
 
 const manualAttributionSchema = z.object({
   creator: z.string().trim().min(1).max(160),
@@ -1547,6 +1548,7 @@ type ManualMetadata = {
 
 type ManualOverviewRevision = {
   id: string;
+  matchedModelName: string | null;
   versionLabel: string | null;
   softwareVersion: string | null;
   languageCode: string;
@@ -1615,8 +1617,10 @@ app.get(
   "/api/manuals/:id/overview",
   asyncHandler(async (request, response) => {
     const id = z.uuid().parse(request.params.id);
+    const modelAlias = modelAliasSchema.parse(request.query.modelAlias);
     const manual = await findManualMetadata(id);
-    if (!manual) {
+    const canSearchManual = searchableManualRights.includes(manual?.rightsStatus ?? "");
+    if (!manual || (modelAlias !== undefined && !canSearchManual)) {
       response.status(404).json({ error: "Manual not found" });
       return;
     }
@@ -1625,6 +1629,7 @@ app.get(
       `
         select
           id,
+          model_alias.model_name as "matchedModelName",
           version_label as "versionLabel",
           software_version as "softwareVersion",
           language_code as "languageCode",
@@ -1639,13 +1644,32 @@ app.get(
             where manual_chunks.manual_id = $1 and manual_chunks.revision_id = manual_revisions.id
           ) as "hasChunks"
         from manual_revisions
+        left join lateral (
+          select min(applicable.model_name collate "C") as model_name
+          from manual_applicability applicable
+          where applicable.revision_id = manual_revisions.id
+            and lower(applicable.model_name) = lower($2)
+        ) model_alias on true
         where manual_id = $1
+          and ($2::text is null or (
+            manual_revisions.rights_status = any($3::text[])
+            and model_alias.model_name is not null
+            and exists (
+              select 1 from manuals
+              where manuals.id = $1 and manuals.rights_status = any($3::text[])
+            )
+          ))
         order by created_at desc, id asc
       `,
-      [id]
+      [id, modelAlias ?? null, searchableManualRights]
     );
 
-    const canSearchManual = searchableManualRights.includes(manual.rightsStatus);
+    const matchedModelName = rows[0]?.matchedModelName;
+    if (modelAlias !== undefined && !matchedModelName) {
+      response.status(404).json({ error: "Manual not found" });
+      return;
+    }
+
     const revisions = rows.map((revision) => {
       let aiStatus: "ready" | "pending" | "unavailable" = "unavailable";
       if (canSearchManual && searchableManualRights.includes(revision.rightsStatus)) {
@@ -1683,6 +1707,7 @@ app.get(
         id: manual.id,
         title: manual.title,
         modelName: manual.modelName,
+        ...(matchedModelName && { matchedModelName }),
         summary: manual.summary,
         category: manual.category,
         manufacturer: manual.manufacturer && {
@@ -1957,7 +1982,7 @@ const askSchema = z.object({
   clientId: z.string().max(120).optional(),
   manualId: z.string().uuid().optional(),
   revisionId: z.string().uuid().optional(),
-  modelAlias: z.string().trim().min(1).max(maxModelAliasLength).optional()
+  modelAlias: modelAliasSchema
 }).refine(({ modelAlias, manualId }) => modelAlias === undefined || manualId !== undefined, {
   path: ["manualId"],
   message: "manualId is required when modelAlias is provided"

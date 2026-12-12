@@ -25,13 +25,19 @@ const revision = {
   hasChunks: true
 };
 
-function getOverview(nodeEnv, fixtureManual, fixtureRevisions) {
-  const script = `
+function requestOverview(nodeEnv, fixtureManual, fixtureRevisions, requestQuery = {}, currentParentRights = fixtureManual.rightsStatus) {
+  const script = String.raw`
     const assert = require("node:assert/strict");
     const { Pool } = require("pg");
     const express = require("express");
     const manual = ${JSON.stringify(fixtureManual)};
     const revisions = ${JSON.stringify(fixtureRevisions)};
+    const requestQuery = ${JSON.stringify(requestQuery)};
+    const currentParentRights = ${JSON.stringify(currentParentRights)};
+    const rights = process.env.NODE_ENV === "development"
+      ? ["allowed", "licensed", "user_provided"]
+      : ["allowed", "licensed"];
+    const calls = [];
     let handler;
     const get = express.application.get;
     express.application.get = function (path, ...handlers) {
@@ -40,15 +46,42 @@ function getOverview(nodeEnv, fixtureManual, fixtureRevisions) {
     };
     express.application.listen = () => ({});
     Pool.prototype.query = async (sql, params) => {
-      assert.deepEqual(params, [manual.id]);
-      if (sql.includes("from manuals")) return { rows: [manual] };
+      calls.push(params);
+      if (!sql.includes("from manual_revisions")) {
+        assert.match(sql, /from manuals/);
+        assert.deepEqual(params, [manual.id]);
+        return { rows: [manual] };
+      }
       assert.match(sql, /software_version as "softwareVersion"/);
       assert.match(sql, /from manual_revisions/);
-      return { rows: revisions };
+      const alias = requestQuery.modelAlias?.trim();
+      assert.equal(params[0], manual.id);
+      if (alias) {
+        assert.deepEqual(params, [manual.id, alias, rights]);
+        assert.match(sql, /applicable\.revision_id = manual_revisions\.id/);
+        assert.match(sql, /lower\(applicable\.model_name\) = lower\(\$2\)/);
+        assert.match(sql, /manual_revisions\.rights_status = any\(\$3::text\[\]\)/);
+        assert.match(sql, /manuals\.id = \$1 and manuals\.rights_status = any\(\$3::text\[\]\)/);
+        if (!rights.includes(currentParentRights)) return { rows: [] };
+      }
+      const rows = revisions.flatMap(({ aliases = [], ...revision }) => {
+        if (!alias) return [{ ...revision, matchedModelName: null }];
+        const matchedModelName = aliases.find((name) => name.toLowerCase() === alias.toLowerCase());
+        return matchedModelName && rights.includes(revision.rightsStatus) ? [{ ...revision, matchedModelName }] : [];
+      });
+      return { rows };
     };
     require("./backend/src/server.ts");
     assert.equal(typeof handler, "function");
-    handler({ params: { id: manual.id } }, { json: (result) => console.log(JSON.stringify(result.data)) }, (error) => {
+    let status = 200;
+    handler({ params: { id: manual.id }, query: requestQuery }, {
+      status(code) { status = code; return this; },
+      json: (body) => console.log(JSON.stringify({ status, body, calls }))
+    }, (error) => {
+      if (error.issues) {
+        console.log(JSON.stringify({ issues: error.issues, calls }));
+        return;
+      }
       console.error(error);
       process.exitCode = 1;
     });
@@ -69,6 +102,12 @@ function getOverview(nodeEnv, fixtureManual, fixtureRevisions) {
   });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
   return JSON.parse(result.stdout);
+}
+
+function getOverview(...args) {
+  const result = requestOverview(...args);
+  assert.equal(result.status, 200);
+  return result.body.data;
 }
 
 test("overview reports each revision's query eligibility and propagates the highest aggregate readiness", () => {
@@ -111,4 +150,61 @@ test("parent rights apply to every revision and unparsed manuals remain pending"
   const pending = getOverview("production", manual, []);
   assert.equal(pending.aiStatus, "pending");
   assert.equal(pending.sourceUrl, manual.sourceUrl);
+});
+
+test("an exact alias returns permitted matching revisions and their scoped readiness", () => {
+  const pending = { ...revision, id: "pending", aliases: ["Model 500+"], ingestionStatus: "pending", hasChunks: false };
+  const otherReady = { ...revision, aliases: ["Model 500"] };
+  const blocked = { ...revision, aliases: ["Model 500+"], rightsStatus: "blocked" };
+  const data = getOverview("production", manual, [pending, otherReady, blocked], { modelAlias: "  model 500+  " });
+  assert.equal(data.matchedModelName, "Model 500+");
+  assert.deepEqual(data.revisions.map(({ id }) => id), [pending.id]);
+  assert.equal(data.aiStatus, "pending");
+  assert.equal(data.revisions[0].aiStatus, "pending");
+  assert.equal(data.sourceUrl, null);
+  assert.equal(data.pdfUrl, null);
+  assert.deepEqual(data.revisions[0].attribution, attribution);
+
+  const unscoped = getOverview("production", manual, [pending, otherReady, blocked]);
+  assert.equal("matchedModelName" in unscoped, false);
+  assert.equal(unscoped.aiStatus, "ready");
+  assert.equal(unscoped.revisions.length, 3);
+});
+
+test("an unmatched or restricted alias cannot fall back to the parent manual", () => {
+  const scoped = { ...revision, aliases: ["Model 500+"] };
+  const options = { modelAlias: "Model 500+" };
+  const scenarios = [
+    [manual, [scoped], { modelAlias: "Model 500" }],
+    [manual, [{ ...scoped, rightsStatus: "blocked" }]],
+    [manual, [{ ...scoped, rightsStatus: "user_provided" }]],
+    [{ ...manual, rightsStatus: "blocked" }, [scoped]],
+    [manual, []]
+  ];
+  for (const [parent, revisions, query = options] of scenarios) {
+    const result = requestOverview("production", parent, revisions, query);
+    assert.equal(result.status, 404);
+    assert.deepEqual(result.body, { error: "Manual not found" });
+    if (parent.rightsStatus === "blocked") assert.equal(result.calls.length, 1);
+  }
+
+  const revoked = requestOverview("production", manual, [scoped], options, "blocked");
+  assert.equal(revoked.calls.length, 2);
+  assert.equal(revoked.status, 404);
+  assert.deepEqual(revoked.body, { error: "Manual not found" });
+
+  const uploadedManual = { ...manual, rightsStatus: "user_provided" };
+  const uploadedRevision = { ...scoped, rightsStatus: "user_provided" };
+  const local = getOverview("development", uploadedManual, [uploadedRevision], options);
+  assert.equal(local.aiStatus, "ready");
+  assert.equal(local.revisions[0].sourceUrl, null);
+  assert.equal(local.revisions[0].attribution, null);
+});
+
+test("blank, duplicate, or oversized model aliases fail validation before lookup", () => {
+  for (const modelAlias of ["", "   ", ["Model 500", "Model 500+"], "x".repeat(161)]) {
+    const result = requestOverview("production", manual, [revision], { modelAlias });
+    assert.ok(result.issues?.length);
+    assert.deepEqual(result.calls, []);
+  }
 });

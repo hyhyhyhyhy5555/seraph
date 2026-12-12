@@ -38,7 +38,7 @@ export function HomeSearch({ large, compact, inline }: HomeSearchProps) {
 
   function openManual(manual: ManualSummary) {
     input.current?.blur();
-    router.push({ pathname: "/manual", params: { id: manual.id } });
+    router.push({ pathname: "/manual", params: { id: manual.id, modelAlias: manual.matchedModelName ?? undefined } });
   }
 
   function submit() {
