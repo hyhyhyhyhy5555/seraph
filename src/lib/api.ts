@@ -1,4 +1,4 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export type ChatAnswerStatus = "answered" | "insufficient_evidence";
 
@@ -69,7 +69,7 @@ export async function askManualQuestion({ sessionToken, ...params }: {
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, "RAG 질문 요청에 실패했습니다.");
+    throw ApiError.fromResponse(response, "RAG 질문 요청에 실패했습니다.");
   }
 
   const payload = (await response.json()) as AskResponse;
@@ -132,8 +132,14 @@ export type LibraryStats = {
 };
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly retryAfterSeconds?: number) {
     super(message);
+  }
+
+  static fromResponse(response: Response, message: string) {
+    const retryAfter = response.status === 429 ? response.headers.get("Retry-After") : null;
+    const seconds = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : NaN;
+    return new ApiError(response.status, message, Number.isSafeInteger(seconds) ? seconds : undefined);
   }
 }
 

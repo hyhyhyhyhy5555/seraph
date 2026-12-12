@@ -37,6 +37,8 @@ docker compose up --build
 | `DATABASE_URL` | 프로덕션에서 DB 연결 문자열 또는 `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`가 필요합니다. `PGPORT` 기본값은 `5432`입니다. |
 | `CORS_ORIGINS` | 프로덕션에서 허용할 웹 origin을 쉼표로 구분해 한 개 이상 지정합니다. |
 | `TRUST_PROXY` | 기본값 `false`. 최종 신뢰 프록시와 클라이언트 접근 경로를 확인한 뒤 설정합니다. |
+| `API_AI_REQUESTS_PER_MINUTE` | API 프로세스당 검색·채팅 `POST` 합계입니다. 기본값은 `60`이며 양의 정수로 지정합니다. |
+| `API_SUBMISSIONS_PER_MINUTE` | API 프로세스당 문의·설명서 요청 `POST` 합계입니다. 기본값은 `20`이며 양의 정수로 지정합니다. |
 | `GEMINI_API_KEY` | Gemini 임베딩과 답변 생성을 쓰는 백엔드 또는 작업에서 지정합니다. |
 | `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS` | 기본값 `gemini-embedding-001`, `1024`. 호환되는 스키마와 함께 변경합니다. |
 | `GEMINI_GENERATION_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `GEMINI_MAX_OUTPUT_TOKENS` | 생성 기본값 `gemini-3.8-flash`, `30000`ms, `1200`토큰 |

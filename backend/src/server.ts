@@ -22,6 +22,7 @@ import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
 import { hasGroundedElectricalValues } from "./groundedAnswer";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
 import { generateLocalAnswer } from "./localGeneration";
+import { createRequestLimit } from "./requestLimit";
 
 type CategoryRow = {
   id: string;
@@ -132,13 +133,20 @@ function readManualAttribution(value: unknown) {
 }
 
 const app = express();
+const ragSearchPath = "/api/rag/search";
+const chatAskPath = "/api/chat/ask";
+const contactRequestPath = "/api/contact-requests";
+const manualRequestPath = "/api/manual-requests";
 
 app.set("trust proxy", env.trustProxy);
 app.use(
   cors({
-    origin: env.corsOrigins.length > 0 ? env.corsOrigins : true
+    origin: env.corsOrigins.length > 0 ? env.corsOrigins : true,
+    exposedHeaders: ["Retry-After"]
   })
 );
+app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
+app.post([contactRequestPath, manualRequestPath], createRequestLimit(env.apiSubmissionsPerMinute));
 app.use(express.json({ limit: "1mb" }));
 
 function isLocalDevelopmentRequest(request: Request) {
@@ -1725,7 +1733,7 @@ const contactRequestSchema = z.object({
 });
 
 app.post(
-  "/api/contact-requests",
+  contactRequestPath,
   asyncHandler(async (request, response) => {
     const body = contactRequestSchema.parse(request.body);
     const result = await query(
@@ -1750,7 +1758,7 @@ const manualRequestSchema = z.object({
 });
 
 app.post(
-  "/api/manual-requests",
+  manualRequestPath,
   asyncHandler(async (request, response) => {
     const body = manualRequestSchema.parse(request.body);
     const result = await query(
@@ -1859,7 +1867,7 @@ const ragSearchSchema = z.object({
 });
 
 app.post(
-  "/api/rag/search",
+  ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
     const evidence = await retrieveRagEvidence(body.question, body.limit ?? 5, {
@@ -1885,7 +1893,7 @@ const askSchema = z.object({
 });
 
 app.post(
-  "/api/chat/ask",
+  chatAskPath,
   asyncHandler(async (request, response) => {
     response.set("Cache-Control", "no-store");
     const body = askSchema.parse(request.body);

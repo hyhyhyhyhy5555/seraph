@@ -126,9 +126,13 @@ NODE_ENV=production
 PORT=4000
 CORS_ORIGINS=https://<WEB_HOST>
 TRUST_PROXY=<VERIFIED_PROXY_SETTING>
+API_AI_REQUESTS_PER_MINUTE=60
+API_SUBMISSIONS_PER_MINUTE=20
 ```
 
 현재 TRUST_PROXY는 boolean 설정뿐이다. 무조건 true를 넣기 전에 Ingress만 API에 접근 가능한지 확인한다. 향후 신뢰 프록시 범위/홉 수 설정을 지원하도록 개선하고 X-Forwarded-For 위조 테스트를 한다.
+
+두 요청 한도는 API 복제본 한 개에 적용되는 기본값이다. 실제 배포 전 staging의 모델 처리량과 요청 지연을 기준으로 조정한다. [한도와 검증 조건](08-보안모니터링백업.md#2-api-방어-점검)
 
 초기 Deployment 예시는 `seraph-api-config` ConfigMap과 앞서 만든 `seraph-api-env` Secret을 참조한다. 맥북에서 대상 이미지의 숫자 UID/GID를 먼저 확인한다. 아래 `1000` 값은 두 결과가 모두 `1000`일 때 쓰는 예시다.
 

@@ -53,9 +53,10 @@ function fixture(t, initialParams, answerQuestion) {
   };
 
   class ApiError extends Error {
-    constructor(status) {
+    constructor(status, retryAfterSeconds) {
       super();
       this.status = status;
+      this.retryAfterSeconds = retryAfterSeconds;
     }
   }
 
@@ -294,4 +295,66 @@ test("a denied follow-up on a legacy conversation shows new chat guidance", asyn
   assert.equal(questions[2].sessionToken, undefined);
   assert.match(find(view(), "ChatMessageList").messages.at(-1).text, /새 대화/);
   assert.equal(find(view(), "ChatComposer"), undefined);
+});
+
+test("rate-limited initial questions wait for an explicit retry and keep one user message", async (t) => {
+  const { questions, view } = fixture(t, {}, (_request, turn, ApiError) => {
+    if (turn < 3) throw new ApiError(429, turn === 1 ? 12 : 3);
+    return { sessionId: "session", sessionToken, answer: "답변", citations: [] };
+  });
+
+  compose(view, "설명서에서 찾을 질문");
+  await tick();
+  const retry = () => find(view(), "Button", (props) => props.label === "다시 시도");
+  const waitNotice = () => find(view(), "Text", (props) => props.accessibilityLiveRegion === "polite");
+  assert.match(waitNotice().children, /12초/);
+  assert.equal(questions.length, 1);
+  assert.equal(find(view(), "ChatComposer"), undefined);
+
+  retry().onPress();
+  await tick();
+  assert.match(waitNotice().children, /3초/);
+  retry().onPress();
+  await tick();
+  assert.equal(retry(), undefined);
+  assert.ok(find(view(), "ChatComposer"));
+  assert.deepEqual(questions.map(({ question, sessionId }) => [question, sessionId]), [
+    ["설명서에서 찾을 질문", undefined], ["설명서에서 찾을 질문", undefined], ["설명서에서 찾을 질문", undefined]
+  ]);
+  const messages = find(view(), "ChatMessageList").messages;
+  assert.deepEqual(messages.map(({ role, text }) => [role, text]), [["user", "설명서에서 찾을 질문"], ["assistant", "답변"]]);
+});
+
+test("rate-limited clarification and follow-up retries keep the original scope and capability", async (t) => {
+  const { questions, view } = fixture(t, {}, (_request, turn, ApiError) => {
+    if (turn === 2 || turn === 4) throw new ApiError(429);
+    return {
+      sessionId: "session",
+      ...(turn === 1 && { sessionToken, clarification: { options: [manualOption] } }),
+      answer: "답변",
+      citations: []
+    };
+  });
+
+  compose(view, "처음 질문");
+  await tick();
+  pickRevision(view);
+  await tick();
+  assert.equal(questions.length, 2);
+  assert.match(find(view(), "Text", (props) => props.accessibilityLiveRegion === "polite").children, /잠시 후/);
+  assert.equal(find(view(), "ChatMessageList").onClarificationSelect, undefined);
+  find(view(), "Button", (props) => props.label === "선택한 판본으로 다시 시도").onPress();
+  await tick();
+
+  compose(view, "후속 질문");
+  await tick();
+  assert.equal(questions.length, 4);
+  find(view(), "Button", (props) => props.label === "다시 시도").onPress();
+  await tick();
+
+  assert.deepEqual(questions.slice(1).map(({ question, sessionId, sessionToken, revisionId }) => [question, sessionId, sessionToken, revisionId]), [
+    ["처음 질문", "session", sessionToken, "ready"], ["처음 질문", "session", sessionToken, "ready"],
+    ["후속 질문", "session", sessionToken, "ready"], ["후속 질문", "session", sessionToken, "ready"]
+  ]);
+  assert.deepEqual(find(view(), "ChatMessageList").messages.filter(({ role }) => role === "user").map(({ text }) => text), ["처음 질문", "후속 질문"]);
 });

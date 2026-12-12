@@ -13,7 +13,7 @@ import { chatManualLabel, type ChatMessage } from "./types";
 type ChatMessageListProps = {
   isSending: boolean;
   messages: ChatMessage[];
-  onClarificationSelect: (messageId: string, option: ChatManualOption) => void;
+  onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
 };
 
 export function ChatMessageList({ isSending, messages, onClarificationSelect }: ChatMessageListProps) {

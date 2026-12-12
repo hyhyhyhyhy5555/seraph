@@ -6,6 +6,12 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 
 로컬 진단용 경로는 `NODE_ENV=development`에서 API 프로세스에 직접 연결할 때 사용할 수 있습니다. 연결의 소켓 주소가 `127.0.0.1`, `::1` 또는 `::ffff:127.0.0.1`이고, 요청에 `Forwarded`, `X-Forwarded-For`, `X-Real-IP` 헤더가 없어야 합니다. 해당 경로는 조건을 충족하지 않으면 `404`와 `{"error":"Not found"}`를 반환합니다. 외부 공개 조건은 [공개 전 보안 절차](../운영/08-보안모니터링백업.md)를 따릅니다.
 
+## 요청 한도
+
+API 프로세스마다 1분 동안 AI 검색과 채팅을 합해 기본 60건, 문의와 설명서 요청을 합해 기본 20건을 받습니다. 이 한도는 호출자 전체에 적용됩니다. 본문 파싱 전 적용되므로 잘못된 입력으로 시작한 요청도 포함합니다. 조회와 브라우저 사전 요청은 각 한도에 포함되지 않습니다.
+
+한도를 넘기면 `429`와 `{"error":"Too many requests"}`를 반환합니다. `Retry-After` 헤더에는 다시 시도하기까지 남은 초가 들어가며, 허용된 웹 origin에서 이 헤더를 읽을 수 있습니다. `Cache-Control`은 `no-store`입니다. [배포 설정](deployment.md#4-백엔드와-앱-설정) · [HTTP 429](https://www.rfc-editor.org/rfc/rfc6585.html#section-4)
+
 ## 시스템
 
 ### `GET /live`
@@ -173,6 +179,8 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 ```
 
 `201`의 `data`는 `id`, `productName`, `manufacturerName`, `modelName`, `requesterEmail`, `note`, `status`, `createdAt`을 가진 객체입니다. 초기 상태는 `open`입니다.
+
+웹과 앱의 검색 결과가 비어 있으면 요청 화면에서 제품명과 선택 항목인 제조사·모델명을 보낼 수 있습니다. 나머지 필드는 기존 API 호출에서 사용할 수 있습니다. [요청 검토](data-ingestion.md#접수된-설명서-요청-검토)
 
 ## 채팅 세션·메시지
 

@@ -18,6 +18,9 @@ type Conversation = {
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
 };
 
+type ClarificationChoice = { messageId: string; option: ChatManualOption };
+type RetryTurn = { id: string; question: string; choice?: ClarificationChoice; retryAfterSeconds?: number };
+
 type LinkedTarget = { key: string } & (
   | { status: "ready"; manual: ManualOverview; revision?: ChatManualOption }
   | { status: "missing" | "pending" | "unavailable" | "error" }
@@ -45,6 +48,7 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
   const [chunkCount, setChunkCount] = useState<number>();
   const activeConversation = useRef<Conversation>({ linkKey });
@@ -56,6 +60,7 @@ export default function ChatScreen() {
     setInput("");
     setSelectedRevision(undefined);
     setIsSending(false);
+    setRetryTurn(undefined);
   }, []);
 
   useLayoutEffect(() => {
@@ -118,16 +123,17 @@ export default function ChatScreen() {
     router.setParams({ manualId: manual?.id, revisionId: undefined, manualTitle: undefined, manualModel: undefined });
   }
 
-  async function requestAnswer(question: string, choice?: { messageId: string; option: ChatManualOption }) {
+  async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
     const conversation = activeConversation.current;
     if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable) return;
+    if (retryTurn?.id !== retryId) return;
     const pending = conversation.clarification;
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
 
-    const id = choice?.messageId ?? `assistant-${++messageCounter.current}`;
+    const id = retryId ?? choice?.messageId ?? `assistant-${++messageCounter.current}`;
     const revision = choice?.option ?? conversation.revision ?? readyTarget?.revision;
     conversation.sending = true;
-    if (!choice) {
+    if (!choice && !retryId) {
       conversation.clarification = undefined;
       const userMessage: ChatMessage = { id: `user-${messageCounter.current}`, role: "user", text: question };
       setMessages((current) => [...current, userMessage]);
@@ -144,6 +150,7 @@ export default function ChatScreen() {
         revisionId: revision?.revisionId
       });
       if (activeConversation.current !== conversation) return;
+      setRetryTurn(undefined);
       const clarification = result.clarification?.options.length ? result.clarification : undefined;
       conversation.session ??= { id: result.sessionId, token: result.sessionToken };
       conversation.clarification = clarification && { messageId: id, question, options: clarification.options };
@@ -165,6 +172,11 @@ export default function ChatScreen() {
         : [...current, message]);
     } catch (error) {
       if (activeConversation.current !== conversation) return;
+      if (error instanceof ApiError && error.status === 429) {
+        setRetryTurn({ id, question, choice, retryAfterSeconds: error.retryAfterSeconds });
+        return;
+      }
+      setRetryTurn(undefined);
       if (conversation.session && error instanceof ApiError && error.status === 404) {
         conversation.session = undefined;
         conversation.sessionUnavailable = true;
@@ -236,11 +248,11 @@ export default function ChatScreen() {
           </View>
         ) : null}
         {scopeBlocked ? (
-          <View style={styles.linkStatus}>
+          <View style={styles.status}>
             <Text accessibilityLiveRegion="polite" color="textSecondary">
               {currentTarget && currentTarget.status !== "ready" ? linkedTargetMessage[currentTarget.status] : "질문할 설명서를 확인 중이에요."}
             </Text>
-            <View style={styles.linkActions}>
+            <View style={styles.statusActions}>
               {currentTarget?.status === "error" || currentTarget?.status === "pending" ? (
                 <Button label="다시 시도" size="sm" variant="secondary" onPress={() => setAttempt((current) => current + 1)} />
               ) : null}
@@ -255,8 +267,26 @@ export default function ChatScreen() {
             onIssueSelect={(issue) => setInput(`${selectedManual?.modelName ?? selectedManual?.title ?? "이 기기"}에서 ${issue}`)}
           />
         ) : null}
-        <ChatMessageList messages={messages} isSending={isSending} onClarificationSelect={chooseManualOption} />
-        {!scopeBlocked && !activeConversation.current.sessionUnavailable ? (
+        <ChatMessageList messages={messages} isSending={isSending} onClarificationSelect={retryTurn ? undefined : chooseManualOption} />
+        {retryTurn ? (
+          <View style={styles.status}>
+            <Text accessibilityLiveRegion="polite" accessibilityRole="alert" color="textSecondary">
+              {retryTurn.retryAfterSeconds
+                ? `질문 요청이 많아요. 약 ${retryTurn.retryAfterSeconds}초 후 다시 시도해 주세요.`
+                : "질문 요청이 많아요. 잠시 후 다시 시도해 주세요."}
+            </Text>
+            <View style={styles.statusActions}>
+              <Button
+                label={retryTurn.choice ? "선택한 판본으로 다시 시도" : "다시 시도"}
+                size="sm"
+                variant="secondary"
+                disabled={isSending}
+                onPress={() => void requestAnswer(retryTurn.question, retryTurn.choice, retryTurn.id)}
+              />
+            </View>
+          </View>
+        ) : null}
+        {!scopeBlocked && !activeConversation.current.sessionUnavailable && !retryTurn ? (
           <ChatComposer
             value={input}
             disabled={isSending}
@@ -274,8 +304,8 @@ const styles = StyleSheet.create({
     flex: 1
   },
   newConversationLabel: { minWidth: 56, textAlign: "center" },
-  linkStatus: { gap: 8 },
-  linkActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  status: { gap: 8 },
+  statusActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   contextRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
   scopeButton: { maxWidth: "100%" }
 });

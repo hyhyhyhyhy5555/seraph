@@ -23,6 +23,20 @@ flowchart TD
 - 사용자가 권리를 확인해 제공한 자료는 `rightsStatus: "user_provided"`로 적재할 수 있습니다. 등록된 외부 소스 이름은 선택 사항입니다.
 - 소스의 권리 상태 변경은 `source_rights_events`에 기록합니다. `allowed` 또는 `licensed` 변경에는 `licenseUrl` 또는 `permissionDocumentUrl`이 필요합니다. 호스트에서 `NODE_ENV=development npm run backend:dev`로 개발 API를 실행하고 같은 호스트에서 `127.0.0.1`로 직접 호출합니다. Compose와 K3s의 운영 예시는 `NODE_ENV=production`으로 실행하므로 권리 변경 경로가 `404`를 반환합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
 
+## 접수된 설명서 요청 검토
+
+사용자가 검색 결과에서 요청을 보내면 `manual_requests`에 `open`으로 저장됩니다. 제품, 제조사, 모델을 확인해 기존 판본이 있는지 검색하고, 필요한 경우 제조사 원문과 이용 범위를 확인한 뒤 수집 절차로 이어갑니다.
+
+운영자는 대상 DB의 관리 접속에서 아래 조회로 대기 요청을 확인할 수 있습니다. 다음 조회에는 연락처와 메모를 포함하지 않습니다.
+
+```sql
+select id, product_name, manufacturer_name, model_name, status, created_at
+from manual_requests
+where status in ('open', 'searching')
+order by created_at, id
+limit 50;
+```
+
 ## 실행 환경
 
 아래 명령은 저장소 루트의 터미널에서 실행합니다. 재현 검증에는 별도의 개발 DB를 사용합니다. 이 문서의 `--dry-run`은 각 명령이 처리할 대상을 확인하는 옵션으로, DB 연결이 필요하며 수집 작업 이력을 남깁니다.

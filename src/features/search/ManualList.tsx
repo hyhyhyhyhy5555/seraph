@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
 
 import {
@@ -15,6 +16,7 @@ import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
 type ManualListProps = {
+  emptyAction?: ReactNode;
   emptyDescription: string;
   emptyTitle: string;
   loading?: boolean;
@@ -24,6 +26,7 @@ type ManualListProps = {
 };
 
 export function ManualList({
+  emptyAction,
   emptyDescription,
   emptyTitle,
   loading = false,
@@ -47,7 +50,10 @@ export function ManualList({
           ))}
         </View>
       ) : (
-        <EmptyState title={emptyTitle} description={emptyDescription} icon="search-outline" />
+        <View style={styles.list}>
+          <EmptyState title={emptyTitle} description={emptyDescription} icon="search-outline" />
+          {emptyAction ? <View style={styles.emptyAction}>{emptyAction}</View> : null}
+        </View>
       )}
     </View>
   );
@@ -141,6 +147,9 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   list: {
     gap: spacing.sm
+  },
+  emptyAction: {
+    alignItems: "center"
   },
   card: {
     borderColor: colors.border

@@ -17,6 +17,17 @@ function toBoolean(value: string | undefined, fallback = false) {
   return value === "1" || value.toLowerCase() === "true";
 }
 
+function positiveInteger(name: string, fallback: number) {
+  const value = process.env[name]?.trim();
+  if (value === undefined) return fallback;
+
+  const parsed = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new Error(`${name} must be a positive safe integer.`);
+  }
+  return parsed;
+}
+
 function toCsv(value: string | undefined) {
   return value
     ?.split(",")
@@ -63,6 +74,8 @@ export const env = {
   pgPassword: process.env.PGPASSWORD ?? "seraph",
   corsOrigins,
   trustProxy: toBoolean(process.env.TRUST_PROXY),
+  apiAiRequestsPerMinute: positiveInteger("API_AI_REQUESTS_PER_MINUTE", 60),
+  apiSubmissionsPerMinute: positiveInteger("API_SUBMISSIONS_PER_MINUTE", 20),
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
   geminiEmbeddingModel:
     process.env.GEMINI_EMBEDDING_MODEL?.trim() || "gemini-embedding-001",

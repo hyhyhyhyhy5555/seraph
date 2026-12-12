@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Chip, Icon, IconButton, Screen, ScreenHeader, Text, TextField, type IconName } from "@/components/ui";
+import { Button, Chip, Icon, IconButton, Screen, ScreenHeader, Text, TextField, type IconName } from "@/components/ui";
 import { CategoryGrid, ManualList, SearchPath } from "@/features/search";
 import {
   getCategories,
@@ -12,6 +12,7 @@ import {
   type LibraryStats,
   type ManualSummary
 } from "@/lib/api";
+import { getManualRequestPrefill } from "@/lib/manualRequests";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 
@@ -34,6 +35,7 @@ export default function SearchScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [stats, setStats] = useState<LibraryStats>();
   const [manuals, setManuals] = useState<ManualSummary[]>([]);
+  const [emptySearchQuery, setEmptySearchQuery] = useState<string | null>(null);
   const [loadingManuals, setLoadingManuals] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
   const [selectedMajorId, setSelectedMajorId] = useState<string | null>(null);
@@ -80,6 +82,7 @@ export default function SearchScreen() {
   useEffect(() => {
     let active = true;
     setLoadingManuals(true);
+    setEmptySearchQuery(null);
     void searchDbManuals({
       q: debouncedQuery || undefined,
       categoryId: activeCategoryId,
@@ -88,6 +91,7 @@ export default function SearchScreen() {
       .then((rows) => {
         if (!active) return;
         setManuals(rows);
+        setEmptySearchQuery(isSearching && rows.length === 0 ? debouncedQuery : null);
         setApiError(null);
       })
       .catch(() => {
@@ -213,11 +217,21 @@ export default function SearchScreen() {
       {isSearching ? (
         <ManualList
           title={`‘${debouncedQuery}’ 검색 결과`}
-          manuals={visibleManuals}
+          manuals={manuals}
           loading={loadingManuals}
           onAskManual={askAboutManual}
           emptyTitle="일치하는 설명서가 없습니다"
           emptyDescription="제조사, 제품군 또는 모델명을 다른 표현으로 입력해보세요."
+          emptyAction={emptySearchQuery === debouncedQuery && query.trim() === debouncedQuery ? (
+            <Button
+              label="설명서 요청하기"
+              leadingIcon="add-outline"
+              onPress={() => router.navigate({
+                pathname: "/manual-request",
+                params: { productName: getManualRequestPrefill(debouncedQuery) }
+              })}
+            />
+          ) : undefined}
         />
       ) : (
         <>

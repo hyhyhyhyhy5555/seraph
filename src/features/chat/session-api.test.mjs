@@ -36,3 +36,21 @@ test("chat transport exposes a typed 404 without retaining server error text", a
     return true;
   });
 });
+
+test("chat transport exposes numeric Retry-After and tolerates headerless and malformed 429s", async (t) => {
+  let retryAfter = "15";
+  t.mock.method(globalThis, "fetch", async () => new Response("Too Many Requests", {
+    status: 429,
+    headers: retryAfter === undefined ? undefined : { "Retry-After": retryAfter }
+  }));
+
+  for (const [header, seconds] of [["15", 15], ["0", 0], ["1.5", undefined], ["-3", undefined], ["9".repeat(30), undefined], [undefined, undefined]]) {
+    retryAfter = header;
+    await assert.rejects(askManualQuestion({ question: "질문" }), (error) => {
+      assert.ok(error instanceof ApiError);
+      assert.equal(error.status, 429);
+      assert.equal(error.retryAfterSeconds, seconds);
+      return true;
+    });
+  }
+});
