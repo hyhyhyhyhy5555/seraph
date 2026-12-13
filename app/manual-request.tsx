@@ -4,11 +4,13 @@ import { Keyboard, StyleSheet, View } from "react-native";
 
 import { Button, Icon, Screen, ScreenHeader, Text, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
-import { getManualRequestPrefill, manualRequestLimits, submitManualRequest } from "@/lib/manualRequests";
+import { getManualRequestPrefill, manualRequestLimits, saveManualRequestReceipt, submitManualRequest } from "@/lib/manualRequests";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
 
-type RequestState = { status: "idle" | "sending" | "sent" } | { status: "failed"; message: string };
+type RequestState = { status: "idle" | "sending" }
+  | { status: "sent"; receiptId?: string }
+  | { status: "failed"; message: string };
 
 export default function ManualRequestScreen() {
   const router = useRouter();
@@ -32,8 +34,9 @@ export default function ManualRequestScreen() {
     setState({ status: "sending" });
     Keyboard.dismiss();
     try {
-      await submitManualRequest({ productName, manufacturerName, modelName });
-      setState({ status: "sent" });
+      const receipt = await submitManualRequest({ productName, manufacturerName, modelName });
+      const receiptId = receipt ? await saveManualRequestReceipt(receipt).catch(() => undefined) : undefined;
+      setState({ status: "sent", receiptId });
     } catch (error) {
       submitted.current = false;
       let message = "설명서 요청을 보내지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.";
@@ -54,9 +57,20 @@ export default function ManualRequestScreen() {
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" variant="title" style={styles.center}>
             설명서 요청을 접수했어요
           </Text>
-          <Text color="textSecondary" style={styles.center}>{productName.trim()} 설명서를 찾을 때 참고할게요.</Text>
+          <Text color="textSecondary" style={styles.center}>{productName.trim()}</Text>
+          {!state.receiptId ? (
+            <Text color="textSecondary" style={styles.center}>이 기기에 요청 내역을 저장하지 못했어요.</Text>
+          ) : null}
         </View>
-        <Button label={backLabel} size="lg" onPress={returnToSource} />
+        <View style={styles.actions}>
+          {state.receiptId ? (
+            <Button label="요청 내역 보기" size="lg" onPress={() => router.push({
+              pathname: "/manual-requests",
+              params: { id: state.receiptId }
+            })} />
+          ) : null}
+          <Button label={backLabel} size="lg" variant={state.receiptId ? "secondary" : "primary"} onPress={returnToSource} />
+        </View>
       </Screen>
     );
   }
@@ -129,5 +143,6 @@ const styles = StyleSheet.create({
   field: { flexBasis: 248, flexGrow: 1, maxWidth: "100%" },
   confirmation: { flexGrow: 1, gap: spacing.xl, justifyContent: "center" },
   receipt: { alignItems: "center", gap: spacing.sm },
+  actions: { gap: spacing.sm },
   center: { textAlign: "center" }
 });

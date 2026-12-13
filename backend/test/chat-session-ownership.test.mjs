@@ -132,12 +132,15 @@ test("chat capabilities are stored as digests and checked before history, retrie
   assert.deepEqual(operations, ["check owner", "read history", "look up models", "retrieve evidence", "write user", "write assistant"]);
 });
 
-test("readiness requires the session ownership column and masks a missing migration", async (t) => {
+test("readiness requires both ownership migrations and masks a missing migration", async (t) => {
   const request = { headers: {}, socket: { remoteAddress: "192.0.2.10" } };
-  let migrated = false;
+  let currentSchema = false;
+  const checked = new Set();
   t.mock.method(pg.Pool.prototype, "query", async (sql) => {
-    assert.equal(sql, "select owner_token_hash from chat_sessions limit 0");
-    if (!migrated) throw new Error("Synthetic missing owner_token_hash column");
+    assert.ok(["select owner_token_hash from chat_sessions limit 0",
+      "select owner_token_hash, manual_id from manual_requests limit 0"].includes(sql));
+    checked.add(sql);
+    if (!currentSchema && sql.includes("manual_requests")) throw new Error("Synthetic missing manual request columns");
     return { rows: [] };
   });
   const unavailable = await runRoute("/health", request);
@@ -149,8 +152,71 @@ test("readiness requires the session ownership column and masks a missing migrat
     message: "Database unavailable"
   });
 
-  migrated = true;
+  currentSchema = true;
+  checked.clear();
   const ready = await runRoute("/health", request);
   assert.equal(ready.status, 200);
   assert.equal(ready.body.ok, true);
+  assert.equal(checked.size, 2);
+});
+
+test("manual request receipts expose only the owned status and current public manual", async (t) => {
+  const requestPath = "/api/manual-requests";
+  const requestStatusPath = `${requestPath}/:id`;
+  const published = { manualId: "36fa3eea-41d9-4097-adc6-0858301adc42", revisionId: "ada43823-30d5-4e1e-b22a-4df4cc559077" };
+  const product = { productName: "컴퓨터", manufacturerName: "테스트 제조사", modelName: "500+" };
+  const privateFields = { requesterEmail: "receipt@example.test", note: "접수 내용" };
+  const summary = { id: firstId, ...product, status: "open", createdAt: "2026-12-13T10:00:00.000Z" };
+  let digest;
+  let reads = 0;
+  let currentStatus = "open";
+  let matched = { manualId: null, revisionId: null, modelAlias: null };
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.includes("insert into manual_requests")) {
+      assert.match(sql, /owner_token_hash/);
+      assert.deepEqual(params.slice(0, 5), [product.productName, product.manufacturerName, product.modelName, privateFields.requesterEmail, privateFields.note]);
+      assert.ok(Buffer.isBuffer(params[5]));
+      digest = params[5];
+      return { rows: [{ ...summary, ...privateFields }] };
+    }
+    reads++;
+    assert.match(sql, /from manual_requests request/);
+    assert.doesNotMatch(sql, /request\.(requester_email|note)/);
+    assert.match(sql, /where request\.id = \$3::uuid/);
+    assert.deepEqual(params.slice(0, 2), [["allowed", "licensed"], ["parsed", "ready"]]);
+    if (params[2] !== firstId && params[2] !== legacyId) return { rows: [] };
+    return { rows: [{ ...summary, id: params[2], status: currentStatus, ownerTokenHash: params[2] === legacyId ? null : digest, ...matched }] };
+  });
+
+  const created = await runRoute(requestPath, { body: { ...product, ...privateFields }, headers: {} });
+  assert.equal(created.status, 201);
+  assert.equal(created.headers["Cache-Control"], "no-store");
+  const token = created.body.data.requestToken;
+  assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  assert.deepEqual(digest, tokenDigest(token));
+  assert.deepEqual(created.body.data, { ...summary, ...privateFields, requestToken: token });
+
+  const status = (id, authorization) => runRoute(requestStatusPath, { params: { id }, headers: { authorization } });
+  const denied = { status: 404, body: { error: "Manual request not found" }, headers: { "Cache-Control": "no-store" } };
+  assert.deepEqual(await status(firstId), denied);
+  assert.deepEqual(await status("not-a-uuid", `Bearer ${token}`), denied);
+  assert.equal(reads, 0);
+  const wrongToken = `${token[0] === "A" ? "B" : "A"}${token.slice(1)}`;
+  assert.deepEqual(await status(firstId, `Bearer ${wrongToken}`), denied);
+  assert.deepEqual(await status(legacyId, `Bearer ${token}`), denied);
+  assert.deepEqual(await status(unknownId, `Bearer ${token}`), denied);
+
+  const owned = async (manual) => assert.deepEqual(await status(firstId, `Bearer ${token}`), {
+    status: 200,
+    body: { data: { ...summary, status: currentStatus, manual } },
+    headers: { "Cache-Control": "no-store" }
+  });
+  await owned(null);
+  currentStatus = "added";
+  matched = { ...published, modelAlias: "500+" };
+  await owned({ ...published, modelAlias: "500+" });
+  matched = { ...published, modelAlias: null };
+  await owned(published);
+  matched = { manualId: null, revisionId: null, modelAlias: null };
+  await owned(null);
 });

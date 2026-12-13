@@ -81,9 +81,9 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
     await response.text();
     assert.equal(response.status, expected, `${method} ${path}`);
   }
-  async function limited(path, seconds) {
+  async function limited(path, seconds, method = "POST") {
     const before = { parses, queries };
-    const response = await send(path, "POST", "{");
+    const response = await send(path, method, method === "POST" ? "{" : undefined);
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("Retry-After"), String(seconds));
     assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -113,6 +113,14 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await status("/api/manual-requests?source=example", "POST", 201, { productName: " \t테스트 제품\n " });
   await limited("/api/contact-requests/", 60);
   await limited("/API/MANUAL-REQUESTS", 60);
+
+  const requestStatus = "/api/manual-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
+  const beforeMissingToken = queries;
+  await status(requestStatus, "GET", 404);
+  await status(requestStatus, "GET", 404);
+  assert.equal(queries, beforeMissingToken);
+  await limited(requestStatus, 60, "GET");
+  await limited("/API/MANUAL-REQUESTS/9926fcd3-060b-40f1-bb44-e44e5f626084/", 60, "GET");
 
   now = 59_999;
   await limited("/api/chat/ask", 1);

@@ -45,7 +45,7 @@ npm run --silent register:manual-sources -- --file=backend/examples/manual-sourc
 
 ## 접수된 설명서 요청 검토
 
-검색 결과가 비었거나, 설명서 대상을 정하지 않은 채팅에서 충분한 근거와 판본 선택지를 찾지 못하면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갑니다.
+검색 결과가 비었거나, 설명서 대상을 정하지 않은 채팅에서 충분한 근거와 판본 선택지를 찾지 못하면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갈 수 있습니다. 접수한 기기나 브라우저의 **설명서 요청 내역**에서 상태를 확인합니다.
 
 운영자는 저장소 루트에서 대상 DB 연결을 설정하고 대기 요청을 확인합니다.
 
@@ -63,11 +63,13 @@ npm run --silent inventory:requests
 | `needs_details` | 제조사 또는 모델 정보가 부족합니다. 제품명을 바탕으로 공식 모델을 확인합니다. |
 | `ready` | 정확히 연결된 설명서 한 건에 공개 질문이 가능한 판본이 있습니다. |
 
-공식 원문을 적재한 뒤 다시 조회합니다. `ready` 묶음과 연결된 설명서를 확인하고 출력의 `requestId`와 `manualId`를 각각 `request_id`와 `manual_id`에 넣어 등록 처리를 합니다. 실행 시 권리와 판본 조건을 다시 확인하고 이 묶음의 대기 요청만 `added`로 갱신합니다.
+공식 원문을 적재한 뒤 다시 조회합니다. `ready` 묶음과 연결된 설명서를 확인하고 출력의 `requestId`와 `manualId`를 각각 `request_id`와 `manual_id`에 넣어 등록 처리를 합니다. 실행 시 권리와 판본 조건을 다시 확인하고 이 묶음의 대기 요청만 `added`로 바꾸면서 설명서 ID를 연결합니다.
 
 ```sh
 npm run --silent inventory:requests -- --mark-added "$request_id" "$manual_id"
 ```
+
+등록 뒤 접수자는 요청 내역에서 해당 모델의 판본으로 질문할 수 있습니다. 상태 조회 시점에도 공개 권리와 청크를 확인하고, 이용할 수 있는 판본이 있을 때만 채팅 링크를 제공합니다. [접수 상태 API](backend-api.md#get-apimanual-requestsid)
 
 ## 실행 환경
 

@@ -2,11 +2,19 @@ import assert from "node:assert/strict";
 import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
-import { getManualRequestPrefill, submitManualRequest } from "../../lib/manualRequests.ts";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, saveManualRequestReceipt, submitManualRequest } from "../../lib/manualRequests.ts";
 
 const require = createRequire(import.meta.url);
 const screenPath = require.resolve("../../../app/manual-request.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
+const asyncStorage = AsyncStorage.default ?? AsyncStorage;
+const receipt = {
+  id: "2b5bdda8-3345-431f-a4f0-fc7361b804b3",
+  requestToken: "A".repeat(43),
+  productName: "설명서가 필요한 제품",
+  createdAt: "2026-12-13T10:00:00.000Z"
+};
 
 test("bounds a URL prefill to a single editable product name without splitting a Unicode pair", () => {
   assert.equal(getManualRequestPrefill(["두", "제품"]), "");
@@ -23,6 +31,59 @@ test("request transport sends only trimmed product fields and omits empty option
   assert.equal(new URL(url).search, "");
   assert.equal(request.method, "POST");
   assert.deepEqual(JSON.parse(request.body), { productName: "X1" });
+});
+
+test("keeps receipt access scoped to this device and sends the token only in the status header", async (t) => {
+  const storage = new Map([[`@seraph/manual-request/${encodeURIComponent("https://other.example.test")}/${receipt.id}`, JSON.stringify(receipt)]]);
+  t.mock.method(asyncStorage, "setItem", async (key, value) => { storage.set(key, value); });
+  t.mock.method(asyncStorage, "getAllKeys", async () => [...storage.keys()]);
+  t.mock.method(asyncStorage, "multiGet", async (keys) => keys.map((key) => [key, storage.get(key)]));
+  const target = { manualId: "36fa3eea-41d9-4097-adc6-0858301adc42", revisionId: "ada43823-30d5-4e1e-b22a-4df4cc559077", modelAlias: "500+" };
+  let status = "open";
+  const fetch = t.mock.method(globalThis, "fetch", async (_url, options) => options.method === "POST"
+    ? Response.json({ data: { ...receipt, note: "접수 메모", requesterEmail: "receipt@example.test" } }, { status: 201 })
+    : Response.json({ data: { id: receipt.id, manufacturerName: "제조사", modelName: "500+", status, manual: target } }));
+  assert.deepEqual(await listManualRequestReceipts(), []);
+  const accepted = await submitManualRequest({ productName: receipt.productName, manufacturerName: "제조사", modelName: "500+" });
+  assert.deepEqual(accepted, receipt);
+  await saveManualRequestReceipt(accepted);
+  assert.deepEqual(await listManualRequestReceipts(), [receipt]);
+  assert.equal(JSON.stringify([...storage]).includes("receipt@example.test"), false);
+
+  assert.deepEqual(await getManualRequestStatus(accepted), { status: "open", manufacturerName: "제조사", modelName: "500+", manual: null });
+  status = "added";
+  assert.deepEqual(await getManualRequestStatus(accepted), { status: "added", manufacturerName: "제조사", modelName: "500+", manual: target });
+  const [url, options] = fetch.mock.calls[2].arguments;
+  assert.equal(new URL(url).pathname, `/api/manual-requests/${receipt.id}`);
+  assert.equal(new URL(url).search, "");
+  assert.deepEqual(options.headers, { Authorization: `Bearer ${receipt.requestToken}` });
+});
+
+test("opens a saved receipt from confirmation using only its ID", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ data: receipt }, { status: 201 }));
+  t.mock.method(asyncStorage, "setItem", async () => {});
+  const { render, routes } = fixture(t, { returnTo: "chat" });
+  find(render(), "TextField", "제품명 (필수)").onChangeText(receipt.productName);
+  find(render(), "Button", "요청 보내기").onPress();
+  await tick();
+  find(render(), "Button", "요청 내역 보기").onPress();
+  assert.deepEqual(routes, [{ pathname: "/manual-requests", params: { id: receipt.id } }]);
+});
+
+test("keeps a successful submission confirmed if saving its receipt fails", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data: receipt }, { status: 201 }));
+  t.mock.method(asyncStorage, "setItem", async () => { throw new Error("Storage unavailable"); });
+  const { render } = fixture(t, {});
+  find(render(), "TextField", "제품명 (필수)").onChangeText(receipt.productName);
+  find(render(), "Button", "요청 보내기").onPress();
+  await tick();
+
+  const view = render();
+  assert.ok(find(view, "Text", "설명서 요청을 접수했어요"));
+  assert.ok(find(view, "Text", "이 기기에 요청 내역을 저장하지 못했어요."));
+  assert.equal(find(view, "Button", "요청 내역 보기"), undefined);
+  assert.equal(find(view, "Button", "요청 보내기"), undefined);
+  assert.equal(fetch.mock.callCount(), 1);
 });
 
 test("keeps the draft on 429, prevents a duplicate submission and provides an explicit return after success", async (t) => {
@@ -130,7 +191,8 @@ function fixture(t, params, previousRoute) {
       useRouter: () => ({
         canGoBack: () => previousRoute !== undefined,
         back: () => routes.push(previousRoute),
-        dismissTo: (href) => routes.push(href)
+        dismissTo: (href) => routes.push(href),
+        push: (href) => routes.push(href)
       })
     };
     if (module === "react-native") return {

@@ -27,6 +27,7 @@ import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddin
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
 import { developmentManualRights, pendingManualStatuses, pendingRevisionStatuses, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
+import { readManualRequestReceipt } from "./manualRequestTriageQueries";
 import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
 
@@ -146,6 +147,7 @@ const ragSearchPath = "/api/rag/search";
 const chatAskPath = "/api/chat/ask";
 const contactRequestPath = "/api/contact-requests";
 const manualRequestPath = "/api/manual-requests";
+const manualRequestStatusPath = `${manualRequestPath}/:id`;
 
 app.set("trust proxy", env.trustProxy);
 app.use(
@@ -156,6 +158,7 @@ app.use(
 );
 app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
 app.post([contactRequestPath, manualRequestPath], createRequestLimit(env.apiSubmissionsPerMinute));
+app.get(manualRequestStatusPath, createRequestLimit(env.apiSubmissionsPerMinute));
 app.use(express.json({ limit: "1mb" }));
 
 function isLocalDevelopmentRequest(request: Request) {
@@ -959,6 +962,7 @@ app.get(
 
     try {
       await query("select owner_token_hash from chat_sessions limit 0");
+      await query("select owner_token_hash, manual_id from manual_requests limit 0");
       if (getLocalEmbeddingProfile()) {
         await query("select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0");
       }
@@ -2037,7 +2041,9 @@ const manualRequestSchema = z.object({
 app.post(
   manualRequestPath,
   asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
     const body = manualRequestSchema.parse(request.body);
+    const requestToken = randomBytes(32).toString("base64url");
     const result = await query(
       `
         insert into manual_requests (
@@ -2045,9 +2051,10 @@ app.post(
           manufacturer_name,
           model_name,
           requester_email,
-          note
+          note,
+          owner_token_hash
         )
-        values ($1, $2, $3, $4, $5)
+        values ($1, $2, $3, $4, $5, $6)
         returning
           id,
           product_name as "productName",
@@ -2063,11 +2070,32 @@ app.post(
         body.manufacturerName ?? null,
         body.modelName ?? null,
         body.requesterEmail ?? null,
-        body.note ?? null
+        body.note ?? null,
+        hashOwnerToken(requestToken)
       ]
     );
 
-    response.status(201).json({ data: result.rows[0] });
+    response.status(201).json({ data: { ...result.rows[0], requestToken } });
+  })
+);
+
+app.get(
+  manualRequestStatusPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const id = z.uuid().safeParse(request.params.id);
+    const token = readBearerToken(request.headers.authorization);
+    const receipt = id.success && token ? await readManualRequestReceipt(id.data) : undefined;
+    if (!receipt || !token || !ownerTokenMatches(receipt.ownerTokenHash, token)) {
+      response.status(404).json({ error: "Manual request not found" });
+      return;
+    }
+
+    const { id: requestId, productName, manufacturerName, modelName, status, createdAt, manualId, revisionId, modelAlias } = receipt;
+    const manual = status === "added" && manualId && revisionId
+      ? { manualId, revisionId, ...(modelAlias && { modelAlias }) }
+      : null;
+    response.json({ data: { id: requestId, productName, manufacturerName, modelName, status, createdAt, manual } });
   })
 );
 
@@ -2279,21 +2307,28 @@ app.post(
   })
 );
 
-function hashChatSessionToken(token: string) {
+function hashOwnerToken(token: string) {
   return createHash("sha256").update(token).digest();
 }
 
+function readBearerToken(authorization?: string) {
+  return authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1];
+}
+
+function ownerTokenMatches(storedHash: Buffer | null | undefined, token: string) {
+  const tokenHash = hashOwnerToken(token);
+  return Buffer.isBuffer(storedHash) && storedHash.length === tokenHash.length && timingSafeEqual(storedHash, tokenHash);
+}
+
 async function ownsChatSession(sessionId: string, authorization?: string) {
-  const token = authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1];
+  const token = readBearerToken(authorization);
   if (!token) return false;
 
   const { rows } = await query<{ owner_token_hash: Buffer | null }>(
     "select owner_token_hash from chat_sessions where id = $1",
     [sessionId]
   );
-  const storedHash = rows[0]?.owner_token_hash;
-  const tokenHash = hashChatSessionToken(token);
-  return Buffer.isBuffer(storedHash) && storedHash.length === tokenHash.length && timingSafeEqual(storedHash, tokenHash);
+  return ownerTokenMatches(rows[0]?.owner_token_hash, token);
 }
 
 async function readRecentChatQuestions(sessionId: string) {
@@ -2314,7 +2349,7 @@ async function createChatSession(clientId?: string) {
       values ($1, $2, $3)
       returning id
     `,
-    ["새 설명서 질문", clientId ?? null, hashChatSessionToken(token)]
+    ["새 설명서 질문", clientId ?? null, hashOwnerToken(token)]
   );
 
   return { id: result.rows[0].id, token };

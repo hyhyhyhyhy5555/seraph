@@ -17,8 +17,34 @@ export type ManualRequestGroup = {
   manualId: string | null;
 };
 
+type ManualRequestReceiptRow = {
+  id: string;
+  productName: string;
+  manufacturerName: string | null;
+  modelName: string | null;
+  status: "open" | "searching" | "added" | "rejected";
+  createdAt: Date;
+  ownerTokenHash: Buffer | null;
+  manualId: string | null;
+  revisionId: string | null;
+  modelAlias: string | null;
+};
+
 function normalizedKey(column: string) {
   return `nullif(lower(btrim(regexp_replace(normalize(${column}, NFKC), '[[:space:]]+', ' ', 'g'))), '')`;
+}
+
+function joinMatchingModelAliasSql(modelKey: string) {
+  return `left join lateral (
+    select min(applicable.model_name collate "C") as model_name
+    from manual_applicability applicable
+    where applicable.revision_id = revision.id
+      and ${modelKeySql("applicable.model_name")} = ${modelKey}
+  ) model_alias on true`;
+}
+
+function canonicalModelMatchesSql(modelKey: string) {
+  return `${modelKeySql("manual.model_name")} = ${modelKey}`;
 }
 
 function reviewedGroupsSql(selectedGroup = false) {
@@ -60,15 +86,9 @@ function reviewedGroupsSql(selectedGroup = false) {
           from manuals manual
           join manufacturers manufacturer on manufacturer.id = manual.manufacturer_id
           left join manual_revisions revision on revision.manual_id = manual.id
+          ${joinMatchingModelAliasSql("grouped.model_key")}
           where ${normalizedKey("manufacturer.name")} = grouped.manufacturer_key
-            and (
-              ${modelKeySql("manual.model_name")} = grouped.model_key
-              or exists (
-                select 1 from manual_applicability applicable
-                where applicable.revision_id = revision.id
-                  and ${modelKeySql("applicable.model_name")} = grouped.model_key
-              )
-            )
+            and (${canonicalModelMatchesSql("grouped.model_key")} or model_alias.model_name is not null)
           group by manual.id
         ) matches
       ) catalog
@@ -120,7 +140,7 @@ export async function markManualRequestGroupAdded(requestId: string, manualId: s
     for update
   )
     update manual_requests request
-    set status = 'added'
+    set status = 'added', manual_id = reviewed.manual_id
     from reviewed join selected on selected.id = reviewed.request_id
     where reviewed.review_status = 'ready' and reviewed.manual_id = $4::uuid
       and ${normalizedKey("selected.manufacturer_name")} = reviewed.manufacturer_key
@@ -131,4 +151,40 @@ export async function markManualRequestGroupAdded(requestId: string, manualId: s
   `, [publishedManualRights, searchableRevisionStatuses, requestId, manualId]);
 
   return { updatedCount: rowCount ?? 0 };
+}
+
+export async function readManualRequestReceipt(requestId: string) {
+  const requestedModelKey = `nullif(${modelKeySql("request.model_name")}, '')`;
+  const canonicalMatch = canonicalModelMatchesSql(requestedModelKey);
+  const { rows } = await query<ManualRequestReceiptRow>(`
+    select request.id,
+      request.product_name as "productName",
+      request.manufacturer_name as "manufacturerName",
+      request.model_name as "modelName",
+      request.status,
+      request.created_at as "createdAt",
+      request.owner_token_hash as "ownerTokenHash",
+      resolved.manual_id as "manualId",
+      resolved.revision_id as "revisionId",
+      resolved.model_alias as "modelAlias"
+    from manual_requests request
+    left join lateral (
+      select manual.id as manual_id, revision.id as revision_id,
+        case when ${canonicalMatch} then null else model_alias.model_name end as model_alias
+      from manuals manual
+      join manufacturers manufacturer on manufacturer.id = manual.manufacturer_id
+      join manual_revisions revision on revision.manual_id = manual.id
+      ${joinMatchingModelAliasSql(requestedModelKey)}
+      where request.status = 'added' and manual.id = request.manual_id
+        and ${normalizedKey("manufacturer.name")} = ${normalizedKey("request.manufacturer_name")}
+        and (${canonicalMatch} or model_alias.model_name is not null)
+        and manual.rights_status = any($1::text[])
+        and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
+      order by revision.created_at desc, revision.id asc
+      limit 1
+    ) resolved on true
+    where request.id = $3::uuid
+  `, [publishedManualRights, searchableRevisionStatuses, requestId]);
+
+  return rows[0];
 }

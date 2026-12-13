@@ -20,7 +20,7 @@ API 프로세스마다 1분 동안 AI 검색과 채팅을 합해 기본 60건, �
 
 ### `GET /health`
 
-DB에 연결해 마이그레이션 `011`이 추가하는 `chat_sessions.owner_token_hash`를 확인합니다. 로컬 임베딩을 설정한 경우 마이그레이션 `010`이 만드는 테이블과 필드도 조회합니다. 준비가 완료되면 `200`을 반환합니다.
+DB에 연결해 채팅 세션의 소유권 열(`011`)과 설명서 요청의 소유권·설명서 연결 열(`016`)을 확인합니다. 로컬 임베딩을 설정한 경우 마이그레이션 `010`이 만드는 테이블과 필드도 조회합니다. 준비가 완료되면 `200`을 반환합니다.
 
 ```json
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
@@ -192,9 +192,15 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 {"productName":"세탁기","manufacturerName":"샘플전자","modelName":"SW-2000","note":"한국어 설명서를 요청합니다."}
 ```
 
-`201`의 `data`는 `id`, `productName`, `manufacturerName`, `modelName`, `requesterEmail`, `note`, `status`, `createdAt`을 가진 객체입니다. 초기 상태는 `open`입니다.
+`201`의 `data`는 `id`, `productName`, `manufacturerName`, `modelName`, `requesterEmail`, `note`, `status`, `createdAt`, `requestToken`을 가진 객체입니다. 초기 상태는 `open`입니다. 접수 토큰은 이 응답에서 한 번 반환되며 서버는 해시를 저장합니다. 응답은 `Cache-Control: no-store`를 사용합니다.
 
 웹과 앱의 검색 결과가 비어 있으면 요청 화면에서 제품명과 선택 항목인 제조사·모델명을 보낼 수 있습니다. 나머지 필드는 기존 API 호출에서 사용할 수 있습니다. [요청 검토](data-ingestion.md#접수된-설명서-요청-검토)
+
+### `GET /api/manual-requests/:id`
+
+접수 ID와 `Authorization: Bearer <requestToken>`으로 같은 요청을 확인합니다. 응답의 `data`에는 `id`, `productName`, `manufacturerName`, `modelName`, `status`, `createdAt`, `manual`이 있습니다. 상태는 `open`, `searching`, `added`, `rejected` 중 하나입니다. 이메일, 메모, 토큰은 조회 응답에서 제외합니다.
+
+요청과 연결된 설명서가 현재 해당 모델에서 공개 질문 가능하면 `manual`은 `manualId`, `revisionId`, 필요한 경우 `modelAlias`를 반환합니다. 그 외에는 `null`입니다. 올바른 접수 토큰이 없는 요청은 모두 `404`를 받습니다. 이 경로는 접수 요청과 별개의 호출 한도를 사용하고 응답에는 `Cache-Control: no-store`를 적용합니다.
 
 ## 채팅 세션·메시지
 
