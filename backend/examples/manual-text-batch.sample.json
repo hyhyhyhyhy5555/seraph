@@ -1,0 +1,10 @@
+[
+  {
+    "sourceName": "AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내",
+    "manifestPath": "manual-airgradient-one-i9psl-de.json"
+  },
+  {
+    "sourceName": "monome norns shield 설치 안내",
+    "manifestPath": "manual-monome-norns-shield.json"
+  }
+]

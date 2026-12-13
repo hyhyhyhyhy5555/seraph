@@ -130,7 +130,7 @@ function parseArgs() {
   };
 }
 
-function parseInput(content: string) {
+export function parseManualTextInput(content: string): ManualTextInput[] {
   const trimmed = content.trim();
 
   if (!trimmed) {
@@ -330,8 +330,11 @@ async function finishImportJob(
   );
 }
 
-async function findCategoryId(client: PoolClient, categorySlugPath: string) {
-  const result = await client.query<{ id: string }>(
+async function findCategoryId(
+  db: Pick<PoolClient, "query">,
+  categorySlugPath: string
+) {
+  const result = await db.query<{ id: string }>(
     `
       select id
       from categories
@@ -385,19 +388,25 @@ async function upsertManufacturer(
   return result.rows[0].id;
 }
 
-async function upsertManual(client: PoolClient, manual: ManualTextInput) {
-  const categoryId = await findCategoryId(client, manual.categorySlugPath);
+async function upsertManual(
+  client: PoolClient,
+  manual: ManualTextInput,
+  newApprovedCategoryId?: string
+) {
+  const categoryId = newApprovedCategoryId ?? await findCategoryId(client, manual.categorySlugPath);
   const manufacturerId = await upsertManufacturer(
     client,
     manual.manufacturerName
   );
   const normalizedModel = normalizeModel(manual.modelName);
-  const existing = manual.sourceUrl
-    ? await client.query<{ id: string }>(
+  let existingId: string | undefined;
+  if (!newApprovedCategoryId) {
+    const existing = manual.sourceUrl
+      ? await client.query<{ id: string }>(
         "select id from manuals where source_url = $1 limit 1",
         [manual.sourceUrl]
       )
-    : await client.query<{ id: string }>(
+      : await client.query<{ id: string }>(
         `
           select id
           from manuals
@@ -410,8 +419,10 @@ async function upsertManual(client: PoolClient, manual: ManualTextInput) {
         `,
         [categoryId, manufacturerId, manual.title, normalizedModel]
       );
+    existingId = existing.rows[0]?.id;
+  }
 
-  if ((existing.rowCount ?? 0) > 0) {
+  if (existingId) {
     const result = await client.query<{ id: string }>(
       `
         update manuals
@@ -433,7 +444,7 @@ async function upsertManual(client: PoolClient, manual: ManualTextInput) {
         returning id
       `,
       [
-        existing.rows[0].id,
+        existingId,
         categoryId,
         manufacturerId,
         manual.title,
@@ -503,12 +514,21 @@ function revisionKeyFor(manual: ManualTextInput) {
   );
 }
 
+const approvedTextFingerprint = "batchManifestSha256";
+
 async function upsertRevision(
   client: PoolClient,
   manualId: string,
-  manual: ManualTextInput
+  manual: ManualTextInput,
+  contentSha256?: string
 ) {
   const revisionKey = revisionKeyFor(manual);
+  const metadata = { ...manual.revisionMetadata };
+  if (contentSha256) {
+    metadata[approvedTextFingerprint] = contentSha256;
+  } else {
+    delete metadata[approvedTextFingerprint];
+  }
   const values = [
     manualId,
     revisionKey,
@@ -528,7 +548,7 @@ async function upsertRevision(
     manual.publishedAt ?? null,
     manual.parserVersion ?? null,
     manual.chunkerVersion ?? null,
-    JSON.stringify(manual.revisionMetadata)
+    JSON.stringify(metadata)
   ];
 
   if (manual.fileSha256) {
@@ -613,7 +633,7 @@ async function upsertRevision(
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
         $16, $17, $18, 'processing', 'pending', $19::jsonb
       )
-      on conflict (manual_id, revision_key, language_code) do update set
+      ${contentSha256 ? "" : `on conflict (manual_id, revision_key, language_code) do update set
         version_label = excluded.version_label,
         software_version = excluded.software_version,
         source_url = excluded.source_url,
@@ -632,7 +652,7 @@ async function upsertRevision(
         ingestion_status = 'processing',
         embedding_status = 'pending',
         error_message = null,
-        metadata = excluded.metadata
+        metadata = excluded.metadata`}
       returning id
     `,
     values
@@ -645,20 +665,23 @@ async function replaceRevisionContent(
   client: PoolClient,
   manualId: string,
   revisionId: string,
-  manual: ManualTextInput
+  manual: ManualTextInput,
+  appendOnly = false
 ) {
-  await client.query("delete from manual_chunks where revision_id = $1", [
-    revisionId
-  ]);
-  await client.query("delete from manual_pages where revision_id = $1", [
-    revisionId
-  ]);
-  await client.query("delete from manual_applicability where revision_id = $1", [
-    revisionId
-  ]);
-  await client.query("delete from manual_sections where revision_id = $1", [
-    revisionId
-  ]);
+  if (!appendOnly) {
+    await client.query("delete from manual_chunks where revision_id = $1", [
+      revisionId
+    ]);
+    await client.query("delete from manual_pages where revision_id = $1", [
+      revisionId
+    ]);
+    await client.query("delete from manual_applicability where revision_id = $1", [
+      revisionId
+    ]);
+    await client.query("delete from manual_sections where revision_id = $1", [
+      revisionId
+    ]);
+  }
 
   for (const page of manual.pages) {
     await client.query(
@@ -810,7 +833,8 @@ async function replaceRevisionContent(
     [revisionId]
   );
   await client.query(
-    "update manuals set ingestion_status = 'parsed' where id = $1",
+    `update manuals set ingestion_status = 'parsed' where id = $1
+     ${appendOnly ? "and ingestion_status not in ('parsed', 'embedding', 'ready')" : ""}`,
     [manualId]
   );
 
@@ -848,6 +872,169 @@ async function markCandidateImported(
     `,
     [manual.sourceUrl, manualId, rightsStatus, sourceSiteId]
   );
+}
+
+function hasApprovedRights(status: string) {
+  return status === "allowed" || status === "licensed";
+}
+
+async function checkApprovedTextRevision(
+  db: Pick<PoolClient, "query">,
+  sourceName: string,
+  manual: ManualTextInput,
+  contentSha256: string,
+  lockRows = false
+) {
+  if (!manual.sourceUrl || !manual.revisionKey?.trim()) {
+    throw new Error("Approved text requires a sourceUrl and an explicit revisionKey.");
+  }
+  if (!hasApprovedRights(manual.rightsStatus)) {
+    throw new Error("Approved text requires manual rights of allowed or licensed.");
+  }
+  if (manual.fileSha256 !== undefined) {
+    throw new Error("Approved text must omit the fileSha256 used for PDF identity.");
+  }
+  if (
+    Object.hasOwn(manual.revisionMetadata, approvedTextFingerprint) ||
+    !/^[0-9a-f]{64}$/.test(contentSha256)
+  ) {
+    throw new Error("Approved text requires a valid importer-owned batch fingerprint.");
+  }
+
+  const plannedChunks = buildChunks(manual).length;
+  if (plannedChunks === 0) {
+    throw new Error("Approved text requires at least one search chunk.");
+  }
+
+  if (lockRows) {
+    await db.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [
+      manual.sourceUrl
+    ]);
+  }
+  const { rows: [source] } = await db.query<{
+    id: string;
+    rights_status: string;
+    base_url: string;
+    import_policy: string;
+  }>(
+    `select id, rights_status, base_url, import_policy
+     from source_sites where name = $1 ${lockRows ? "for share" : ""}`,
+    [sourceName]
+  );
+  if (
+    !source || !hasApprovedRights(source.rights_status) ||
+    !["official_full_text", "licensed_full_text"].includes(source.import_policy)
+  ) {
+    throw new Error("The registered source must have approved rights and a full-text import policy.");
+  }
+  if (manual.sourceUrl !== source.base_url) {
+    throw new Error("The manual sourceUrl must exactly match the registered source base_url.");
+  }
+
+  const categoryId = await findCategoryId(db, manual.categorySlugPath);
+  const { rows: [existingManual] } = await db.query<{
+    id: string;
+    category_id: string;
+    rights_status: string;
+  }>(
+    `select id, category_id, rights_status from manuals
+     where source_url = $1 ${lockRows ? "for no key update" : ""}`,
+    [manual.sourceUrl]
+  );
+  if (existingManual && !hasApprovedRights(existingManual.rights_status)) {
+    throw new Error("The existing manual does not have approved rights.");
+  }
+  if (existingManual && existingManual.category_id !== categoryId) {
+    throw new Error("The existing manual belongs to a different category.");
+  }
+
+  const { rows: [candidate] } = await db.query<{
+    rights_status: string;
+    candidate_status: string;
+  }>(
+    `select rights_status, candidate_status from manual_import_candidates
+     where source_site_id = $1 and source_manual_url = $2 ${lockRows ? "for share" : ""}`,
+    [source.id, manual.sourceUrl]
+  );
+  if (candidate && (
+    !hasApprovedRights(candidate.rights_status) || candidate.candidate_status === "blocked"
+  )) {
+    throw new Error("The registered import candidate does not have approved rights.");
+  }
+
+  const plan = { sourceSiteId: source.id, categoryId, manualId: existingManual?.id, plannedChunks };
+  if (!existingManual) return { ...plan, action: "import" } as const;
+
+  const { rows: [revision] } = await db.query<{
+    id: string;
+    rights_status: string;
+    source_url: string | null;
+    fingerprint: string | null;
+    chunk_count: number;
+  }>(
+    `select id, rights_status, source_url, metadata ->> $4::text as fingerprint,
+       (select count(*)::int from manual_chunks where revision_id = manual_revisions.id) as chunk_count
+     from manual_revisions
+     where manual_id = $1 and revision_key = $2 and language_code = $3 ${lockRows ? "for share" : ""}`,
+    [existingManual.id, manual.revisionKey, manual.languageCode, approvedTextFingerprint]
+  );
+  if (!revision) return { ...plan, action: "import" } as const;
+  if (!hasApprovedRights(revision.rights_status)) {
+    throw new Error("The existing revision does not have approved rights.");
+  }
+  if (revision.source_url !== manual.sourceUrl || revision.fingerprint !== contentSha256) {
+    throw new Error("The revision already exists with a missing or different batch fingerprint. Use a new revisionKey for changed content.");
+  }
+  if (revision.chunk_count !== plannedChunks) {
+    throw new Error("The existing revision does not contain the expected search chunks.");
+  }
+
+  return { ...plan, action: "reuse", revisionId: revision.id } as const;
+}
+
+export async function inspectApprovedTextRevision(
+  sourceName: string,
+  manual: ManualTextInput,
+  contentSha256: string
+): Promise<{ action: "import" | "reuse"; revisionId?: string; plannedChunks: number }> {
+  const plan = await checkApprovedTextRevision(pool, sourceName, manual, contentSha256);
+  return plan.action === "reuse"
+    ? { action: plan.action, revisionId: plan.revisionId, plannedChunks: plan.plannedChunks }
+    : { action: plan.action, plannedChunks: plan.plannedChunks };
+}
+
+export async function importApprovedTextRevision(
+  sourceName: string,
+  manual: ManualTextInput,
+  contentSha256: string
+): Promise<{ action: "import" | "reuse"; revisionId: string; plannedChunks: number }> {
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    const plan = await checkApprovedTextRevision(client, sourceName, manual, contentSha256, true);
+    if (plan.action === "reuse") {
+      await client.query("commit");
+      return { action: plan.action, revisionId: plan.revisionId, plannedChunks: plan.plannedChunks };
+    }
+
+    const manualId = plan.manualId ?? await upsertManual(client, manual, plan.categoryId);
+    const revisionId = await upsertRevision(client, manualId, manual, contentSha256);
+    await replaceRevisionContent(client, manualId, revisionId, manual, true);
+    await client.query(
+      `insert into import_jobs (
+         source_site_id, scope_url, job_type, status, requested_mode, started_at, finished_at,
+         found_count, imported_count, metadata
+       ) values ($1, $2, 'ingest_pdf_text', 'succeeded', 'full_text', now(), now(), 1, 1, $3::jsonb)`,
+      [plan.sourceSiteId, manual.sourceUrl, JSON.stringify({ importer: "manual-text-batch", revisionId })]
+    );
+    await client.query("commit");
+    return { action: "import", revisionId, plannedChunks: plan.plannedChunks };
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function importManualTexts(
@@ -949,7 +1136,7 @@ async function main() {
   }
 
   const content = await readFile(filePath, "utf8");
-  const manuals = parseInput(content);
+  const manuals = parseManualTextInput(content);
   const result = await importManualTexts(manuals, sourceName, dryRun);
 
   console.log(JSON.stringify(result, null, 2));

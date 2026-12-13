@@ -32,6 +32,7 @@
     "import:manual-candidates": "tsx backend/src/importers/manualCandidates.ts",
     "import:manual-candidates:promote": "tsx backend/src/importers/promoteManualCandidates.ts",
     "import:manual-text": "tsx backend/src/importers/manualText.ts",
+    "import:manual-text:batch": "node --import tsx backend/src/importers/importApprovedManualBatch.ts",
     "import:manual-pdf": "tsx backend/src/importers/manualPdf.ts",
     "embed:manual-chunks": "tsx backend/src/importers/embedManualChunks.ts"
   },

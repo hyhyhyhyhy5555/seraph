@@ -116,6 +116,24 @@ npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=b
 npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=backend/examples/manual-raspberry-pi-5.json
 ```
 
+#### 승인된 텍스트 판본 일괄 적재
+
+[수집 대장](data/manual-inventory.md#새-후보-기록)에서 권리와 원문을 확인한 판본의 파일을 한 작업 목록에 모을 수 있습니다. [작업 목록 예시](../backend/examples/manual-text-batch.sample.json)는 `sourceName`과 `manifestPath`의 입력 형식을 보여 줍니다. 각 `manifestPath`는 작업 목록 파일을 기준으로 해석하며 텍스트 매니페스트를 가리킵니다. 매니페스트는 JSON 배열 또는 JSONL로 작성합니다. 출처 URL은 등록된 `baseUrl`과 일치해야 하고 판본마다 `revisionKey`를 지정합니다. 출처는 본문 적재가 승인된 상태여야 합니다.
+
+기본 실행은 목록, 출처 권리·적재 정책, 카테고리와 판본 상태를 읽기 전용으로 확인합니다. 결과에서 신규 적재 `import`와 동일한 판본 재사용 `reuse`를 확인할 수 있습니다. 문제가 있는 항목이 있으면 적용 전에 알려 줍니다.
+
+```sh
+npm run --silent import:manual-text:batch -- --file=.local/manuals/approved-batch.json
+```
+
+로컬 임베딩 모델과 고정 digest를 설정한 뒤 적용합니다. 새 판본을 하나씩 적재하고 각 판본의 로컬 임베딩을 끝까지 채웁니다. 중간에 실패하면 원인을 해결하고 같은 목록을 다시 실행합니다. 이전에 적재한 판본을 재사용하고 내용 해시가 일치하는 벡터를 건너뜁니다.
+
+```sh
+npm run --silent import:manual-text:batch -- --file=.local/manuals/approved-batch.json --apply
+```
+
+기존 판본에 일괄 적재의 확인 기록이 없거나 입력 내용이 다르면 해당 목록의 적용을 중단합니다. 개정판을 등록할 때는 새 판본 키를 지정합니다. 적용이 끝나면 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
+
 #### Raspberry Pi 키보드 컴퓨터
 
 공식 `Keyboard computers` 웹 문서의 Git 판본 `743d086`에서 400·500·500+의 구간을 모델별로 한국어로 요약했습니다. 각 모델의 공식 구간을 별도 소스로 등록합니다. `500`과 `500+`는 별개 모델이며 `500 Plus`는 `500+`의 검색 별칭입니다. 요약은 CC BY-SA 4.0을 적용하고 로컬 모델로 처리합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [고정 판본](https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc)
