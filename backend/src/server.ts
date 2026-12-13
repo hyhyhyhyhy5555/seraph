@@ -19,8 +19,8 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
-import { hasGroundedDisplayMeasurements, hasGroundedElectricalValues } from "./groundedAnswer";
-import { connectionTargets, filterConnectionEvidence } from "./connectionEvidence";
+import { hasGroundedDisplayMeasurements, hasGroundedElectricalUnit, hasGroundedElectricalValues } from "./groundedAnswer";
+import { connectionTargets, filterConnectionEvidence, hasGroundedConnectorLabel } from "./connectionEvidence";
 import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
 import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddings";
@@ -883,6 +883,8 @@ async function buildRagAnswer(
           hasGroundedModelIdentifiers(generated.answer, question, cited, modelAlias)) {
           selectedEvidence = cited;
           if (hasGroundedIndicatorConditions(question, generated.answer, excerpts) &&
+            hasGroundedElectricalUnit(question, generated.answer, excerpts) &&
+            hasGroundedConnectorLabel(question, generated.answer, excerpts) &&
             hasGroundedDisplayMeasurements(question, generated.answer, excerpts, selectedModel)) {
             answer = generated.answer;
             const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);

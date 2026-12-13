@@ -32,6 +32,7 @@ const electricalNumber = String.raw`[+\-]?(?:\d+(?:[.,]\d+)*|\.\d+)`;
 const writtenElectricalUnits: Record<string, string> = {
   볼트: "v", 암페어: "a", 와트: "w", 밀리볼트: "mv", 밀리암페어: "ma", 밀리와트: "mw"
 };
+const electricalUnitQuestion = new RegExp(`몇\\s*(${Object.keys(writtenElectricalUnits).join("|")})`, "u");
 const electricalQuantity = new RegExp(
   String.raw`(?<![a-z0-9_.,+\-])(${electricalNumber})` +
     String.raw`(?:\s*(?:[-–~〜]|to)\s*(${electricalNumber}))?` +
@@ -55,6 +56,13 @@ export function hasGroundedElectricalValues(answer: string, excerpts: readonly s
   if (!stated.length) return true;
   const supported = new Set(excerpts.flatMap(readElectricalValues));
   return stated.every((value) => supported.has(value));
+}
+
+export function hasGroundedElectricalUnit(question: string, answer: string, excerpts: readonly string[]) {
+  const unit = writtenElectricalUnits[question.match(electricalUnitQuestion)?.[1] ?? ""];
+  if (!unit || !/\d/u.test(answer)) return true;
+  const includesUnit = (text: string) => readElectricalValues(text).some((value) => value.endsWith(`:${unit}`));
+  return includesUnit(answer) || !excerpts.some(includesUnit);
 }
 
 const resolutionLabel = /해상도|\bresolution\b/i;

@@ -1157,3 +1157,43 @@ test("chat uses the cited size and menu when the generated answer gives pixels a
   assert.match(result.answer, /choose Orientation[\s\S]*7-inch display/);
   assert.deepEqual(result.citations.map(({ chunkId }) => chunkId), [procedure.chunkId, specs.chunkId]);
 });
+
+test("chat keeps a cited physical connector when the question asks for both connector and pin", () => {
+  const [probe] = JSON.parse(readFileSync(new URL("../examples/manual-raspberry-pi-debug-probe.json", import.meta.url), "utf8"));
+  const sectionKey = "pico-h-ports";
+  const row = {
+    ...evidence,
+    title: probe.title,
+    modelName: probe.modelName,
+    sectionUrl: probe.sections.find((section) => section.sectionKey === sectionKey).metadata.sourceUrl,
+    content: probe.chunks.find((chunk) => chunk.sectionKey === sectionKey).content
+  };
+  const asked = "Pico H에서 UART를 쓸 때 프로브의 포트와 프로브 RX에 연결할 Pico H 핀을 알려주세요.";
+  const partial = "프로브의 RX 포트는 Pico H의 TX 핀에 연결합니다.";
+  const complete = "프로브의 `U` 포트에 케이블을 꽂고 RX 신호선을 Pico H의 TX 핀에 연결합니다.";
+  for (const [question, answer, fallsBack] of [
+    [asked, partial, true],
+    [asked, "프로브의 D 포트에 연결하고, RX 신호선은 Pico H의 TX 핀에 연결합니다.", true],
+    [asked, complete, false],
+    ["UART에서 프로브 RX 신호선은 Pico H의 어느 핀으로 연결하나요?", "Pico H의 TX 핀입니다.", false]
+  ]) {
+    const result = runRoute({
+      route: "/api/chat/ask", generation: "local", rows: [row], question,
+      generationResult: { answer, citationIndexes: [1] }
+    });
+    assert.equal(result.answerStatus, "answered");
+    assert.equal(result.answer, fallsBack ? `${row.title}에서 찾은 발췌문입니다.\n\n${row.content}` : answer);
+    assert.deepEqual(result.citations.map(({ sectionUrl }) => sectionUrl), [row.sectionUrl]);
+  }
+});
+
+test("chat keeps a cited voltage unit when the generated answer gives only a number", () => {
+  const row = { ...evidence, content: "입출력 신호의 공칭 전압은 3.3 V입니다." };
+  const result = runRoute({
+    route: "/api/chat/ask", generation: "local", rows: [row], question: "입출력 신호의 공칭 전압은 몇 볼트인가요?",
+    generationResult: { answer: "3.3", citationIndexes: [1] }
+  });
+  assert.equal(result.answerStatus, "answered");
+  assert.match(result.answer, /3\.3 V/);
+  assert.equal(result.citations[0].excerpt, row.content);
+});

@@ -1,0 +1,158 @@
+[
+  {
+    "title": "Raspberry Pi Debug Probe 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi Debug Probe",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Debug Probe의 3.3 V 신호 전압, 접지 주의, Pico H의 SWD·UART 연결, 표시등과 버전 확인을 안내합니다.",
+    "revisionKey": "raspberry-pi-debug-probe-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Raspberry Pi Debug Probe",
+      "Debug Probe",
+      "Raspberry Pi 디버그 프로브",
+      "라즈베리파이 디버그 프로브"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/",
+      "rightsReviewedAt": "2026-12-12",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 Debug Probe 웹 설명서의 사용 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "nominal-io-voltage",
+        "level": 1,
+        "ordinal": 0,
+        "title": "입출력 신호의 공칭 전압",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#the-debug-probe",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/introduction.adoc#L19"
+        }
+      },
+      {
+        "sectionKey": "kit-cables-and-colors",
+        "level": 1,
+        "ordinal": 1,
+        "title": "동봉 케이블과 신호선 색상",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#the-debug-probe",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/introduction.adoc#L23-L35"
+        }
+      },
+      {
+        "sectionKey": "separately-powered-target",
+        "level": 1,
+        "ordinal": 2,
+        "title": "대상 보드가 별도 전원을 쓸 때 접지 연결",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#the-debug-probe",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/introduction.adoc#L37"
+        }
+      },
+      {
+        "sectionKey": "led-indicators",
+        "level": 1,
+        "ordinal": 3,
+        "title": "빨간 전원 LED와 DAP 활동 표시등",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#the-debug-probe",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/introduction.adoc#L39-L43"
+        }
+      },
+      {
+        "sectionKey": "pico-h-ports",
+        "level": 1,
+        "ordinal": 4,
+        "title": "Pico H의 SWD·UART와 D·U 포트 연결",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#getting-started",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/getting-started.adoc#L5-L15"
+        }
+      },
+      {
+        "sectionKey": "host-tools",
+        "level": 1,
+        "ordinal": 5,
+        "title": "OpenOCD·GDB와 제조사 VS Code 확장",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#install-tools",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/installing-tools.adoc#L3-L11"
+        }
+      },
+      {
+        "sectionKey": "pico-uart0-device",
+        "level": 1,
+        "ordinal": 6,
+        "title": "Pico UART0 물리 핀 번호와 운영체제별 장치 경로",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#serial-connections",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/uart-connection.adoc#L7-L18"
+        }
+      },
+      {
+        "sectionKey": "firmware-version",
+        "level": 1,
+        "ordinal": 7,
+        "title": "펌웨어 버전과 CMSIS-DAP 프로토콜 버전 구분",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#updating-the-firmware-on-the-debug-probe",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/debug-probe/updating-firmware.adoc#L7-L16"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "nominal-io-voltage",
+        "contentType": "reference",
+        "content": "Raspberry Pi Debug Probe의 입출력(I/O) 신호 공칭 전압은 3.3 V입니다."
+      },
+      {
+        "sectionKey": "kit-cables-and-colors",
+        "contentType": "reference",
+        "content": "Raspberry Pi Debug Probe에는 USB 전원 케이블과 디버그 케이블 3개가 들어 있습니다. 디버그 케이블 중 하나는 양쪽이 3핀 JST-SH입니다. 나머지 두 개는 3핀 JST-SH에서 0.1인치 헤더로 이어지며 헤더 쪽이 각각 암형과 수형입니다. 0.1인치 헤더 케이블에서 주황색은 프로브의 출력 TX/SC, 검은색은 GND, 노란색은 프로브의 입력 또는 입출력 RX/SD입니다."
+      },
+      {
+        "sectionKey": "separately-powered-target",
+        "contentType": "warning",
+        "content": "대상 보드에 별도의 전원 공급 장치나 컴퓨터로 전원을 공급할 때는 신호선을 연결하기 전에 기준 전위를 맞춥니다. 대상 보드의 전원을 분리하거나, Debug Probe와 대상 보드의 GND를 먼저 연결합니다. 전원을 유지하는 경우 GND가 연결된 뒤 RX, TX, SC, SD 신호선을 연결합니다. 두 장치 사이의 전압 차이로 프로브가 손상될 수 있습니다."
+      },
+      {
+        "sectionKey": "led-indicators",
+        "contentType": "reference",
+        "content": "Debug Probe에는 LED가 5개 있습니다. 빨간색 LED는 전원 표시등이고 나머지 4개는 활동 표시등입니다. OpenOCD는 대상 보드에 연결하면 DAP LED 두 개를 켜고, `DAP_DISCONNECT`를 호출하면 끕니다."
+      },
+      {
+        "sectionKey": "pico-h-ports",
+        "contentType": "procedure",
+        "content": "Pico H의 UART 케이블을 꽂는 Debug Probe 본체 단자는 `U` 포트입니다. UART 케이블은 3핀 JST-SH에서 0.1인치 수 헤더로 이어집니다. 이 케이블의 프로브 쪽 `RX` 신호선은 Pico H의 `TX` 핀으로 연결합니다. 프로브 쪽 `TX` 신호선은 Pico H의 `RX` 핀으로, `GND` 신호선은 Pico H의 `GND` 핀으로 연결합니다. SWD에는 Debug Probe 본체의 `D` 포트를 사용하며, 이 포트를 Pico H의 3핀 JST-SH SWD 커넥터에 연결합니다."
+      },
+      {
+        "sectionKey": "host-tools",
+        "contentType": "reference",
+        "content": "Debug Probe로 디버깅할 때 필요한 도구는 OpenOCD와 GDB입니다. Raspberry Pi OS, 대부분의 Linux 배포판, macOS, Windows에서는 Raspberry Pi의 VS Code 확장을 권장합니다. 이 확장에는 OpenOCD, Arm 도구 체인, GDB와 Pico 계열 마이크로컨트롤러의 레지스터 정의가 포함됩니다."
+      },
+      {
+        "sectionKey": "pico-uart0-device",
+        "contentType": "reference",
+        "content": "Raspberry Pi Pico의 기본 UART0에서는 TX가 물리 핀 1번(GP0), RX가 물리 핀 2번(GP1), GND가 물리 핀 3번입니다. 연결하면 Debug Probe가 Pico의 UART 통신을 컴퓨터에 USB CDC UART로 전달합니다. 제조사 안내의 장치 경로 예시는 Raspberry Pi에서 `/dev/ttyACM0`, macOS에서 `/dev/cu.usbmodemXXXX`입니다."
+      },
+      {
+        "sectionKey": "firmware-version",
+        "contentType": "reference",
+        "content": "Debug Probe 펌웨어 버전은 USB 장치 정보의 `bcdDevice` 값에서 확인합니다. 공식 안내의 예에서 `bcdDevice 2.31`은 Debug Probe 펌웨어 2.3.1을 뜻합니다. OpenOCD가 표시하는 CMSIS-DAP `FW Version`은 CMSIS-DAP 프로토콜 버전을 나타냅니다."
+      }
+    ]
+  }
+]

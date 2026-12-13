@@ -28,8 +28,8 @@
 | `3.1 노트북` | System76 `lemp13`, `lemp13-b` | Git `5384f29` · 영어 원문, 한국어 요약 | [공식 웹 설명서](https://system76.com/tech-docs/models/lemp13/external-overview/) | 웹 4개 청크 | [개발 DB 등록](#31-노트북) · 2026-12-12 [CC BY-SA 4.0 확인](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · 로컬 처리 |
 | `3.1 노트북` | System76 `lemp14`, `lemp14-b` | Git `5384f29` · 영어 원문, 한국어 요약 | [공식 웹 설명서](https://system76.com/tech-docs/models/lemp14/external-overview/) | 웹 4개 청크 | [개발 DB 등록](#31-노트북) · 2026-12-12 [CC BY-SA 4.0 확인](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · 로컬 처리 |
 | `3.3 입력 장치` | Makers Making Change `LipSync 4` | 사용자 가이드 `V4.1 · 2025-03` · 영어 PDF, 한국어 구간 요약 | [공식 PDF](https://raw.githubusercontent.com/makersmakingchange/LipSync/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf) | 51쪽 · OCR 필요 쪽 없음 | [개발 DB 등록](#33-입력-장치) · 2026-12-12 [CC BY-SA 4.0 확인](https://github.com/makersmakingchange/LipSync/blob/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/README.md#license) · 로컬 처리 |
-| `3 컴퓨터/주변기기` | Raspberry Pi `Debug Probe` | 공식 웹 안내 · 판본 미확인 | [공식 Debug Probe 설명서](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) | 웹 본문 구간 확인 대기 | 소스 등록 · 2026-12-12 [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/) · 연결된 별도 자료의 권리와 본문 적재 범위 검토 대기 |
-| `3 컴퓨터/주변기기` | System76 `Meerkat meer10` | 공식 웹 부품 교체 안내 · 판본 미확인 | [공식 Meerkat 설명서](https://system76.com/tech-docs/models/meer10/repairs) | 웹 본문 구간 확인 대기 | 소스 등록 · 2026-12-12 [기술 문서 라이선스](https://github.com/system76/tech-docs/blob/master/LICENSE) · 판본과 적재 범위 검토 대기 |
+| `3 컴퓨터/주변기기` | Raspberry Pi `Debug Probe` | 공식 웹 안내 · Git `743d086` | [공식 Debug Probe 설명서](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-12 [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · 로컬 처리 |
+| `3 컴퓨터/주변기기` | System76 `Meerkat meer10` | 공식 웹 부품 교체 안내 · Git `5384f29` | [공식 Meerkat 설명서](https://system76.com/tech-docs/models/meer10/repairs) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-12 [고정 판본 라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -156,21 +156,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-12 23:20:41 KST
+조회 시각 2026-12-13 00:00:08 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 211개 |
-| 등록 판본 | 211개 |
+| 등록 설명서 | 213개 |
+| 등록 판본 | 213개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 204개 |
-| 개발 환경에서 질문 가능한 판본 | 204개 |
-| 공개 환경에서 질문 가능한 설명서 | 26개 |
-| 공개 환경에서 질문 가능한 판본 | 26개 |
-| 전체 청크 | 10,469개 |
+| 개발 환경에서 질문 가능한 설명서 | 206개 |
+| 개발 환경에서 질문 가능한 판본 | 206개 |
+| 공개 환경에서 질문 가능한 설명서 | 28개 |
+| 공개 환경에서 질문 가능한 판본 | 28개 |
+| 전체 청크 | 10,485개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,456개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 204개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,472개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 206개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -637,6 +637,10 @@ npm run inventory:manuals -- --write
 
 # 3. 컴퓨터/주변기기
 
+- `공개 라이선스 웹 문서` **Raspberry Pi Debug Probe 사용 안내**
+  - Git `743d086`의 공칭 전압, 접지 순서, 케이블, Pico H 연결과 표시등 등 8개 구간을 한국어로 요약해 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-raspberry-pi-debug-probe.json)
+- `공개 라이선스 웹 문서` **System76 Meerkat meer10 부품 교체 안내**
+  - Git `5384f29`의 전원과 하판, SSD·RAM·무선 카드 교체, VESA 장착 등 8개 구간을 한국어로 요약해 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-system76-meerkat-meer10.json)
 - `공개 라이선스 PDF` **Arduino UNO R4 WiFi 핀 배치 안내**
   - 제조사/모델: `Arduino` / `UNO R4 WiFi` (`ABX00087`)
   - 판본: `2025-04-23`, 개발 DB 적재: 2026-12-09 KST

@@ -181,6 +181,15 @@ Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 �
 
 `sourceUrl`과 `revisionMetadata.rightsEvidenceUrl`을 사용해 소스를 등록하고 `licensed` 권리 검토 이력을 남깁니다. `allowExternalProcessing`을 `false`로 유지하고 새 판본 ID로 범위를 지정해 로컬 임베딩을 실행합니다.
 
+#### Raspberry Pi Debug Probe와 System76 Meerkat `meer10`
+
+공식 출처 일괄 등록으로 기록한 두 웹 문서에서 제조사 본문을 한국어로 요약했습니다. Raspberry Pi는 Git `743d086`의 신호 전압·핀·표시등 안내, System76은 Git `5384f29`의 하판·SSD·RAM 교체와 VESA 장착 안내를 사용합니다. 각 매니페스트에 원문 구간, 고정 판본, CC BY-SA 4.0 출처 표시를 담고 `allowExternalProcessing`을 `false`로 설정합니다. [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · [System76 고정 판본 라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE)
+
+| 등록명 (`--source`) | 매니페스트 |
+| --- | --- |
+| Raspberry Pi Debug Probe 사용 안내 | [Debug Probe](../backend/examples/manual-raspberry-pi-debug-probe.json) |
+| System76 Meerkat meer10 부품 교체 안내 | [Meerkat meer10](../backend/examples/manual-system76-meerkat-meer10.json) |
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.

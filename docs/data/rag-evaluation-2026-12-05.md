@@ -364,3 +364,21 @@ Touch Display 2에서는 질문 문장을 그대로 두고 선택한 모델만 �
 회귀 테스트는 한쪽 값만 답한 경우, 다른 화면 크기의 수치를 섞은 경우, 수치는 맞지만 모델 표기가 틀린 경우에 설명서 발췌문을 반환하는지 확인합니다. 전각 숫자나 줄바꿈 방지 하이픈이 포함된 화면 크기 표기도 선택한 모델로 처리합니다.
 
 38문항 전체 실행에서 37건이 통과했습니다. 화면 크기와 회전 메뉴를 함께 물은 1건은 크기에 픽셀 해상도를 적고 메뉴의 마지막 항목을 빠뜨렸습니다. 인용문에 나온 대각선 길이도 확인하도록 보완한 뒤, 같은 질문에서 7인치와 `Orientation`이 적힌 두 원문 구간을 반환했습니다. 이 보완 조건은 38문항 중 해당 질문에만 적용됐고, 최종 코드에서 대표 사양·설정과 근거가 부족한 질문 7건도 다시 확인했습니다. [화면 사양](https://www.raspberrypi.com/documentation/accessories/display.html#features) · [회전 메뉴](https://www.raspberrypi.com/documentation/accessories/display.html#with-the-desktop)
+
+## 2026-12-13 Debug Probe와 Meerkat `meer10`
+
+공식 웹 판본을 한국어로 요약한 16개 구간을 평가했습니다. 개발 DB 복제본에서 Qwen3 4B와 Qwen3 Embedding 0.6B로 첫 18문항을 실행했습니다. 답변에 사용한 설명서·판본과 공식 구간을 확인했고, 최저가와 미등록 모델 질문은 인용 없이 보류했습니다. [설명서 인벤토리](manual-inventory.md#3-컴퓨터주변기기)
+
+| 설명서 | 첫 실행 검토 | 확인한 범위 |
+| --- | ---: | --- |
+| Raspberry Pi Debug Probe | 7/8 | 입출력 공칭 전압, 케이블 색과 접지, 표시등, Pico H의 SWD 연결, UART 장치 경로, 펌웨어 표기 |
+| System76 Meerkat `meer10` | 6/8 | 수리 전 전원과 주변기기 분리, 하판 힌지, CPU별 SSD 규격, 메모리, VESA 장착 조건. 후면 확장 카드와 무선 카드 문항에는 다른 SSD 장착 위치가 섞였습니다. |
+| 설명서 범위 밖 질문 | 2/2 | 온라인 최저가와 등록하지 않은 `meer999` 질문 |
+
+필수 답변 표현과 인용만 검사한 첫 점수는 17/18이었습니다. 답변 전문을 검토해 Meerkat 두 문항에 섞인 다른 슬롯 설명까지 반영한 결과는 15/18입니다. Pico H UART 문항은 공식 근거와 `RX→TX`를 반환했고 Debug Probe 본체 `U` 포트는 빠졌습니다. 맥북 개발 DB의 첫 대표 질문 6건은 모두 통과했습니다. [Pico H 연결 원문](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#getting-started) · [Meerkat 정비 원문](https://system76.com/tech-docs/models/meer10/repairs)
+
+인용에 있는 `U` 포트나 요청한 전기 단위가 생성 답변에서 빠지면 설명서 발췌문을 표시하도록 보완했습니다. Meerkat 설명서의 후면 확장 카드 선택지와 별도의 무선 카드 슬롯을 구분했고, 공식 문서에 있는 안테나 핀 손상 주의를 함께 보존했습니다. 보완한 복제본에서 공칭 전압 `3.3 V`, UART `U` 포트 및 `RX→TX`, 후면의 2280 SSD·2.5GbE 선택지, Core 3의 `Intel BE202`와 M.2 2230 E-key 슬롯을 다시 확인했습니다. [공칭 전압](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html#the-debug-probe) · [후면 확장 카드](https://system76.com/tech-docs/models/meer10/repairs#replacing-an-expansion-card) · [무선 카드](https://system76.com/tech-docs/models/meer10/repairs#replacing-the-wireless-card)
+
+디버깅 도구와 케이블 고정 장치 질문을 추가한 20문항에서 자동 검사는 모두 통과했습니다. 답변 전문 검토 결과는 19/20이며, 응답 중앙값은 5.5초였습니다. 두 번째 M.2 슬롯 문항에서는 기본 2242 규격과 2280용 어댑터를 맞혔습니다. 답변에 첫 번째 슬롯에도 같은 어댑터를 쓸 수 있고 그 SSD를 먼저 빼야 한다는 오류가 있었습니다. 공식 문서에서 2280용 어댑터는 두 번째 슬롯에 장착합니다. [M.2 드라이브 교체 원문](https://system76.com/tech-docs/models/meer10/repairs#replacing-an-m2-drive)
+
+임베딩 포트 연결을 차단한 복제본의 전압·UART·수리 전 조치·메모리 질문 4건은 모두 키워드 검색으로 전환했고 예상 원문 구간을 반환했습니다. 실제 맥북 개발 DB에서도 전압·UART·후면 확장 카드·무선 카드 4건을 다시 확인했습니다.

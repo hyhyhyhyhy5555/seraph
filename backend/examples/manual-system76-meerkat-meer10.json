@@ -1,0 +1,154 @@
+[
+  {
+    "title": "System76 Meerkat meer10 부품 교체 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "System76",
+    "modelName": "Meerkat meer10",
+    "languageCode": "ko",
+    "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Meerkat meer10의 하판을 열기 전 준비, 메모리와 M.2 저장 장치 규격, 확장 카드, 무선 모듈과 VESA 장착을 안내합니다.",
+    "revisionKey": "system76-meerkat-meer10-repairs-5384f29",
+    "versionLabel": "5384f29",
+    "applicableModels": ["Meerkat meer10", "System76 Meerkat meer10", "Meerkat 10", "meer10"],
+    "revisionMetadata": {
+      "sourceCommit": "5384f29e6e8a03764522482b1b3d7cb2c5e3794f",
+      "sourceAccessedAt": "2026-12-12",
+      "rightsReviewedAt": "2026-12-12",
+      "rightsEvidenceUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "System76",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "System76의 Meerkat (Parts & Repairs) 본문 일부를 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공합니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "before-service",
+        "level": 1,
+        "ordinal": 0,
+        "title": "내부 부품을 다루기 전 전원과 연결 확인",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#_top",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L2-L8"
+        }
+      },
+      {
+        "sectionKey": "bottom-panel",
+        "level": 1,
+        "ordinal": 1,
+        "title": "하판 걸쇠와 힌지",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#opening-the-bottom-panel",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L10-L28"
+        }
+      },
+      {
+        "sectionKey": "expansion-card",
+        "level": 1,
+        "ordinal": 2,
+        "title": "저장 장치 확장과 이더넷 확장 카드",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#replacing-an-expansion-card",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L30-L32"
+        }
+      },
+      {
+        "sectionKey": "m2-drives",
+        "level": 1,
+        "ordinal": 3,
+        "title": "M.2 SSD 두 슬롯과 CPU별 PCIe 세대",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#replacing-an-m2-drive",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L73-L80"
+        }
+      },
+      {
+        "sectionKey": "memory",
+        "level": 1,
+        "ordinal": 4,
+        "title": "메모리 규격과 슬롯 고정 탭",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#replacing-the-ram",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L101-L117"
+        }
+      },
+      {
+        "sectionKey": "wireless-card",
+        "level": 1,
+        "ordinal": 5,
+        "title": "Wi-Fi·Bluetooth 공용 무선 모듈",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#replacing-the-wireless-card",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L119-L146"
+        }
+      },
+      {
+        "sectionKey": "cable-keeper",
+        "level": 1,
+        "ordinal": 6,
+        "title": "후면 케이블 고정 장치",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#installing-the-cable-keeper",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L273-L283"
+        }
+      },
+      {
+        "sectionKey": "vesa-mount",
+        "level": 1,
+        "ordinal": 7,
+        "title": "VESA 어댑터 설치 조건과 고정 나사",
+        "metadata": {
+          "sourceUrl": "https://system76.com/tech-docs/models/meer10/repairs#mounting-with-the-vesa-adapter",
+          "sourceRevisionUrl": "https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/src/content/docs/models/meer10/repairs.md#L287-L308"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "before-service",
+        "contentType": "warning",
+        "content": "Meerkat meer10의 내부 부품을 교체하거나 업그레이드하기 전에는 본체 전원을 끄고 연결된 주변기기를 모두 분리합니다."
+      },
+      {
+        "sectionKey": "bottom-panel",
+        "contentType": "procedure",
+        "content": "Meerkat meer10 하판을 열려면 상판이 아래로 가도록 본체를 수건처럼 부드러운 표면 위에 놓습니다. 십자 드라이버로 하판 걸쇠를 고정하는 나사를 빼고 직사각형 걸쇠를 당긴 뒤 하판을 엽니다. 걸쇠 반대편은 힌지로 이어져 있어 하판이 본체에서 완전히 분리되지 않습니다."
+      },
+      {
+        "sectionKey": "expansion-card",
+        "contentType": "reference",
+        "content": "Meerkat meer10의 후면 확장 위치에는 두 구성 중 하나를 장착할 수 있습니다. 저장 장치용 카드는 두 번째 2280 M.2 SSD를 추가합니다. 네트워크용 카드는 두 번째 2.5기가비트 이더넷 포트를 추가합니다."
+      },
+      {
+        "sectionKey": "m2-drives",
+        "contentType": "reference",
+        "content": "Meerkat meer10의 첫 번째 M.2 슬롯은 2280 SSD용입니다. Core Ultra 7과 Core Ultra 5 구성에서는 PCIe NVMe Gen 5, Core 7과 Core 3 구성에서는 PCIe NVMe Gen 4를 지원합니다. 두 번째 슬롯은 기본적으로 2242 크기의 PCIe NVMe Gen 4 SSD를 쓰며, 2280용 어댑터를 달면 2280 SSD도 장착할 수 있습니다. 최초 주문에서 추가 저장 장치를 구매했다면 2280용 어댑터가 기본 장착됩니다."
+      },
+      {
+        "sectionKey": "memory",
+        "contentType": "reference",
+        "content": "Meerkat meer10에서 지원하는 메모리는 5600 MHz DDR5 SO-DIMM입니다. 48 GB 모듈 두 개를 꽂으면 최대 96 GB까지 확장할 수 있습니다. 모듈을 빼려면 양쪽 고정 탭을 동시에 벌립니다. 새 모듈은 슬롯의 홈에 맞춰 넣고 고정되는 소리가 날 때까지 아래로 누릅니다."
+      },
+      {
+        "sectionKey": "wireless-card",
+        "contentType": "warning",
+        "content": "Meerkat meer10의 Wi-Fi와 Bluetooth 모듈은 별도의 M.2 2230 E-key 슬롯에 꽂습니다. 이 슬롯은 PCIe와 USB 인터페이스를 제공합니다. Core 3과 Core 7 구성의 출고 카드는 Intel BE202입니다. Core Ultra 5와 Core Ultra 7 구성은 Intel BE201을 사용합니다. 무선 카드에 접근하려면 하판을 열고 위에 있는 첫 번째 슬롯의 M.2 SSD를 먼저 뺍니다. 무선 카드의 안테나 핀은 휘거나 부러질 수 있으므로 두 원형 커넥터를 맞춘 뒤 조심해서 눌러 끼웁니다."
+      },
+      {
+        "sectionKey": "cable-keeper",
+        "contentType": "procedure",
+        "content": "Meerkat meer10의 케이블 고정 장치는 후면에 붙입니다. 고정 장치에 달린 십자 홈 손나사를 본체 뒤쪽에 돌려 끼웁니다. 필요하면 십자 드라이버를 사용합니다."
+      },
+      {
+        "sectionKey": "vesa-mount",
+        "contentType": "procedure",
+        "content": "Meerkat meer10은 동봉된 VESA 어댑터로 모니터 뒤에 달 수 있습니다. 모니터가 이미 VESA 암이나 거치대에 장착돼 있으면 같은 VESA 위치를 사용할 수 없습니다. 본체 하단에는 어깨 나사 두 개를 끼웁니다. 화살표로 방향을 맞춘 장착판을 나사 네 개로 모니터에 고정하고, 본체의 어깨 나사를 장착판 구멍 두 곳에 넣은 뒤 아래로 내려 겁니다. 본체를 옆으로 걸며 두 방향 중 하나를 선택할 수 있습니다."
+      }
+    ]
+  }
+]

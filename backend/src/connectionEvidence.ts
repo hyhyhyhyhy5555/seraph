@@ -8,6 +8,9 @@ const referenceWords = new Set([
   "a", "an", "the", "my", "our", "your", "its", "this", "that", "it", "them", "in", "into", "to", "on", "and", "or", "please"
 ]);
 const sentenceBoundary = /[?!;]|\.(?=\s|$)/u;
+const connectorTerm = /포트|단자|\b(?:port|connector)\b/iu;
+const pinTerm = /(?<!\d)핀|신호선|\b(?:pins?|signals?)\b/iu;
+const hardwareInterface = /\b(?:UART|SWD)\b/gu;
 
 function words(text: string) {
   return modelKey(text).replace(/['’]s\b/gu, "").replace(/\bwi[ -]fi\b/gu, "wifi").match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -55,6 +58,25 @@ function partDefinitions(text: string) {
 export function connectionTargets(question: string) {
   return modelKey(question).split(sentenceBoundary).flatMap((clause) => connectionPhrases(clause.trim()))
     .map((part) => words(part).filter((word) => !referenceWords.has(word))).filter((target) => target.length > 0);
+}
+
+function labeledPorts(text: string) {
+  const plain = text.normalize("NFKC").replace(/[`'"‘’“”]|\*\*/gu, "");
+  return [...plain.matchAll(/\b([A-Z])\s*(?:포트|단자|[Pp]ort\b|[Cc]onnector\b)|\b(?:[Pp]ort|[Cc]onnector)\s+([A-Z])\b/gu)]
+    .map(([, before, after]) => before ?? after);
+}
+
+export function hasGroundedConnectorLabel(question: string, answer: string, excerpts: readonly string[]) {
+  if (!connectorTerm.test(question) || !pinTerm.test(question)) return true;
+  const interfaces = new Set(question.toUpperCase().match(hardwareInterface));
+  if (interfaces.size !== 1) return true;
+  const [requested] = interfaces;
+
+  // Only check a port explicitly labeled in the same sentence as the requested interface.
+  const expected = new Set(excerpts.flatMap((excerpt) => excerpt.split(sentenceBoundary))
+    .filter((sentence) => sentence.toUpperCase().match(hardwareInterface)?.includes(requested))
+    .flatMap(labeledPorts));
+  return expected.size !== 1 || labeledPorts(answer).includes([...expected][0]);
 }
 
 export function filterConnectionEvidence<T extends {
