@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogHardwareVersions, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -120,6 +120,35 @@ test("explicit comparisons keep only confirmed products and never inherit the co
   assert.deepEqual(inferCatalogRagScope("LipSync vs Wio Terminal vs SIP Mouse 비교", singleNameRecords)?.revisionIds, []);
   assert.deepEqual(inferCatalogRagScope("LipSync와 SIP Mouse의 포트를 비교해 주세요", singleNameRecords)?.revisionIds, []);
   assert.deepEqual(inferCatalogRagScope("LipSync와 WW90T 연결 방법 비교", singleNameRecords)?.revisionIds, []);
+});
+
+const picoRecords = [
+  { alias: "pico", product: "pico", revisionId: "pico1", versions: [] },
+  { alias: "pico h", product: "pico", revisionId: "pico1", versions: [] },
+  { alias: "pico w", product: "pico", revisionId: "pico1", versions: [] },
+  { alias: "pico 2 w", product: "pico 2", revisionId: "pico2", versions: [] }
+];
+
+test("resolves separately requested answers for joined catalog models with multiple attributes", () => {
+  const question = "Pico H와 Pico 2 W의 SRAM과 내장 플래시는 각각 얼마예요?";
+  assert.deepEqual(inferCatalogRagScope(question, picoRecords)?.comparisonRevisions, [["pico1"], ["pico2"]]);
+  assert.deepEqual(inferCatalogRagScope(`${question} 비교`, picoRecords)?.comparisonRevisions, [["pico1"], ["pico2"]]);
+  assert.deepEqual(inferCatalogRagScope("Pico H와 Pico 2 W는 SRAM과 플래시가 각각 얼마인가요?", picoRecords)?.comparisonRevisions, [["pico1"], ["pico2"]]);
+  assert.deepEqual(inferCatalogRagScope("Pico 2 W의 SRAM과 내장 플래시는 각각?", picoRecords)?.revisionIds, ["pico2"]);
+  assert.equal(inferCatalogRagScope("전원은요?", picoRecords, [question, "Pico H의 헤더는요?"]), undefined);
+  assert.deepEqual(inferCatalogRagScope("Pico H와 Pico 2 W와 Orange Pi 5의 플래시는 각각?", picoRecords)?.revisionIds, []);
+});
+
+test("holds an unknown numbered W variant using only a registered sibling as identity evidence", () => {
+  for (const question of ["How much flash does Pico 3 W have?", "Pico 3 W에서 플래시는?", "Pico 3W에서 플래시는?", "Pico H와 Pico 3 W의 플래시는 각각?"]) {
+    assert.ok(catalogLookupKeys(question, []).includes("pico w"), question);
+    assert.equal(inferCatalogRagScope(question, picoRecords)?.unmatchedModel, true, question);
+  }
+  assert.deepEqual(inferCatalogRagScope("Pico에 3 W 어댑터를 연결해도 돼?", picoRecords)?.revisionIds, ["pico1"]);
+  assert.deepEqual(inferCatalogRagScope("Pico에 3W 어댑터를 연결해도 돼?", picoRecords)?.revisionIds, ["pico1"]);
+  assert.deepEqual(inferCatalogRagScope("립싱크 5 W 전원인가요?", singleNameRecords)?.revisionIds, ["lipsync-v4"]);
+  assert.deepEqual(inferCatalogRagScope("Pico 2 W 가격", picoRecords)?.revisionIds, ["pico2"]);
+  assert.deepEqual(inferCatalogRagScope("Pico 2W의 내장 플래시는?", picoRecords)?.revisionIds, ["pico2"]);
 });
 
 test("matches exactly registered numbered Korean and mixed-script aliases beside particles", () => {

@@ -34,6 +34,10 @@
 | `1.42 공기질 측정기` | AirGradient `DIY Basic` | PCB 4.0 · 영어 원문, 한국어 요약 | [공식 조립 안내](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#142-공기질-측정기) · 2026-12-13 [CC BY-SA 4.0](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#license) · 로컬 처리 |
 | `4 TV/음향` | monome `norns standard` | 2026-12-02 보관판 Git `1d4f35d` · 영어 원문, 한국어 요약 | [공식 사용 안내](https://monome.org/docs/norns/play/) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-13 [CC BY 4.0](https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE) · 로컬 처리 |
 | `4 TV/음향` | monome `norns shield` | 2026-12-02 보관판 Git `1d4f35d` · 영어 원문, 한국어 요약 | [공식 설치 안내](https://monome.org/docs/norns/shield/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-13 [CC BY 4.0](https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE) · 로컬 처리 |
+| `3 컴퓨터/주변기기` | Raspberry Pi `Pico`, `Pico H`, `Pico W`, `Pico WH` | Git `743d086` · 영어 원문, 한국어 요약 | [공식 Pico 1세대 안내](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico1) | 웹 본문 요약 7개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://www.raspberrypi.com/licensing/#document-licensing) · 로컬 처리 |
+| `3 컴퓨터/주변기기` | Raspberry Pi `Pico 2`, `Pico 2 W`와 각 헤더 포함 모델 | Git `743d086` · 영어 원문, 한국어 요약 | [공식 Pico 2 안내](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico2) | 웹 본문 요약 7개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://www.raspberrypi.com/licensing/#document-licensing) · 로컬 처리 |
+| `3 컴퓨터/주변기기` | Arduino `UNO R4 Minima` (`ABX00080`) | Git `0a68951` · 영어 원문, 한국어 요약 | [공식 사용자 안내](https://docs.arduino.cc/tutorials/uno-r4-minima/cheat-sheet/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119) · 로컬 처리 |
+| `3 컴퓨터/주변기기` | Arduino `Nano ESP32` (`ABX00083`, `ABX00092`) | Git `0a68951` · 영어 원문, 한국어 요약 | [공식 사용자 안내](https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/) | 웹 본문 요약 7개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -160,21 +164,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-13 19:53:10 KST
+조회 시각 2026-12-13 20:08:12 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 217개 |
-| 등록 판본 | 217개 |
+| 등록 설명서 | 221개 |
+| 등록 판본 | 221개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 210개 |
-| 개발 환경에서 질문 가능한 판본 | 210개 |
-| 공개 환경에서 질문 가능한 설명서 | 32개 |
-| 공개 환경에서 질문 가능한 판본 | 32개 |
-| 전체 청크 | 10,516개 |
+| 개발 환경에서 질문 가능한 설명서 | 214개 |
+| 개발 환경에서 질문 가능한 판본 | 214개 |
+| 공개 환경에서 질문 가능한 설명서 | 36개 |
+| 공개 환경에서 질문 가능한 판본 | 36개 |
+| 전체 청크 | 10,543개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,503개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 210개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,530개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 214개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -647,6 +651,10 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 웹 문서` **Raspberry Pi Debug Probe 사용 안내**
   - Git `743d086`의 공칭 전압, 접지 순서, 케이블, Pico H 연결과 표시등 등 8개 구간을 한국어로 요약해 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-raspberry-pi-debug-probe.json)
+- `공개 라이선스 웹 문서` **Raspberry Pi Pico 1세대·Pico 2 사용 안내**
+  - Git `743d086`에서 무선·헤더 유무, 내장 메모리, LED·SWD 위치, BOOTSEL 복사 절차를 두 세대로 나눠 각각 7개 구간으로 요약했습니다. [Pico 1세대 매니페스트](../../backend/examples/manual-raspberry-pi-pico-series.json) · [Pico 2 매니페스트](../../backend/examples/manual-raspberry-pi-pico-2-series.json)
+- `공개 라이선스 웹 문서` **Arduino UNO R4 Minima·Nano ESP32 사용 안내**
+  - Git `0a68951`의 보드 패키지, 전원·GPIO 조건, 시리얼 통신을 6개와 7개 구간으로 요약했습니다. Nano ESP32의 VIN 입력 범위는 원문 내 표기가 달라 추가 확인 대상으로 뒀습니다. [Minima 매니페스트](../../backend/examples/manual-arduino-uno-r4-minima.json) · [Nano ESP32 매니페스트](../../backend/examples/manual-arduino-nano-esp32.json)
 - `공개 라이선스 웹 문서` **System76 Meerkat meer10 부품 교체 안내**
   - Git `5384f29`의 전원과 하판, SSD·RAM·무선 카드 교체, VESA 장착 등 8개 구간을 한국어로 요약해 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-system76-meerkat-meer10.json)
 - `공개 라이선스 PDF` **Arduino UNO R4 WiFi 핀 배치 안내**

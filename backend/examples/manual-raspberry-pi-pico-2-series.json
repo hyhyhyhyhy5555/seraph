@@ -1,0 +1,159 @@
+[
+  {
+    "title": "Raspberry Pi Pico 2 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Raspberry Pi",
+    "modelName": "Raspberry Pi Pico 2",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico2",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Pico 2와 Pico 2 W의 무선 기능과 헤더 옵션, RP2350 사양, USB 전원, SWD 연결과 BOOTSEL 펌웨어 설치를 안내합니다.",
+    "revisionKey": "raspberry-pi-pico-2-series-743d086",
+    "versionLabel": "743d086",
+    "applicableModels": [
+      "Pico 2",
+      "Pico 2 with headers",
+      "Pico 2 W",
+      "Pico 2 W with headers",
+      "Raspberry Pi Pico 2",
+      "Raspberry Pi Pico 2 with headers",
+      "Raspberry Pi Pico 2 W",
+      "Raspberry Pi Pico 2 W with headers",
+      "라즈베리파이 피코 2",
+      "라즈베리파이 피코 2 W",
+      "피코 2",
+      "피코 2 W",
+      "Pico 2 헤더 포함",
+      "Pico 2 W 헤더 포함"
+    ],
+    "revisionMetadata": {
+      "chatModelOptions": [
+        "Pico 2",
+        "Pico 2 with headers",
+        "Pico 2 W",
+        "Pico 2 W with headers"
+      ],
+      "sourceCommit": "743d086def0d86e651ec1db7666ba1e4fdcd0ce1",
+      "rightsEvidenceUrl": "https://www.raspberrypi.com/licensing/#document-licensing",
+      "rightsReviewedAt": "2026-12-13",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Raspberry Pi Ltd",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Raspberry Pi 공식 웹 문서의 Pico 2 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "pico2-variants",
+        "level": 1,
+        "ordinal": 0,
+        "title": "Pico 2·Pico 2 W의 무선 기능과 헤더 선택",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico2",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L237-L264"
+        }
+      },
+      {
+        "sectionKey": "pico2-processor-memory",
+        "level": 1,
+        "ordinal": 1,
+        "title": "RP2350의 CPU 선택과 메모리 용량",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#non-wireless_pico2",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L287-L306"
+        }
+      },
+      {
+        "sectionKey": "pico2w-processor-memory",
+        "level": 1,
+        "ordinal": 2,
+        "title": "Pico 2 W와 헤더 모델의 RP2350과 저장 용량",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#wireless_pico2",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L341-L361"
+        }
+      },
+      {
+        "sectionKey": "pico2-non-wireless-layout",
+        "level": 1,
+        "ordinal": 3,
+        "title": "Pico 2의 Micro USB와 GP25 LED",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#layout_non-wireless",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L428-L447"
+        }
+      },
+      {
+        "sectionKey": "pico2-wireless-layout",
+        "level": 1,
+        "ordinal": 4,
+        "title": "Pico 2 W의 Micro USB와 WL_GPIO0 LED",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#layout_wireless",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L449-L469"
+        }
+      },
+      {
+        "sectionKey": "pico2-swd",
+        "level": 1,
+        "ordinal": 5,
+        "title": "Pico 2의 모델별 SWD 커넥터와 별도 전원",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#swd",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L487-L518"
+        }
+      },
+      {
+        "sectionKey": "pico2-bootsel",
+        "level": 1,
+        "ordinal": 6,
+        "title": "Pico 2 BOOTSEL 드라이브와 Debug Probe 펌웨어",
+        "metadata": {
+          "sourceUrl": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#debug-using-a-pico-series-device",
+          "sourceRevisionUrl": "https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/microcontrollers/pico-series/about_pico.adoc#L546-L555"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "pico2-variants",
+        "contentType": "reference",
+        "content": "Pico 2와 Pico 2 with headers에는 무선 기능이 없습니다. Pico 2 W와 Pico 2 W with headers는 Wi-Fi와 Bluetooth를 지원합니다. GPIO 핀 헤더가 납땜된 제품은 이름에 with headers가 붙습니다. Pico 2 계열에서 핀 헤더가 함께 납땜된 모델을 찾을 때는 이 표기를 확인합니다."
+      },
+      {
+        "sectionKey": "pico2-processor-memory",
+        "contentType": "reference",
+        "content": "Pico 2는 RP2350 기반입니다. 듀얼 코어 Arm Cortex-M33과 듀얼 코어 Hazard3 RISC-V 중에서 CPU 아키텍처를 선택할 수 있으며 최대 클록은 150 MHz입니다. SRAM은 520 kB이고 내장 플래시는 4 MB입니다."
+      },
+      {
+        "sectionKey": "pico2w-processor-memory",
+        "contentType": "reference",
+        "content": "Pico 2 W와 Pico 2 W with headers도 RP2350 기반입니다. 두 모델의 SRAM은 520 kB, 내장 플래시는 4 MB입니다. 무선 기능이 추가되어도 듀얼 코어 Arm Cortex-M33 또는 듀얼 코어 Hazard3 RISC-V를 선택할 수 있고 최대 클록은 150 MHz입니다."
+      },
+      {
+        "sectionKey": "pico2-non-wireless-layout",
+        "contentType": "reference",
+        "content": "Pico 2와 Pico 2 with headers에서 전원 및 데이터 연결에 사용하는 Micro USB 단자는 보드 위쪽에 있습니다. 내장 LED는 단자 왼쪽에 있고 GP25로 제어합니다. BOOTSEL 버튼은 Micro USB 단자 아래쪽의 보드 왼편에 있습니다."
+      },
+      {
+        "sectionKey": "pico2-wireless-layout",
+        "contentType": "reference",
+        "content": "Pico 2 W와 Pico 2 W with headers는 보드 위쪽의 Micro USB 단자로 전원과 데이터를 연결합니다. 내장 LED는 단자 왼쪽에 있고 무선 칩의 WL_GPIO0에 연결되어 있습니다. BOOTSEL 버튼은 Micro USB 단자 아래쪽의 보드 왼편에 있습니다."
+      },
+      {
+        "sectionKey": "pico2-swd",
+        "contentType": "reference",
+        "content": "Pico 2 계열의 3핀 SWD 신호는 SWDIO, GND, SWCLK입니다. SWD 단자에는 전원 핀이 없으므로 USB나 VSYS로 보드의 전원을 따로 공급합니다. 기본 Pico 2와 Pico 2 with headers의 SWD는 보드 아래 가장자리에 있습니다. Pico 2 W와 Pico 2 W with headers의 SWD는 보드 중앙의 마이크로컨트롤러 아래에 있습니다. with headers 모델은 방향이 정해진 JST 스타일 3핀 커넥터이며 기본 모델들은 패드 3개를 사용합니다."
+      },
+      {
+        "sectionKey": "pico2-bootsel",
+        "contentType": "procedure",
+        "content": "Pico 2 계열을 디버거로 설정할 때는 debugprobe_on_pico2.uf2를 고릅니다. BOOTSEL 버튼을 누른 채 USB로 컴퓨터에 연결하면 RP2350 드라이브가 나타납니다. 여기에 UF2를 복사한 뒤 자동 분리와 재부팅을 기다리면 USB 대 SWD 및 UART 변환기로 사용할 수 있습니다."
+      }
+    ]
+  }
+]

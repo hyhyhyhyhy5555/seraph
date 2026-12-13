@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogHardwareVersions, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
@@ -296,7 +296,7 @@ type RagSearchOptions = {
 
 async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
   const questions = [question, ...previousQuestions];
-  const keys = [...new Set([...questions.flatMap(catalogModelKeys), ...(catalogComparison(question)?.models ?? [])])];
+  const keys = catalogLookupKeys(question, previousQuestions);
   if (!keys.length) return undefined;
 
   const matchingModels = query<CatalogModelCandidate>(`
@@ -735,7 +735,12 @@ async function retrieveRagEvidence(
 ): Promise<{ evidence: RagEvidence[]; previousQuestion?: string; comparisonRevisions?: string[][] }> {
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
-  const catalogScope = options.manualId || options.revisionId ? undefined : await findCatalogRagScope(question, previousQuestions);
+  const pinned = Boolean(options.manualId || options.revisionId);
+  const inferred = !pinned || mayRequestNumberedWattModel(question)
+    ? await findCatalogRagScope(question, previousQuestions) : undefined;
+  if (inferred?.unmatchedModel) return { evidence: [] };
+  const catalogScope = pinned ? undefined : inferred;
+  const evidenceLimit = catalogScope?.comparisonRevisions ? Math.max(limit, maxRagEvidence) : limit;
   const topic = catalogScope?.topic ?? question;
   const terms = extractSearchTerms(topic);
   if (!terms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
@@ -760,7 +765,7 @@ async function retrieveRagEvidence(
         question,
         terms,
         queryEmbedding,
-        limit,
+        evidenceLimit,
         scope,
         localProfile
       );
@@ -772,7 +777,7 @@ async function retrieveRagEvidence(
     }
   }
 
-  evidence ??= await retrieveLexicalRagEvidence(question, terms, limit, scope);
+  evidence ??= await retrieveLexicalRagEvidence(question, terms, evidenceLimit, scope);
   const { previousQuestion, comparisonRevisions } = catalogScope ?? {};
   if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
     return { evidence, previousQuestion, comparisonRevisions };
@@ -780,7 +785,7 @@ async function retrieveRagEvidence(
 
   const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
   if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonRevisions };
-  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, limit, scope), previousQuestion, comparisonRevisions };
+  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonRevisions };
 }
 
 const insufficientEvidence = {

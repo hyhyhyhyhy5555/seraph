@@ -112,7 +112,7 @@ function runRoute({
         return { rows: recentQuestions.map((content) => ({ content })) };
       }
       if (sql.includes("with matching_models as")) {
-        assert.equal(scoped, false, "explicit selectors must bypass catalog inference");
+        assert.ok(!scoped || expectedCatalogAlias, "an explicit selector only checks flagged model qualifiers");
         catalogLookups++;
         if (expectedCatalogAlias) assert.ok(params[0].includes(expectedCatalogAlias));
         return { rows: (catalogRows ?? []).filter(({ alias }) => params[0].includes(alias)) };
@@ -638,6 +638,17 @@ test("chat scopes a single named model and cites its physical page even with com
 test("chat skips retrieval and generation for an unsupported named variant", () => {
   const answer = runRoute({ ...lipSyncRequest, question: "LipSync Classic 인터페이스 케이블을 어느 포트에 꽂나요?",
     rows: [lipSyncGuide], expectedTerms: [], expectedCatalogAlias: undefined });
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
+});
+
+test("chat holds an unknown numbered W variant even when its base manual was selected", () => {
+  const answer = runRoute({
+    ...lipSyncRequest, scoped: true, question: "Pico 3 W에서 내장 플래시 용량은 얼마예요?",
+    catalogRows: ["pico", "pico w"].map((alias) => ({ alias, product: "pico", revisionId, versions: [] })),
+    expectedCatalogAlias: "pico w", rows: [lipSyncGuide], expectedTerms: []
+  });
   assert.equal(answer.answerStatus, "insufficient_evidence");
   assert.deepEqual(answer.citations, []);
   assert.deepEqual(answer.generationRequests, []);

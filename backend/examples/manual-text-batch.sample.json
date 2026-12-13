@@ -1,10 +1,18 @@
 [
   {
-    "sourceName": "AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내",
-    "manifestPath": "manual-airgradient-one-i9psl-de.json"
+    "sourceName": "Raspberry Pi Pico 1세대 사용 안내",
+    "manifestPath": "manual-raspberry-pi-pico-series.json"
   },
   {
-    "sourceName": "monome norns shield 설치 안내",
-    "manifestPath": "manual-monome-norns-shield.json"
+    "sourceName": "Raspberry Pi Pico 2 사용 안내",
+    "manifestPath": "manual-raspberry-pi-pico-2-series.json"
+  },
+  {
+    "sourceName": "Arduino UNO R4 Minima 사용 안내",
+    "manifestPath": "manual-arduino-uno-r4-minima.json"
+  },
+  {
+    "sourceName": "Arduino Nano ESP32 사용 안내",
+    "manifestPath": "manual-arduino-nano-esp32.json"
   }
 ]

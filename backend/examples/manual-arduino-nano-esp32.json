@@ -1,0 +1,159 @@
+[
+  {
+    "title": "Arduino Nano ESP32 사용 안내",
+    "categorySlugPath": "computer",
+    "manufacturerName": "Arduino",
+    "modelName": "Nano ESP32",
+    "languageCode": "ko",
+    "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Nano ESP32의 보드 패키지 설치, 스케치 복구, GPIO 전압, VBUS와 통신 핀을 안내합니다.",
+    "revisionKey": "arduino-nano-esp32-0a68951",
+    "versionLabel": "Git 0a68951",
+    "applicableModels": [
+      "Nano ESP32",
+      "Arduino Nano ESP32",
+      "Nano ESP32 with headers",
+      "ABX00083",
+      "ABX00092"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "0a689519abe90189ab3fcf445684357e7fdff92e",
+      "rightsEvidenceUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119",
+      "rightsReviewedAt": "2026-12-13",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Arduino (Karl Söderby, Jacob Hylén)",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Arduino의 Nano ESP32 User Manual에서 기기 사용 구간을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "arduino-esp32-board-package",
+        "level": 1,
+        "ordinal": 0,
+        "title": "Arduino IDE에서 Nano ESP32 패키지 찾기",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#arduino-esp32-board-package",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L48-L54"
+        }
+      },
+      {
+        "sectionKey": "arduino-bootloader-mode",
+        "level": 1,
+        "ordinal": 1,
+        "title": "RESET 버튼으로 스케치 복구 모드 진입",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#arduino-bootloader-mode",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L92-L99"
+        }
+      },
+      {
+        "sectionKey": "operating-voltage",
+        "level": 1,
+        "ordinal": 2,
+        "title": "GPIO 동작 전압 3.3 V",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#operating-voltage",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L201-L203"
+        }
+      },
+      {
+        "sectionKey": "5v-pin--vbus",
+        "level": 1,
+        "ordinal": 3,
+        "title": "USB 전원과 VIN 전원에서 VBUS 동작",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#5v-pin--vbus",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L205-L211"
+        }
+      },
+      {
+        "sectionKey": "i2c",
+        "level": 1,
+        "ordinal": 4,
+        "title": "기본 I2C의 A4 SDA와 A5 SCL",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#i2c",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L300-L317"
+        }
+      },
+      {
+        "sectionKey": "usb-serial--uart",
+        "level": 1,
+        "ordinal": 5,
+        "title": "USB Serial과 D0·D1 Serial0 구분",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#usb-serial--uart",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L407-L435"
+        }
+      },
+      {
+        "sectionKey": "wi-fi",
+        "level": 1,
+        "ordinal": 6,
+        "title": "내장 Wi-Fi 주파수 대역",
+        "metadata": {
+          "sourceUrl": "https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/#wi-fi",
+          "sourceRevisionUrl": "https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/content/hardware/nano/boards/nano-esp32/tutorials/cheat-sheet/cheat-sheet.md#L668-L672"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "arduino-esp32-board-package",
+        "contentType": "procedure",
+        "content": "Nano ESP32를 Arduino IDE에 추가하려면 보드 매니저에서 `Nano ESP32`를 검색해 해당 보드 패키지를 설치합니다."
+      },
+      {
+        "sectionKey": "arduino-bootloader-mode",
+        "contentType": "troubleshooting",
+        "content": "Nano ESP32가 스케치 실행 뒤 PC에서 인식되지 않으면 전원이 켜진 채로 RESET 버튼을 누릅니다. RGB LED가 깜박이면 RESET을 한 번 더 누릅니다. 보통 녹색 LED가 천천히 점멸하면 스케치를 실행하지 않는 Arduino 부트로더 모드에 들어간 것입니다. 첫 생산분 일부는 LED의 녹색과 파란색이 서로 바뀌어 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "operating-voltage",
+        "contentType": "warning",
+        "content": "Nano ESP32의 ESP32-S3 GPIO 동작 전압은 3.3 V입니다. GPIO에는 3.3 V를 넘는 전압을 공급하면 안 됩니다. 5 V 신호를 GPIO에 직접 연결하지 마세요.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "5v-pin--vbus",
+        "contentType": "reference",
+        "content": "Nano ESP32의 VBUS 핀은 USB로 보드에 전원을 공급할 때 5 V를 출력합니다. VIN 핀으로 보드에 전원을 공급하면 VBUS가 비활성화되어 이 핀에서 5 V를 얻을 수 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "i2c",
+        "contentType": "reference",
+        "content": "Nano ESP32 기본 I2C에서 데이터선 SDA는 A4, 클록선 SCL은 A5입니다. Arduino 스케치에서는 Wire 라이브러리로 I2C를 시작합니다."
+      },
+      {
+        "sectionKey": "usb-serial--uart",
+        "contentType": "reference",
+        "content": "Nano ESP32의 USB 시리얼 통신은 `Serial`을 사용합니다. 보드 D0(RX)와 D1(TX)의 UART는 `Serial0`입니다. `Serial1`과 `Serial2`는 사용 가능한 GPIO에 따로 지정할 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "wi-fi",
+        "contentType": "reference",
+        "content": "Nano ESP32에는 ESP32-S3를 담은 NORA-W106 모듈이 있으며, 내장 Wi-Fi는 2.4 GHz 대역에서 동작합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      }
+    ]
+  }
+]

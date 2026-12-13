@@ -134,6 +134,10 @@ npm run --silent import:manual-text:batch -- --file=.local/manuals/approved-batc
 
 기존 판본에 일괄 적재의 확인 기록이 없거나 입력 내용이 다르면 해당 목록의 적용을 중단합니다. 개정판을 등록할 때는 새 판본 키를 지정합니다. 적용이 끝나면 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
 
+##### Pico와 Arduino 개발 보드
+
+Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본 `743d086`, Arduino UNO R4 Minima와 Nano ESP32의 본문은 `0a68951`에서 한국어로 요약했습니다. 출처 등록 시 매니페스트의 `title`을 소스 이름으로, `sourceUrl`을 `baseUrl`로 사용합니다. 권리 승인 후 위 작업 목록 예시로 4개 판본을 적재하고 로컬 임베딩합니다. [설명서 수집 대장](data/manual-inventory.md#3-컴퓨터주변기기) · [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · [Arduino 고정 판본 라이선스](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119)
+
 #### Raspberry Pi 키보드 컴퓨터
 
 공식 `Keyboard computers` 웹 문서의 Git 판본 `743d086`에서 400·500·500+의 구간을 모델별로 한국어로 요약했습니다. 각 모델의 공식 구간을 별도 소스로 등록합니다. `500`과 `500+`는 별개 모델이며 `500 Plus`는 `500+`의 검색 별칭입니다. 요약은 CC BY-SA 4.0을 적용하고 로컬 모델로 처리합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [고정 판본](https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc)
