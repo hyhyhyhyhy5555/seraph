@@ -30,6 +30,10 @@
 | `3.3 입력 장치` | Makers Making Change `LipSync 4` | 사용자 가이드 `V4.1 · 2025-03` · 영어 PDF, 한국어 구간 요약 | [공식 PDF](https://raw.githubusercontent.com/makersmakingchange/LipSync/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/Documentation/LipSync_User_Guide.pdf) | 51쪽 · OCR 필요 쪽 없음 | [개발 DB 등록](#33-입력-장치) · 2026-12-12 [CC BY-SA 4.0 확인](https://github.com/makersmakingchange/LipSync/blob/eb158862de0eed5a05579fa49f0ec45a6a1fe7c7/README.md#license) · 로컬 처리 |
 | `3 컴퓨터/주변기기` | Raspberry Pi `Debug Probe` | 공식 웹 안내 · Git `743d086` | [공식 Debug Probe 설명서](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-12 [온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · 로컬 처리 |
 | `3 컴퓨터/주변기기` | System76 `Meerkat meer10` | 공식 웹 부품 교체 안내 · Git `5384f29` | [공식 Meerkat 설명서](https://system76.com/tech-docs/models/meer10/repairs) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-12 [고정 판본 라이선스](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · 로컬 처리 |
+| `1.42 공기질 측정기` | AirGradient `ONE I-9PSL-DE` | PCB 9+ · 영어 원문, 한국어 요약 | [공식 조립 안내](https://www.airgradient.com/documentation/kb/one-v9) | 웹 본문 요약 9개 구간 | [개발 DB 등록](#142-공기질-측정기) · 2026-12-13 [CC BY-SA 4.0](https://www.airgradient.com/documentation/kb/one-v9#license) · 로컬 처리 |
+| `1.42 공기질 측정기` | AirGradient `DIY Basic` | PCB 4.0 · 영어 원문, 한국어 요약 | [공식 조립 안내](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#142-공기질-측정기) · 2026-12-13 [CC BY-SA 4.0](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#license) · 로컬 처리 |
+| `4 TV/음향` | monome `norns standard` | 2026-12-02 보관판 Git `1d4f35d` · 영어 원문, 한국어 요약 | [공식 사용 안내](https://monome.org/docs/norns/play/) | 웹 본문 요약 8개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-13 [CC BY 4.0](https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE) · 로컬 처리 |
+| `4 TV/음향` | monome `norns shield` | 2026-12-02 보관판 Git `1d4f35d` · 영어 원문, 한국어 요약 | [공식 설치 안내](https://monome.org/docs/norns/shield/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-13 [CC BY 4.0](https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -156,21 +160,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-13 00:00:08 KST
+조회 시각 2026-12-13 19:53:10 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 213개 |
-| 등록 판본 | 213개 |
+| 등록 설명서 | 217개 |
+| 등록 판본 | 217개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 206개 |
-| 개발 환경에서 질문 가능한 판본 | 206개 |
-| 공개 환경에서 질문 가능한 설명서 | 28개 |
-| 공개 환경에서 질문 가능한 판본 | 28개 |
-| 전체 청크 | 10,485개 |
+| 개발 환경에서 질문 가능한 설명서 | 210개 |
+| 개발 환경에서 질문 가능한 판본 | 210개 |
+| 공개 환경에서 질문 가능한 설명서 | 32개 |
+| 공개 환경에서 질문 가능한 판본 | 32개 |
+| 전체 청크 | 10,516개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,472개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 206개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,503개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 210개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -591,6 +595,10 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 웹 문서` **AirGradient Open Air O-1PST PCB 1.3 설치 안내**
   - 센서 단자, 외함 조립, 전원, Wi-Fi와 로컬 연동 등 6개 구간을 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-airgradient-open-air-o1pst.json)
+- `공개 라이선스 웹 문서` **AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내**
+  - 센서 슬롯과 보정, 외함, 전원, Wi-Fi와 로컬 연동 등 9개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-airgradient-one-i9psl-de.json)
+- `공개 라이선스 웹 문서` **AirGradient DIY Basic PCB 4.0 조립 안내**
+  - D1 Mini 펌웨어, 핫스팟과 오프라인 전환, 케이블·센서·외함 등 8개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-airgradient-diy-basic-pcb4.json)
 
 # 2. 디지털/모바일
 
@@ -710,6 +718,10 @@ npm run inventory:manuals -- --write
 - `공개 라이선스 웹 문서` **reSpeaker XVF3800 USB 마이크 어레이 사용 안내**
   - 제조사/모델: `Seeed Studio` / `reSpeaker XVF3800`
   - Git `ceb30a0`의 음소거·재시작·스피커 연결 3개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/) · [매니페스트](../../backend/examples/manual-respeaker-xvf3800.json)
+- `공개 라이선스 웹 문서` **monome norns standard 사용 안내**
+  - 전원, 오디오 입출력과 레벨, PSET 저장, TAPE 녹음 등 보관판 `1d4f35d`의 8개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-monome-norns.json)
+- `공개 라이선스 웹 문서` **monome norns shield 설치 안내**
+  - 보관판 `1d4f35d`에서 지원 보드, 전원 정격과 켜기·종료, 오디오 단자 등 shield에 해당하는 6개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-monome-norns-shield.json)
 
 ## 4.1 TV
 

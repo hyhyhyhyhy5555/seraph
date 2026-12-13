@@ -10,5 +10,29 @@
     "baseUrl": "https://system76.com/tech-docs/models/meer10/repairs",
     "ownerName": "System76",
     "notes": "공식 웹 부품 교체 안내. 적재할 원문 구간과 판본 확인 대기."
+  },
+  {
+    "name": "AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내",
+    "baseUrl": "https://www.airgradient.com/documentation/kb/one-v9",
+    "ownerName": "AirGradient Co. Ltd.",
+    "notes": "PCB 9+ 키트의 제조사 조립 안내. 본문에 CC BY-SA 4.0 표시가 있습니다."
+  },
+  {
+    "name": "AirGradient DIY Basic PCB 4.0 조립 안내",
+    "baseUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0",
+    "ownerName": "AirGradient Co. Ltd.",
+    "notes": "DIY Basic PCB 4.0의 제조사 조립 안내. 본문에 CC BY-SA 4.0 표시가 있습니다."
+  },
+  {
+    "name": "monome norns standard 사용 안내",
+    "baseUrl": "https://monome.org/docs/norns/play/",
+    "ownerName": "monome",
+    "notes": "monome norns standard 공식 플레이 가이드. 2026-12-02 보관판의 CC BY 4.0 문서입니다."
+  },
+  {
+    "name": "monome norns shield 설치 안내",
+    "baseUrl": "https://monome.org/docs/norns/shield/",
+    "ownerName": "monome",
+    "notes": "monome norns shield 공식 설치 안내. 2026-12-02 보관판의 CC BY 4.0 문서입니다."
   }
 ]

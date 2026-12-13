@@ -1,0 +1,151 @@
+[
+  {
+    "title": "AirGradient DIY Basic PCB 4.0 조립 안내",
+    "categorySlugPath": "appliances/air-quality-monitor",
+    "manufacturerName": "AirGradient",
+    "modelName": "AirGradient DIY Basic",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "AirGradient DIY Basic PCB 4.0의 조립 부품, 센서 케이블, D1 Mini 펌웨어 설치와 Wi-Fi 초기 연결을 안내합니다.",
+    "revisionKey": "airgradient-diy-basic-pcb-4-0",
+    "versionLabel": "PCB 4.0",
+    "applicableModels": [
+      "AirGradient DIY Basic",
+      "AirGradient DIY Basic PCB 4.0",
+      "DIY Basic PCB 4.0",
+      "DIY Basic"
+    ],
+    "revisionMetadata": {
+      "sourceHardwareVersion": "PCB 4.0",
+      "sourceHtmlSha256": "981336afb80b17f76916286daa1d6544b6784e491f0b9462a8fd7d11a210ad97",
+      "rightsReviewedAt": "2026-12-13",
+      "rightsEvidenceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#license",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "AirGradient Co. Ltd.",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "AirGradient의 DIY Basic PCB 4.0 조립 안내에서 제조사가 작성한 본문을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "board-tools",
+        "level": 1,
+        "ordinal": 0,
+        "title": "납땜과 펌웨어 설치에 필요한 장비",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#skills"
+        }
+      },
+      {
+        "sectionKey": "components",
+        "level": 1,
+        "ordinal": 1,
+        "title": "기본 부품과 센서 선택",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#components"
+        }
+      },
+      {
+        "sectionKey": "browser-firmware",
+        "level": 1,
+        "ordinal": 2,
+        "title": "브라우저 펌웨어 설치와 핫스폿·오프라인 시간",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#software"
+        }
+      },
+      {
+        "sectionKey": "arduino-firmware",
+        "level": 1,
+        "ordinal": 3,
+        "title": "Arduino IDE에서 BASIC 펌웨어 예제 열기",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#flashing-of-the-airgradient-firmware"
+        }
+      },
+      {
+        "sectionKey": "oled-fit",
+        "level": 1,
+        "ordinal": 4,
+        "title": "OLED·RGB LED 실드와 D1 Mini 장착 높이",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#d1-mini-soldering-onto-pcb"
+        }
+      },
+      {
+        "sectionKey": "temperature-sensor",
+        "level": 1,
+        "ordinal": 5,
+        "title": "SHT3x와 AirGradient SHT40 온습도 모듈",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#soldering-the-temperature-and-humidity-module"
+        }
+      },
+      {
+        "sectionKey": "pm-cable",
+        "level": 1,
+        "ordinal": 6,
+        "title": "PMS5003 미세먼지 센서의 크로스오버 케이블",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#soldering-the-pms5003-module-pms-sensor"
+        }
+      },
+      {
+        "sectionKey": "wifi-setup",
+        "level": 1,
+        "ordinal": 7,
+        "title": "휴대폰에서 초기 Wi-Fi 연결",
+        "metadata": {
+          "sourceUrl": "https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#done-enjoy"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "board-tools",
+        "contentType": "reference",
+        "content": "AirGradient DIY Basic PCB 4.0 조립에는 인두와 납이 필요합니다. D1 Mini와 OLED 표시 장치 등의 핀을 납땜합니다. 브레드보드는 납땜할 때 핀을 고정하는 데 쓸 수 있습니다. 컴퓨터에서 D1 Mini에 펌웨어를 설치하려면 데이터 전송을 지원하는 USB-C 케이블을 사용합니다."
+      },
+      {
+        "sectionKey": "components",
+        "contentType": "reference",
+        "content": "AirGradient DIY Basic PCB 4.0의 부품 목록에는 Wemos D1 Mini, Wemos OLED 표시 장치, 미세먼지용 Plantower PMS5003, 이산화탄소용 Senseair S8, 온습도용 SHT3x 또는 AirGradient SHT40이 있습니다. 측정할 항목에 맞춰 센서를 선택할 수 있습니다."
+      },
+      {
+        "sectionKey": "browser-firmware",
+        "contentType": "procedure",
+        "content": "AirGradient DIY Basic PCB 4.0의 브라우저 펌웨어 설치에는 컴퓨터의 Chrome 또는 Edge와 데이터 전송을 지원하는 USB-C 케이블이 필요합니다. D1 Mini를 컴퓨터에 연결하고 제조사 안내의 펌웨어 설치 버튼을 누릅니다. 설치한 펌웨어의 Wi-Fi 설정 핫스폿은 60초 동안 열립니다. 기기를 시작한 뒤 180초 이내에 Wi-Fi에 연결하지 않으면 오프라인 모드로 전환되어 측정값을 화면에 표시하고 전송을 하지 않습니다. 설치 후 화면이 켜지지 않으면 모니터를 재시작합니다."
+      },
+      {
+        "sectionKey": "arduino-firmware",
+        "contentType": "procedure",
+        "content": "AirGradient DIY Basic PCB 4.0에서 Arduino IDE로 펌웨어를 설치하려면 D1 Mini를 설정한 뒤 라이브러리 관리자에서 AirGradient 라이브러리를 설치합니다. 파일 메뉴의 예제에서 AirGradient의 BASIC 예제를 선택합니다. 예제에 적힌 추가 라이브러리를 설치하고 D1 Mini에 업로드합니다."
+      },
+      {
+        "sectionKey": "oled-fit",
+        "contentType": "procedure",
+        "content": "AirGradient DIY Basic PCB 4.0의 케이스에 OLED 표시 장치나 RGB LED 실드를 넣으려면 D1 Mini를 PCB에 직접 납땜합니다. 핀 헤더를 소켓으로 쓰면 높이가 커져 케이스에 들어가지 않습니다. D1 Mini의 USB 단자는 바깥쪽을 향하게 두고, 플러그가 들어갈 만큼 PCB와 D1 Mini 사이에 작은 간격을 둡니다."
+      },
+      {
+        "sectionKey": "temperature-sensor",
+        "contentType": "procedure",
+        "content": "AirGradient DIY Basic PCB 4.0에는 온습도 센서로 SHT3x 또는 AirGradient SHT40 모듈을 사용할 수 있습니다. SHT3x 모듈을 장착할 때는 모듈의 작은 핀 네 개를 납땜합니다. AirGradient SHT40에는 ㄱ자 핀이 붙어 있습니다. PCB에 4핀 암헤더를 납땜한 뒤 제조사 그림처럼 AirGradient SHT40 모듈을 뒤쪽으로 향하게 꽂습니다."
+      },
+      {
+        "sectionKey": "pm-cable",
+        "contentType": "reference",
+        "content": "AirGradient DIY Basic PCB 4.0의 Plantower PMS5003 미세먼지 센서에는 이 보드에 맞는 작은 8핀 크로스오버 케이블을 사용합니다. 제조사는 부품 목록에 10 cm 케이블을 제시합니다. 센서에 동봉된 케이블은 일자형일 수 있으니 제조사 문서의 비교 그림에서 크로스오버 배선인지 확인합니다."
+      },
+      {
+        "sectionKey": "wifi-setup",
+        "contentType": "procedure",
+        "content": "AirGradient DIY Basic PCB 4.0에 Wi-Fi 펌웨어를 설치했다면 D1 Mini에 전원을 연결합니다. 휴대폰의 Wi-Fi 설정에서 이름이 AirGradient-로 시작하는 핫스폿에 연결하고 사용할 Wi-Fi 네트워크 접속 정보를 입력합니다. 모니터가 네트워크에 연결되면 측정값을 표시하고 전송합니다."
+      }
+    ]
+  }
+]

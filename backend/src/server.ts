@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogHardwareVersions, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
@@ -707,6 +707,26 @@ async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSe
   return rowCount === 1;
 }
 
+async function findHardwareRevisions({ manualId, revisionId, revisionIds }: RagSearchOptions, versions: ReadonlySet<string>) {
+  const { rows } = await query<{ id: string; versionLabel: string | null }>(`
+    select revision.id, revision.version_label as "versionLabel"
+    from manual_revisions revision join manuals manual on manual.id = revision.manual_id
+    where ($1::uuid is null or revision.manual_id = $1)
+      and ($2::uuid is null or revision.id = $2)
+      and ($3::uuid[] is null or revision.id = any($3))
+      and manual.rights_status = any($4::text[])
+      and ${searchableRevisionFilter("$4::text[]", "$5::text[]")}
+  `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses]);
+
+  const foundVersions = new Set<string>();
+  const matched = rows.filter(({ versionLabel }) => {
+    const matches = [...catalogHardwareVersions(versionLabel ?? "")].filter((version) => versions.has(version));
+    matches.forEach((version) => foundVersions.add(version));
+    return matches.length > 0;
+  });
+  return foundVersions.size === versions.size ? matched.map(({ id }) => id) : [];
+}
+
 async function retrieveRagEvidence(
   question: string,
   limit = 5,
@@ -720,7 +740,12 @@ async function retrieveRagEvidence(
   const terms = extractSearchTerms(topic);
   if (!terms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
-  const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : options;
+  const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : { ...options };
+  const hardwareVersions = catalogHardwareVersions(question);
+  if (hardwareVersions.size && (options.manualId || options.revisionId)) {
+    scope.revisionIds = await findHardwareRevisions(options, hardwareVersions);
+    if (!scope.revisionIds.length) return { evidence: [] };
+  }
 
   let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();

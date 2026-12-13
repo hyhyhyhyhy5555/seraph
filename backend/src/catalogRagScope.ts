@@ -24,12 +24,28 @@ const koreanParticles = "에서부터|으로부터|에서는|에서의|에게서
 const koreanParticle = new RegExp(`^(?:${koreanParticles})(?![\\p{L}\\p{N}])`, "u");
 const catalogParticle = new RegExp(`^(?:${koreanParticles})(?=[\\p{Script=Latin}]|어떻게|어느|어디|무엇|뭐|언제|왜|몇|(?![\\p{L}\\p{N}]))`, "u");
 
+function hardwareVersionMentions(text: string): Mention[] {
+  const matches = text.matchAll(/\bpcb\s+(?:(v(?:er(?:sion)?)?|rev(?:ision)?|버전)\.?\s*)?(\d+(?:\.\d+)*\+?)(?![a-z0-9_+]|[./-][a-z0-9])/gi);
+  return [...matches].flatMap((match) => {
+    const [label, marker, version] = match;
+    const start = match.index;
+    const end = start + label.length;
+    if (!marker && adjacentMeasurement.test(version + text.slice(end))) return [];
+    return [{ key: `pcb ${version}`, start, end }];
+  });
+}
+
+export function catalogHardwareVersions(question: string): ReadonlySet<string> {
+  return new Set(hardwareVersionMentions(normalizeModelPunctuation(question)).map(({ key }) => key));
+}
+
 function versionMentions(text: string): Mention[] {
-  return Array.from(text.matchAll(/\b(i(?:pad|phone\s+)?os)\s*(?:버전\s*)?(\d+(?:\.\d+)*)(?![a-z0-9_-]|\.\d)/gi), (match) => ({
+  const software = Array.from(text.matchAll(/\b(i(?:pad|phone\s+)?os)\s*(?:버전\s*)?(\d+(?:\.\d+)*)(?![a-z0-9_-]|\.\d)/gi), (match) => ({
     key: `${match[1].replace(/\s+/g, " ").toLowerCase()} ${match[2]}`,
     start: match.index,
     end: match.index + match[0].length
   }));
+  return [...software, ...hardwareVersionMentions(text)];
 }
 
 function modelMentions(text: string, includeNamedPhrases = false, localized = false): Mention[] {
@@ -236,12 +252,17 @@ function topicWithoutMentions(question: string, mentions: Mention[]) {
 const attachedModelQualifier = /^(?:\+|[-_][\p{L}\p{N}]|[./]\d)/u;
 const numberedModelQualifier = /^\s*(?:(?:v(?:er(?:sion)?)?|rev(?:ision)?|gen(?:eration)?|mk)\.?\s*|버전\s*)?\d/iu;
 const namedModelQualifier = /^\s+(?:classic|mini|pro|max|lite|plus|ultra|se|클래식|미니|프로|맥스|라이트|플러스|울트라)/iu;
+const hyphenatedModelQualifier = /^\s+([a-z]{1,3}-)\d[a-z0-9]*(?:-[a-z0-9]+)*/i;
 const adjacentMeasurement = /^\s*\d+(?:[.,]\d+)?\s*(?:(?:seconds?|minutes?|hours?|times?|volts?|watts?|v|mv|ma|a|w|mm|cm|gb|tb)(?![a-z0-9])|%|초|분|시간|개|번|회|대|단계|쪽|장|칸|자리|볼트|와트|밀리미터|센티미터|기가바이트|퍼센트)/iu;
 
-function hasUnmatchedModelQualifier(text: string, mention: Mention) {
+function hasUnmatchedModelQualifier(text: string, mention: Mention, candidates: readonly CatalogModelCandidate[]) {
   const suffix = text.slice(mention.end);
   if (attachedModelQualifier.test(suffix)) return true;
   if (numberedModelQualifier.test(suffix)) return !adjacentMeasurement.test(suffix);
+  const codePrefix = suffix.match(hyphenatedModelQualifier)?.[1].toLowerCase();
+  if (codePrefix && candidates.some(({ product }) =>
+    product.slice(product.lastIndexOf(":") + 1).startsWith(`${mention.key} ${codePrefix}`)
+  )) return true;
   const label = suffix.match(namedModelQualifier);
   if (!label) return false;
   const afterLabel = suffix.slice(label[0].length);
@@ -260,9 +281,30 @@ function matchCatalogModels(text: string, byAlias: ReadonlyMap<string, CatalogMo
   });
 }
 
+function resolveHardwareComparison(
+  text: string, models: Mention[], byAlias: ReadonlyMap<string, CatalogModelCandidate[]>, versions: Mention[]
+): CatalogRagScope | undefined {
+  const requested = new Set(versions.map(({ key }) => key));
+  if (requested.size < 2 || ![...requested].some((key) => key.startsWith("pcb "))) return undefined;
+  const candidates = models.flatMap(({ key }) => byAlias.get(key)!);
+  if (new Set(candidates.map(({ product }) => product)).size !== 1) return undefined;
+
+  const comparisonRevisions = [...requested].map((version) => {
+    const match = new Set([version]);
+    return [...new Set(candidates.flatMap(({ revisionId, versions: labels }) =>
+      revisionId && labels.some((label) => matchesCatalogVersion(label, match)) ? [revisionId] : []))];
+  });
+  if (comparisonRevisions.some((revisions) => !revisions.length)) return { revisionIds: [], topic: text };
+  return {
+    revisionIds: [...new Set(comparisonRevisions.flat())],
+    comparisonRevisions,
+    topic: topicWithoutMentions(text, [...models, ...versions])
+  };
+}
+
 function resolveProductComparison(text: string, byAlias: ReadonlyMap<string, CatalogModelCandidate[]>): CatalogRagScope | undefined {
   const models = matchCatalogModels(text, byAlias);
-  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention))) return { revisionIds: [], topic: text };
+  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias.get(mention.key)!))) return { revisionIds: [], topic: text };
 
   const joins = [...text.matchAll(new RegExp(comparisonJoin.source, "giu"))]
     .filter(({ index }) => !models.some(({ start, end }) => index > start && index < end));
@@ -277,7 +319,7 @@ function resolveProductComparison(text: string, byAlias: ReadonlyMap<string, Cat
 
   const versions = versionMentions(text);
   const requestedVersions = new Set(versions.map(({ key }) => key));
-  if (requestedVersions.size > 1) return undefined;
+  if (requestedVersions.size > 1) return resolveHardwareComparison(text, models, byAlias, versions);
 
   const revisionsByProduct = new Map<string, Set<string>>();
   for (const { key } of models) {
@@ -302,22 +344,26 @@ function resolveProductComparison(text: string, byAlias: ReadonlyMap<string, Cat
 function resolveScope(text: string, byAlias: Map<string, CatalogModelCandidate[]>, followUpVersions: Mention[] = []) {
   if (comparison.test(text)) return undefined;
   const models = matchCatalogModels(text, byAlias);
-  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention))) return { revisionIds: [], topic: text };
+  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias.get(mention.key)!))) return { revisionIds: [], topic: text };
   const candidates = models.flatMap((mention) => byAlias.get(mention.key) ?? []);
   if (new Set(candidates.map((record) => record.product)).size !== 1) return undefined;
 
   const versions = versionMentions(text);
   const requested = followUpVersions.length ? followUpVersions : versions;
-  const version = new Set(requested.map((mention) => mention.key)).size === 1 ? requested[0].key : undefined;
+  if (!followUpVersions.length) {
+    const hardwareComparison = resolveHardwareComparison(text, models, byAlias, requested);
+    if (hardwareComparison) return hardwareComparison;
+  }
+  const version = new Set(requested.map((mention) => mention.key));
   const revisionIds = new Set<string>();
   for (const record of candidates) {
     if (!record.revisionId) continue;
-    if (!version || record.versions.some((value) => value && versionMentions(value).some((mention) => mention.key === version))) {
+    if (version.size !== 1 || record.versions.some((label) => matchesCatalogVersion(label, version))) {
       revisionIds.add(record.revisionId);
     }
   }
 
-  return { revisionIds: [...revisionIds], topic: topicWithoutMentions(text, version ? [...models, ...versions] : models) };
+  return { revisionIds: [...revisionIds], topic: topicWithoutMentions(text, version.size === 1 ? [...models, ...versions] : models) };
 }
 
 function localizedModelFamily(key: string) {
@@ -382,6 +428,7 @@ export function inferCatalogRagScope(
   for (const previous of previousQuestions) {
     const earlier = normalizeModelPunctuation(previous);
     const inherited = resolveScope(earlier, byAlias, followUpVersions);
+    if (inherited?.comparisonRevisions) return undefined;
     if (inherited) {
       return {
         revisionIds: inherited.revisionIds,

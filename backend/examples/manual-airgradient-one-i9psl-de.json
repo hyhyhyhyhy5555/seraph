@@ -1,0 +1,142 @@
+[
+  {
+    "title": "AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내",
+    "categorySlugPath": "appliances/air-quality-monitor",
+    "manufacturerName": "AirGradient",
+    "modelName": "AirGradient ONE I-9PSL-DE",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "AirGradient ONE I-9PSL-DE 실내 공기질 측정기의 PCB 9+ 키트 조립, 센서 위치와 초기 설정을 안내합니다.",
+    "revisionKey": "airgradient-one-i-9psl-de-pcb-9-plus",
+    "versionLabel": "PCB 9+ · PCB 9",
+    "applicableModels": ["AirGradient ONE I-9PSL-DE", "I-9PSL-DE", "AirGradient ONE", "AirGradient ONE PCB 9+"],
+    "revisionMetadata": {
+      "sourceHardwareVersion": "PCB 9+",
+      "sourceHtmlSha256": "90100e7ca3cabbd18c0ff0e78faebbced5ad4a839eb34f8995409353a1c8905d",
+      "rightsEvidenceUrl": "https://www.airgradient.com/documentation/kb/one-v9#license",
+      "rightsReviewedAt": "2026-12-13",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "AirGradient Co. Ltd.",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "AirGradient ONE PCB 9+ 공식 조립 안내의 제조사 본문을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "equipment",
+        "level": 1,
+        "ordinal": 0,
+        "title": "키트 조립 도구와 납땜 여부",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#equipment" }
+      },
+      {
+        "sectionKey": "sht4x",
+        "level": 1,
+        "ordinal": 1,
+        "title": "온습도 SHT4x 센서와 SHT1 슬롯",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#1-install-the-sht4x-module-temperature-and-humidity-sensor" }
+      },
+      {
+        "sectionKey": "senseair",
+        "level": 1,
+        "ordinal": 2,
+        "title": "Senseair S8·S88 소켓과 자동 기준선 보정",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#2-senseair-s8s88-module-co2-sensor" }
+      },
+      {
+        "sectionKey": "sgp41",
+        "level": 1,
+        "ordinal": 3,
+        "title": "TVOC·NOx SGP41 센서와 I2C3 슬롯",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#3-sgp41-tvoc-nox-module" }
+      },
+      {
+        "sectionKey": "pm-serial",
+        "level": 1,
+        "ordinal": 4,
+        "title": "미세먼지 센서 보정에 필요한 일련번호",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#4-take-note-of-your-pm-module-serial-number" }
+      },
+      {
+        "sectionKey": "enclosure",
+        "level": 1,
+        "ordinal": 5,
+        "title": "Wi-Fi 연결과 외함 조립",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#connecting" }
+      },
+      {
+        "sectionKey": "power",
+        "level": 1,
+        "ordinal": 6,
+        "title": "전원 어댑터 정격과 화면 이상",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#power" }
+      },
+      {
+        "sectionKey": "local-integration",
+        "level": 1,
+        "ordinal": 7,
+        "title": "Home Assistant와 로컬 네트워크 연동",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#server" }
+      },
+      {
+        "sectionKey": "display-readings",
+        "level": 1,
+        "ordinal": 8,
+        "title": "PM·CO₂ 오류 표시와 TVOC 예열",
+        "metadata": { "sourceUrl": "https://www.airgradient.com/documentation/kb/one-v9#troubleshooting" }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "equipment",
+        "contentType": "reference",
+        "content": "AirGradient ONE I-9PSL-DE PCB 9+ 키트는 납땜 없이 조립합니다. 키트에 조립용 Torx T6 드라이버가 들어 있습니다. 5 V, 2 A 전원 어댑터는 별도로 준비합니다."
+      },
+      {
+        "sectionKey": "sht4x",
+        "contentType": "procedure",
+        "content": "AirGradient ONE PCB 9+의 온도·습도 센서 SHT4x는 보드 왼쪽 아래 `SHT1` 슬롯에 꽂습니다. 센서의 AirGradient 로고가 바깥쪽을 향하도록 맞춥니다. SGP41과 생김새가 비슷하므로 센서 이름과 슬롯을 함께 확인합니다."
+      },
+      {
+        "sectionKey": "senseair",
+        "contentType": "procedure",
+        "content": "AirGradient ONE PCB 9+의 Senseair S8과 S88은 같은 `CO2 Sensor` 소켓에 같은 방향으로 장착합니다. 핀이 빠짐없이 소켓에 들어갔는지 확인합니다. 이 센서의 기본 자동 기준선 보정 주기는 7일이며, 측정이 안정되기까지 며칠이 걸릴 수 있습니다."
+      },
+      {
+        "sectionKey": "sgp41",
+        "contentType": "procedure",
+        "content": "AirGradient ONE PCB 9+의 TVOC·NOx 센서 SGP41은 보드 왼쪽 위 `I2C3` 슬롯에 꽂으며 로고가 바깥쪽을 향합니다. SHT4x 온습도 센서는 `SHT1`에 꽂습니다. 두 센서의 위치가 바뀌어도 기기는 동작할 수 있지만 측정값이 부정확할 수 있습니다."
+      },
+      {
+        "sectionKey": "pm-serial",
+        "contentType": "reference",
+        "content": "AirGradient ONE PCB 9+에서 미세먼지 센서의 배치별 보정을 적용할 때는 센서 일련번호의 처음 8자리가 필요합니다. 보드 아래쪽에서 파란 미세먼지 모듈의 스티커를 확인하고 외함을 닫기 전에 기록합니다."
+      },
+      {
+        "sectionKey": "enclosure",
+        "contentType": "procedure",
+        "content": "AirGradient ONE PCB 9+는 제조사 초기 설정 안내로 Wi-Fi에 연결하고 대시보드에 등록할 수 있습니다. 기기 동작을 확인한 뒤 PCB를 외함에 넣습니다. PCB는 외함에 고정되므로 PCB용 나사를 따로 쓰지 않습니다. 외함은 측면 통풍구를 통해 넣는 긴 나사 네 개로 닫습니다."
+      },
+      {
+        "sectionKey": "power",
+        "contentType": "reference",
+        "content": "AirGradient ONE PCB 9+의 전원 어댑터 정격은 5 V, 2 A입니다. 화면이 깨지거나 센서가 끊긴다면 전원 어댑터의 정격을 확인합니다. 정격이 낮은 어댑터에서 이런 동작 문제가 생길 수 있습니다."
+      },
+      {
+        "sectionKey": "local-integration",
+        "contentType": "reference",
+        "content": "AirGradient ONE PCB 9+의 펌웨어는 Home Assistant 자동 검색을 지원합니다. 같은 로컬 네트워크에서 기기의 로컬 서버로 측정값을 읽거나 설정값을 바꿀 수 있습니다."
+      },
+      {
+        "sectionKey": "display-readings",
+        "contentType": "troubleshooting",
+        "content": "AirGradient ONE PCB 9+ 화면에서 미세먼지(PM) 또는 이산화탄소(CO2)가 -1이나 -3으로 표시되면 센서가 장착됐는지와 케이블이 제대로 연결됐는지 확인합니다. TVOC가 0이라면 모듈이 값을 표시하기까지 약 1~2분 예열이 필요할 수 있습니다."
+      }
+    ]
+  }
+]

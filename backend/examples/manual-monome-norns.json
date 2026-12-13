@@ -1,0 +1,154 @@
+[
+  {
+    "title": "monome norns standard 사용 안내",
+    "categorySlugPath": "tv-audio",
+    "manufacturerName": "monome",
+    "modelName": "monome norns",
+    "languageCode": "ko",
+    "sourceUrl": "https://monome.org/docs/norns/play/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "monome norns standard의 전원, 오디오 연결과 레벨, PSET 저장, TAPE 녹음을 안내합니다. norns shield의 전원·연결 절차는 포함하지 않습니다.",
+    "revisionKey": "monome-norns-standard-play-1d4f35d",
+    "versionLabel": "GitHub 보관판 1d4f35d (2026-12-02)",
+    "applicableModels": ["monome norns", "monome norns standard"],
+    "revisionMetadata": {
+      "sourceCommit": "1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af",
+      "rightsEvidenceUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE",
+      "rightsReviewedAt": "2026-12-13",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "monome 및 문서 기여자",
+        "licenseName": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "notice": "monome 공식 norns play 사용 안내의 standard 하드웨어 관련 설명문을 2026-12-02 GitHub 보관판에서 한국어로 요약했습니다. 요약은 CC BY 4.0으로 제공됩니다. 외부 스크립트·음원과 그림은 포함하지 않았습니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-on",
+        "level": 1,
+        "ordinal": 0,
+        "title": "norns standard 전원 켜기",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#power-on",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L30-L38"
+        }
+      },
+      {
+        "sectionKey": "power-off",
+        "level": 1,
+        "ordinal": 1,
+        "title": "norns standard 전원 끄기",
+        "metadata": {
+          "sourceUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L50-L58",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L50-L58"
+        }
+      },
+      {
+        "sectionKey": "audio-io",
+        "level": 1,
+        "ordinal": 2,
+        "title": "오디오 입출력 단자와 USB 오디오",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#audio-i-o",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L70-L87"
+        }
+      },
+      {
+        "sectionKey": "line-level-warning",
+        "level": 1,
+        "ordinal": 3,
+        "title": "모듈러 레벨 신호 연결 금지",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#levels",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L168-L170"
+        }
+      },
+      {
+        "sectionKey": "interface-levels",
+        "level": 1,
+        "ordinal": 4,
+        "title": "연주 화면에서 메뉴로 이동하고 레벨 조절하기",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#levels",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L157-L182"
+        }
+      },
+      {
+        "sectionKey": "saving-psets",
+        "level": 1,
+        "ordinal": 5,
+        "title": "파라미터 상태를 PSET으로 저장하고 불러오기",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#saving-PSETs",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L231-L253"
+        }
+      },
+      {
+        "sectionKey": "tape-recording",
+        "level": 1,
+        "ordinal": 6,
+        "title": "TAPE 녹음 시작·일시정지·저장",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#rec",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L297-L321"
+        }
+      },
+      {
+        "sectionKey": "recorded-mix",
+        "level": 1,
+        "ordinal": 7,
+        "title": "TAPE에 녹음되는 소리와 효과",
+        "metadata": {
+          "sourceUrl": "https://monome.org/docs/norns/play/#what-gets-recorded-exactly",
+          "sourceRevisionUrl": "https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/norns/play.md#L327-L331"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-on",
+        "contentType": "procedure",
+        "content": "monome norns standard의 전원은 K1을 4초간 눌러 켭니다. POWER 단자 옆 표시등이 흰색, 복숭아색을 거쳐 호박색(amber)이 되면 K1을 놓습니다. 잠시 뒤 화면에 반짝이는 애니메이션이 나타나고 시작음이 들립니다."
+      },
+      {
+        "sectionKey": "power-off",
+        "contentType": "procedure",
+        "content": "monome norns standard의 전원을 끄려면 K1을 누르고 HOME으로 이동합니다. E2로 SLEEP을 선택한 뒤 K3을 누릅니다. 확인 화면에서 K3을 다시 누르면 잠시 뒤 전원이 꺼집니다."
+      },
+      {
+        "sectionKey": "audio-io",
+        "contentType": "reference",
+        "content": "monome norns standard에는 1/4인치 스테레오 TRS 헤드폰 출력, 좌우 각각 1/4인치 모노 TS 라인 출력 2개, 좌우 각각 1/4인치 모노 TS 라인 입력 2개가 있습니다. 헤드폰은 메인 출력과 같은 소리를 내며 게인을 별도로 조절합니다. 전원 USB 단자는 USB 오디오를 지원하지 않습니다. USB 오디오 인터페이스 지원도 기본 제공되지 않으며, 고급 사용자는 Linux 명령줄에서 JACK을 별도로 조정할 수 있습니다."
+      },
+      {
+        "sectionKey": "line-level-warning",
+        "contentType": "warning",
+        "content": "monome norns standard는 라인 레벨(line level) 오디오용입니다. 모듈러 신디사이저의 모듈러 레벨 신호를 norns에 직접 연결하지 마세요."
+      },
+      {
+        "sectionKey": "interface-levels",
+        "contentType": "procedure",
+        "content": "monome norns에서 K1을 짧게 누르면 연주 화면과 메뉴 화면 사이를 전환합니다. 메뉴 화면에서는 E1으로 LEVELS, TAPE, HOME, PARAMETERS 사이를 이동합니다. 레벨을 조절하려면 K1으로 메뉴 화면에 들어가 E1을 반시계 방향으로 돌려 LEVELS의 세로 슬라이더를 표시합니다. K2와 K3으로 이전·다음 슬라이더 쌍을 선택하고 E2와 E3으로 왼쪽·오른쪽 레벨을 조절합니다. 가로 눈금은 유니티 게인을 나타내며 각 레벨은 최대 +6 dB까지 올릴 수 있습니다."
+      },
+      {
+        "sectionKey": "saving-psets",
+        "contentType": "procedure",
+        "content": "monome norns에서 스크립트의 파라미터 상태는 PSET으로 저장합니다. PSET 화면에서 E2는 왼쪽 열, E3은 오른쪽 열을 이동하며 현재 불러온 PSET에는 별표가 붙습니다. SAVE를 선택하고 K3을 눌러 이름 입력 화면을 엽니다. E3으로 문자 영역으로 이동하고 E2로 글자를 고른 뒤 K3으로 입력합니다. E3으로 조작 영역에 돌아와 OK에서 K3을 누르면 저장됩니다. 저장한 상태를 불러오려면 LOAD를 선택하고 E3으로 PSET을 고른 뒤 K3을 누릅니다.",
+        "metadata": { "quoteVerbatim": true }
+      },
+      {
+        "sectionKey": "tape-recording",
+        "contentType": "procedure",
+        "content": "monome norns의 TAPE 화면에서 K2로 PLAY와 REC 영역을 전환합니다. REC를 선택한 상태에서 K3을 눌러 녹음 이름을 정하고 TAPE 화면으로 돌아온 뒤 K3을 누르면 녹음이 시작됩니다. 녹음 중 K3은 일시정지와 재개입니다. 녹음을 종료하고 저장하려면 REC에서 K2로 종료 대화상자를 열고 unload를 선택합니다. cancel을 고르면 녹음을 멈추지 않고 돌아갑니다. 파일은 지정한 이름의 48 kHz 스테레오 WAV이며 `we/dust/audio/tape`에 저장됩니다."
+      },
+      {
+        "sectionKey": "recorded-mix",
+        "contentType": "reference",
+        "content": "monome norns의 TAPE 녹음에는 메인 출력에서 들리는 소리가 담깁니다. 시스템 리버브, 컴프레서, 모니터링 오디오와 재생 중인 TAPE도 포함됩니다. DAW에서 나중에 처리할 효과가 적은 소리를 원하면 녹음 전에 시스템 리버브와 컴프레서를 끄는 것을 고려합니다."
+      }
+    ]
+  }
+]

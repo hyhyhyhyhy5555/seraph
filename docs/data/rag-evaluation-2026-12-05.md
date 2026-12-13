@@ -390,3 +390,21 @@ Touch Display 2에서는 질문 문장을 그대로 두고 선택한 모델만 �
 SSD 청크는 첫 번째 슬롯의 2280 규격과 CPU별 PCIe 세대, 두 번째 슬롯의 2242 기본 규격·PCIe Gen 4·2280 어댑터 조건을 각각 적었습니다. 이 청크가 첫 근거이면 채팅이 저장된 본문과 공식 출처를 그대로 반환합니다. [발췌 답변 규칙](../rag-pipeline.md#4-답변과-폴백)
 
 복제본에서는 최초 오류 문항, 슬롯별 사양 두 문항, 슬롯 비교, 첫 번째 SSD 분리 여부를 하이브리드와 키워드 검색으로 각각 확인했습니다. 두 경로 모두 5/5였고 10건 모두 M.2 드라이브 구간을 인용했습니다. 기존 Debug Probe·Meerkat 20문항을 다시 실행해 20건의 답변과 인용을 검토했습니다. 실제 맥북 개발 DB에서는 SSD 다섯 문항과 무선 카드 한 문항을 확인했습니다. 저장 본문을 발췌하는 경우에는 질문 언어와 관계없이 해당 청크의 언어가 유지됩니다.
+
+## 2026-12-13 AirGradient 실내 측정기와 monome norns
+
+세 공식 문서의 한국어 요약 25개를 개발 DB 복제본에 적재하고 Qwen3 4B와 로컬 임베딩의 답변·설명서·판본·원문 구간을 함께 확인했습니다. [공기질 측정기](manual-inventory.md#142-공기질-측정기) · [TV/음향](manual-inventory.md#4-tv음향)
+
+| 설명서 | 첫 실행 직접 검토 | 확인 범위 |
+| --- | ---: | --- |
+| AirGradient ONE I-9PSL-DE PCB 9+ | 9/9 | 조립 도구, 센서 슬롯, 보정 주기, 일련번호, 외함, 전원, 로컬 연동, 오류 표시 |
+| AirGradient DIY Basic PCB 4.0 | 7/7 | 브라우저·Arduino 펌웨어, 핫스팟과 오프라인 전환, 케이블, 외함, 온습도 모듈, 초기 연결 |
+| monome norns standard | 7/8 | 전원 두 문항, USB 오디오, 라인 레벨, LEVELS, 녹음 저장과 믹스. PSET 저장 질문에서 순서 오류가 있었습니다. |
+
+초기 자동 검사는 24/24였고, 답변 전문 검토는 23/24였습니다. norns PSET 답변이 기존에 불러온 PSET을 먼저 선택한 뒤 저장하라고 안내했습니다. 원문은 `SAVE`를 선택하고 `K3`을 누르는 순서를 안내하므로 이 절에서 검토한 발췌문을 그대로 보여 주도록 했습니다. [PSET 저장 원문](https://monome.org/docs/norns/play/#saving-PSETs)
+
+기존 코드에서는 미등록 AirGradient ONE `PCB 7` 또는 `I-8PSL-DE`를 물어도 `PCB 9+` 문서를 인용했습니다. 수정 후 두 질문, PCB 9+ 판본을 선택한 상태의 PCB 7 질문, PCB 9와 미등록 PCB 7 비교 질문을 모두 인용 없이 보류했습니다. 지원 범위에 든 `PCB 9` 질문에는 공식 `SHT1` 구간을 반환했습니다. [공식 SHT4x 장착 안내](https://www.airgradient.com/documentation/kb/one-v9#1-install-the-sht4x-module-temperature-and-humidity-sensor)
+
+임베딩 연결 장애에서는 답할 근거가 있는 5문항이 키워드로 전환해 해당 원문을 반환했습니다. 미등록 판본을 묻는 3건은 검색 전에 답변을 보류했습니다. 실제 개발 DB에서도 대표 질문 10건과 PSET 수정 답변을 확인했고, 새 청크 25개에 로컬 벡터를 저장한 뒤 기존 Gemini 벡터 10,253개의 내용이 동일한지 대조했습니다.
+
+앞의 세 설명서에서 기존 문항과 판본·범위 밖 질문을 포함한 30문항을 재평가해 30건의 답변과 출처를 확인했습니다. 이후 미등록 norns shield를 물었을 때 standard의 K1 전원 절차가 나온 사례를 확인했습니다. shield 전용 공식 문서를 6개 구간으로 추가하고 전원 켜기와 전원 정격을 각각의 절에서 찾도록 용어를 분명히 했습니다. shield 전원 켜기·Pi 4B 정격·종료 후 케이블 분리와 standard 전원 켜기 4건을 복제본의 하이브리드·키워드 검색 및 실제 개발 DB에서 각각 확인했습니다. [shield 전원 절차](https://monome.org/docs/norns/shield/#power-on-power-off) · [standard 전원 절차](https://monome.org/docs/norns/play/#power-on)

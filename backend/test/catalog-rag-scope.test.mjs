@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogHardwareVersions, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -318,6 +318,62 @@ test("skips inference for long questions rather than selecting from a truncated 
 
 const ios61Question = "iPad 2 iOS 6.1에서 Spotlight를 어떻게 열어?";
 const followUp = "Spotlight에서 앱은 어떻게 검색해?";
+
+const airGradientRecords = [
+  { alias: "airgradient one", product: "airgradient:airgradient one i-9psl-de", revisionId: "one-v9", versions: ["PCB 9 / PCB 9+"] },
+  { alias: "airgradient one i-9psl-de", product: "airgradient:airgradient one i-9psl-de", revisionId: "one-v9", versions: ["PCB 9 / PCB 9+"] },
+  { alias: "i-9psl-de", product: "airgradient:airgradient one i-9psl-de", revisionId: "one-v9", versions: ["PCB 9 / PCB 9+"] },
+  { alias: "airgradient one", product: "airgradient:airgradient one i-9psl-de", revisionId: "one-unlabeled", versions: [null] }
+];
+
+test("uses exact PCB edition labels and keeps their plus suffix and decimal precision", () => {
+  assert.deepEqual([...catalogHardwareVersions("ＰＣＢ ９＋, PCB v9.0, PCB 7개, AirGradient I-8PSL-DE, iOS 6.1")], ["pcb 9+", "pcb 9.0"]);
+  const topic = "센서 장착 위치를 알려줘";
+  for (const label of ["PCB 9", "PCB 9+", "ＰＣＢ　９＋", "PCB v9+", "PCB 버전 9+"]) {
+    assert.deepEqual(inferCatalogRagScope(`AirGradient ONE ${label}에서 ${topic}`, airGradientRecords), {
+      revisionIds: ["one-v9"], topic
+    });
+  }
+  assert.deepEqual(inferCatalogRagScope(`AirGradient ONE I-9PSL-DE PCB 9+의 ${topic}`, airGradientRecords)?.revisionIds, ["one-v9"]);
+  for (const label of ["PCB 7", "PCB 7.0", "PCB 8", "PCB 9.0", "PCB 90+", "PCB 10"]) {
+    assert.deepEqual(inferCatalogRagScope(`AirGradient ONE ${label}에서 ${topic}`, airGradientRecords)?.revisionIds, [], label);
+  }
+  const plusOnly = [{ ...airGradientRecords[0], versions: ["PCB 9+"] }];
+  assert.deepEqual(inferCatalogRagScope(`AirGradient ONE PCB 9에서 ${topic}`, plusOnly)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("AirGradient ONE PCB 7개의 센서", airGradientRecords)?.revisionIds, ["one-v9", "one-unlabeled"]);
+});
+
+test("holds an adjacent unknown model code after a catalog family in questions and history", () => {
+  const initial = "AirGradient ONE PCB 9+ 센서 장착 위치";
+  const unknown = "AirGradient ONE I-8PSL-DE의 센서 장착 위치";
+  assert.deepEqual(inferCatalogRagScope(unknown, airGradientRecords)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("연결 방법도 알려줘", airGradientRecords, [unknown, initial])?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("AirGradient ONE I-9PSL-DE의 센서 장착 위치", airGradientRecords)?.revisionIds, ["one-v9"]);
+  assert.deepEqual(inferCatalogRagScope("AirGradient ONE USB-3 데이터 전송", airGradientRecords)?.revisionIds, ["one-v9", "one-unlabeled"]);
+});
+
+test("keeps a confirmed PCB edition in history and refuses a requested missing edition", () => {
+  const initial = "AirGradient ONE PCB 9+에서 센서 장착 위치";
+  assert.deepEqual(inferCatalogRagScope("센서 위치는 어떻게 되나요?", airGradientRecords, [initial])?.revisionIds, ["one-v9"]);
+  const change = "PCB 8에서는 센서 위치가 어디인가요?";
+  assert.deepEqual(inferCatalogRagScope(change, airGradientRecords, [initial])?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("두 센서는요?", airGradientRecords, [change, initial])?.revisionIds, []);
+});
+
+test("represents only requested PCB editions and requires evidence from every edition", () => {
+  const withPcb8 = [...airGradientRecords, { ...airGradientRecords[0], revisionId: "one-v8", versions: ["PCB 8"] }];
+  for (const question of [
+    "AirGradient ONE PCB 8과 PCB 9+의 센서 위치",
+    "AirGradient ONE PCB 8과 PCB 9+의 센서 위치 비교",
+    "AirGradient ONE PCB 8 vs PCB 9+ 센서 위치"
+  ]) {
+    const scope = inferCatalogRagScope(question, withPcb8);
+    assert.deepEqual(scope?.revisionIds, ["one-v8", "one-v9"], question);
+    assert.deepEqual(scope?.comparisonRevisions, [["one-v8"], ["one-v9"]], question);
+    assert.deepEqual(inferCatalogRagScope(question, airGradientRecords)?.revisionIds, [], question);
+    assert.equal(inferCatalogRagScope("센서 장착 방법도 알려줘", withPcb8, [question]), undefined, question);
+  }
+});
 
 test("keeps the last named product and revision across topical follow-up questions", () => {
   assert.deepEqual(inferCatalogRagScope(followUp, records, ["앱도 찾을 수 있어?", ios61Question]), {

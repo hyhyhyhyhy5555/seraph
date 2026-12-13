@@ -194,6 +194,17 @@ Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 �
 | Raspberry Pi Debug Probe 사용 안내 | [Debug Probe](../backend/examples/manual-raspberry-pi-debug-probe.json) |
 | System76 Meerkat meer10 부품 교체 안내 | [Meerkat meer10](../backend/examples/manual-system76-meerkat-meer10.json) |
 
+#### AirGradient 실내 측정기와 monome norns
+
+AirGradient의 `ONE I-9PSL-DE` PCB 9+와 `DIY Basic` PCB 4.0은 독립 매니페스트로 관리합니다. 원문 HTML의 해시를 기록하고 CC BY-SA 4.0으로 공개된 제조사 본문을 한국어로 요약합니다. `monome norns`에는 2026-12-02 GitHub 보관판 `1d4f35d`의 CC BY 4.0 사용 안내를 적용하며, 전원과 오디오 단자가 다른 standard와 shield를 구분합니다. 각 요약은 원문의 라이선스를 따르며 임베딩과 답변 처리는 로컬로 설정합니다. [ONE 라이선스](https://www.airgradient.com/documentation/kb/one-v9#license) · [DIY Basic 라이선스](https://www.airgradient.com/documentation/kb/kb-old-instructions-the-airgradient-diy-air-quality-sensor-basic-version-pcb-version-4-0#license) · [norns 고정 판본 라이선스](https://github.com/monome/docs/blob/1d4f35d9fd40dba4207f1ea523a2d18e6a07a6af/LICENSE)
+
+| 등록명 (`--source`) | 매니페스트 |
+| --- | --- |
+| AirGradient ONE I-9PSL-DE PCB 9+ 조립 안내 | [ONE PCB 9+](../backend/examples/manual-airgradient-one-i9psl-de.json) |
+| AirGradient DIY Basic PCB 4.0 조립 안내 | [DIY Basic PCB 4.0](../backend/examples/manual-airgradient-diy-basic-pcb4.json) |
+| monome norns standard 사용 안내 | [norns standard](../backend/examples/manual-monome-norns.json) |
+| monome norns shield 설치 안내 | [norns shield](../backend/examples/manual-monome-norns-shield.json) |
+
 ### PDF 적재
 
 Poppler의 `pdfinfo`와 `pdftotext`를 준비합니다. PDF 매니페스트에는 `pdfPath`와 문서 메타데이터를 넣습니다. `pdfPath`는 절대 경로나 명령을 실행하는 디렉터리 기준 상대 경로입니다. [샘플 매니페스트](../backend/examples/manual-pdf.sample.json)를 복사해 `pdfPath`를 `backend/examples/sample-authorized-washer.pdf`로 바꿀 수 있습니다.

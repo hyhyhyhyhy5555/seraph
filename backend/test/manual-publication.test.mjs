@@ -38,10 +38,10 @@ const physicalPdf = {
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
-  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds
+  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, hardwareRows
 }) {
   const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds };
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, hardwareRows };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
@@ -49,7 +49,7 @@ function runRoute({
     const { Pool } = require("pg");
     const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
-      expectedRevisionIds } = ${JSON.stringify(options)};
+      expectedRevisionIds, hardwareRows } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
@@ -120,6 +120,14 @@ function runRoute({
       if (recentQuestions && sql.includes("labels where strpos")) {
         assert.deepEqual(params, [[question, ...recentQuestions].join("\n").normalize("NFKC").toLowerCase()]);
         return { rows: [] };
+      }
+      if (sql.includes('select revision.id, revision.version_label as "versionLabel"')) {
+        assert.ok(hardwareRows);
+        const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
+        assert.deepEqual(params, [manualId, revisionId, null, rights, ["parsed", "ready"]]);
+        assert.match(sql, /manual\.rights_status = any\(\$4::text\[\]\)/);
+        assert.match(sql, /manual_chunks\.revision_id = revision\.id/);
+        return { rows: hardwareRows };
       }
       if (sql.includes('as "applicableModels"')) {
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
@@ -1238,5 +1246,20 @@ test("chat quotes marked storage specs without mixing in the wireless card proce
     const search = runRoute({ ...request, route: "/api/rag/search", rows, hybrid });
     assert.equal(search.evidence[0].sectionUrl, storage.sectionUrl);
     assert.ok(!Object.hasOwn(search.evidence[0], "quoteVerbatim"));
+  }
+});
+
+test("an explicit PCB version limits chat and keyword search within the selected manual", () => {
+  const hardwareRows = [{ id: revisionId, versionLabel: "PCB 9+ · PCB 9" }];
+  const rows = [{ ...evidence, content: "PCB 9+의 온습도 센서는 SHT1에 꽂습니다." }];
+  const matched = runRoute({ route: "/api/rag/search", rows, hardwareRows,
+    question: "PCB 9 온습도 센서 단자는 어디인가요?", expectedRevisionIds: [revisionId] });
+  assert.equal(matched.evidence[0].revisionId, revisionId);
+
+  for (const question of ["PCB 7 온습도 센서 단자는 어디인가요?", "PCB 7과 PCB 9를 비교해 주세요."]) {
+    const result = runRoute({ route: "/api/chat/ask", hybrid: true, generation: "local", rows, hardwareRows, question, expectedTerms: [] });
+    assert.equal(result.answerStatus, "insufficient_evidence");
+    assert.deepEqual(result.citations, []);
+    assert.deepEqual(result.generationRequests, []);
   }
 });
