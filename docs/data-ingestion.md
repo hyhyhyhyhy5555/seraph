@@ -149,6 +149,8 @@ npm run import:manual-text -- --source='Seeed Studio Wio Terminal Getting Starte
 
 등록 후 매니페스트와 동일한 소스 이름으로 `npm run import:manual-text -- --source=… --file=… --dry-run`을 실행합니다. 정상 검증 뒤 실제 적재하고 `npm run embed:manual-chunks -- --provider=local --revision-id=…`로 새 판본만 임베딩합니다. 업데이트 중 전원 차단 금지처럼 원문에서 경고로 표시한 구간은 `contentType: "warning"`으로 기록합니다. [경고 답변 규칙](rag-pipeline.md#4-답변과-폴백)
 
+출처와 대조한 청크의 본문과 부품별 조건을 그대로 보여 줘야 하면 해당 청크의 `metadata.quoteVerbatim`을 `true`로 설정합니다. 첫 근거로 선택됐을 때 그 저장 본문과 출처가 답변에 표시됩니다. 예를 들어 Meerkat의 두 M.2 슬롯은 각각의 SSD 규격과 어댑터 조건을 명시합니다. [Meerkat 매니페스트](../backend/examples/manual-system76-meerkat-meer10.json)
+
 #### Raspberry Pi 카메라와 Purism Librem 16
 
 Raspberry Pi 카메라 3종은 공식 웹 설명서의 Git 판본 `743d086`을 한국어로 요약했습니다. 매니페스트의 각 구간에 공개 웹 링크와 고정 소스 줄 범위를 기록했습니다. 카메라는 `012_camera_category.sql`이 등록하는 `digital-mobile/camera`에 넣습니다. Purism Librem 16은 CC BY-SA 4.0을 표시한 시작 안내와 하드웨어 사양의 2026-12-12 웹 열람본을 사용합니다. [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/) · [Purism 시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html) · [Purism 하드웨어 사양](https://docs.puri.sm/Hardware/l16/overview/specs.html#hardware)

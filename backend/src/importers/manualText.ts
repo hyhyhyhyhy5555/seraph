@@ -52,7 +52,7 @@ export const chunkSchema = z.object({
   tokenCount: z.number().int().positive().optional(),
   contentType: contentTypeSchema.default("reference"),
   sectionKey: z.string().min(1).max(180).optional(),
-  metadata: z.record(z.string(), z.unknown()).default({})
+  metadata: z.looseObject({ quoteVerbatim: z.boolean().optional() }).default({})
 });
 
 const chatModelOptionsSchema = z.array(z.string().trim().min(1).max(160));

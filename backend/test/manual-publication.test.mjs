@@ -157,6 +157,8 @@ function runRoute({
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
       assert.match(sql, hybridRetrieval ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
+      assert.match(sql, /manual_chunks\.metadata -> 'quoteVerbatim' is not distinct from 'true'::jsonb/);
+      assert.match(sql, hybridRetrieval ? /eligible\.quote_verbatim as "quoteVerbatim"/ : /"contentType",\s+"quoteVerbatim",/);
       if (expectedTerms) {
         assert.deepEqual(params[2], expectedTerms.shift());
         assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
@@ -1196,4 +1198,45 @@ test("chat keeps a cited voltage unit when the generated answer gives only a num
   assert.equal(result.answerStatus, "answered");
   assert.match(result.answer, /3\.3 V/);
   assert.equal(result.citations[0].excerpt, row.content);
+});
+
+test("chat quotes marked storage specs without mixing in the wireless card procedure", () => {
+  const [meerkat] = JSON.parse(readFileSync(new URL("../examples/manual-system76-meerkat-meer10.json", import.meta.url), "utf8"));
+  const storageKey = "m2-drives";
+  const storageChunk = meerkat.chunks.find(({ sectionKey }) => sectionKey === storageKey);
+  const storage = {
+    ...evidence,
+    title: meerkat.title,
+    modelName: meerkat.modelName,
+    sectionUrl: meerkat.sections.find(({ sectionKey }) => sectionKey === storageKey).metadata.sourceUrl,
+    content: storageChunk.content,
+    contentType: storageChunk.contentType,
+    quoteVerbatim: storageChunk.metadata.quoteVerbatim
+  };
+  const wireless = {
+    ...storage,
+    chunkId: "ch2",
+    content: meerkat.chunks.find(({ sectionKey }) => sectionKey === "wireless-card").content,
+    contentType: "warning",
+    quoteVerbatim: false
+  };
+  const request = {
+    route: "/api/chat/ask",
+    question: "두 번째 M.2 슬롯의 기본 SSD 크기는 무엇이고, 2280 SSD를 달려면 무엇이 필요한가요?",
+    generationResult: {
+      answer: "첫 번째 슬롯의 SSD를 먼저 제거한 뒤 그 슬롯에 2280용 어댑터를 장착합니다.",
+      citationIndexes: [1, 2]
+    }
+  };
+  for (const [hybrid, generation] of [[true, "local"], [false, "gemini"]]) {
+    const rows = [storage, wireless].map((row) => ({ ...row, localOnly: generation === "local" }));
+    const result = runRoute({ ...request, rows, hybrid, generation });
+    assert.equal(result.answerStatus, "answered");
+    assert.equal(result.answer, `${storage.title}에서 찾은 발췌문입니다.\n\n${storage.content}`);
+    assert.deepEqual(result.generationRequests, []);
+    assert.deepEqual(result.citations.map(({ sectionUrl, contentType }) => [sectionUrl, contentType]), [[storage.sectionUrl, "reference"]]);
+    const search = runRoute({ ...request, route: "/api/rag/search", rows, hybrid });
+    assert.equal(search.evidence[0].sectionUrl, storage.sectionUrl);
+    assert.ok(!Object.hasOwn(search.evidence[0], "quoteVerbatim"));
+  }
 });

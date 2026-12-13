@@ -104,6 +104,7 @@ type RagEvidence = {
   sectionUrl: string | null;
   content: string;
   contentType: string;
+  quoteVerbatim: boolean;
   score: number | string;
 };
 
@@ -394,6 +395,7 @@ async function retrieveLexicalRagEvidence(
           manual_sections.metadata ->> 'sourceUrl' as "sectionUrl",
           manual_chunks.content,
           manual_chunks.content_type as "contentType",
+          (manual_chunks.metadata -> 'quoteVerbatim' is not distinct from 'true'::jsonb) as "quoteVerbatim",
           (
             case
               when manual_chunks.search_vector @@ plainto_tsquery('simple', $1) then 16
@@ -479,6 +481,7 @@ async function retrieveLexicalRagEvidence(
         "sectionUrl",
         content,
         "contentType",
+        "quoteVerbatim",
         (content_score + metadata_score) as score
       from ranked_chunks
       where content_score + metadata_score > 0
@@ -541,6 +544,7 @@ async function retrieveHybridRagEvidence(
           manual_sections.metadata ->> 'sourceUrl' as section_url,
           manual_chunks.content,
           manual_chunks.content_type,
+          (manual_chunks.metadata -> 'quoteVerbatim' is not distinct from 'true'::jsonb) as quote_verbatim,
           ${embeddingColumn} as embedding,
           topic.body_match,
           (
@@ -643,6 +647,7 @@ async function retrieveHybridRagEvidence(
         eligible.section_url as "sectionUrl",
         eligible.content,
         eligible.content_type as "contentType",
+        eligible.quote_verbatim as "quoteVerbatim",
         fused.score
       from fused
       join eligible on eligible.chunk_id = fused.chunk_id
@@ -846,8 +851,8 @@ async function buildRagAnswer(
 
   const shareable = evidence.filter((item) => !item.localOnly);
   const useGemini = isGenerationConfigured() && !primary.localOnly && (!coversBothModels || coversBothModels(shareable));
-  // A generated answer can reverse a safety instruction, so quote primary warnings verbatim.
-  if ((useGemini || env.localGenerationModel) && primary.contentType !== "warning") {
+  // Preserve safety instructions and curated excerpts that should be read verbatim.
+  if ((useGemini || env.localGenerationModel) && primary.contentType !== "warning" && !primary.quoteVerbatim) {
     const eligible = useGemini ? shareable : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,
@@ -2153,7 +2158,7 @@ app.post(
     response.json({
       data: {
         query: body.question,
-        evidence: evidence.map(({ localOnly, ...item }) => item)
+        evidence: evidence.map(({ localOnly, quoteVerbatim, ...item }) => item)
       }
     });
   })

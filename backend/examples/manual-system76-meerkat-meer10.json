@@ -127,7 +127,8 @@
       {
         "sectionKey": "m2-drives",
         "contentType": "reference",
-        "content": "Meerkat meer10의 첫 번째 M.2 슬롯은 2280 SSD용입니다. Core Ultra 7과 Core Ultra 5 구성에서는 PCIe NVMe Gen 5, Core 7과 Core 3 구성에서는 PCIe NVMe Gen 4를 지원합니다. 두 번째 슬롯은 기본적으로 2242 크기의 PCIe NVMe Gen 4 SSD를 쓰며, 2280용 어댑터를 달면 2280 SSD도 장착할 수 있습니다. 최초 주문에서 추가 저장 장치를 구매했다면 2280용 어댑터가 기본 장착됩니다."
+        "content": "Meerkat meer10의 첫 번째 M.2 SSD 슬롯에는 2280 크기 SSD를 바로 장착합니다. Core Ultra 7과 Core Ultra 5의 첫 번째 슬롯은 PCIe NVMe Gen 5, Core 7과 Core 3의 첫 번째 슬롯은 PCIe NVMe Gen 4를 지원합니다.\n\n두 번째 M.2 SSD 슬롯은 CPU 구성과 관계없이 PCIe NVMe Gen 4를 지원합니다. 어댑터 없이 장착하는 기본 SSD 크기는 2242입니다. 두 번째 슬롯에 2280용 어댑터를 장착하면 2280 SSD를 쓸 수 있습니다. 처음 주문할 때 저장 장치를 추가했다면 두 번째 슬롯용 2280 어댑터가 기본 장착됩니다. 두 번째 SSD를 교체할 때는 하판을 열고 두 번째 슬롯에 장착된 SSD만 고정을 풀어 분리합니다.",
+        "metadata": { "quoteVerbatim": true }
       },
       {
         "sectionKey": "memory",
