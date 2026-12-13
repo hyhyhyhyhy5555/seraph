@@ -19,6 +19,20 @@ type ChatMessageListProps = {
   onRequestManual?: () => void;
 };
 
+type CitationEntry = { citation: RagCitation; position: number };
+
+function groupCitations(citations: RagCitation[]) {
+  const groups = new Map<string, CitationEntry[]>();
+  citations.forEach((citation, index) => {
+    const key = citation.revisionId ? `${citation.manualId}/${citation.revisionId}` : citation.chunkId;
+    const entry = { citation, position: index + 1 };
+    const group = groups.get(key);
+    if (group) group.push(entry);
+    else groups.set(key, [entry]);
+  });
+  return [...groups];
+}
+
 export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -84,8 +98,8 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
         {citations?.length ? (
           <View style={styles.responseDetails}>
             <Text color="textSecondary" variant="label">참고한 설명서</Text>
-            {citations.map((citation) => (
-              <CitationCard citation={citation} key={citation.chunkId} />
+            {groupCitations(citations).map(([key, entries]) => (
+              <CitationCard key={key} entries={entries} identifyActions={citations.length > 1} />
             ))}
           </View>
         ) : null}
@@ -158,33 +172,15 @@ function LoadingMessage() {
   );
 }
 
-function CitationCard({ citation }: { citation: RagCitation }) {
+function CitationCard({ entries, identifyActions }: { entries: CitationEntry[]; identifyActions: boolean }) {
   const styles = useStyles();
   const [linkError, setLinkError] = useState(false);
-  const [excerptExpanded, setExcerptExpanded] = useState(false);
-  const excerpt = citation.excerpt?.trim();
-  const excerptLabel = excerptExpanded ? "근거 발췌 접기" : "근거 발췌 보기";
-  const { pageStart, pageEnd, pdfEvidencePage, pdfPageUrl } = citation;
-  const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
-    ? `${pageStart}–${pageEnd}`
-    : pageStart ?? pageEnd;
-  const sectionTitle = citation.sectionTitle?.trim();
-  const location = pageRange != null ? `${pageRange}쪽` : sectionTitle && `섹션 ${sectionTitle}`;
-  const details = [
-    location,
-    citation.manufacturerName,
-    citation.modelName,
-    citation.versionLabel,
-    citation.softwareVersion && citation.softwareVersion !== citation.versionLabel ? `소프트웨어 ${citation.softwareVersion}` : null
-  ].filter(Boolean).join(" · ");
-  const hasExactPage = pdfEvidencePage != null && Number.isSafeInteger(pdfEvidencePage) && pdfEvidencePage > 0 &&
-    pdfPageUrl?.slice(pdfPageUrl.indexOf("#")) === `#page=${pdfEvidencePage}`;
-  const pdfPageLink = { url: pdfPageUrl, label: hasExactPage ? `PDF ${pdfEvidencePage}쪽 열기` : "인용 쪽 PDF 열기" };
-  const pdfLink = { url: citation.pdfUrl, label: "근거 PDF 열기" };
-  const sectionLink = { url: citation.sectionUrl, label: "인용 섹션 열기" };
-  const sourceLink = { url: citation.sourceUrl, label: "설명서 출처 열기" };
-  const links = pageRange != null ? [pdfPageLink, pdfLink, sectionLink, sourceLink] : [sectionLink, pdfLink, sourceLink];
-  const { url: linkUrl, label: linkLabel } = links.find(({ url }) => url && /^https?:\/\//i.test(url)) ?? {};
+  const { citation } = entries[0];
+  const software = citation.softwareVersion && citation.softwareVersion !== citation.versionLabel
+    ? `소프트웨어 ${citation.softwareVersion}` : null;
+  const details = [citation.manufacturerName, citation.modelName, citation.versionLabel, software].filter(Boolean).join(" · ");
+  const identity = [citation.title, citation.versionLabel, software].filter(Boolean).join(", ");
+  const attribution = entries.find((entry) => entry.citation.attribution)?.citation.attribution;
 
   async function openLink(url: string) {
     setLinkError(false);
@@ -199,14 +195,60 @@ function CitationCard({ citation }: { citation: RagCitation }) {
     <Card padding="sm" variant="outlined" style={styles.citationCard}>
       <View style={styles.citationHeading}>
         <Icon name="book-outline" size="sm" color="primary" />
-        <Text variant="label" style={styles.citationTitle}>
-          {citation.title}
-        </Text>
+        <Text accessibilityRole="header" variant="label" style={styles.citationTitle}>{citation.title}</Text>
       </View>
       {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
+      {entries.map((entry, index) => (
+        <CitationEvidence
+          key={entry.citation.chunkId}
+          citation={entry.citation}
+          actionContext={identifyActions ? `${identity}, 근거 ${entry.position}` : undefined}
+          separated={index > 0}
+          onOpen={openLink}
+        />
+      ))}
+      <ManualSourceCredit attribution={attribution} onOpen={openLink} />
+      {linkError ? (
+        <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">출처를 열 수 없습니다.</Text>
+      ) : null}
+    </Card>
+  );
+}
+
+function CitationEvidence({ citation, actionContext, separated, onOpen }: {
+  citation: RagCitation;
+  actionContext?: string;
+  separated: boolean;
+  onOpen: (url: string) => Promise<void>;
+}) {
+  const styles = useStyles();
+  const [excerptExpanded, setExcerptExpanded] = useState(false);
+  const excerpt = citation.excerpt?.trim();
+  const excerptLabel = excerptExpanded ? "근거 발췌 접기" : "근거 발췌 보기";
+  const { pageStart, pageEnd, pdfEvidencePage, pdfPageUrl } = citation;
+  const pageRange = pageStart != null && pageEnd != null && pageStart !== pageEnd
+    ? `${pageStart}–${pageEnd}`
+    : pageStart ?? pageEnd;
+  const sectionTitle = citation.sectionTitle?.trim();
+  const location = pageRange != null ? `${pageRange}쪽` : sectionTitle && `섹션 ${sectionTitle}`;
+  const actionLabel = (label: string) => actionContext
+    ? [label, actionContext, location].filter(Boolean).join(", ") : label;
+  const hasExactPage = pdfEvidencePage != null && Number.isSafeInteger(pdfEvidencePage) && pdfEvidencePage > 0 &&
+    pdfPageUrl?.slice(pdfPageUrl.indexOf("#")) === `#page=${pdfEvidencePage}`;
+  const pdfPageLink = { url: pdfPageUrl, label: hasExactPage ? `PDF ${pdfEvidencePage}쪽 열기` : "인용 쪽 PDF 열기" };
+  const pdfLink = { url: citation.pdfUrl, label: "근거 PDF 열기" };
+  const sectionLink = { url: citation.sectionUrl, label: "인용 섹션 열기" };
+  const sourceLink = { url: citation.sourceUrl, label: "설명서 출처 열기" };
+  const links = pageRange != null ? [pdfPageLink, pdfLink, sectionLink, sourceLink] : [sectionLink, pdfLink, sourceLink];
+  const { url: linkUrl, label: linkLabel } = links.find(({ url }) => url && /^https?:\/\//i.test(url)) ?? {};
+
+  return (
+    <View style={[styles.citationEvidence, separated && styles.separatedCitationEvidence]}>
+      {location ? <Text variant="caption" color="textSecondary">{location}</Text> : null}
       {excerpt ? (
         <Button
-          accessibilityActions={[{ name: excerptExpanded ? "collapse" : "expand", label: excerptLabel }]}
+          accessibilityActions={[{ name: excerptExpanded ? "collapse" : "expand", label: actionLabel(excerptLabel) }]}
+          accessibilityLabel={actionLabel(excerptLabel)}
           aria-expanded={excerptExpanded}
           label={excerptLabel}
           size="sm"
@@ -222,19 +264,16 @@ function CitationCard({ citation }: { citation: RagCitation }) {
       {excerptExpanded && excerpt ? <Text selectable style={styles.excerpt}>{excerpt}</Text> : null}
       {linkUrl && linkLabel ? (
         <Button
+          accessibilityLabel={actionLabel(linkLabel)}
           label={linkLabel}
           variant="link"
           size="sm"
           trailingIcon="open-outline"
-          onPress={() => void openLink(linkUrl)}
+          onPress={() => void onOpen(linkUrl)}
           style={styles.citationButton}
         />
       ) : null}
-      <ManualSourceCredit attribution={citation.attribution} onOpen={openLink} />
-      {linkError ? (
-        <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">출처를 열 수 없습니다.</Text>
-      ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -318,6 +357,14 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   citationTitle: {
     flex: 1
+  },
+  citationEvidence: {
+    gap: spacing.xxs
+  },
+  separatedCitationEvidence: {
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    paddingTop: spacing.xs
   },
   citationButton: {
     alignSelf: "flex-start",

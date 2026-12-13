@@ -110,6 +110,15 @@ function find(tree, type, predicate = () => true) {
   return find(tree.props.children, type, predicate);
 }
 
+function findAll(tree, type) {
+  if (Array.isArray(tree)) return tree.flatMap((child) => findAll(child, type));
+  if (!tree?.props) return [];
+  return [
+    ...(tree.type === type ? [tree] : []),
+    ...findAll(tree.props.children, type)
+  ];
+}
+
 function button(tree, label) {
   return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
 }
@@ -188,11 +197,68 @@ test("citation labels the verified PDF page while preserving the full range and 
   const messages = [assistantMessage([{ ...citation, pdfEvidencePage: 8, pdfPageUrl }])];
   const view = render(messages);
 
-  assert.ok(find(view, "Text", (props) => props.children === "7–8쪽 · Fixture · QA-101"));
+  assert.ok(find(view, "Text", (props) => props.children === "Fixture · QA-101"));
+  assert.ok(find(view, "Text", (props) => props.children === "7–8쪽"));
   button(view, "PDF 8쪽 열기").onPress();
   assert.deepEqual(opened, [pdfPageUrl]);
   button(view, "근거 발췌 보기").onPress();
   assert.ok(find(render(messages), "Text", (props) => props.children === excerpt));
+});
+
+test("interleaved citations share an edition card without losing individual destinations or edition labels", (t) => {
+  const { opened, render } = fixture(t);
+  const firstEdition = { ...citation, revisionId: "revision-first", versionLabel: "Rev. 01", pdfEvidencePage: 7 };
+  const secondExcerpt = {
+    ...firstEdition,
+    chunkId: "first-section",
+    pageStart: null,
+    pageEnd: null,
+    sectionTitle: "표시등",
+    sectionUrl: "https://example.test/first#leds",
+    excerpt: "초록 표시등은 작동 중임을 뜻합니다."
+  };
+  const otherManual = {
+    ...secondExcerpt,
+    manualId: "other-manual",
+    chunkId: "other-section",
+    title: "Other 설명서",
+    sectionUrl: "https://example.test/other#leds",
+    attribution: { ...attribution, creator: "Other Author" }
+  };
+  const otherEdition = {
+    ...secondExcerpt,
+    chunkId: "second-edition",
+    revisionId: "revision-second",
+    versionLabel: "Rev. 02",
+    sectionUrl: "https://example.test/second#leds"
+  };
+  const messages = [assistantMessage([firstEdition, otherManual, secondExcerpt, otherEdition])];
+  const tree = render(messages);
+  const cards = findAll(tree, "Card");
+  assert.deepEqual(cards.map((card) => find(card, "Text", (props) => props.accessibilityRole === "header").children),
+    ["Fixture 설명서", "Other 설명서", "Fixture 설명서"]);
+  assert.deepEqual(cards.map((card) => find(card, "ManualSourceCredit").attribution.creator),
+    ["Fixture Author", "Other Author", "Fixture Author"]);
+  assert.equal(findAll(tree, "ManualSourceCredit").length, 3);
+  assert.ok(find(cards[0], "Text", (props) => props.children === "Fixture · QA-101 · Rev. 01"));
+  assert.ok(find(cards[2], "Text", (props) => props.children === "Fixture · QA-101 · Rev. 02"));
+
+  button(cards[0], "PDF 7쪽 열기, Fixture 설명서, Rev. 01, 근거 1, 7–8쪽").onPress();
+  button(cards[0], "인용 섹션 열기, Fixture 설명서, Rev. 01, 근거 3, 섹션 표시등").onPress();
+  button(cards[1], "인용 섹션 열기, Other 설명서, Rev. 01, 근거 2, 섹션 표시등").onPress();
+  button(cards[2], "인용 섹션 열기, Fixture 설명서, Rev. 02, 근거 4, 섹션 표시등").onPress();
+  assert.deepEqual(opened, [firstEdition.pdfPageUrl, secondExcerpt.sectionUrl, otherManual.sectionUrl, otherEdition.sectionUrl]);
+
+  button(cards[0], "근거 발췌 보기, Fixture 설명서, Rev. 01, 근거 3, 섹션 표시등").onPress();
+  const updatedCards = findAll(render(messages), "Card");
+  assert.ok(find(updatedCards[0], "Text", (props) => props.children === secondExcerpt.excerpt && props.selectable));
+  assert.equal(find(updatedCards[1], "Text", (props) => props.children === secondExcerpt.excerpt), undefined);
+});
+
+test("older citations without an edition ID retain separate cards", (t) => {
+  const { render } = fixture(t);
+  const messages = [assistantMessage([citation, { ...citation, chunkId: "another-edition", versionLabel: "Rev. 02" }])];
+  assert.equal(findAll(render(messages), "Card").length, 2);
 });
 
 test("empty excerpts and unavailable links hide their actions while credit remains", (t) => {

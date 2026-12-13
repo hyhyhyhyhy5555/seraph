@@ -325,6 +325,14 @@ test("does not pick one version when the question names multiple versions of the
   assert.equal(scope?.topic, "iOS 6.1에서 iOS 7.1로 업데이트하려면?");
 });
 
+test("finds both exact OS editions when a comparison asks for each one", () => {
+  const scope = inferCatalogRagScope("iPad 2의 iOS 6.1과 iOS 7.1에서는 Spotlight 검색을 각각 어떻게 열어요?", records);
+  assert.deepEqual(scope?.revisionIds, ["ios61", "ios71"]);
+  assert.deepEqual(scope?.comparisonRevisions, [["ios61"], ["ios71"]]);
+  assert.equal(scope?.topic, "Spotlight 검색을 각각 어떻게 열어요?");
+  assert.deepEqual(inferCatalogRagScope("iPad 2 iOS 6.1과 iOS 7.2 Spotlight 비교", records)?.revisionIds, []);
+});
+
 test("leaves generic questions and ambiguous models unscoped, and holds explicit comparisons with unknown sides", () => {
   for (const question of [
     "전원을 어떻게 연결하나요?",

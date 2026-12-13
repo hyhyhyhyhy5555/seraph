@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { catalogComparison } from "../src/catalogRagScope.ts";
-import { planChatEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+import { compactCatalogComparisonFallback, planChatEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
 
 function planQuestion(question, evidence, manualId) {
   return planChatEvidence(catalogComparison(question), evidence, manualId);
@@ -27,6 +27,64 @@ test("bounds the comparison prompt while retaining the first result for each pro
   assert.deepEqual(selectCatalogComparisonEvidence(groups, evidence, 1), []);
 });
 
+function fallbackChunk(revisionId, content, contentType = "reference") {
+  return { revisionId, content, contentType };
+}
+
+test("compacts Pico fallback excerpts to the requested models and memory terms", () => {
+  const base = fallbackChunk("pico2", "Pico 2는 SRAM이 520 kB이며 내장 플래시는 4 MB입니다.");
+  const earlier = fallbackChunk("pico1", "Pico H의 SRAM은 264 kB이고 내장 플래시는 2 MB입니다.");
+  const otherAlias = fallbackChunk("pico2", "Pico 2 WH의 SRAM은 520 kB이며 내장 플래시는 4 MB입니다.");
+  const selected = fallbackChunk("pico2", "Pico 2 W와 헤더 모델의 SRAM은 520 kB이고 내장 플래시는 4 MB입니다.");
+  const layout = fallbackChunk("pico2", "Pico 2 W의 내장 LED는 Micro USB 단자 왼쪽에 있습니다.");
+  assert.deepEqual(compactCatalogComparisonFallback(
+    [base, earlier, otherAlias, selected, layout], [["pico1"], ["pico2"]], [["Pico H"], ["Pico 2 W"]], ["sram", "내장", "플래시"]
+  ), [selected, earlier]);
+});
+
+test("compacts an Arduino UART fallback without changing the supporting excerpts", () => {
+  const minima = fallbackChunk("minima", "UNO R4 Minima의 D0(RX)와 D1(TX)에서 UART 객체는 `Serial1`입니다.");
+  const nano = fallbackChunk("nano", "Nano ESP32의 D0과 D1에서 UART 객체는 `Serial0`입니다.");
+  const i2c = fallbackChunk("minima", "UNO R4 Minima의 I2C는 SDA와 SCL을 연결합니다.");
+  const unrelated = fallbackChunk("nano", "Nano ESP32에서 D01과 D10을 다른 하드웨어에 연결합니다.");
+  assert.deepEqual(compactCatalogComparisonFallback(
+    [minima, i2c, unrelated, nano], [["minima"], ["nano"]], [["UNO R4 Minima"], ["Nano ESP32"]], ["D0", "D1", "UART"]
+  ), [minima, nano]);
+});
+
+test("keeps split attributes and groups with weak topic coverage in comparison fallback", () => {
+  const sram = fallbackChunk("pico1", "Pico H의 SRAM은 264 kB입니다.");
+  const splitFlash = fallbackChunk("pico1", "Pico H의 플래시는 2 MB입니다.");
+  const oneTerm = fallbackChunk("pico2", "Pico 2 W의 SRAM은 520 kB입니다.");
+  const layout = fallbackChunk("pico2", "Pico 2 W의 LED는 Micro USB 단자 왼쪽에 있습니다.");
+  const evidence = [sram, oneTerm, splitFlash, layout];
+  assert.strictEqual(compactCatalogComparisonFallback(evidence, [["pico1"], ["pico2"]], [["Pico H"], ["Pico 2 W"]], ["sram", "플래시"]), evidence);
+});
+
+test("compacts exact edition groups without requiring a model name in the excerpts", () => {
+  const first = fallbackChunk("ios61", "Spotlight 검색은 첫 홈 화면에서 오른쪽으로 쓸어 열 수 있습니다.");
+  const second = fallbackChunk("ios71", "Spotlight 검색은 홈 화면 가운데를 아래로 끌어 열 수 있습니다.");
+  const unrelated = fallbackChunk("ios71", "화면을 확대하거나 축소하려면 손가락 두 개를 사용합니다.");
+  assert.deepEqual(compactCatalogComparisonFallback(
+    [first, second, unrelated], [["ios61"], ["ios71"]], undefined, ["spotlight", "검색"]
+  ), [first, second]);
+});
+
+test("keeps warning groups intact and skips overlapping or mixed-revision comparisons", () => {
+  const warning = fallbackChunk("release1", "Device A를 켜기 전 전원 상태를 확인합니다.", "warning");
+  const first = fallbackChunk("release1", "Device A는 USB 및 Bluetooth를 지원합니다.");
+  const otherEdition = fallbackChunk("release2", "Device A는 USB 및 Bluetooth를 지원합니다.");
+  const second = fallbackChunk("release3", "Device B는 USB 및 Bluetooth를 지원합니다.");
+  const distraction = fallbackChunk("release3", "Device B에서 내장 LED를 확인합니다.");
+  const aliases = [["Device A"], ["Device B"]];
+  const terms = ["usb", "bluetooth"];
+  const valid = [warning, first, distraction, second];
+  assert.deepEqual(compactCatalogComparisonFallback(valid, [["release1"], ["release3"]], aliases, terms), [warning, first, second]);
+  assert.strictEqual(compactCatalogComparisonFallback(valid, [["release1"], ["release1", "release3"]], aliases, terms), valid);
+  const mixed = [first, otherEdition, distraction, second];
+  assert.strictEqual(compactCatalogComparisonFallback(mixed, [["release1", "release2"], ["release3"]], aliases, terms), mixed);
+});
+
 test("one revision keeps all its chunks available to generation", () => {
   const evidence = [ipad61, { ...ipad61, chunkId: "rev-61-2" }];
   assert.deepEqual(planQuestion("Spotlight에서 앱 검색", evidence), { evidence });
@@ -47,19 +105,25 @@ test("different editions of one product are selectable even with product scope",
 });
 
 test("explicit product comparisons can use the named products and exclude an unrelated option", () => {
-  assert.deepEqual(planQuestion("iPad 2와 iPhone 3GS의 Spotlight 차이", [mac, ipad61, iphone]), { evidence: [ipad61, iphone] });
+  assert.deepEqual(planQuestion("iPad 2와 iPhone 3GS의 Spotlight 차이", [mac, ipad61, iphone]), {
+    evidence: [ipad61, iphone], comparisonRevisions: [[ipad61.revisionId], [iphone.revisionId]]
+  });
   assert.ok(planQuestion("검색 기능 차이가 뭐야?", [ipad61, iphone]).clarification);
 });
 
 test("explicit version comparisons require both named editions on the same product", () => {
   const question = "iPad 2 iOS 6.1과 iOS 7.1의 Spotlight 차이";
-  assert.deepEqual(planQuestion(question, [iphone, ipad61, ipad71]), { evidence: [ipad61, ipad71] });
+  assert.deepEqual(planQuestion(question, [iphone, ipad61, ipad71]), {
+    evidence: [ipad61, ipad71], comparisonRevisions: [[ipad61.revisionId], [ipad71.revisionId]]
+  });
   assert.ok(planQuestion(question, [iphone, ipad61]).clarification);
 });
 
 test("two explicitly compared products can share the requested OS version", () => {
   const question = "iPad 2 iOS 6.1과 iPhone 3GS iOS 6.1의 Spotlight 차이";
-  assert.deepEqual(planQuestion(question, [ipad71, ipad61, iphone]), { evidence: [ipad61, iphone] });
+  assert.deepEqual(planQuestion(question, [ipad71, ipad61, iphone]), {
+    evidence: [ipad61, iphone], comparisonRevisions: [[ipad61.revisionId], [iphone.revisionId]]
+  });
   assert.ok(planQuestion(question, [ipad71, iphone]).clarification);
 });
 

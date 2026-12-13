@@ -50,6 +50,46 @@ export function selectCatalogComparisonEvidence<T extends { revisionId: string }
   return evidence.filter((item) => selected.has(item));
 }
 
+function literalTextPattern(values: readonly string[]) {
+  const alternatives = values.map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9+]|[./_-][a-z0-9])`);
+}
+
+export function compactCatalogComparisonFallback<T extends { revisionId: string; content: string; contentType: string }>(
+  evidence: T[],
+  groups: readonly (readonly string[])[],
+  aliases: readonly (readonly string[])[] | undefined,
+  topicTerms: readonly string[]
+): T[] {
+  const revisions = groups.flat();
+  if (groups.length < 2 || (aliases && groups.length !== aliases.length) || new Set(revisions).size !== revisions.length) return evidence;
+
+  const compared = groups.map((group) => evidence.filter(({ revisionId }) => group.includes(revisionId)));
+  if (compared.some((chunks) => new Set(chunks.map(({ revisionId }) => revisionId)).size !== 1)) return evidence;
+
+  const terms = [...new Set(topicTerms.map(modelKey).filter(Boolean))].map((term) => literalTextPattern([term]));
+  const focused = new Map<string, T>();
+  for (const [index, chunks] of compared.entries()) {
+    const names = aliases?.[index]?.map(modelKey).filter(Boolean).map((alias) => literalTextPattern([alias])) ?? [];
+    if (chunks.length < 2 || (aliases && !names.length) || chunks.some(({ contentType }) => contentType === "warning")) continue;
+
+    const contents = chunks.map(({ content }) => modelKey(content));
+    const covered = terms.filter((term) => contents.some((content) => term.test(content)));
+    // Keep distributed evidence when a single excerpt cannot support the same requested terms.
+    if (covered.length < 2) continue;
+    const match = contents.findIndex((content) => [...names, ...covered].every((pattern) => pattern.test(content)));
+    if (match >= 0) focused.set(chunks[match].revisionId, chunks[match]);
+  }
+
+  if (!focused.size) return evidence;
+  return evidence.flatMap((item, index) => {
+    const match = focused.get(item.revisionId);
+    if (!match) return [item];
+    const first = evidence.findIndex(({ revisionId }) => revisionId === item.revisionId);
+    return index === first ? [match] : [];
+  });
+}
+
 export function planSharedModelEvidence<T extends ManualOption & { content: string }>(
   requested: Comparison,
   evidence: T[],
@@ -68,10 +108,7 @@ export function planSharedModelEvidence<T extends ManualOption & { content: stri
     const rightAliases = aliases.filter((name) => right.has(name));
     if (!leftAliases.length || !rightAliases.length || leftAliases.some((name) => rightAliases.includes(name))) continue;
 
-    const patterns = [leftAliases, rightAliases].map((side) => {
-      const alternatives = side.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-      return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9+]|[./_-][a-z0-9])`);
-    });
+    const patterns = [leftAliases, rightAliases].map(literalTextPattern);
     const coversBothModels = (excerpts: T[]) => patterns.every((pattern) =>
       excerpts.some(({ content }) => pattern.test(modelKey(content)))
     );
@@ -99,9 +136,14 @@ export function planChatEvidence<T extends ManualOption>(requested: Comparison |
   }
 
   const compared = requested ? comparisonOptions(requested, options, manualId) : [];
-  if (compared.length > 1) {
+  if (requested && compared.length > 1) {
     const revisions = new Set(compared.map((option) => option.revisionId));
-    return { evidence: evidence.filter((item) => revisions.has(item.revisionId)) };
+    const comparisonRevisions = requested.versions.size > 1
+      ? [...requested.versions].map((version) => compared
+        .filter((option) => matchesOptionVersion(option, new Set([version]))).map(({ revisionId }) => revisionId))
+      : [...new Set(compared.map(({ modelName }) => modelKey(modelName ?? "")))].map((model) =>
+        compared.filter(({ modelName }) => modelKey(modelName ?? "") === model).map(({ revisionId }) => revisionId));
+    return { evidence: evidence.filter((item) => revisions.has(item.revisionId)), comparisonRevisions };
   }
   return { clarification: { options: options.slice(0, 4) } };
 }

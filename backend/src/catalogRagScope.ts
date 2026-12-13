@@ -12,6 +12,7 @@ type CatalogRagScope = {
   topic: string;
   previousQuestion?: string;
   comparisonRevisions?: string[][];
+  comparisonAliases?: string[][];
   unmatchedModel?: true;
 };
 
@@ -300,11 +301,12 @@ function matchCatalogModels(text: string, byAlias: ReadonlyMap<string, CatalogMo
   });
 }
 
-function resolveHardwareComparison(
+function resolveEditionComparison(
   text: string, models: Mention[], byAlias: ReadonlyMap<string, CatalogModelCandidate[]>, versions: Mention[]
 ): CatalogRagScope | undefined {
   const requested = new Set(versions.map(({ key }) => key));
-  if (requested.size < 2 || ![...requested].some((key) => key.startsWith("pcb "))) return undefined;
+  if (requested.size < 2 || (!comparison.test(text) && !separateAnswers.test(text) &&
+    ![...requested].some((key) => key.startsWith("pcb ")))) return undefined;
   const candidates = models.flatMap(({ key }) => byAlias.get(key)!);
   if (new Set(candidates.map(({ product }) => product)).size !== 1) return undefined;
 
@@ -344,26 +346,28 @@ function resolveProductComparison(
 
   const versions = versionMentions(text);
   const requestedVersions = new Set(versions.map(({ key }) => key));
-  if (requestedVersions.size > 1) return resolveHardwareComparison(text, models, byAlias, versions);
+  if (requestedVersions.size > 1) return resolveEditionComparison(text, models, byAlias, versions);
 
-  const revisionsByProduct = new Map<string, Set<string>>();
+  const comparedProducts = new Map<string, { revisions: Set<string>; aliases: Set<string> }>();
   for (const { key } of models) {
     const candidates = byAlias.get(key)!;
     const products = new Set(candidates.map(({ product }) => product));
     if (products.size !== 1) return undefined;
     const product = candidates[0].product;
-    const revisions = revisionsByProduct.get(product) ?? new Set<string>();
+    const group = comparedProducts.get(product) ?? { revisions: new Set<string>(), aliases: new Set<string>() };
+    group.aliases.add(key);
     for (const { revisionId, versions: labels } of candidates) {
-      if (revisionId && (!requestedVersions.size || labels.some((label) => matchesCatalogVersion(label, requestedVersions)))) revisions.add(revisionId);
+      if (revisionId && (!requestedVersions.size || labels.some((label) => matchesCatalogVersion(label, requestedVersions)))) group.revisions.add(revisionId);
     }
-    revisionsByProduct.set(product, revisions);
+    comparedProducts.set(product, group);
   }
-  const comparisonRevisions = [...revisionsByProduct.values()].map((revisions) => [...revisions]);
+  const groups = [...comparedProducts.values()];
+  const comparisonRevisions = groups.map(({ revisions }) => [...revisions]);
   const topic = topicWithoutMentions(text, [...models, ...versions]);
   if (models.length === 1) return { revisionIds: comparisonRevisions.flat(), topic };
   if (comparisonRevisions.length < 2) return undefined;
   if (comparisonRevisions.some((revisions) => !revisions.length)) return { revisionIds: [], topic: text };
-  return { revisionIds: comparisonRevisions.flat(), comparisonRevisions, topic };
+  return { revisionIds: comparisonRevisions.flat(), comparisonRevisions, comparisonAliases: groups.map(({ aliases }) => [...aliases]), topic };
 }
 
 function resolveScope(
@@ -384,8 +388,8 @@ function resolveScope(
   const versions = versionMentions(text);
   const requested = followUpVersions.length ? followUpVersions : versions;
   if (!followUpVersions.length) {
-    const hardwareComparison = resolveHardwareComparison(text, models, byAlias, requested);
-    if (hardwareComparison) return hardwareComparison;
+    const editionComparison = resolveEditionComparison(text, models, byAlias, requested);
+    if (editionComparison) return editionComparison;
   }
   const version = new Set(requested.map((mention) => mention.key));
   const revisionIds = new Set<string>();

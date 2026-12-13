@@ -23,6 +23,7 @@ export type ManualAttribution = {
 export type RagCitation = {
   chunkId: string;
   manualId: string;
+  revisionId?: string;
   title: string;
   versionLabel?: string | null;
   softwareVersion?: string | null;

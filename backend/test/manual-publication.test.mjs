@@ -712,6 +712,35 @@ test("chat retains both source excerpts when generation cites only one named pro
   assert.deepEqual(new Set(answer.citations.map(({ revisionId }) => revisionId)), new Set(portComparison.expectedRevisionIds));
 });
 
+test("chat keeps a broad comparison prompt but shows only complete matching fallback excerpts", () => {
+  const left = { ...lipSyncGuide, content: "LipSync의 연결 포트는 JOY입니다." };
+  const right = { ...wioGuide, content: "Wio Terminal의 연결 포트는 USB-C입니다." };
+  const supplemental = { ...wioGuide, chunkId: "wio-display", content: "Wio Terminal은 LCD도 지원합니다." };
+  const answer = runRoute({ ...portComparison, rows: [left, right, supplemental] });
+  assert.equal(answer.answerStatus, "answered");
+  assert.equal(answer.generationRequests[0].prompt.evidence.length, 3);
+  assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [left.chunkId, right.chunkId]);
+  assert.ok(answer.answer.includes(left.content) && answer.answer.includes(right.content));
+  assert.ok(!answer.answer.includes(supplemental.content));
+});
+
+test("an iPad edition comparison keeps both matching excerpts and qualifies their shared title", () => {
+  const base = { ...evidence, title: "iPad User Guide", modelName: "iPad 2" };
+  const earlier = { ...base, chunkId: "settings-61", versionLabel: "iOS 6.1", softwareVersion: "iOS 6.1", content: "Use the iOS 6.1 Settings menu." };
+  const later = { ...base, chunkId: "settings-71", revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554",
+    versionLabel: "iOS 7.1", softwareVersion: "iOS 7.1", content: "Use the iOS 7.1 Control Center." };
+  const answer = runRoute({ route: "/api/chat/ask", scoped: false, question: "Compare settings on iPad 2 iOS 6.1 vs iOS 7.1.",
+    generation: "local", generationResult: { answer: "Use Control Center in both versions.", citationIndexes: [1, 2] },
+    expectedRevisionIds: [earlier.revisionId, later.revisionId],
+    rows: [earlier, later], catalogRows: [earlier, later].map(({ revisionId, softwareVersion }) =>
+      ({ alias: "ipad 2", product: "ipad 2", revisionId, versions: [softwareVersion] })) });
+  assert.equal(answer.answerStatus, "answered");
+  assert.deepEqual(answer.generationRequests, []);
+  assert.match(answer.answer, /Excerpt from iPad User Guide · iOS 6\.1\./);
+  assert.match(answer.answer, /Excerpt from iPad User Guide · iOS 7\.1\./);
+  assert.deepEqual(answer.citations.map(({ revisionId }) => revisionId), [earlier.revisionId, later.revisionId]);
+});
+
 test("chat does not send an incomplete comparison to Gemini when one product is local-only", () => {
   const shareable = { ...wioGuide, localOnly: false };
   const answer = runRoute({ ...portComparison, generation: "gemini", rows: [shareable, lipSyncGuide] });

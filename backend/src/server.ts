@@ -10,7 +10,7 @@ import express, {
 import { z } from "zod";
 
 import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
-import { planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
+import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -732,7 +732,11 @@ async function retrieveRagEvidence(
   limit = 5,
   options: RagSearchOptions = {},
   previousQuestions: readonly string[] = []
-): Promise<{ evidence: RagEvidence[]; previousQuestion?: string; comparisonRevisions?: string[][] }> {
+): Promise<{
+  evidence: RagEvidence[];
+  previousQuestion?: string;
+  comparisonScope?: { revisions: string[][]; aliases?: string[][]; topicTerms: string[] };
+}> {
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
   const pinned = Boolean(options.manualId || options.revisionId);
@@ -778,14 +782,19 @@ async function retrieveRagEvidence(
   }
 
   evidence ??= await retrieveLexicalRagEvidence(question, terms, evidenceLimit, scope);
-  const { previousQuestion, comparisonRevisions } = catalogScope ?? {};
+  const { previousQuestion, comparisonRevisions, comparisonAliases } = catalogScope ?? {};
+  const comparisonScope = comparisonRevisions && {
+    revisions: comparisonRevisions,
+    aliases: comparisonAliases,
+    topicTerms: extractSearchTerms(topic, stripSearchTermParticle)
+  };
   if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
-    return { evidence, previousQuestion, comparisonRevisions };
+    return { evidence, previousQuestion, comparisonScope };
   }
 
   const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonRevisions };
-  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonRevisions };
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonScope };
+  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonScope };
 }
 
 const insufficientEvidence = {
@@ -856,21 +865,29 @@ async function locatePdfEvidencePages(evidence: RagEvidence[], answer: string, q
 }
 
 function formatRagExcerpts(evidence: RagEvidence[], heading: (title: string) => string) {
-  const byRevision = new Map<string, { title: string; excerpts: string[] }>();
-  for (const { revisionId, title, content } of evidence) {
-    const group = byRevision.get(revisionId) ?? { title, excerpts: [] };
+  const byRevision = new Map<string, { title: string; edition: string; excerpts: string[] }>();
+  for (const { revisionId, title, versionLabel, softwareVersion, content } of evidence) {
+    const edition = [...new Set([versionLabel, softwareVersion].filter(Boolean))].join(" · ");
+    const group = byRevision.get(revisionId) ?? { title, edition, excerpts: [] };
     group.excerpts.push(content);
     byRevision.set(revisionId, group);
   }
-  return [...byRevision.values()].map(({ title, excerpts }) => [heading(title), ...excerpts].join("\n\n")).join("\n\n");
+  const groups = [...byRevision.values()];
+  return groups.map((group) => {
+    const { title, edition, excerpts } = group;
+    const repeatedTitle = groups.some((other) => other !== group && other.title === title);
+    return [heading(repeatedTitle && edition ? `${title} · ${edition}` : title), ...excerpts].join("\n\n");
+  }).join("\n\n");
 }
 
 async function buildRagAnswer(
   question: string, evidence: RagEvidence[], copy: ReturnType<typeof getChatAnswerCopy>,
-  { previousQuestion, modelAlias, coversBothModels }: {
+  { previousQuestion, modelAlias, coversBothModels, selectFallbackEvidence, compareEditions }: {
     previousQuestion?: string;
     modelAlias?: string;
     coversBothModels?: (excerpts: RagEvidence[]) => boolean;
+    selectFallbackEvidence?: (excerpts: RagEvidence[]) => RagEvidence[];
+    compareEditions?: boolean;
   }
 ) {
   const missing = { ...insufficientEvidence, answer: copy.missing };
@@ -878,14 +895,14 @@ async function buildRagAnswer(
   if (!primary) return missing;
 
   const primaryCoversComparison = !coversBothModels || coversBothModels([primary]);
-  let selectedEvidence = primaryCoversComparison ? [primary] : evidence;
+  let selectedEvidence = primaryCoversComparison ? [primary] : selectFallbackEvidence?.(evidence) ?? evidence;
   let answer = formatRagExcerpts(selectedEvidence, copy.excerpt);
   let generatedCitation: { answer: string; quotes?: ReadonlyMap<string, string> } | undefined;
 
   const shareable = evidence.filter((item) => !item.localOnly);
   const useGemini = isGenerationConfigured() && !primary.localOnly && (!coversBothModels || coversBothModels(shareable));
-  // Preserve safety instructions and curated excerpts that should be read verbatim.
-  if ((useGemini || env.localGenerationModel) && primary.contentType !== "warning" && !primary.quoteVerbatim) {
+  // Keep edition-specific instructions attached to their original wording.
+  if (!compareEditions && (useGemini || env.localGenerationModel) && primary.contentType !== "warning" && !primary.quoteVerbatim) {
     const eligible = useGemini ? shareable : evidence;
     const context = eligible.map((item, index) => ({
       number: index + 1,
@@ -928,7 +945,8 @@ async function buildRagAnswer(
             const quotes = generated.citationQuotes?.map(({ index, text }) => [eligible[index - 1].chunkId, text] as const);
             generatedCitation = { answer, quotes: quotes ? new Map(quotes) : undefined };
           } else {
-            answer = formatRagExcerpts(cited, copy.excerpt);
+            selectedEvidence = selectFallbackEvidence?.(cited) ?? cited;
+            answer = formatRagExcerpts(selectedEvidence, copy.excerpt);
           }
         } else if ("usedPrimaryOnly" in generated) {
           return missing;
@@ -2289,26 +2307,36 @@ app.post(
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
     const targets = comparison ? [] : connectionTargets(body.question);
     const limit = comparison || targets.length ? maxRagEvidence : defaultRagEvidenceLimit;
-    const { evidence, previousQuestion, comparisonRevisions } = await retrieveRagEvidence(body.question, limit, {
+    const { evidence, previousQuestion, comparisonScope } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds
     }, previousQuestions);
-    const coversCatalogComparison = comparisonRevisions && ((items: RagEvidence[]) => comparisonRevisions.every((revisions) =>
-      items.some(({ revisionId }) => revisions.includes(revisionId))));
+    const comparisonRevisions = comparisonScope?.revisions;
     const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias)) : evidence;
     const plan = comparisonRevisions
-      ? { evidence: selectCatalogComparisonEvidence(comparisonRevisions, evidence, defaultRagEvidenceLimit) }
-      : planChatEvidence(comparison, matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
-    const sharedComparison = !coversCatalogComparison && sharedRequest && !plan.evidence?.length
+      ? { evidence, comparisonRevisions }
+      : planChatEvidence(comparison, comparison ? matchingEvidence : matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
+    const comparedRevisions = plan.comparisonRevisions;
+    const selectedEvidence = comparedRevisions
+      ? selectCatalogComparisonEvidence(comparedRevisions, plan.evidence ?? [], defaultRagEvidenceLimit)
+      : plan.evidence?.slice(0, defaultRagEvidenceLimit);
+    const coversCatalogComparison = comparedRevisions && ((items: RagEvidence[]) => comparedRevisions.every((revisions) =>
+      items.some(({ revisionId }) => revisions.includes(revisionId))));
+    const sharedComparison = !coversCatalogComparison && sharedRequest && !selectedEvidence?.length
       ? planSharedModelEvidence(sharedRequest, evidence, await findEvidenceModels(evidence)) : undefined;
     const copy = getChatAnswerCopy(body.question);
+    const compareEditions = Boolean(comparedRevisions && comparison && comparison.versions.size > 1);
+    const selectFallbackEvidence = comparisonScope && (comparisonScope.aliases || compareEditions)
+      ? (excerpts: RagEvidence[]) => compactCatalogComparisonFallback(excerpts, comparisonScope.revisions, comparisonScope.aliases, comparisonScope.topicTerms)
+      : undefined;
     const ragResponse = plan.clarification && !sharedComparison ? {
       ...insufficientEvidence,
       answer: copy.choose,
       clarification: plan.clarification
-    } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? plan.evidence ?? [], copy, {
-      previousQuestion, modelAlias: body.modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels
+    } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
+      previousQuestion, modelAlias: body.modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
+      selectFallbackEvidence, compareEditions
     });
 
     let sessionToken: string | undefined;
