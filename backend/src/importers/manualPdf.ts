@@ -1,7 +1,8 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 
 import { z } from "zod";
@@ -56,7 +57,7 @@ const manualPdfSchema = z.object({
 });
 
 const manualPdfsSchema = z.array(manualPdfSchema);
-type ManualPdfInput = z.infer<typeof manualPdfSchema>;
+export type ManualPdfInput = z.infer<typeof manualPdfSchema>;
 
 type PageQuality = {
   pageNumber: number;
@@ -101,7 +102,7 @@ function parseArgs() {
   };
 }
 
-function parseInput(content: string) {
+export function parseManualPdfInput(content: string): ManualPdfInput[] {
   const trimmed = content.trim();
 
   if (!trimmed) {
@@ -211,16 +212,18 @@ function assessPage(rawText: string, text: string, pageNumber: number): PageQual
 async function toManualTextInput(
   input: ManualPdfInput,
   pdftotextPath: string,
-  pdfinfoPath: string
+  pdfinfoPath: string,
+  verifiedSnapshotPath?: string
 ): Promise<{ report: PdfQualityReport; manual?: ManualTextInput }> {
-  const inspection = await inspectPdf(input.pdfPath, pdfinfoPath);
+  const sourcePath = resolve(input.pdfPath);
+  const inspection = await inspectPdf(verifiedSnapshotPath ?? input.pdfPath, pdfinfoPath);
   if (input.expectedSha256 && input.expectedSha256 !== inspection.fileSha256) {
-    return { report: { pdfPath: inspection.absolutePdfPath, status: "failed", reason: "source_hash_mismatch" } };
+    return { report: { pdfPath: sourcePath, status: "failed", reason: "source_hash_mismatch" } };
   }
   const outOfRange = input.pageNotes.find((note) => note.pageNumber > inspection.pageCount);
   if (outOfRange) {
     return { report: {
-      pdfPath: inspection.absolutePdfPath,
+      pdfPath: sourcePath,
       status: "failed",
       reason: "page_note_out_of_range",
       detail: `Page ${outOfRange.pageNumber} is outside this ${inspection.pageCount}-page PDF.`,
@@ -234,9 +237,13 @@ async function toManualTextInput(
   const textPageCount = nonEmptyLayers.length;
   const textCoverage = Math.min(textPageCount, inspection.pageCount) / inspection.pageCount;
   const possibleTablePageCount = pages.filter((page) => page.possibleTable).length;
-  const diagnostics = [inspection.diagnostic, diagnostic].filter(Boolean).join("\n");
+  let diagnostics = [inspection.diagnostic, diagnostic].filter(Boolean).join("\n");
+  if (verifiedSnapshotPath) {
+    diagnostics = diagnostics.replaceAll(verifiedSnapshotPath, sourcePath)
+      .replaceAll(dirname(verifiedSnapshotPath), dirname(sourcePath));
+  }
   const report: PdfQualityReport = {
-    pdfPath: inspection.absolutePdfPath,
+    pdfPath: sourcePath,
     status: "ready",
     detail: diagnostics.slice(0, 500) || undefined,
     expectedPageCount: inspection.pageCount,
@@ -291,7 +298,7 @@ async function toManualTextInput(
     languageCode: input.languageCode,
     sourceUrl: input.sourceUrl,
     pdfUrl: input.pdfUrl,
-    storagePath: input.storagePath ?? inspection.absolutePdfPath,
+    storagePath: input.storagePath ?? sourcePath,
     sourceType: input.sourceType,
     rightsStatus: input.rightsStatus,
     summary: input.summary,
@@ -328,6 +335,42 @@ async function toManualTextInput(
   return { report: structuredReport, manual };
 }
 
+export async function prepareApprovedPdfManual(
+  input: ManualPdfInput,
+  pdftotextPath = "pdftotext",
+  pdfinfoPath = "pdfinfo"
+): Promise<{ report: PdfQualityReport; manual?: ManualTextInput }> {
+  const pdfPath = resolve(input.pdfPath);
+  if (!input.expectedSha256) {
+    return { report: { pdfPath, status: "failed", reason: "source_hash_required" } };
+  }
+
+  const bytes = await readFile(pdfPath);
+  if (createHash("sha256").update(bytes).digest("hex") !== input.expectedSha256) {
+    return { report: { pdfPath, status: "failed", reason: "source_hash_mismatch" } };
+  }
+
+  // Both Poppler commands must inspect the bytes whose hash was approved.
+  const directory = await mkdtemp(join(tmpdir(), "seraph-approved-pdf-"));
+  const snapshot = join(directory, "source.pdf");
+  try {
+    await writeFile(snapshot, bytes, { mode: 0o600, flag: "wx" });
+    return await toManualTextInput(input, pdftotextPath, pdfinfoPath, snapshot);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      report: {
+        pdfPath,
+        status: "failed",
+        reason: "extraction_failed",
+        detail: message.replaceAll(snapshot, pdfPath).replaceAll(directory, pdfPath).slice(0, 500)
+      }
+    };
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const { filePath, sourceName, pdftotextPath, pdfinfoPath, dryRun } =
     parseArgs();
@@ -337,7 +380,7 @@ async function main() {
   }
 
   const content = await readFile(filePath, "utf8");
-  const pdfInputs = parseInput(content);
+  const pdfInputs = parseManualPdfInput(content);
   const manuals: ManualTextInput[] = [];
   const qualityReports: PdfQualityReport[] = [];
 

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parseManualPdfInput, prepareApprovedPdfManual } from "../src/importers/manualPdf.ts";
 
 const fixturePdf = "PDF tool stub fixture";
 const fixtureSha256 = createHash("sha256").update(fixturePdf).digest("hex");
@@ -163,4 +164,83 @@ test("requires a source hash before accepting any page note", (t) => {
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /PDF page notes require an expected SHA-256/);
+});
+
+test("approved PDFs reject missing and stale hashes before invoking either Poppler command", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "seraph-approved-pdf-test-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const pdfPath = join(directory, "source.pdf");
+  const unavailableCommand = join(directory, "unavailable-command");
+  writeFileSync(pdfPath, fixturePdf);
+  const [input] = parseManualPdfInput(JSON.stringify([{
+    title: "Approved manual", categorySlugPath: "appliances/washer", pdfPath, rightsStatus: "licensed"
+  }]));
+
+  for (const [expectedSha256, reason] of [[undefined, "source_hash_required"], ["0".repeat(64), "source_hash_mismatch"]]) {
+    const result = await prepareApprovedPdfManual({ ...input, expectedSha256 }, unavailableCommand, unavailableCommand);
+    assert.deepEqual(result, { report: { pdfPath, status: "failed", reason } });
+  }
+});
+
+test("approved PDFs preserve page provenance even if the source changes during extraction", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "seraph-approved-pdf-test-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const pdfPath = join(directory, "approved.pdf");
+  writeFileSync(pdfPath, fixturePdf);
+  const snapshotRecord = join(directory, "snapshot-path");
+  const pdfinfo = join(directory, "pdfinfo");
+  const pdftotext = join(directory, "pdftotext");
+  const text = "Press the power button to start the washer.";
+  const note = "세탁기를 시작하려면 전원 버튼을 누릅니다.";
+  writeFileSync(pdfinfo, `#!/usr/bin/env node
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const snapshot = process.argv.at(-1);
+assert.notEqual(snapshot, ${JSON.stringify(pdfPath)});
+assert.equal(fs.readFileSync(snapshot, "utf8"), ${JSON.stringify(fixturePdf)});
+fs.writeFileSync(${JSON.stringify(snapshotRecord)}, snapshot);
+fs.writeFileSync(${JSON.stringify(pdfPath)}, "replaced after verification");
+console.log("Pages: 1");
+console.error("Notice: " + snapshot);
+`, { mode: 0o755 });
+  writeFileSync(pdftotext, `#!/usr/bin/env node
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const snapshot = process.argv.at(-2);
+assert.equal(snapshot, fs.readFileSync(${JSON.stringify(snapshotRecord)}, "utf8"));
+assert.equal(fs.readFileSync(snapshot, "utf8"), ${JSON.stringify(fixturePdf)});
+process.stdout.write(${JSON.stringify(text + "\f")});
+`, { mode: 0o755 });
+  const [input] = parseManualPdfInput(JSON.stringify([{
+    title: "Approved manual", categorySlugPath: "appliances/washer", pdfPath,
+    rightsStatus: "licensed", expectedSha256: fixtureSha256,
+    pageNotes: [{ pageNumber: 1, content: note }]
+  }]));
+
+  const { report, manual } = await prepareApprovedPdfManual(input, pdftotext, pdfinfo);
+  assert.equal(report.status, "ready", report.detail);
+  const snapshot = readFileSync(snapshotRecord, "utf8");
+  assert.equal(existsSync(snapshot), false);
+  assert.equal(report.pdfPath, pdfPath);
+  assert.equal(report.detail, "Notice: " + pdfPath);
+  assert.equal(manual.storagePath, pdfPath);
+  assert.equal(manual.fileSha256, fixtureSha256);
+  assert.equal(manual.pages[0].textContent, text);
+  assert.equal(manual.chunks[1].pageStart, 1);
+  assert.equal(manual.chunks[1].pageEnd, 1);
+  assert.equal(manual.chunks[1].content, note);
+  assert.ok(!JSON.stringify({ report, manual }).includes(snapshot));
+
+  writeFileSync(pdfPath, fixturePdf);
+  writeFileSync(pdftotext, `#!/usr/bin/env node
+process.stderr.write("Could not read " + process.argv.at(-2));
+process.exit(2);
+`, { mode: 0o755 });
+  const failed = await prepareApprovedPdfManual(input, pdftotext, pdfinfo);
+  const failedSnapshot = readFileSync(snapshotRecord, "utf8");
+  assert.equal(failed.report.reason, "extraction_failed");
+  assert.equal(failed.report.pdfPath, pdfPath);
+  assert.equal(failed.manual, undefined);
+  assert.equal(existsSync(failedSnapshot), false);
+  assert.ok(!JSON.stringify(failed).includes(failedSnapshot));
 });

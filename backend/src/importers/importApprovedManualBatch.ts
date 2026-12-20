@@ -8,9 +8,10 @@ import { z } from "zod";
 
 import { closePool, query } from "../db";
 import { getLocalEmbeddingProfile } from "../localEmbeddings";
+import { parseManualPdfInput, prepareApprovedPdfManual } from "./manualPdf";
 import {
-  importApprovedTextRevision,
-  inspectApprovedTextRevision,
+  importApprovedRevision,
+  inspectApprovedRevision,
   parseManualTextInput,
   type ManualTextInput
 } from "./manualText";
@@ -19,12 +20,14 @@ const runFile = promisify(execFile);
 const usage = "사용법 npm run --silent import:manual-text:batch -- --file=목록.json [--apply]";
 const listSchema = z.array(z.strictObject({
   sourceName: z.string().trim().min(1),
-  manifestPath: z.string().trim().min(1)
+  manifestPath: z.string().trim().min(1),
+  kind: z.enum(["text", "pdf"]).default("text")
 })).min(1);
 
 type Entry = {
   sourceName: string;
   manifestPath: string;
+  kind: "text" | "pdf";
   manual: ManualTextInput;
   contentSha256: string;
 };
@@ -40,24 +43,55 @@ function fingerprint(manual: ManualTextInput) {
 
 async function readBatch(file: string) {
   const list = listSchema.parse(JSON.parse(await readFile(file, "utf8")));
-  const groups = await Promise.all(list.map(async ({ sourceName, manifestPath }) => {
+  const entries: Entry[] = [];
+  for (const { sourceName, manifestPath, kind } of list) {
+    let content: string;
+    try {
+      content = await readFile(resolve(dirname(file), manifestPath), "utf8");
+    } catch {
+      throw new Error(`${manifestPath} 매니페스트를 읽지 못했습니다.`);
+    }
+
     let manuals: ManualTextInput[];
     try {
-      manuals = parseManualTextInput(await readFile(resolve(dirname(file), manifestPath), "utf8"));
+      if (kind === "pdf") {
+        manuals = [];
+        for (const input of parseManualPdfInput(content)) {
+          if (input.rightsStatus === "user_provided" || !input.sourceUrl || !input.revisionKey?.trim()) {
+            throw new Error(`${input.title}의 승인된 권리·출처 URL·판본 키가 필요합니다.`);
+          }
+          const { report, manual } = await prepareApprovedPdfManual(input);
+          if (!manual || report.status !== "ready") {
+            throw new Error(`${input.title} PDF 검증 실패 (${report.reason ?? report.status}). ${report.status === "needs_ocr" ? "OCR 처리와 원본 해시를 확인하세요." : "원본과 추출 품질을 확인하세요."}`);
+          }
+          manuals.push(manual);
+        }
+      } else {
+        manuals = parseManualTextInput(content);
+        if (manuals.some(({ fileSha256 }) => fileSha256 !== undefined)) {
+          throw new Error("PDF 파일 해시가 있는 판본은 목록에서 kind를 pdf로 지정하세요.");
+        }
+      }
     } catch (error) {
-      const details = error instanceof z.ZodError ? error.issues[0]?.path.join(".") : undefined;
-      throw new Error(`${manifestPath} 매니페스트를 읽거나 검증하지 못했습니다.${details ? ` 확인할 필드 ${details}` : ""}`);
+      if (error instanceof z.ZodError) {
+        throw new Error(`${manifestPath} 매니페스트 검증 실패. 확인할 필드 ${error.issues[0]?.path.join(".") || "입력 형식"}`);
+      }
+      throw new Error(`${manifestPath} 매니페스트 검증 실패. ${error instanceof Error ? error.message : "입력을 확인하세요."}`);
     }
     if (!manuals.length) throw new Error(`${manifestPath} 매니페스트에 설명서가 없습니다.`);
-    return manuals.map((manual): Entry => ({ sourceName, manifestPath, manual, contentSha256: fingerprint(manual) }));
-  }));
-  const entries = groups.flat();
+    entries.push(...manuals.map((manual) => ({ sourceName, manifestPath, kind, manual, contentSha256: fingerprint(manual) })));
+  }
   const keys = new Set<string>();
+  const pdfHashes = new Set<string>();
   const categoriesByUrl = new Map<string, string>();
   for (const { manifestPath, manual } of entries) {
     const key = JSON.stringify([manual.sourceUrl, manual.revisionKey, manual.languageCode]);
     if (keys.has(key)) throw new Error(`${manifestPath} 목록에 동일한 출처 URL·판본·언어가 중복됩니다.`);
     keys.add(key);
+    if (manual.fileSha256) {
+      if (pdfHashes.has(manual.fileSha256)) throw new Error(`${manifestPath} 목록에 동일한 PDF 해시가 중복됩니다.`);
+      pdfHashes.add(manual.fileSha256);
+    }
     if (manual.sourceUrl) {
       const category = categoriesByUrl.get(manual.sourceUrl);
       if (category && category !== manual.categorySlugPath) {
@@ -110,10 +144,11 @@ async function main(args: string[]) {
   const entries = await readBatch(resolve(file));
   const plan = [];
   for (const entry of entries) {
-    const { sourceName, manifestPath, manual, contentSha256 } = entry;
+    const { sourceName, manifestPath, kind, manual, contentSha256 } = entry;
     try {
-      const inspection = await inspectApprovedTextRevision(sourceName, manual, contentSha256);
-      plan.push({ manifestPath, sourceName, title: manual.title, revisionKey: manual.revisionKey, ...inspection });
+      const inspection = await inspectApprovedRevision(sourceName, manual, contentSha256);
+      plan.push({ manifestPath, sourceName, kind, title: manual.title, revisionKey: manual.revisionKey,
+        ...(kind === "pdf" && { fileSha256: manual.fileSha256, pageCount: manual.pageCount }), ...inspection });
     } catch (error) {
       throw new Error(`${manifestPath} (${manual.title}) 검증 실패. ${error instanceof Error ? error.message : "판본을 확인하세요."}`);
     }
@@ -129,13 +164,13 @@ async function main(args: string[]) {
   const applied = [];
   for (const [index, entry] of entries.entries()) {
     const { sourceName, manifestPath, manual, contentSha256 } = entry;
-    const installed = await importApprovedTextRevision(sourceName, manual, contentSha256).catch((error: unknown) => {
+    const installed = await importApprovedRevision(sourceName, manual, contentSha256).catch((error: unknown) => {
       throw new Error(`${manifestPath} (${manual.title}) 적재 실패. ${error instanceof Error ? error.message : "판본을 확인하세요."}`);
     });
     let pendingChunksBefore: number;
     try {
       pendingChunksBefore = await completeLocalEmbeddings(installed.revisionId, modelKey);
-      const current = await inspectApprovedTextRevision(sourceName, manual, contentSha256);
+      const current = await inspectApprovedRevision(sourceName, manual, contentSha256);
       if (current.revisionId !== installed.revisionId) throw new Error("임베딩 중 판본이 바뀌었습니다.");
     } catch {
       throw new Error(`${manifestPath} (${manual.title}) 판본 ${installed.revisionId}의 로컬 임베딩을 완료하지 못했습니다. 원인을 확인한 뒤 같은 목록을 다시 실행하세요.`);

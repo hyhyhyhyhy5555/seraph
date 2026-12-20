@@ -118,7 +118,7 @@ npm run import:manual-text -- --source='Raspberry Pi 5 Getting started' --file=b
 
 #### 승인된 텍스트 판본 일괄 적재
 
-[수집 대장](data/manual-inventory.md#새-후보-기록)에서 권리와 원문을 확인한 판본의 파일을 한 작업 목록에 모을 수 있습니다. [작업 목록 예시](../backend/examples/manual-text-batch.sample.json)는 `sourceName`과 `manifestPath`의 입력 형식을 보여 줍니다. 각 `manifestPath`는 작업 목록 파일을 기준으로 해석하며 텍스트 매니페스트를 가리킵니다. 매니페스트는 JSON 배열 또는 JSONL로 작성합니다. 출처 URL은 등록된 `baseUrl`과 일치해야 하고 판본마다 `revisionKey`를 지정합니다. 출처는 본문 적재가 승인된 상태여야 합니다.
+[수집 대장](data/manual-inventory.md#새-후보-기록)에서 권리와 원문을 확인한 텍스트와 PDF 판본을 한 작업 목록에 모을 수 있습니다. [작업 목록 예시](../backend/examples/manual-text-batch.sample.json)는 `sourceName`과 `manifestPath`의 입력 형식을 보여 줍니다. 각 `manifestPath`는 작업 목록 파일을 기준으로 해석하며 매니페스트는 JSON 배열 또는 JSONL로 작성합니다. 출처 URL은 등록된 `baseUrl`과 일치해야 하고 판본마다 `revisionKey`를 지정합니다. 출처는 본문 적재가 승인된 상태여야 합니다.
 
 기본 실행은 목록, 출처 권리·적재 정책, 카테고리와 판본 상태를 읽기 전용으로 확인합니다. 결과에서 신규 적재 `import`와 동일한 판본 재사용 `reuse`를 확인할 수 있습니다. 문제가 있는 항목이 있으면 적용 전에 알려 줍니다.
 
@@ -134,9 +134,31 @@ npm run --silent import:manual-text:batch -- --file=.local/manuals/approved-batc
 
 기존 판본에 일괄 적재의 확인 기록이 없거나 입력 내용이 다르면 해당 목록의 적용을 중단합니다. 개정판을 등록할 때는 새 판본 키를 지정합니다. 적용이 끝나면 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
 
+##### PDF를 같은 목록에 추가
+
+PDF 항목은 `kind`를 `pdf`로 지정합니다. `kind`를 생략하면 텍스트 매니페스트로 읽습니다. 아래는 `.local/manuals/approved-batch.json`에서 두 형식을 함께 쓰는 예시입니다.
+
+```json
+[
+  {
+    "sourceName": "Raspberry Pi Pico 2 사용 안내",
+    "manifestPath": "../../backend/examples/manual-raspberry-pi-pico-2-series.json"
+  },
+  {
+    "sourceName": "Purism Librem 5 빠른 시작 설명서",
+    "manifestPath": "../../backend/examples/manual-purism-librem-5.json",
+    "kind": "pdf"
+  }
+]
+```
+
+PDF 원본은 [PDF 적재](#pdf-적재)의 매니페스트 형식으로 준비합니다. `pdfPath`는 저장소 루트에서 실행할 때의 상대 경로나 절대 경로입니다. `expectedSha256`에는 검토한 원본의 SHA-256을 지정합니다. `shasum -a 256`으로 확인할 수 있습니다. 미리보기는 해시와 추출 품질을 확인하고 물리 쪽수와 예상 청크 수를 표시합니다. OCR이 필요한 파일은 OCR 결과의 쪽 대응과 이용 범위를 확인해 매니페스트를 갱신한 뒤 같은 목록으로 다시 검증합니다.
+
+목록 내에 중복된 PDF 해시가 있거나 DB에서 다른 출처·판본·언어에 해당 해시가 등록돼 있으면 적용 전에 중단합니다. 과거 개별 명령으로 등록해 일괄 적재 확인 기록이 없는 PDF도 충돌로 표시됩니다. 새 PDF 개정판에는 새 해시와 판본 키를 지정합니다. 동일 파일의 주석이나 적재 내용을 수정할 때는 변경 범위와 임베딩 재처리를 확인한 뒤 개별 PDF 적재 절차를 사용합니다. 위 예시의 기존 판본을 확인하려면 미리보기를 실행하고, 신규 승인 판본은 같은 형식으로 목록에 추가합니다. [원본 파일과 판본 관리](data/manual-inventory.md#수집-후보와-권리-검토)
+
 ##### Pico와 Arduino 개발 보드
 
-Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본 `743d086`, Arduino UNO R4 Minima와 Nano ESP32의 본문은 `0a68951`에서 한국어로 요약했습니다. 출처 등록 시 매니페스트의 `title`을 소스 이름으로, `sourceUrl`을 `baseUrl`로 사용합니다. 권리 승인 후 위 작업 목록 예시로 4개 판본을 적재하고 로컬 임베딩합니다. [설명서 수집 대장](data/manual-inventory.md#3-컴퓨터주변기기) · [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · [Arduino 고정 판본 라이선스](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119)
+Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본 `743d086`, Arduino UNO R4 Minima와 Nano ESP32의 본문은 `0a68951`에서 한국어로 요약했습니다. 출처 등록 시 매니페스트의 `title`을 소스 이름으로, `sourceUrl`을 `baseUrl`로 사용합니다. 권리 승인 후 `manual-text-batch.sample.json`의 4개 판본을 적재하고 로컬 임베딩합니다. [작업 목록 예시](../backend/examples/manual-text-batch.sample.json) · [설명서 수집 대장](data/manual-inventory.md#3-컴퓨터주변기기) · [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · [Arduino 고정 판본 라이선스](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119)
 
 #### Raspberry Pi 키보드 컴퓨터
 

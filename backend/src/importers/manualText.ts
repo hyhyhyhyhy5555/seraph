@@ -514,7 +514,7 @@ function revisionKeyFor(manual: ManualTextInput) {
   );
 }
 
-const approvedTextFingerprint = "batchManifestSha256";
+const approvedRevisionFingerprint = "batchManifestSha256";
 
 async function upsertRevision(
   client: PoolClient,
@@ -525,9 +525,9 @@ async function upsertRevision(
   const revisionKey = revisionKeyFor(manual);
   const metadata = { ...manual.revisionMetadata };
   if (contentSha256) {
-    metadata[approvedTextFingerprint] = contentSha256;
+    metadata[approvedRevisionFingerprint] = contentSha256;
   } else {
-    delete metadata[approvedTextFingerprint];
+    delete metadata[approvedRevisionFingerprint];
   }
   const values = [
     manualId,
@@ -551,7 +551,7 @@ async function upsertRevision(
     JSON.stringify(metadata)
   ];
 
-  if (manual.fileSha256) {
+  if (manual.fileSha256 && !contentSha256) {
     const byHash = await client.query<{ id: string; manual_id: string }>(
       `
         select id, manual_id
@@ -878,7 +878,7 @@ function hasApprovedRights(status: string) {
   return status === "allowed" || status === "licensed";
 }
 
-async function checkApprovedTextRevision(
+async function checkApprovedRevision(
   db: Pick<PoolClient, "query">,
   sourceName: string,
   manual: ManualTextInput,
@@ -886,30 +886,32 @@ async function checkApprovedTextRevision(
   lockRows = false
 ) {
   if (!manual.sourceUrl || !manual.revisionKey?.trim()) {
-    throw new Error("Approved text requires a sourceUrl and an explicit revisionKey.");
+    throw new Error("Approved revisions require a sourceUrl and an explicit revisionKey.");
   }
   if (!hasApprovedRights(manual.rightsStatus)) {
-    throw new Error("Approved text requires manual rights of allowed or licensed.");
-  }
-  if (manual.fileSha256 !== undefined) {
-    throw new Error("Approved text must omit the fileSha256 used for PDF identity.");
+    throw new Error("Approved revisions require manual rights of allowed or licensed.");
   }
   if (
-    Object.hasOwn(manual.revisionMetadata, approvedTextFingerprint) ||
+    Object.hasOwn(manual.revisionMetadata, approvedRevisionFingerprint) ||
     !/^[0-9a-f]{64}$/.test(contentSha256)
   ) {
-    throw new Error("Approved text requires a valid importer-owned batch fingerprint.");
+    throw new Error("Approved revisions require a valid importer-owned batch fingerprint.");
   }
 
   const plannedChunks = buildChunks(manual).length;
   if (plannedChunks === 0) {
-    throw new Error("Approved text requires at least one search chunk.");
+    throw new Error("Approved revisions require at least one search chunk.");
   }
 
   if (lockRows) {
     await db.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [
       manual.sourceUrl
     ]);
+    if (manual.fileSha256) {
+      await db.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [
+        `pdf-sha256:${manual.fileSha256}`
+      ]);
+    }
   }
   const { rows: [source] } = await db.query<{
     id: string;
@@ -962,6 +964,21 @@ async function checkApprovedTextRevision(
     throw new Error("The registered import candidate does not have approved rights.");
   }
 
+  if (manual.fileSha256) {
+    const { rows: [byHash] } = await db.query<{
+      manual_id: string;
+      revision_key: string;
+      language_code: string;
+      source_url: string | null;
+    }>(`select manual_id, revision_key, language_code, source_url from manual_revisions where file_sha256 = $1`, [
+      manual.fileSha256
+    ]);
+    if (byHash && (byHash.manual_id !== existingManual?.id || byHash.revision_key !== manual.revisionKey ||
+      byHash.language_code !== manual.languageCode || byHash.source_url !== manual.sourceUrl)) {
+      throw new Error("The PDF hash already belongs to a different source, revision or language.");
+    }
+  }
+
   const plan = { sourceSiteId: source.id, categoryId, manualId: existingManual?.id, plannedChunks };
   if (!existingManual) return { ...plan, action: "import" } as const;
 
@@ -969,21 +986,28 @@ async function checkApprovedTextRevision(
     id: string;
     rights_status: string;
     source_url: string | null;
+    file_sha256: string | null;
     fingerprint: string | null;
     chunk_count: number;
   }>(
-    `select id, rights_status, source_url, metadata ->> $4::text as fingerprint,
+    `select id, rights_status, source_url, file_sha256, metadata ->> $4::text as fingerprint,
        (select count(*)::int from manual_chunks where revision_id = manual_revisions.id) as chunk_count
      from manual_revisions
      where manual_id = $1 and revision_key = $2 and language_code = $3 ${lockRows ? "for share" : ""}`,
-    [existingManual.id, manual.revisionKey, manual.languageCode, approvedTextFingerprint]
+    [existingManual.id, manual.revisionKey, manual.languageCode, approvedRevisionFingerprint]
   );
   if (!revision) return { ...plan, action: "import" } as const;
   if (!hasApprovedRights(revision.rights_status)) {
     throw new Error("The existing revision does not have approved rights.");
   }
+  if (revision.file_sha256 !== (manual.fileSha256 ?? null)) {
+    throw new Error("The existing revision has different PDF identity. Use a new revisionKey for changed content.");
+  }
   if (revision.source_url !== manual.sourceUrl || revision.fingerprint !== contentSha256) {
-    throw new Error("The revision already exists with a missing or different batch fingerprint. Use a new revisionKey for changed content.");
+    const guidance = manual.fileSha256
+      ? "The same PDF hash identifies one revision. Review the intended changes before using the individual PDF import."
+      : "Use a new revisionKey for changed content.";
+    throw new Error(`The revision already exists with a missing or different batch fingerprint. ${guidance}`);
   }
   if (revision.chunk_count !== plannedChunks) {
     throw new Error("The existing revision does not contain the expected search chunks.");
@@ -992,18 +1016,18 @@ async function checkApprovedTextRevision(
   return { ...plan, action: "reuse", revisionId: revision.id } as const;
 }
 
-export async function inspectApprovedTextRevision(
+export async function inspectApprovedRevision(
   sourceName: string,
   manual: ManualTextInput,
   contentSha256: string
 ): Promise<{ action: "import" | "reuse"; revisionId?: string; plannedChunks: number }> {
-  const plan = await checkApprovedTextRevision(pool, sourceName, manual, contentSha256);
+  const plan = await checkApprovedRevision(pool, sourceName, manual, contentSha256);
   return plan.action === "reuse"
     ? { action: plan.action, revisionId: plan.revisionId, plannedChunks: plan.plannedChunks }
     : { action: plan.action, plannedChunks: plan.plannedChunks };
 }
 
-export async function importApprovedTextRevision(
+export async function importApprovedRevision(
   sourceName: string,
   manual: ManualTextInput,
   contentSha256: string
@@ -1011,7 +1035,7 @@ export async function importApprovedTextRevision(
   const client = await pool.connect();
   try {
     await client.query("begin");
-    const plan = await checkApprovedTextRevision(client, sourceName, manual, contentSha256, true);
+    const plan = await checkApprovedRevision(client, sourceName, manual, contentSha256, true);
     if (plan.action === "reuse") {
       await client.query("commit");
       return { action: plan.action, revisionId: plan.revisionId, plannedChunks: plan.plannedChunks };
@@ -1025,7 +1049,10 @@ export async function importApprovedTextRevision(
          source_site_id, scope_url, job_type, status, requested_mode, started_at, finished_at,
          found_count, imported_count, metadata
        ) values ($1, $2, 'ingest_pdf_text', 'succeeded', 'full_text', now(), now(), 1, 1, $3::jsonb)`,
-      [plan.sourceSiteId, manual.sourceUrl, JSON.stringify({ importer: "manual-text-batch", revisionId })]
+      [plan.sourceSiteId, manual.sourceUrl, JSON.stringify({
+        importer: manual.fileSha256 ? "manual-pdf-batch" : "manual-text-batch",
+        revisionId
+      })]
     );
     await client.query("commit");
     return { action: "import", revisionId, plannedChunks: plan.plannedChunks };
