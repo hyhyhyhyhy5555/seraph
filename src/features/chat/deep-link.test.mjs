@@ -385,11 +385,149 @@ test("remembers a single cited edition after an unscoped question but skips a co
     sessionId: "session", answer: "답변", answerStatus: number === 3 ? "insufficient_evidence" : "answered",
     citations: number === 2 ? [citation, { ...citation, revisionId: "33333333-3333-3333-3333-333333333333" }] : [citation]
   }));
-  for (const question of ["MODEL 사용법", "두 판본 비교", "답이 없는 질문"]) {
+  for (const [index, question] of ["MODEL 사용법", "두 판본 비교", "답이 없는 질문"].entries()) {
     compose(view, question);
     await tick();
+    assert.equal(Boolean(find(view(), "ChatMessageList").editionAction), index === 0);
   }
   assert.deepEqual(rememberedManuals, [{ manualId: citation.manualId, revisionId: citation.revisionId, modelAlias: undefined, label: "MODEL · Rev. 2" }]);
+});
+
+const citedEdition = {
+  manualId: "11111111-1111-1111-1111-111111111111", revisionId: "22222222-2222-2222-2222-222222222222",
+  title: "공용 설명서", modelName: "대표 모델", versionLabel: "Rev. 2"
+};
+const citedAnswer = {
+  sessionId: "session", sessionToken, answer: "답변", answerStatus: "answered", citations: [citedEdition]
+};
+const citedOverview = {
+  ...overview(citedEdition.manualId, citedEdition.title, [{
+    id: citedEdition.revisionId, aiStatus: "ready", versionLabel: "Rev. 2", languageCode: "en", pageCount: 16
+  }]),
+  modelName: citedEdition.modelName
+};
+
+test("continues with the exact cited edition without clearing the session, transcript or draft", async (t) => {
+  const { view, lookups, questions } = fixture(t, {}, () => citedAnswer);
+  compose(view, "첫 질문");
+  await tick();
+  const messages = () => find(view(), "ChatMessageList").messages;
+  const action = () => find(view(), "ChatMessageList").editionAction;
+  find(view(), "ChatComposer").onChangeText("후속 질문");
+  const beforePin = messages();
+  const staleSend = find(view(), "ChatComposer").onSend;
+  const startCheck = action().onPress;
+  startCheck();
+  startCheck();
+  staleSend();
+  assert.equal(lookups.length, 1);
+  assert.equal(lookups[0].id, citedEdition.manualId);
+  assert.equal(lookups[0].modelAlias, undefined);
+  assert.equal(action().loading, true);
+  assert.equal(find(view(), "ChatComposer").disabled, true);
+  assert.equal(questions.length, 1);
+
+  lookups[0].resolve(citedOverview);
+  await tick();
+  assert.equal(action(), undefined);
+  assert.ok(find(view(), "Button", (props) => props.label === "공용 설명서 · Rev. 2 · 영어 · 16쪽"));
+  assert.strictEqual(messages(), beforePin);
+  assert.equal(find(view(), "ChatComposer").value, "후속 질문");
+  assert.equal(find(view(), "ChatComposer").disabled, false);
+  find(view(), "ChatComposer").onSend();
+  await tick();
+  assert.deepEqual(questions.map(({ question, manualId, revisionId, modelAlias, sessionId, sessionToken }) =>
+    [question, manualId, revisionId, modelAlias, sessionId, sessionToken]), [
+    ["첫 질문", undefined, undefined, undefined, undefined, undefined],
+    ["후속 질문", citedEdition.manualId, citedEdition.revisionId, undefined, "session", citedAnswer.sessionToken]
+  ]);
+  assert.deepEqual(messages().map(({ role, text }) => [role, text]), [
+    ["user", "첫 질문"], ["assistant", "답변"], ["user", "후속 질문"], ["assistant", "답변"]
+  ]);
+  assert.equal(action(), undefined);
+});
+
+test("continues with a cited edition inside the already confirmed alias", async (t) => {
+  const catalog = { ...citedOverview, matchedModelName: "ALT-08" };
+  const { view, lookups, questions } = fixture(t, { manualId: citedEdition.manualId, modelAlias: "alt-08" }, () => citedAnswer);
+  view();
+  lookups[0].resolve(catalog);
+  await tick();
+  compose(view);
+  await tick();
+  find(view(), "ChatMessageList").editionAction.onPress();
+  assert.equal(lookups[1].modelAlias, "ALT-08");
+  lookups[1].resolve(catalog);
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "ALT-08 · Rev. 2 · 영어 · 16쪽"));
+  compose(view, "후속 질문");
+  assert.equal(questions[1].modelAlias, "ALT-08");
+  assert.equal(questions[1].revisionId, citedEdition.revisionId);
+  assert.equal(questions[1].sessionToken, sessionToken);
+});
+
+test("a failed or obsolete cited edition check leaves the conversation intact and can be retried", async (t) => {
+  const { view, lookups, questions } = fixture(t, {}, () => citedAnswer);
+  compose(view);
+  await tick();
+  const action = () => find(view(), "ChatMessageList").editionAction;
+  action().onPress();
+  lookups[0].reject(new Error("network failure"));
+  await tick();
+  assert.match(action().error, /다시 시도/);
+  assert.equal(find(view(), "ChatComposer").disabled, false);
+  for (const [index, invalid] of [
+    { ...citedOverview, id: "other" },
+    { ...citedOverview, revisions: [] },
+    { ...citedOverview, revisions: [{ ...citedOverview.revisions[0], aiStatus: "pending" }] },
+    { ...citedOverview, aiStatus: "unavailable" }
+  ].entries()) {
+    action().onPress();
+    lookups[index + 1].resolve(invalid);
+    await tick();
+    assert.match(action().error, /지금 질문할 수 없어요/);
+    assert.equal(find(view(), "Button", (props) => props.label === "공용 설명서 · Rev. 2 · 영어 · 16쪽"), undefined);
+  }
+  const oldAction = action().onPress;
+  compose(view, "새 질문");
+  await tick();
+  oldAction();
+  assert.equal(lookups.length, 5);
+  assert.equal(questions[1].manualId, undefined);
+  assert.equal(questions[1].sessionToken, sessionToken);
+  action().onPress();
+  lookups[5].resolve(citedOverview);
+  await tick();
+  assert.equal(action(), undefined);
+});
+
+test("reset and linked navigation cancel an outstanding cited edition check", async (t) => {
+  const { view, lookups, questions, navigate } = fixture(t, {}, () => citedAnswer);
+  compose(view);
+  await tick();
+  find(view(), "ChatMessageList").editionAction.onPress();
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  assert.equal(lookups[0].signal.aborted, true);
+  lookups[0].resolve(citedOverview);
+  await tick();
+  assert.equal(find(view(), "ChatMessageList").editionAction, undefined);
+  compose(view, "새 대화의 질문");
+  await tick();
+  assert.equal(questions[1].sessionId, undefined);
+  assert.equal(questions[1].revisionId, undefined);
+
+  find(view(), "ChatMessageList").editionAction.onPress();
+  navigate({ manualId: "other" });
+  view();
+  assert.equal(lookups[1].signal.aborted, true);
+  lookups[1].resolve(citedOverview);
+  lookups[2].resolve(overview("other", "새 설명서"));
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "새 설명서"));
+  compose(view);
+  assert.equal(questions[2].manualId, "other");
+  assert.equal(questions[2].revisionId, undefined);
+  assert.equal(questions[2].sessionId, undefined);
 });
 
 test("a stale recent edition is checked before chat and recent records can be cleared", async (t) => {

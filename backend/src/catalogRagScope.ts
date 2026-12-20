@@ -43,13 +43,39 @@ export function catalogHardwareVersions(question: string): ReadonlySet<string> {
   return new Set(hardwareVersionMentions(normalizeModelPunctuation(question)).map(({ key }) => key));
 }
 
-function versionMentions(text: string): Mention[] {
-  const software = Array.from(text.matchAll(/\b(i(?:pad|phone\s+)?os)\s*(?:버전\s*)?(\d+(?:\.\d+)*)(?![a-z0-9_-]|\.\d)/gi), (match) => ({
+function softwareVersionMentions(text: string): Mention[] {
+  return Array.from(text.matchAll(/\b(i(?:pad|phone\s+)?os)\s*(?:버전\s*)?(\d+(?:\.\d+)*)(?![a-z0-9_-]|\.\d)/gi), (match) => ({
     key: `${match[1].replace(/\s+/g, " ").toLowerCase()} ${match[2]}`,
     start: match.index,
     end: match.index + match[0].length
   }));
-  return [...software, ...hardwareVersionMentions(text)];
+}
+
+const releaseNumber = String.raw`\d+\.\d+\.\d+(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?(?:\+[a-z0-9]+(?:[.-][a-z0-9]+)*)?`;
+const labeledRelease = new RegExp(String.raw`(?<![\p{L}\p{N}])((?:server|software|firmware|서버|소프트웨어|펌웨어)\s+(?:(?:version|release|버전)\s*:?\s*)?)v?(${releaseNumber})(?![a-z0-9_+]|[./-][a-z0-9])`, "giu");
+
+export function catalogSoftwareVersions(text: string, storedRelease = false): ReadonlySet<string> {
+  const normalized = normalizeModelPunctuation(text);
+  const versions = new Set(softwareVersionMentions(normalized).map(({ key }) => key));
+  for (const [, , release] of normalized.matchAll(labeledRelease)) versions.add(`release ${release.toLowerCase()}`);
+  // An unlabeled full release is an edition only in a stored software-version field.
+  if (storedRelease) {
+    const bare = normalized.trim().match(new RegExp(`^v?(${releaseNumber})$`, "i"));
+    if (bare) versions.add(`release ${bare[1].toLowerCase()}`);
+  }
+  return versions;
+}
+
+export function softwareReleaseTopic(text: string) {
+  const normalized = normalizeModelPunctuation(text);
+  return {
+    withLabel: normalized.replace(labeledRelease, "$1"),
+    withoutMention: normalized.replace(labeledRelease, " ")
+  };
+}
+
+function versionMentions(text: string): Mention[] {
+  return [...softwareVersionMentions(text), ...hardwareVersionMentions(text)];
 }
 
 function modelMentions(text: string, includeNamedPhrases = false, localized = false): Mention[] {

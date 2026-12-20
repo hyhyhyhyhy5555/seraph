@@ -17,6 +17,7 @@ type ChatMessageListProps = {
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
   onRequestManual?: () => void;
+  editionAction?: { onPress: () => void; loading: boolean; error?: string };
 };
 
 type CitationEntry = { citation: RagCitation; position: number };
@@ -33,7 +34,7 @@ function groupCitations(citations: RagCitation[]) {
   return [...groups];
 }
 
-export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual }: ChatMessageListProps) {
+export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, editionAction }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
@@ -67,6 +68,7 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           isSending={isSending}
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
+          editionAction={index === messages.length - 1 ? editionAction : undefined}
         />
       ))}
       {isSending ? <LoadingMessage /> : null}
@@ -75,11 +77,12 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
   );
 }
 
-function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual }: {
+function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, editionAction }: {
   message: ChatMessage;
   isSending: boolean;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
   onRequestManual?: ChatMessageListProps["onRequestManual"];
+  editionAction?: ChatMessageListProps["editionAction"];
 }) {
   const styles = useStyles();
   const isUser = message.role === "user";
@@ -95,6 +98,24 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
       ) : null}
       <View style={[styles.bubble, isUser ? styles.userBubble : styles.assistantBubble]}>
         <Text selectable color={isUser ? "signalInk" : "text"}>{message.text}</Text>
+        {editionAction ? (
+          <View style={styles.responseDetails}>
+            {editionAction.error || editionAction.loading ? (
+              <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">
+                {editionAction.loading ? "질문할 판본을 확인 중이에요." : editionAction.error}
+              </Text>
+            ) : null}
+            <Button
+              label={editionAction.error ? "판본 다시 확인" : "이 설명서로 계속 질문"}
+              leadingIcon="book-outline"
+              variant="secondary"
+              size="sm"
+              loading={editionAction.loading}
+              disabled={isSending}
+              onPress={editionAction.onPress}
+            />
+          </View>
+        ) : null}
         {citations?.length ? (
           <View style={styles.responseDetails}>
             <Text color="textSecondary" variant="label">참고한 설명서</Text>

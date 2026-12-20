@@ -38,10 +38,10 @@ const physicalPdf = {
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
-  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, hardwareRows
+  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false
 }) {
   const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, hardwareRows };
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
@@ -49,7 +49,7 @@ function runRoute({
     const { Pool } = require("pg");
     const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
-      expectedRevisionIds, hardwareRows } = ${JSON.stringify(options)};
+      expectedRevisionIds, editionRows, manualOnly } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
@@ -122,12 +122,16 @@ function runRoute({
         return { rows: [] };
       }
       if (sql.includes('select revision.id, revision.version_label as "versionLabel"')) {
-        assert.ok(hardwareRows);
+        assert.ok(editionRows);
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
-        assert.deepEqual(params, [manualId, revisionId, null, rights, ["parsed", "ready"]]);
+        const selectedRevision = scoped ? aliasScope ? aliasScope.revisionId ?? null : manualOnly ? null : revisionId : null;
+        const eligibleRevisions = aliasScope?.revisions ?? (!scoped ? catalogRows.map(({ revisionId }) => revisionId) : null);
+        assert.deepEqual(params, [scoped ? manualId : null, selectedRevision, eligibleRevisions, rights, ["parsed", "ready"], aliasScope?.value.trim() ?? null]);
         assert.match(sql, /manual\.rights_status = any\(\$4::text\[\]\)/);
         assert.match(sql, /manual_chunks\.revision_id = revision\.id/);
-        return { rows: hardwareRows };
+        assert.match(sql, /applicable\.revision_id = revision\.id/);
+        assert.ok(sql.includes(${JSON.stringify(`${modelKeySql("applicable.model_name")} = ${modelKeySql("$6")}`)}));
+        return { rows: editionRows.filter(({ id }) => (!params[1] || id === params[1]) && (!params[2] || params[2].includes(id))) };
       }
       if (sql.includes('as "applicableModels"')) {
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
@@ -171,14 +175,15 @@ function runRoute({
       assert.match(sql, hybridRetrieval ? /eligible\.quote_verbatim as "quoteVerbatim"/ : /"contentType",\s+"quoteVerbatim",/);
       if (expectedTerms) {
         assert.deepEqual(params[2], expectedTerms.shift());
-        assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), scoped ? [manualId, revisionId] : [null, null]);
+        assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), scoped ? [manualId, manualOnly ? null : revisionId] : [null, null]);
         if (catalogRows) assert.deepEqual(params[hybridRetrieval ? 10 : 7], [revisionId]);
       }
       const rights = params[hybridRetrieval ? 7 : 6];
       assert.deepEqual(rights, environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"]);
       if (aliasScope) {
         assert.ok(aliasScope.revisions.length > 0, "an unmatched alias must skip retrieval");
-        assert.deepEqual(params[hybridRetrieval ? 10 : 7], aliasScope.revisions);
+        assert.ok((params[hybridRetrieval ? 10 : 7] ?? []).every((id) => aliasScope.revisions.includes(id)));
+        if (!editionRows) assert.deepEqual(params[hybridRetrieval ? 10 : 7], aliasScope.revisions);
         assert.deepEqual(params.slice(hybridRetrieval ? 4 : 3, hybridRetrieval ? 6 : 5), [manualId, aliasScope.revisionId ?? null]);
       }
       if (expectedTerms?.length) return { rows: [] };
@@ -194,7 +199,7 @@ function runRoute({
     assert.equal(typeof handler, "function");
     const selector = aliasScope
       ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
-      : scoped ? { manualId, revisionId } : {};
+      : scoped ? { manualId, ...(manualOnly ? {} : { revisionId }) } : {};
     handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
       body: { question, ...selector, ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
@@ -1327,16 +1332,155 @@ test("chat quotes marked storage specs without mixing in the wireless card proce
 });
 
 test("an explicit PCB version limits chat and keyword search within the selected manual", () => {
-  const hardwareRows = [{ id: revisionId, versionLabel: "PCB 9+ · PCB 9" }];
+  const editionRows = [{ id: revisionId, versionLabel: "PCB 9+ · PCB 9", softwareVersions: [] }];
   const rows = [{ ...evidence, content: "PCB 9+의 온습도 센서는 SHT1에 꽂습니다." }];
-  const matched = runRoute({ route: "/api/rag/search", rows, hardwareRows,
+  const matched = runRoute({ route: "/api/rag/search", rows, editionRows,
     question: "PCB 9 온습도 센서 단자는 어디인가요?", expectedRevisionIds: [revisionId] });
   assert.equal(matched.evidence[0].revisionId, revisionId);
 
   for (const question of ["PCB 7 온습도 센서 단자는 어디인가요?", "PCB 7과 PCB 9를 비교해 주세요."]) {
-    const result = runRoute({ route: "/api/chat/ask", hybrid: true, generation: "local", rows, hardwareRows, question, expectedTerms: [] });
+    const result = runRoute({ route: "/api/chat/ask", hybrid: true, generation: "local", rows, editionRows, question, expectedTerms: [] });
     assert.equal(result.answerStatus, "insufficient_evidence");
     assert.deepEqual(result.citations, []);
     assert.deepEqual(result.generationRequests, []);
+  }
+});
+
+test("an explicit OS version respects a selected revision and holds conflicting or unregistered editions", () => {
+  const laterId = "033f0465-fe73-4e1a-9ef2-464de758b554";
+  const editionRows = [
+    { id: revisionId, versionLabel: "iOS 6.1", softwareVersions: [null, "iOS 6.1"] },
+    { id: laterId, versionLabel: "사용 설명서", softwareVersions: ["iOS 7.1"] }
+  ];
+  const rows = [
+    { ...evidence, modelName: "iPad 2", versionLabel: "iOS 6.1", softwareVersion: "iOS 6.1",
+      content: "Spotlight는 첫 홈 화면에서 오른쪽으로 쓸어 검색합니다." },
+    { ...evidence, modelName: "iPad 2", revisionId: laterId, chunkId: "settings-71", versionLabel: "사용 설명서", softwareVersion: "iOS 7.1",
+      content: "Spotlight는 홈 화면 가운데를 아래로 끌어 엽니다." }
+  ];
+  for (const hybrid of [false, true]) {
+    const matched = runRoute({ route: "/api/rag/search", rows, editionRows, hybrid,
+      question: "iOS 6.1에서 Spotlight를 어떻게 열어요?", expectedRevisionIds: [revisionId] });
+    assert.deepEqual(matched.evidence.map(({ revisionId: id }) => id), [revisionId]);
+
+    for (const question of ["iOS 7.1에서 Spotlight를 어떻게 열어요?", "iOS 99에서 Spotlight를 어떻게 열어요?",
+      "iOS 6.1.1에서 Spotlight를 어떻게 열어요?", "iOS 6.1과 iOS 7.1에서 Spotlight 열기 비교"]) {
+      const blocked = runRoute({ route: "/api/chat/ask", rows, editionRows, hybrid, generation: "local", question, expectedTerms: [] });
+      assert.equal(blocked.answerStatus, "insufficient_evidence", question);
+      assert.deepEqual(blocked.citations, []);
+      assert.deepEqual(blocked.generationRequests, []);
+    }
+
+    const selectedManual = runRoute({ route: "/api/chat/ask", rows, editionRows, hybrid, manualOnly: true,
+      question: "iOS 7.1에서 Spotlight를 어떻게 열어요?", expectedRevisionIds: [laterId] });
+    assert.equal(selectedManual.answerStatus, "answered");
+    assert.deepEqual(selectedManual.citations.map(({ revisionId: id }) => id), [laterId]);
+
+    const comparison = runRoute({ route: "/api/chat/ask", rows, editionRows, hybrid, manualOnly: true, generation: "local",
+      question: "iOS 6.1과 iOS 7.1에서 Spotlight 열기 비교", expectedRevisionIds: [revisionId, laterId] });
+    assert.equal(comparison.answerStatus, "answered");
+    assert.deepEqual(comparison.citations.map(({ revisionId: id }) => id), [revisionId, laterId]);
+    assert.deepEqual(comparison.generationRequests, []);
+  }
+});
+
+test("an explicit OS version intersects the selected model alias and accepted applicability versions", () => {
+  const laterId = "033f0465-fe73-4e1a-9ef2-464de758b554";
+  const rows = [{ ...evidence, modelName: "iPad 2", revisionId: laterId, softwareVersion: "iOS 7.1", content: "Spotlight는 아래로 끕니다." }];
+  const editionRows = [
+    { id: revisionId, versionLabel: null, softwareVersions: ["iOS 6.1"] },
+    { id: laterId, versionLabel: null, softwareVersions: [null, "iOS 7.1"] }
+  ];
+  const allowed = runRoute({ route: "/api/chat/ask", rows, editionRows, aliasScope: { value: "iPad 2", revisions: [revisionId, laterId] },
+    question: "iOS 7.1에서 Spotlight를 어떻게 열어요?", expectedRevisionIds: [laterId] });
+  assert.equal(allowed.answerStatus, "answered");
+  assert.deepEqual(allowed.citations.map(({ revisionId: id }) => id), [laterId]);
+  const blocked = runRoute({ route: "/api/chat/ask", rows, editionRows, aliasScope: { value: "iPad 2", revisions: [revisionId] },
+    question: "iOS 7.1에서 Spotlight를 어떻게 열어요?", expectedTerms: [] });
+  assert.equal(blocked.answerStatus, "insufficient_evidence");
+  assert.deepEqual(blocked.citations, []);
+});
+
+test("an explicit server release respects the selected software edition without treating a hardware release as software", () => {
+  const [manual] = JSON.parse(readFileSync(new URL("../examples/manual-openflexure-microscope.json", import.meta.url), "utf8"));
+  const chunk = manual.chunks.find(({ sectionKey }) => sectionKey === "software-update");
+  const rows = [{ ...evidence, title: manual.title, modelName: manual.modelName, versionLabel: manual.versionLabel,
+    softwareVersion: manual.softwareVersion, content: chunk.content, contentType: chunk.contentType }];
+  const editionRows = [{ id: revisionId, versionLabel: manual.versionLabel, softwareVersions: [manual.softwareVersion] }];
+  for (const hybrid of [false, true]) {
+    const matched = runRoute({ route: "/api/chat/ask", rows, editionRows, hybrid, generation: "local",
+      question: "서버 v3.0.0-beta1 업데이트 방법?", expectedRevisionIds: [revisionId] });
+    assert.equal(matched.answerStatus, "answered");
+    assert.deepEqual(matched.citations.map(({ softwareVersion }) => softwareVersion), ["v3.0.0-beta1"]);
+    assert.ok(matched.answer.includes("SD 카드"));
+    for (const question of ["서버 v4.0.0 업데이트 방법?", "서버 v3.0.0 업데이트 방법?", "서버 v3.0.0-beta2 업데이트 방법?",
+      "서버 v7.0.0-beta5 업데이트 방법?"]) {
+      const blocked = runRoute({ route: "/api/chat/ask", rows, editionRows, hybrid, generation: "local", question, expectedTerms: [] });
+      assert.equal(blocked.answerStatus, "insufficient_evidence", question);
+      assert.deepEqual(blocked.citations, []);
+      assert.deepEqual(blocked.generationRequests, []);
+    }
+    const majorOnly = runRoute({ route: "/api/chat/ask", rows, hybrid, generation: "local", question: "서버 v3 업데이트 방법?" });
+    assert.equal(majorOnly.answerStatus, "answered");
+    assert.deepEqual(majorOnly.citations.map(({ softwareVersion }) => softwareVersion), ["v3.0.0-beta1"]);
+  }
+  const aliasScope = { value: manual.modelName, revisions: [revisionId] };
+  const applicabilityOnly = [{ ...editionRows[0], softwareVersions: [null, manual.softwareVersion] }];
+  const selected = runRoute({ route: "/api/chat/ask", rows, editionRows: applicabilityOnly, aliasScope,
+    question: "server version v3.0.0-beta1 update?", expectedRevisionIds: [revisionId] });
+  assert.equal(selected.answerStatus, "answered");
+});
+
+test("an explicit release in a direct model question stays within the inferred registered revisions", () => {
+  const [manual] = JSON.parse(readFileSync(new URL("../examples/manual-openflexure-microscope.json", import.meta.url), "utf8"));
+  const chunk = manual.chunks.find(({ sectionKey }) => sectionKey === "software-update");
+  const otherId = "033f0465-fe73-4e1a-9ef2-464de758b554";
+  const rows = [
+    { ...evidence, title: manual.title, modelName: manual.modelName, versionLabel: manual.versionLabel, softwareVersion: manual.softwareVersion,
+      content: chunk.content, contentType: chunk.contentType },
+    { ...evidence, chunkId: "other-device", revisionId: otherId, modelName: "Other Device", softwareVersion: "v4.0.0",
+      content: "서버 v4.0.0는 앱으로 업데이트하세요." }
+  ];
+  const editionRows = [
+    { id: revisionId, versionLabel: manual.versionLabel, softwareVersions: [manual.softwareVersion] },
+    { id: otherId, versionLabel: null, softwareVersions: ["v4.0.0"] }
+  ];
+  const catalogRows = [{ alias: manual.modelName.toLowerCase(), product: manual.modelName.toLowerCase(), revisionId, versions: [manual.softwareVersion] }];
+  for (const hybrid of [false, true]) {
+    const request = { route: "/api/chat/ask", scoped: false, rows, editionRows, catalogRows, hybrid, generation: "local" };
+    const matched = runRoute({ ...request, question: `${manual.modelName} 서버 v3.0.0-beta1 업데이트 방법?`, expectedRevisionIds: [revisionId] });
+    assert.equal(matched.answerStatus, "answered");
+    assert.deepEqual(matched.citations.map(({ revisionId: id }) => id), [revisionId]);
+    const blocked = runRoute({ ...request, question: `${manual.modelName} 서버 v4.0.0 업데이트 방법?`, expectedTerms: [] });
+    assert.equal(blocked.answerStatus, "insufficient_evidence");
+    assert.deepEqual(blocked.citations, []);
+    assert.deepEqual(blocked.generationRequests, []);
+  }
+});
+
+test("a validated full software release does not compete with procedure terms in lexical ranking", () => {
+  const [manual] = JSON.parse(readFileSync(new URL("../examples/manual-openflexure-microscope.json", import.meta.url), "utf8"));
+  const edition = manual.chunks.find(({ sectionKey }) => sectionKey === "edition");
+  const update = manual.chunks.find(({ sectionKey }) => sectionKey === "software-update");
+  const base = { ...evidence, title: manual.title, modelName: manual.modelName, versionLabel: manual.versionLabel, softwareVersion: manual.softwareVersion };
+  const editionChunk = { ...base, chunkId: "edition", content: edition.content, contentType: edition.contentType };
+  const updateChunk = { ...base, chunkId: "update", content: update.content, contentType: update.contentType };
+  const editionRows = [{ id: revisionId, versionLabel: manual.versionLabel, softwareVersions: [manual.softwareVersion] }];
+  const catalogRows = [{ alias: manual.modelName.toLowerCase(), product: manual.modelName.toLowerCase(), revisionId, versions: [manual.softwareVersion] }];
+  for (const scoped of [true, false]) {
+    const prefix = scoped ? "" : `${manual.modelName} `;
+    const request = { route: "/api/chat/ask", scoped, editionRows, catalogRows, expectedRevisionIds: [revisionId] };
+    for (const hybrid of [false, true]) {
+      const procedure = runRoute({ ...request, rows: [updateChunk, editionChunk], hybrid,
+        question: `${prefix}서버 v3.0.0-beta1 업데이트 전에 무엇을 백업해?`,
+        expectedTerms: [["서버", "업데이트", "전에", "무엇을", "백업해"]] });
+      assert.equal(procedure.answerStatus, "answered");
+      assert.equal(procedure.citations[0].chunkId, updateChunk.chunkId);
+      assert.ok(procedure.answer.includes("Wi-Fi 설정"));
+    }
+    const editionQuestion = runRoute({ ...request, rows: [editionChunk, updateChunk],
+      question: `${prefix}서버 v3.0.0-beta1?`, expectedTerms: [["서버", "v3", "0", "beta1"]] });
+    assert.equal(editionQuestion.answerStatus, "answered");
+    assert.equal(editionQuestion.citations[0].chunkId, editionChunk.chunkId);
   }
 });

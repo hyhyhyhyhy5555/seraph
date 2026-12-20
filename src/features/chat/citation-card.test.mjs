@@ -96,9 +96,9 @@ function fixture(t) {
   return {
     opened,
     scrolls,
-    render(messages, isSending = false, header) {
+    render(messages, isSending = false, header, editionAction) {
       cursor = 0;
-      return ChatMessageList({ header, messages, isSending });
+      return ChatMessageList({ header, messages, isSending, editionAction });
     }
   };
 }
@@ -122,6 +122,31 @@ function findAll(tree, type) {
 function button(tree, label) {
   return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
 }
+
+test("the cited edition action is offered once on the latest answer with accessible loading and retry states", (t) => {
+  const { render } = fixture(t);
+  const messages = [assistantMessage([citation]), { ...assistantMessage([citation]), id: "later-answer" }];
+  let pressed = 0;
+  const action = { onPress: () => pressed++, loading: false };
+  let view = render(messages, false, undefined, action);
+  assert.equal(findAll(view, "Pressable").filter(({ props }) => props.accessibilityLabel === "이 설명서로 계속 질문").length, 1);
+  const latestText = findAll(render([messages[1]], false, undefined, action), "Text").map(({ props }) => props.children);
+  assert.ok(latestText.indexOf("질문에 대한 답변") < latestText.indexOf("이 설명서로 계속 질문"));
+  assert.ok(latestText.indexOf("이 설명서로 계속 질문") < latestText.indexOf("참고한 설명서"));
+  button(view, "이 설명서로 계속 질문").onPress();
+  assert.equal(pressed, 1);
+
+  view = render(messages, false, undefined, { ...action, loading: true });
+  assert.equal(button(view, "이 설명서로 계속 질문").accessibilityState.busy, true);
+  assert.equal(button(view, "이 설명서로 계속 질문").disabled, true);
+  assert.ok(find(view, "Text", (props) => props.accessibilityLiveRegion === "polite" && /판본을 확인 중/.test(props.children)));
+
+  view = render(messages, false, undefined, { ...action, error: "판본을 확인하지 못했어요." });
+  assert.ok(find(view, "Text", (props) => props.accessibilityLiveRegion === "polite" && props.children === "판본을 확인하지 못했어요."));
+  button(view, "판본 다시 확인").onPress();
+  assert.equal(pressed, 2);
+  assert.equal(button(render(messages), "이 설명서로 계속 질문"), undefined);
+});
 
 test("product picker changes keep the scroll position until a chat turn", (t) => {
   const { render, scrolls } = fixture(t);

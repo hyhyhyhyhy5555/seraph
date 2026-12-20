@@ -5,13 +5,14 @@ import { spacing } from "@/theme/tokens";
 
 type ChatComposerProps = {
   disabled: boolean;
+  busyLabel?: string;
   short: boolean;
   onChangeText: (value: string) => void;
   onSend: () => void;
   value: string;
 };
 
-export function ChatComposer({ disabled, short, onChangeText, onSend, value }: ChatComposerProps) {
+export function ChatComposer({ disabled, busyLabel, short, onChangeText, onSend, value }: ChatComposerProps) {
   const canSend = value.trim().length > 0 && !disabled;
 
   return (
@@ -21,7 +22,7 @@ export function ChatComposer({ disabled, short, onChangeText, onSend, value }: C
         accessibilityHint={short ? "중요한 내용은 설명서 원문도 확인해 주세요." : undefined}
         endAdornment={
           <IconButton
-            accessibilityLabel={disabled ? "답변 생성 중" : "메시지 전송"}
+            accessibilityLabel={disabled ? busyLabel ?? "답변 생성 중" : "메시지 전송"}
             disabled={!canSend}
             icon="arrow-up"
             onPress={onSend}

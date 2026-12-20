@@ -21,6 +21,9 @@ type Conversation = {
   hasQuestion?: boolean;
   sending?: boolean;
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
+  citedEdition?: { messageId: string; manualId: string; revisionId: string };
+  editionCheck?: AbortController;
+  continuedEditionLabel?: string;
 };
 
 type ClarificationChoice = { messageId: string; option: ChatManualOption };
@@ -78,10 +81,12 @@ export default function ChatScreen() {
   const [editionsOpen, setEditionsOpen] = useState(false);
   const [recentManuals, setRecentManuals] = useState<RecentManual[]>([]);
   const [recentManualError, setRecentManualError] = useState<string>();
+  const [editionCheck, setEditionCheck] = useState<"checking" | "unavailable" | "error">();
   const activeConversation = useRef<Conversation>({ linkKey });
   const messageCounter = useRef(0);
 
   const resetConversation = useCallback((key?: string, edition?: ChatManualOption) => {
+    activeConversation.current.editionCheck?.abort();
     activeConversation.current = { linkKey: key, edition };
     setMessages(initialMessages);
     setInput("");
@@ -89,11 +94,13 @@ export default function ChatScreen() {
     setEditionsOpen(false);
     setIsSending(false);
     setRetryTurn(undefined);
+    setEditionCheck(undefined);
   }, []);
 
   useLayoutEffect(() => {
     setLinkedTarget(undefined);
     resetConversation(linkKey);
+    return () => activeConversation.current.editionCheck?.abort();
   }, [linkKey, resetConversation]);
 
   useEffect(() => {
@@ -167,7 +174,7 @@ export default function ChatScreen() {
 
   async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
     const conversation = activeConversation.current;
-    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable) return;
+    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable || conversation.editionCheck) return;
     if (retryTurn?.id !== retryId) return;
     const pending = conversation.clarification;
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
@@ -175,6 +182,8 @@ export default function ChatScreen() {
     const id = retryId ?? choice?.messageId ?? `assistant-${++messageCounter.current}`;
     const revision = choice?.option ?? conversation.revision ?? conversation.edition ?? readyTarget?.revision;
     const requestedManualId = revision?.manualId ?? readyTarget?.manual.id;
+    conversation.citedEdition = undefined;
+    setEditionCheck(undefined);
     conversation.sending = true;
     if (!choice && !retryId) {
       conversation.hasQuestion = true;
@@ -212,6 +221,9 @@ export default function ChatScreen() {
         (!requestedManualId || citation.manualId === requestedManualId) &&
         (!revision || citation.revisionId === revision.revisionId) &&
         result.citations.every((item) => item.manualId === citation.manualId && item.revisionId === citation.revisionId)) {
+        if (!revision) {
+          conversation.citedEdition = { messageId: id, manualId: citation.manualId, revisionId: citation.revisionId };
+        }
         const edition = editionChoices.length > 1 && readyTarget?.manual.id === citation.manualId
           ? editionChoices.find(({ revision: item }) => item.id === citation.revisionId)
           : undefined;
@@ -277,6 +289,39 @@ export default function ChatScreen() {
     if (question) void requestAnswer(question, { messageId, option });
   }
 
+  async function continueWithCitedEdition(messageId: string) {
+    const conversation = activeConversation.current;
+    const target = conversation.citedEdition;
+    if (!target || target.messageId !== messageId || conversation.linkKey !== linkKey || scopeBlocked ||
+      conversation.sending || conversation.sessionUnavailable || conversation.editionCheck) return;
+
+    const controller = new AbortController();
+    conversation.editionCheck = controller;
+    setEditionCheck("checking");
+    try {
+      const manual = await getManualOverview(target.manualId, controller.signal, selectedAlias);
+      if (controller.signal.aborted || activeConversation.current !== conversation) return;
+      const revision = manual.revisions.find(({ id }) => id === target.revisionId);
+      if (manual.id !== target.manualId || manual.aiStatus !== "ready" || revision?.aiStatus !== "ready") {
+        setEditionCheck("unavailable");
+        return;
+      }
+
+      const option = { ...manualOption(manual, revision), modelName: selectedAlias ?? null };
+      conversation.revision = option;
+      conversation.continuedEditionLabel = `${selectedAlias ?? manual.title} · ${editionLabel(revision)}`;
+      conversation.citedEdition = undefined;
+      setSelectedRevision(option);
+      setEditionCheck(undefined);
+    } catch (error) {
+      if (controller.signal.aborted || activeConversation.current !== conversation) return;
+      const unavailable = error instanceof ApiError && (error.status === 400 || error.status === 404);
+      setEditionCheck(unavailable ? "unavailable" : "error");
+    } finally {
+      if (conversation.editionCheck === controller) conversation.editionCheck = undefined;
+    }
+  }
+
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
   const selectedModel = selectedAlias || selectedManual?.modelName || selectedManual?.title;
@@ -289,10 +334,10 @@ export default function ChatScreen() {
   const selectedEditionId = activeConversation.current.edition?.revisionId;
   const displayedEdition = selectedEditionId && displayedRevision?.revisionId === selectedEditionId
     ? editionChoices.find(({ revision }) => revision.id === selectedEditionId) : undefined;
-  const scopeLabel = displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
+  const scopeLabel = activeConversation.current.continuedEditionLabel ?? (displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
     ...displayedRevision,
     modelName: selectedAlias ?? displayedRevision.modelName
-  }) : selectedModel;
+  }) : selectedModel);
   const canChooseEdition = revisionId === undefined && editionChoices.length > 1 && messages.length === 0;
 
   function selectEdition(revision?: ManualOverviewRevision) {
@@ -304,6 +349,13 @@ export default function ChatScreen() {
   }
 
   const latestMessage = messages.at(-1);
+  const citedEdition = activeConversation.current.citedEdition;
+  const editionAction = citedEdition && latestMessage?.id === citedEdition.messageId && !isSending && !scopeBlocked && !retryTurn ? {
+    onPress: () => void continueWithCitedEdition(citedEdition.messageId),
+    loading: editionCheck === "checking",
+    error: editionCheck === "unavailable" ? "이 판본으로는 지금 질문할 수 없어요. 다시 확인하거나 새 질문을 입력해 주세요."
+      : editionCheck === "error" ? "판본을 확인하지 못했어요. 다시 시도해 주세요." : undefined
+  } : undefined;
   const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
     latestMessage?.answerStatus === "insufficient_evidence" && !latestMessage.clarification;
 
@@ -428,6 +480,7 @@ export default function ChatScreen() {
             messages={messages}
             isSending={isSending}
             onClarificationSelect={retryTurn ? undefined : chooseManualOption}
+            editionAction={editionAction}
             onRequestManual={canRequestManual ? () => router.push({ pathname: "/manual-request", params: { returnTo: "chat" } }) : undefined}
           />
           {!short ? retry : null}
@@ -435,7 +488,8 @@ export default function ChatScreen() {
             <ChatComposer
               short={short}
               value={input}
-              disabled={isSending}
+              disabled={isSending || editionCheck === "checking"}
+              busyLabel={editionCheck === "checking" ? "판본 확인 중" : undefined}
               onChangeText={setInput}
               onSend={() => void requestAnswer(input.trim())}
             />

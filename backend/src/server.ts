@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { closePool, query } from "./db";
@@ -277,6 +277,11 @@ const searchStopWords = new Set([
   "had", "has", "have", "help", "how", "i", "if", "in", "into", "is", "it", "its", "know", "me", "my", "of", "or",
   "our", "please", "should", "tell", "than", "that", "the", "their", "them", "these", "they", "this", "those", "to", "us",
   "want", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your"
+]);
+
+const releaseQuestionWords = new Set([
+  "version", "edition", "release", "correct", "right", "버전", "판본", "맞아", "맞나요", "맞습니까", "인가", "인가요", "입니까", "인지",
+  "은", "는", "이", "가", "에서", "에서는", "의", "에", "을", "를", "로"
 ]);
 
 function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
@@ -714,20 +719,30 @@ async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSe
   return rowCount === 1;
 }
 
-async function findHardwareRevisions({ manualId, revisionId, revisionIds }: RagSearchOptions, versions: ReadonlySet<string>) {
-  const { rows } = await query<{ id: string; versionLabel: string | null }>(`
-    select revision.id, revision.version_label as "versionLabel"
+async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAlias }: RagSearchOptions, versions: ReadonlySet<string>) {
+  const { rows } = await query<{ id: string; versionLabel: string | null; softwareVersions: (string | null)[] }>(`
+    select revision.id, revision.version_label as "versionLabel",
+      array[revision.software_version] || array(
+        select applicable.software_version from manual_applicability applicable
+        where applicable.revision_id = revision.id
+          and ($6::text is null or ${modelKeySql("applicable.model_name")} = ${modelKeySql("$6")})
+      ) as "softwareVersions"
     from manual_revisions revision join manuals manual on manual.id = revision.manual_id
     where ($1::uuid is null or revision.manual_id = $1)
       and ($2::uuid is null or revision.id = $2)
       and ($3::uuid[] is null or revision.id = any($3))
       and manual.rights_status = any($4::text[])
       and ${searchableRevisionFilter("$4::text[]", "$5::text[]")}
-  `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses]);
+  `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses, modelAlias ?? null]);
 
   const foundVersions = new Set<string>();
-  const matched = rows.filter(({ versionLabel }) => {
-    const matches = [...catalogHardwareVersions(versionLabel ?? "")].filter((version) => versions.has(version));
+  const matched = rows.filter(({ versionLabel, softwareVersions }) => {
+    const rowVersions = [
+      ...catalogHardwareVersions(versionLabel ?? ""),
+      ...catalogSoftwareVersions(versionLabel ?? ""),
+      ...softwareVersions.flatMap((label) => [...catalogSoftwareVersions(label ?? "", true)])
+    ];
+    const matches = rowVersions.filter((version) => versions.has(version));
     matches.forEach((version) => foundVersions.add(version));
     return matches.length > 0;
   });
@@ -753,14 +768,25 @@ async function retrieveRagEvidence(
   const catalogScope = pinned ? undefined : inferred;
   const evidenceLimit = catalogScope?.comparisonRevisions ? Math.max(limit, maxRagEvidence) : limit;
   const topic = catalogScope?.topic ?? question;
-  const topicTerms = extractSearchTerms(topic);
+  let topicTerms = extractSearchTerms(topic);
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
+  let lexicalTopic = topic;
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : { ...options };
-  const hardwareVersions = catalogHardwareVersions(question);
-  if (hardwareVersions.size && (options.manualId || options.revisionId)) {
-    scope.revisionIds = await findHardwareRevisions(options, hardwareVersions);
+  const softwareVersions = catalogSoftwareVersions(question);
+  const versions = pinned
+    ? new Set([...catalogHardwareVersions(question), ...softwareVersions])
+    : new Set([...softwareVersions].filter((version) => version.startsWith("release ")));
+  if (versions.size && (pinned || catalogScope)) {
+    scope.revisionIds = await findEditionRevisions(scope, versions);
     if (!scope.revisionIds.length) return { evidence: [] };
+    if ([...versions].some((version) => version.startsWith("release "))) {
+      const releaseTopic = softwareReleaseTopic(topic);
+      if (extractSearchTerms(releaseTopic.withoutMention, stripSearchTermParticle).some((term) => !releaseQuestionWords.has(term))) {
+        lexicalTopic = releaseTopic.withLabel;
+        topicTerms = extractSearchTerms(lexicalTopic);
+      }
+    }
   }
 
   const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length);
@@ -800,7 +826,7 @@ async function retrieveRagEvidence(
   const comparisonScope = comparisonRevisions && {
     revisions: comparisonRevisions,
     aliases: comparisonAliases,
-    topicTerms: extractSearchTerms(topic, stripSearchTermParticle)
+    topicTerms: extractSearchTerms(lexicalTopic, stripSearchTermParticle)
   };
   if (specification) {
     const relevant = (items: RagEvidence[]) => items.filter(({ content }) => matchesSpecificationEvidence(specification, content));
@@ -817,7 +843,7 @@ async function retrieveRagEvidence(
     return { evidence, previousQuestion, comparisonScope };
   }
 
-  const fallbackTerms = extractSearchTerms(topic, stripSearchTermParticle);
+  const fallbackTerms = extractSearchTerms(lexicalTopic, stripSearchTermParticle);
   if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonScope };
   return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonScope };
 }

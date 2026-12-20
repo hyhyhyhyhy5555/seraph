@@ -80,3 +80,29 @@ test("uses the excerpt when a generic memory answer omits a capacity or states a
   assert.equal(hasGroundedSpecificationAnswer("Pico W RAM 용량?", "264 **kB**", excerpts), true);
   assert.equal(hasGroundedSpecificationAnswer("Pico W RAM 용량?", "256 kB", excerpts), false);
 });
+
+test("requires the explicit requested bound for memory card capacity", () => {
+  const minOnly = "OpenFlexure Microscope의 소프트웨어와 촬영 이미지는 microSD 카드에 저장됩니다. 권장 용량은 최소 16 GB이며 최소 A1, 가능하면 V30 또는 U3 성능의 카드를 사용합니다.";
+  const maximum = getSpecificationIntent("최대 지원 microSD 용량은 얼마야?");
+  const minimum = getSpecificationIntent("minimum SD card capacity?");
+  const generic = getSpecificationIntent("메모리 카드 용량은 얼마야?");
+  assert.equal(maximum.kind, "card");
+  assert.equal(maximum.bound, "maximum");
+  assert.equal(minimum.bound, "minimum");
+  assert.equal(generic.kind, "card");
+  assert.equal(matchesSpecificationEvidence(maximum, minOnly), false);
+  assert.equal(matchesSpecificationEvidence(maximum, "microSD 최대 지원 용량은 명시되지 않았으며 권장 용량은 16 GB입니다."), false);
+  assert.equal(matchesSpecificationEvidence(minimum, minOnly), true);
+  assert.equal(matchesSpecificationEvidence(generic, minOnly), true);
+  assert.equal(matchesSpecificationEvidence(maximum, "최대 지원 microSD 카드 용량은 128 GB입니다."), true);
+  assert.equal(matchesSpecificationEvidence(maximum, "microSD cards up to 256 GB are supported."), true);
+  assert.equal(matchesSpecificationEvidence(maximum, "microSD 최소 16 GB, 최대 128 GB를 지원합니다."), true);
+  assert.equal(matchesSpecificationEvidence(minimum, "microSD 카드 16 GB 이상을 사용하세요."), true);
+  assert.equal(hasGroundedSpecificationAnswer("최대 지원 microSD 용량은 얼마야?", "최대 16 GB입니다.", [minOnly]), false);
+  assert.equal(hasGroundedSpecificationAnswer("최대 지원 microSD 용량은 얼마야?", "최대 128 GB입니다.", ["microSD 최소 16 GB, 최대 128 GB를 지원합니다."]), true);
+  assert.equal(hasGroundedSpecificationAnswer("최대 지원 microSD 용량은 얼마야?", "최대 16 GB입니다.", ["microSD 최소 16 GB, 최대 128 GB를 지원합니다."]), false);
+  assert.equal(hasGroundedSpecificationAnswer("최대 지원 microSD 용량은 얼마야?", "최소 128 GB입니다.", ["microSD 최대 128 GB를 지원합니다."]), false);
+  assert.equal(getSpecificationIntent("microSD 권장 용량과 속도?"), undefined);
+  assert.equal(getSpecificationIntent("microSD 카드 설치 방법?"), undefined);
+  assert.equal(getSpecificationIntent("RAM과 메모리 카드 용량?"), undefined);
+});

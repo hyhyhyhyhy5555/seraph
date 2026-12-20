@@ -2,7 +2,7 @@
 
 ## 목표
 
-DB는 영구 저장하고 API는 교체 가능한 컨테이너로 만든다. 마이그레이션 CLI와 Job 템플릿은 저장소에 있다. DB와 API 선언 예시를 실제 환경 값으로 채워 `seraph-staging`에서 전 과정을 검증한다.
+DB는 영구 저장하고 API는 교체 가능한 컨테이너로 만든다. [DB](../deploy/k3s/postgres.yaml), [마이그레이션 Job](../deploy/k3s/migration-job.yaml), [API 설정](../deploy/k3s/api-config.yaml), [API](../deploy/k3s/api.yaml)의 선언 파일을 저장소에서 관리한다. 각 환경의 실제 값으로 채운 사본을 준비해 `seraph-staging`에서 전 과정을 검증한다.
 
 ## 1. 먼저 정할 값
 
@@ -49,7 +49,7 @@ DB 리소스는 `seraph-db-admin`의 두 키를 참조한다. 별도 DB 앱 역�
 - readiness/startup은 `pg_isready -h 127.0.0.1`로 최종 TCP 서버를 확인한다. 초기화용 로컬 소켓과 구분하고 기동 시간을 충분히 준다.
 - DB는 NodePort·LoadBalancer·hostPort로 공개하지 않음.
 
-PVC와 StatefulSet의 파일은 별도 관리한다. StatefulSet 삭제와 PVC 삭제의 효과를 확인하고 운영 PVC는 배포 정리 스크립트에 넣지 않는다.
+[DB 선언](../deploy/k3s/postgres.yaml)은 두 Service와 StatefulSet, PVC 템플릿을 함께 정의한다. 기본 PVC 보존 동작을 사용하며 운영 PVC는 배포 정리 스크립트에 넣지 않는다. `10Gi`와 `local-path`는 초기 검증 값이며 그램의 실제 StorageClass와 DB 용량에 맞춰 사본에 지정한다. PG17의 `PGDATA`는 마운트 하위의 `pgdata`로 잡는다. [StatefulSet의 볼륨 보존](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#persistentvolumeclaim-retention)
 
 ## 4. 최초 스키마와 이후 마이그레이션
 
@@ -82,7 +82,7 @@ initdb 또는 수동 SQL로 구성한 DB는 백업과 복원 가능 여부를 �
 
 예를 들어 `010`을 확인했다면 맥북에서는 `npm run db:migrate -- --baseline=010`, Job에서는 컨테이너 인자에 `--baseline=010`을 지정한다. 이력이 등록되면 다음 실행에 기본 명령을 사용한다. 기존 대화 행은 `011` 적용 뒤에도 보존되며, 새 API에서 이전 토큰 없는 대화는 새로 시작한다. [채팅 API](../docs/backend-api.md#post-apichatask)
 
-설명서 요청 내역을 제공하는 API를 배포하기 전에 `016`까지 적용한다. `016`은 기존 접수 행을 유지하며 이후 접수에 조회 토큰을 발급할 수 있게 한다. [설명서 요청 상태 API](../docs/backend-api.md#get-apimanual-requestsid)
+설명서 요청 내역을 제공하는 API를 배포하기 전에 `016`까지 적용한다. `016`은 기존 접수 행을 유지하며 이후 접수에 조회 토큰을 발급할 수 있게 한다. 현미경 분류는 `017`에서 추가한다. 배포 이미지에 포함된 모든 마이그레이션을 적용한 뒤 API를 시작한다. [설명서 요청 상태 API](../docs/backend-api.md#get-apimanual-requestsid)
 
 ### K3s 마이그레이션 Job
 
@@ -91,6 +91,11 @@ initdb 또는 수동 SQL로 구성한 DB는 백업과 복원 가능 여부를 �
 ```bash
 (
   set -eu
+  if grep -q 'replace-before-apply' "${SERAPH_MIGRATION_JOB_FILE:?Job 파일을 지정하세요}"; then
+    echo '마이그레이션 이미지 값을 먼저 지정하세요.' >&2
+    exit 1
+  fi
+  kubectl -n seraph-staging create --dry-run=server -f "$SERAPH_MIGRATION_JOB_FILE" >/dev/null
   job=$(kubectl -n seraph-staging create -f "${SERAPH_MIGRATION_JOB_FILE:?Job 파일을 지정하세요}" -o name)
   if kubectl -n seraph-staging wait --for=condition=complete --timeout=16m "$job"; then
     kubectl -n seraph-staging logs "$job"
@@ -106,118 +111,26 @@ initdb 또는 수동 SQL로 구성한 DB는 백업과 복원 가능 여부를 �
 
 ## 5. API 구성
 
-ConfigMap 후보:
-
-```text
-NODE_ENV=production
-PORT=4000
-CORS_ORIGINS=https://<WEB_HOST>
-TRUST_PROXY=<VERIFIED_PROXY_SETTING>
-API_AI_REQUESTS_PER_MINUTE=60
-API_SUBMISSIONS_PER_MINUTE=20
-```
+[ConfigMap 선언](../deploy/k3s/api-config.yaml)을 복사해 `CORS_ORIGINS`를 실제 웹 호스트로 바꾼다. `NODE_ENV=production`, `PORT=4000`으로 기동한다. DB 계정과 AI 키는 앞서 분리한 Secret에 보관한다.
 
 현재 TRUST_PROXY는 boolean 설정뿐이다. 무조건 true를 넣기 전에 Ingress만 API에 접근 가능한지 확인한다. 향후 신뢰 프록시 범위/홉 수 설정을 지원하도록 개선하고 X-Forwarded-For 위조 테스트를 한다.
 
 두 요청 한도는 API 복제본 한 개에 적용되는 기본값이다. 실제 배포 전 staging의 모델 처리량과 요청 지연을 기준으로 조정한다. [한도와 검증 조건](08-보안모니터링백업.md#2-api-방어-점검)
 
-초기 Deployment 예시는 `seraph-api-config` ConfigMap과 앞서 만든 `seraph-api-env` Secret을 참조한다. 맥북에서 대상 이미지의 숫자 UID/GID를 먼저 확인한다. 아래 `1000` 값은 두 결과가 모두 `1000`일 때 쓰는 예시다.
+[API 선언](../deploy/k3s/api.yaml)은 `seraph-api-config` ConfigMap과 앞서 만든 `seraph-api-env` Secret을 참조한다. 같은 키가 양쪽에 있으면 ConfigMap의 공개 설정이 우선한다. 맥북에서 대상 이미지의 숫자 UID/GID를 먼저 확인한다. 선언의 `1000` 값은 두 결과가 모두 `1000`일 때 사용한다.
 
 ```bash
 docker run --rm --platform linux/amd64 --entrypoint sh seraph-backend:lab-001 \
   -c 'id -u node && id -g node'
 ```
 
-Dockerfile에는 사용자 이름 `node`가 지정돼 있다. 숫자 UID가 Pod 설정에 없으면 kubelet이 이미지의 사용자 이름만으로 비루트 여부를 확인하지 못할 수 있다. 실제 값이 다르면 아래 `runAsUser`와 `runAsGroup`을 맞춘다. [kubelet 비루트 검사](https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/kuberuntime/security_context_others.go)
+Dockerfile에는 사용자 이름 `node`가 지정돼 있다. 숫자 UID가 Pod 설정에 없으면 kubelet이 이미지의 사용자 이름만으로 비루트 여부를 확인하지 못할 수 있다. 실제 값이 다르면 `runAsUser`와 `runAsGroup`을 맞춘다. [kubelet 비루트 검사](https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/kuberuntime/security_context_others.go)
 
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: seraph-api
-  namespace: seraph-staging
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: seraph-api
-  template:
-    metadata:
-      labels:
-        app: seraph-api
-    spec:
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        seccompProfile:
-          type: RuntimeDefault
-      containers:
-        - name: api
-          image: seraph-backend:lab-001
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: http
-              containerPort: 4000
-          envFrom:
-            - configMapRef:
-                name: seraph-api-config
-            - secretRef:
-                name: seraph-api-env
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: '1'
-              memory: 768Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
-          startupProbe:
-            httpGet:
-              path: /live
-              port: http
-            failureThreshold: 30
-            periodSeconds: 2
-          livenessProbe:
-            httpGet:
-              path: /live
-              port: http
-            periodSeconds: 10
-            timeoutSeconds: 3
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: http
-            periodSeconds: 5
-            timeoutSeconds: 3
-```
-
-CPU·메모리는 검증 전 초기값이다. PDF 처리·임베딩을 API 안에 무제한으로 넣지 않는다. DB 장애는 readiness를 내리되 liveness로 API를 반복 재시작하지 않는다.
-
-Service 예시:
-
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: seraph-api
-  namespace: seraph-staging
-spec:
-  selector:
-    app: seraph-api
-  ports:
-    - name: http
-      port: 80
-      targetPort: http
-```
+CPU·메모리는 검증 전 초기값이다. PDF 처리·임베딩을 API 안에 무제한으로 넣지 않는다. API는 읽기 전용 루트 파일시스템에서 기동하고, Service는 내부 80번 포트를 컨테이너의 HTTP 포트로 전달한다. DB 장애는 readiness를 내리되 liveness로 API를 반복 재시작하지 않는다. [Kubernetes probe 동작](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 
 ## 6. 배포와 검증 순서
 
-그램 Ubuntu VM에서 전용 kubeconfig와 `seraph-staging`을 확인한다. DB·Job 선언은 준비한 환경의 실제 파일을 사용한다.
+그램 Ubuntu VM에서 전용 kubeconfig와 `seraph-staging`을 확인한다. 선언 파일은 namespace를 고정하지 않으므로 모든 명령에 환경의 namespace를 명시한다. 저장소 밖 준비 디렉터리에 DB·Job·API 설정·API 템플릿을 복사한 뒤 필요한 이미지 digest, UID/GID, CORS origin과 저장 공간을 지정한다. `replace-before-apply`가 남은 사본은 사용하지 않는다.
 
 1. namespace → Secret·ConfigMap → DB Service·StatefulSet·PVC 순으로 적용한다.
 2. DB가 Ready인지, 최종 TCP 서버에 해당 환경의 DB 역할로 접속해 SQL을 실행할 수 있는지 확인한다.
@@ -226,10 +139,40 @@ spec:
 5. API Service·Deployment 적용.
 6. rollout 상태 확인 후 port-forward로 테스트.
 
+실제 파일 경로를 지정한 후 DB와 설정을 먼저 적용한다. 마이그레이션은 [4절 Job 절차](#k3s-마이그레이션-job)를 수행하고 앱 역할의 권한 확인을 마친다. 그 뒤 API 리소스를 적용한다. 각 적용 전에 서버의 dry-run 검증을 실행한다.
+
 ```bash
-kubectl -n seraph-staging get pods,pvc,svc
-kubectl -n seraph-staging rollout status deployment/seraph-api --timeout=180s
-kubectl -n seraph-staging port-forward service/seraph-api 4000:80
+(
+  set -eu
+  for manifest in "${SERAPH_POSTGRES_FILE:?DB 파일 경로}" "${SERAPH_API_CONFIG_FILE:?API 설정 파일 경로}"; do
+    if grep -q 'replace-before-apply' "$manifest"; then
+      echo "환경 값을 먼저 지정하세요: $manifest" >&2
+      exit 1
+    fi
+  done
+  kubectl -n seraph-staging apply --dry-run=server -f "$SERAPH_POSTGRES_FILE"
+  kubectl -n seraph-staging apply -f "$SERAPH_POSTGRES_FILE"
+  kubectl -n seraph-staging rollout status statefulset/seraph-postgres --timeout=360s
+  kubectl -n seraph-staging apply --dry-run=server -f "$SERAPH_API_CONFIG_FILE"
+  kubectl -n seraph-staging apply -f "$SERAPH_API_CONFIG_FILE"
+)
+```
+
+마이그레이션과 앱 역할 확인 후 다음 명령을 실행한다.
+
+```bash
+(
+  set -eu
+  if grep -q 'replace-before-apply' "${SERAPH_API_FILE:?API 파일 경로}"; then
+    echo 'API 이미지 값을 먼저 지정하세요.' >&2
+    exit 1
+  fi
+  kubectl -n seraph-staging apply --dry-run=server -f "$SERAPH_API_FILE"
+  kubectl -n seraph-staging apply -f "$SERAPH_API_FILE"
+  kubectl -n seraph-staging get pods,pvc,svc
+  kubectl -n seraph-staging rollout status deployment/seraph-api --timeout=180s
+  kubectl -n seraph-staging port-forward service/seraph-api 4000:80
+)
 ```
 
 다른 SSH 창에서:
@@ -271,6 +214,7 @@ kubectl -n seraph-staging get events --sort-by=.lastTimestamp
 - [ ] DB는 ClusterIP 내부 접속만 허용
 - [ ] API·migration 계정 분리 및 권한 확인
 - [x] 마이그레이션 이력·체크섬·동시 실행 잠금의 맥북 PostgreSQL 검증
+- [x] DB·API 선언의 로컬 렌더링과 Docker의 비루트 API 및 PGDATA 재생성 검증. [작업 기록](12-작업기록과점검표.md#2026-12-20-dbapi-배포-선언-검증)
 - [ ] 그램 staging에서 마이그레이션 Job 실행과 API 배포 순서 확인
 - [ ] /live와 /health probe 분리
 - [ ] Pod 재생성 후 데이터 유지

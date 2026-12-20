@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, inferCatalogRagScope, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -355,6 +355,33 @@ test("skips inference for long questions rather than selecting from a truncated 
 
 const ios61Question = "iPad 2 iOS 6.1에서 Spotlight를 어떻게 열어?";
 const followUp = "Spotlight에서 앱은 어떻게 검색해?";
+
+test("extracts software editions without treating model numbers or PCB versions as OS versions", () => {
+  assert.deepEqual([...catalogSoftwareVersions("iPad 2, iOS 버전 6.1, iPadOS 17.2, ＰＣＢ ９, ｉＯＳ ７.１, iOS 6.1.1")], [
+    "ios 6.1", "ipados 17.2", "ios 7.1", "ios 6.1.1"
+  ]);
+  assert.deepEqual([...catalogSoftwareVersions("iPad 2와 PCB 9.0, OS 6.1, 7.1 V")], []);
+});
+
+test("requires an explicit software marker and full release in questions, or a stored software release", () => {
+  assert.deepEqual([...catalogSoftwareVersions("서버 v3.0.0-beta1, firmware version: 1.2.3-rc.1, 소프트웨어 버전 4.5.6")], [
+    "release 3.0.0-beta1", "release 1.2.3-rc.1", "release 4.5.6"
+  ]);
+  for (const question of ["서버 v3 업데이트", "firmware 1.2", "서버 v3.0.0.1", "HW v7.0.0-beta5", "PCB v7.0.0", "Model v3.0.0", "3.0.0 V", "v3.0.0-beta1"]) {
+    assert.deepEqual([...catalogSoftwareVersions(question)], [], question);
+  }
+  assert.deepEqual([...catalogSoftwareVersions("v3.0.0-beta1", true)], ["release 3.0.0-beta1"]);
+  assert.deepEqual([...catalogSoftwareVersions("PCB v3.0.0", true)], []);
+});
+
+test("removes only labeled release numbers while preserving software markers and other topic numbers", () => {
+  const topic = "서버 v3.0.0-beta1 업데이트 전에 16 GB SD 카드를 백업해?";
+  assert.deepEqual(softwareReleaseTopic(topic), {
+    withLabel: "서버  업데이트 전에 16 GB SD 카드를 백업해?",
+    withoutMention: "  업데이트 전에 16 GB SD 카드를 백업해?"
+  });
+  assert.equal(softwareReleaseTopic("PCB v7.0.0과 iOS 7.1 업데이트").withLabel, "PCB v7.0.0과 iOS 7.1 업데이트");
+});
 
 const airGradientRecords = [
   { alias: "airgradient one", product: "airgradient:airgradient one i-9psl-de", revisionId: "one-v9", versions: ["PCB 9 / PCB 9+"] },

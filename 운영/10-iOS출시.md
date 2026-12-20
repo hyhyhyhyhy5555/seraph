@@ -33,6 +33,19 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - iPhone 17의 iOS 27.2 시뮬레이터에서 검증을 통과한 복사본으로 `simctl launch`가 프로세스 ID를 반환했다. Maestro에서 Pico 2 W 검색·상세·판본 선택, 키보드가 열린 상태에서의 메시지 전송, 답변과 근거 발췌 펼침을 확인했다. 결과 디렉터리를 분리한 실행에서는 시뮬레이터 정리 후 보관용 앱과 설치 복사본의 서명도 유효했다.
 - 이 시험은 기존 네이티브 빌드에 현재 JavaScript 번들을 적용한 결과다. 현재 소스 전체의 Xcode Archive와 실기기 배포 서명은 별도 검증이 필요하다.
 
+### 2026-12-20 같은 판본 이어 질문하기 시뮬레이터 검증
+
+- 기존 네이티브 Release 빌드의 프레임워크를 보존한 채 최신 JavaScript 번들을 적용했고 테스트 서명을 확인했다. 격리 iPhone 17·iOS 27.2에서 앱 설치·기동, 제품을 지정하지 않은 한국어 질문 전송, Pico 2 `743d086` 판본의 근거 카드 표시까지 확인했다. 격리 DB에는 SRAM 520 kB·플래시 4 MB 답변이 저장됐다.
+- 키보드가 열린 상태의 긴 출처 카드로 답변 수치가 화면 밖에 있었고 Maestro의 가시성 검사에서 timeout이 발생했다. 같은 판본 선택 버튼과 후속 질문·대화 초기화 시나리오는 재개 후 검증한다. 사용자의 일시 중지 요청에 따라 격리 시뮬레이터를 삭제했다. [맥북 로컬 시뮬레이터 증적](../.local/ios-release/continued-edition.jFwFBV4I/)
+
+### 2026-12-20 실기기용 Archive와 자동 서명
+
+- 소스 `c96fd87`의 격리 사본에서 Xcode 27.3·iOS SDK 27.3으로 기기용 ARM64 Release Archive를 생성했다. 영구 Bundle ID는 `com.seraph.manuals`, 버전은 `0.1.0`, 빌드 번호는 `1`, 최소 iOS는 16.4다. iPhone 및 iPad 대상이며 무서명 Archive다.
+- 앱에 `ExpoFileSystem.framework`가 포함됐고 9개 Mach-O의 미해결 `@rpath` 참조는 0개였다. JavaScript 번들에는 LAN 테스트 주소 `http://192.168.0.6:4400`이 들어갔다. 운영 HTTPS 주소는 별도로 확정해야 한다.
+- Apple 개발·배포 인증서를 확인하고 자동 서명을 시도했으나 `PLA Update available`로 Archive가 실패했다. 계정 소유자가 최신 Apple Developer Program License Agreement를 검토하고 동의한 뒤 프로비저닝 및 서명을 재시도한다.
+- iPhone 14 Pro는 unavailable 상태였다. 개인 대화·요청 데이터를 제외한 개발 DB 복제본을 사용하는 독립 LAN API 스크립트를 준비했지만 실행하지 않았다. 기기가 연결되면 LAN 주소를 재확인한 뒤 테스트한다.
+- 증적은 맥북 로컬의 [실기기 준비 기록](../.local/ios-release/archive-device.8vGImQDE/DEVICE-TEST.md), [무서명 Archive 로그](../.local/ios-release/archive-device.8vGImQDE/archive-device.log), [자동 서명 로그](../.local/ios-release/archive-device.8vGImQDE/archive-signed.log)에 보관했다. 이 아카이브와 로그는 저장소 커밋 대상에서 제외한다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
@@ -59,14 +72,14 @@ toolchain 버전을 기록한다. 원인을 모른 채 Ruby·Pods를 전역 최�
 
 ## 3. 앱 식별자와 버전
 
-현재 app.json에는 ios.bundleIdentifier가 없다. 실제 값을 확정한 뒤 기존 설정에 병합한다.
+영구 Bundle ID는 `com.seraph.manuals`로 확정했다. 격리된 기기용 Archive에 적용했다. 재개 시 저장소 app.json의 기존 iOS 설정에 병합하고 최신 소스로 기기용 빌드를 다시 확인한다.
 
 ```json
 {
   "expo": {
     "version": "<PUBLIC_VERSION>",
     "ios": {
-      "bundleIdentifier": "<IOS_BUNDLE_ID>",
+      "bundleIdentifier": "com.seraph.manuals",
       "buildNumber": "1"
     }
   }
@@ -157,7 +170,7 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 | 항목 | 준비할 정보와 파일 | 세라프 현재 상태 |
 | --- | --- | --- |
 | 계정 | 활성 Apple Developer Program, 개인·조직 유형, 판매자 표시명, Team ID, App Store Connect 등록·업로드 권한. 가입이 필요한 경우 Apple 계정의 이중 인증과 개인·조직 확인 자료. 한국 소재 개발자는 계정 유형에 맞는 공개 연락처와 해당되는 사업자 정보를 확인한다. | 사용자가 가입 완료와 기존 세라프 앱 레코드가 없음을 확인했다. 세라프에서 사용할 Team과 역할을 확인한다. [가입 요건](https://developer.apple.com/help/account/membership/program-enrollment/) · [한국 규정 준수 정보](https://developer.apple.com/kr/help/app-store-connect/manage-compliance-information/manage-korea-compliance-information/) |
-| 앱 등록과 서명 | 표시 이름, 기본 언어, 영구 Bundle ID, 내부 SKU, 가격·배포 국가, Xcode Team, 배포 인증서와 연결된 개인 키, App Store 프로비저닝 프로파일, 공개 버전과 고유 빌드 번호 | 저장소 표시 이름은 세라프, 공개 버전은 `0.1.0`. Bundle ID·SKU·최초 제출 버전 확정 대기. [앱 레코드 추가](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [배포 프로파일](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) |
+| 앱 등록과 서명 | 표시 이름, 기본 언어, 영구 Bundle ID, 내부 SKU, 가격·배포 국가, Xcode Team, 배포 인증서와 연결된 개인 키, App Store 프로비저닝 프로파일, 공개 버전과 고유 빌드 번호 | 저장소 표시 이름은 세라프, 공개 버전은 `0.1.0`, Bundle ID는 `com.seraph.manuals`로 확정했다. SKU·최초 제출 버전·프로비저닝 검증은 대기 중이다. [앱 레코드 추가](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [배포 프로파일](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) |
 | 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | 아이콘과 최종 스크린샷 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
 | URL과 개인정보 | 운영 API HTTPS 주소, 공개 지원 URL, 앱에서도 열리는 개인정보처리방침 URL, 채팅·세션 보관과 삭제 절차, 실제 App Privacy 응답, Archive의 SDK privacy manifest·required reason API 검증 | 운영 URL·보관 기간·삭제 절차 대기. 질문·답변·출처·세션은 서버에 저장된다. [App Privacy 신고](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [채팅 저장 경로](../backend/src/server.ts#L1526) |
 | 심사 | 담당자 연락처, 모델 검색→설명서→질문→출처 확인 경로, 연령 등급, 설명서 표시·인용 권리, 암호화·수출 규정 응답. 접근이 제한되는 기능에는 심사용 계정 또는 Apple이 허용하는 접근 수단을 준비한다. | 검색과 채팅에 로그인 화면은 없다. 운영 접근성·권리·암호화 응답은 제출 전에 확인한다. [Apple 심사 지침](https://developer.apple.com/app-store/review/guidelines/) |
