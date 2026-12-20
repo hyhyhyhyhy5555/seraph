@@ -3,6 +3,7 @@ import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { Button, Cloud, Icon, Text, TextField, type IconName } from "@/components/ui";
 import { getCategories, searchDbManuals, type Category, type ManualSummary } from "@/lib/api";
+import type { RecentManual } from "@/lib/recentManuals";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
@@ -12,6 +13,10 @@ type DeviceIntakeProps = {
   onManualSelect: (manual?: ManualSummary) => void;
   selectedManual?: ManualSummary;
   short: boolean;
+  recentManuals?: readonly RecentManual[];
+  recentManualError?: string;
+  onRecentManualSelect?: (manual: RecentManual) => void;
+  onClearRecentManuals?: () => void;
 };
 
 const issues = [
@@ -29,7 +34,7 @@ function hasManuals(category: Category): boolean {
   return category.manualCount > 0 || category.children.some(hasManuals);
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, short }: DeviceIntakeProps) {
+export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
@@ -124,6 +129,29 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, sh
   return (
     <View style={styles.panel}>
       {greeting}
+      {!filter.category && !filter.query.trim() && Boolean(recentManuals?.length) && onRecentManualSelect ? (
+        <View style={styles.section}>
+          <View style={styles.categoryHeading}>
+            <Text variant="heading" accessibilityRole="header">최근 질문한 설명서</Text>
+            {onClearRecentManuals ? (
+              <Button label="기록 지우기" accessibilityLabel="최근 질문한 설명서 기록 지우기" size="sm" variant="link" onPress={onClearRecentManuals} />
+            ) : null}
+          </View>
+          <View style={[styles.choiceGrid, !twoColumns && styles.choiceGridCompact]}>
+            {recentManuals?.map((manual) => (
+              <ChoiceChip
+                key={JSON.stringify([manual.manualId, manual.revisionId, manual.modelAlias])}
+                label={manual.label}
+                icon="book-outline"
+                detail=""
+                twoColumns={twoColumns}
+                onPress={() => onRecentManualSelect(manual)}
+              />
+            ))}
+          </View>
+          {recentManualError ? <Text accessibilityLiveRegion="polite" color="textSecondary">{recentManualError}</Text> : null}
+        </View>
+      ) : null}
       <View style={styles.section}>
         <View style={styles.categoryHeading}>
           <Text variant="heading">제품 종류</Text>

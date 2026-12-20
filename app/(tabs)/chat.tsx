@@ -6,6 +6,7 @@ import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
 
@@ -75,6 +76,8 @@ export default function ChatScreen() {
   const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
   const [editionsOpen, setEditionsOpen] = useState(false);
+  const [recentManuals, setRecentManuals] = useState<RecentManual[]>([]);
+  const [recentManualError, setRecentManualError] = useState<string>();
   const activeConversation = useRef<Conversation>({ linkKey });
   const messageCounter = useRef(0);
 
@@ -92,6 +95,14 @@ export default function ChatScreen() {
     setLinkedTarget(undefined);
     resetConversation(linkKey);
   }, [linkKey, resetConversation]);
+
+  useEffect(() => {
+    let active = true;
+    void listRecentManuals().then((manuals) => {
+      if (active) setRecentManuals(manuals);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!hasLink) return;
@@ -138,6 +149,22 @@ export default function ChatScreen() {
     router.setParams({ manualId: manual?.id, revisionId: undefined, modelAlias: nextAlias, manualTitle: undefined, manualModel: undefined });
   }
 
+  function openRecentManual(manual: RecentManual) {
+    setRecentManualError(undefined);
+    resetConversation();
+    router.setParams({ manualId: manual.manualId, revisionId: manual.revisionId, modelAlias: manual.modelAlias, manualTitle: undefined, manualModel: undefined });
+  }
+
+  async function clearRecentHistory() {
+    try {
+      await clearRecentManuals();
+      setRecentManuals([]);
+      setRecentManualError(undefined);
+    } catch {
+      setRecentManualError("기록을 지우지 못했어요. 다시 시도해 주세요.");
+    }
+  }
+
   async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
     const conversation = activeConversation.current;
     if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable) return;
@@ -147,6 +174,7 @@ export default function ChatScreen() {
 
     const id = retryId ?? choice?.messageId ?? `assistant-${++messageCounter.current}`;
     const revision = choice?.option ?? conversation.revision ?? conversation.edition ?? readyTarget?.revision;
+    const requestedManualId = revision?.manualId ?? readyTarget?.manual.id;
     conversation.sending = true;
     if (!choice && !retryId) {
       conversation.hasQuestion = true;
@@ -162,7 +190,7 @@ export default function ChatScreen() {
         question,
         sessionId: conversation.session?.id,
         sessionToken: conversation.session?.token,
-        manualId: revision?.manualId ?? readyTarget?.manual.id,
+        manualId: requestedManualId,
         revisionId: revision?.revisionId,
         modelAlias: selectedAlias
       });
@@ -177,6 +205,30 @@ export default function ChatScreen() {
       if (choice && !clarification) {
         conversation.revision = choice.option;
         setSelectedRevision(choice.option);
+      }
+
+      const [citation] = result.citations;
+      if (result.answerStatus === "answered" && !clarification && citation?.revisionId &&
+        (!requestedManualId || citation.manualId === requestedManualId) &&
+        (!revision || citation.revisionId === revision.revisionId) &&
+        result.citations.every((item) => item.manualId === citation.manualId && item.revisionId === citation.revisionId)) {
+        const edition = editionChoices.length > 1 && readyTarget?.manual.id === citation.manualId
+          ? editionChoices.find(({ revision: item }) => item.id === citation.revisionId)
+          : undefined;
+        const recent: RecentManual = {
+          manualId: citation.manualId,
+          revisionId: citation.revisionId,
+          modelAlias: selectedAlias,
+          label: edition ? `${selectedAlias ?? citation.modelName ?? citation.title} · ${edition.label}` : chatManualLabel({
+            manualId: citation.manualId,
+            revisionId: citation.revisionId,
+            title: citation.title,
+            modelName: selectedAlias ?? citation.modelName,
+            versionLabel: citation.versionLabel ?? null,
+            softwareVersion: citation.softwareVersion ?? null
+          })
+        };
+        void rememberRecentManual(recent).then(setRecentManuals).catch(() => {});
       }
 
       const message: ChatMessage = {
@@ -362,6 +414,10 @@ export default function ChatScreen() {
                   <DeviceIntake
                     short={short}
                     selectedManual={selectedManual}
+                    recentManuals={recentManuals}
+                    recentManualError={recentManualError}
+                    onRecentManualSelect={openRecentManual}
+                    onClearRecentManuals={() => void clearRecentHistory()}
                     onManualSelect={changeManual}
                     onIssueSelect={(issue) => setInput(`${selectedModel || "이 기기"}에서 ${issue}`)}
                   />

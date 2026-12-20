@@ -17,8 +17,9 @@ function manual(modelName) {
   return { id: `id-${modelName}`, modelName, title: `${modelName} 설명서`, manufacturer: null };
 }
 
-function fixture(t, platform = "android", catalog = categories) {
+function fixture(t, platform = "android", catalog = categories, initialProps = {}) {
   let width = 390;
+  let extraProps = initialProps;
   const slots = [];
   const effects = [];
   const requests = [];
@@ -85,7 +86,7 @@ function fixture(t, platform = "android", catalog = categories) {
     do {
       dirty = false;
       cursor = 0;
-      tree = DeviceIntake({ short: false, onManualSelect: (item) => selected.push(item), onIssueSelect() {} });
+      tree = DeviceIntake({ short: false, onManualSelect: (item) => selected.push(item), onIssueSelect() {}, ...extraProps });
       for (const effect of effects.splice(0)) effect();
     } while (dirty);
     return tree;
@@ -94,6 +95,7 @@ function fixture(t, platform = "android", catalog = categories) {
   return {
     requests, selected, view, dismissKeyboard,
     resize(nextWidth) { width = nextWidth; },
+    updateProps(nextProps) { extraProps = { ...extraProps, ...nextProps }; },
     async start() { view(); await tick(); return view(); },
     advance() { view(); t.mock.timers.tick(1000); }
   };
@@ -117,6 +119,57 @@ function button(tree, label) {
 function searchField(tree) {
   return find(tree, (node) => node.type === "TextField");
 }
+
+test("recent manuals preserve exact scope and reflow without truncating labels", async (t) => {
+  const recent = [
+    { manualId: "m1", revisionId: "r1", modelAlias: "MODEL-42W", label: "MODEL-42W · 2026년 사용 설명서" },
+    { manualId: "m1", revisionId: "r2", modelAlias: "MODEL-42W", label: "MODEL-42W · 2025년 사용 설명서" }
+  ];
+  const select = t.mock.fn();
+  const clear = t.mock.fn();
+  const app = fixture(t, "web", categories, { recentManuals: recent, onRecentManualSelect: select, onClearRecentManuals: clear });
+  await app.start();
+  const card = () => button(app.view(), /2026년 사용 설명서/);
+  const style = () => Object.assign({}, ...card().style({ pressed: false }));
+  app.resize(320);
+  assert.equal(style().flexBasis, undefined);
+  assert.equal(find(card().children, (node) => node.type === "Text").children, recent[0].label);
+  assert.equal(card().accessibilityRole, "button");
+  app.resize(720);
+  assert.equal(style().flexBasis, "49%");
+  button(app.view(), /2025년 사용 설명서/).onPress();
+  assert.deepEqual(select.mock.calls[0].arguments, [recent[1]]);
+  button(app.view(), /기록 지우기/).onPress();
+  assert.equal(clear.mock.callCount(), 1);
+
+  app.updateProps({ recentManualError: "기록을 지우지 못했어요." });
+  assert.equal(find(app.view(), (node) => node.type === "Text" && node.props.children === "기록을 지우지 못했어요.").accessibilityLiveRegion, "polite");
+  app.updateProps({ recentManuals: [] });
+  assert.equal(button(app.view(), /기록 지우기/), undefined);
+  assert.equal(card(), undefined);
+});
+
+test("recent manuals are available only when the intake is unfiltered and unselected", async (t) => {
+  const recent = [{ manualId: "m1", revisionId: "r1", label: "최근 설명서" }];
+  const app = fixture(t, "android", categories, { recentManuals: recent, onRecentManualSelect() {} });
+  await app.start();
+  const card = () => button(app.view(), /^최근 설명서$/);
+  assert.ok(card());
+  searchField(app.view()).onChangeText("   ");
+  assert.ok(card());
+  searchField(app.view()).onChangeText("모델");
+  assert.equal(card(), undefined);
+  searchField(app.view()).onChangeText("");
+  assert.ok(card());
+  button(app.view(), /^세탁기$/).onPress();
+  assert.equal(card(), undefined);
+  button(app.view(), /^잘 모르겠어요$/).onPress();
+  assert.ok(card());
+  app.updateProps({ selectedManual: manual("SELECTED") });
+  assert.equal(card(), undefined);
+  app.updateProps({ selectedManual: undefined });
+  assert.ok(card());
+});
 
 test("product cards reflow on rotation without clearing the model search", async (t) => {
   const app = fixture(t, "web");

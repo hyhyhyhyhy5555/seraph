@@ -9,7 +9,7 @@ const chatPath = require.resolve("../../../app/(tabs)/chat.tsx");
 const detailPath = require.resolve("../../../app/manual.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
+function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initialRecents = []) {
   let params = initialParams;
   let cursor;
   let dirty;
@@ -18,6 +18,8 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
   const lookups = [];
   const questions = [];
   const routes = [];
+  const rememberedManuals = [];
+  let recents = initialRecents;
 
   function remember(value, deps) {
     const index = cursor++;
@@ -91,6 +93,15 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
     };
     if (name === "@/theme/ThemeProvider") return { createThemedStyles: (create) => () => create({}) };
     if (name === "@/components/ui" || name === "@/features/chat") return new Proxy({}, { get: (_, key) => key });
+    if (name === "@/lib/recentManuals") return {
+      listRecentManuals: async () => recents,
+      rememberRecentManual: async (manual) => {
+        rememberedManuals.push(manual);
+        recents = [manual, ...recents];
+        return recents;
+      },
+      clearRecentManuals: async () => { recents = []; }
+    };
     if (name === "@/lib/api") return {
       ApiError,
       modelIdentity,
@@ -126,7 +137,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath) {
     return tree;
   }
 
-  return { ApiError, lookups, questions, routes, view, navigate: (next) => { params = next; } };
+  return { ApiError, lookups, questions, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
 }
 
 function find(tree, type, predicate = () => true) {
@@ -336,10 +347,88 @@ test("a compatible edition and its confirmed alias persist across chat turns", a
   ]);
 });
 
+test("a recent explanation reopens the confirmed model and cited edition as a new conversation", async (t) => {
+  const manualId = "11111111-1111-1111-1111-111111111111";
+  const revisionId = "22222222-2222-2222-2222-222222222222";
+  const catalog = {
+    ...overview(manualId, "공용 설명서", [{ id: revisionId, aiStatus: "ready", versionLabel: "v2" }]),
+    matchedModelName: "ALT-08"
+  };
+  const { view, lookups, questions, rememberedManuals } = fixture(t, { manualId, modelAlias: "alt-08" }, () => ({
+    sessionId: "session", sessionToken, answer: "답변", answerStatus: "answered",
+    citations: [{ manualId, revisionId, title: "공용 설명서", modelName: "ALT", versionLabel: "v2" }]
+  }));
+  view();
+  lookups[0].resolve(catalog);
+  await tick();
+  compose(view, "제품을 켜는 방법은?");
+  await tick();
+  assert.deepEqual(rememberedManuals, [{ manualId, revisionId, modelAlias: "ALT-08", label: "ALT-08 · v2" }]);
+
+  find(view(), "Button", (props) => props.accessibilityLabel === "ALT-08 질문 대상 해제").onPress();
+  const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  picker.onRecentManualSelect(picker.recentManuals[0]);
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(lookups[1].modelAlias, "ALT-08");
+  lookups[1].resolve(catalog);
+  await tick();
+  compose(view, "새로운 질문");
+  assert.deepEqual(questions.map(({ manualId, revisionId, modelAlias, sessionId }) => [manualId, revisionId, modelAlias, sessionId]), [
+    [manualId, undefined, "ALT-08", undefined],
+    [manualId, revisionId, "ALT-08", undefined]
+  ]);
+});
+
+test("remembers a single cited edition after an unscoped question but skips a comparison or unanswered question", async (t) => {
+  const citation = { manualId: "11111111-1111-1111-1111-111111111111", revisionId: "22222222-2222-2222-2222-222222222222", title: "제품 설명서", modelName: "MODEL", versionLabel: "Rev. 2" };
+  const { view, rememberedManuals } = fixture(t, {}, (_request, number) => ({
+    sessionId: "session", answer: "답변", answerStatus: number === 3 ? "insufficient_evidence" : "answered",
+    citations: number === 2 ? [citation, { ...citation, revisionId: "33333333-3333-3333-3333-333333333333" }] : [citation]
+  }));
+  for (const question of ["MODEL 사용법", "두 판본 비교", "답이 없는 질문"]) {
+    compose(view, question);
+    await tick();
+  }
+  assert.deepEqual(rememberedManuals, [{ manualId: citation.manualId, revisionId: citation.revisionId, modelAlias: undefined, label: "MODEL · Rev. 2" }]);
+});
+
+test("a stale recent edition is checked before chat and recent records can be cleared", async (t) => {
+  const recent = { manualId: "11111111-1111-1111-1111-111111111111", revisionId: "22222222-2222-2222-2222-222222222222", label: "예전 판본" };
+  const { view, lookups, questions } = fixture(t, {}, undefined, chatPath, [recent]);
+  view();
+  await tick();
+  const picker = () => find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  picker().onRecentManualSelect(picker().recentManuals[0]);
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  lookups[0].resolve(overview(recent.manualId, "제품 설명서", []));
+  await tick();
+  assert.equal(find(view(), "ChatComposer"), undefined);
+  assert.equal(questions.length, 0);
+  find(view(), "Button", (props) => props.label === "설명서 선택 해제").onPress();
+  picker().onClearRecentManuals();
+  await tick();
+  assert.deepEqual(picker().recentManuals, []);
+});
+
 const readyEditions = [
   { id: "korean", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "ko", pageCount: 12 },
   { id: "english", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "en", pageCount: 16 }
 ];
+
+test("recent labels distinguish different language editions of a selected manual", async (t) => {
+  const manualId = "11111111-1111-1111-1111-111111111111";
+  const revisionId = "22222222-2222-2222-2222-222222222222";
+  const { view, lookups, rememberedManuals } = fixture(t, { manualId, revisionId, modelAlias: "ALT-08" }, () => ({
+    sessionId: "session", answer: "답변", answerStatus: "answered",
+    citations: [{ manualId, revisionId, title: "공용 설명서", modelName: "ALT-08", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1" }]
+  }));
+  view();
+  lookups[0].resolve({ ...overview(manualId, "공용 설명서", [readyEditions[0], { ...readyEditions[1], id: revisionId }]), matchedModelName: "ALT-08" });
+  await tick();
+  compose(view);
+  await tick();
+  assert.equal(rememberedManuals[0].label, "ALT-08 · Rev. 2 · iOS 7.1 · 영어 · 16쪽");
+});
 
 test("chooses a ready edition before the first send without changing the draft or verified model", async (t) => {
   const { view, lookups, questions } = fixture(t, { manualId: "a", modelAlias: "alt-08" }, () => ({
