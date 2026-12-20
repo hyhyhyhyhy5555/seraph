@@ -431,3 +431,5 @@ Pico H와 Pico 2 W의 메모리, UNO R4 Minima와 Nano ESP32의 UART 비교를 �
 iPad 2의 Spotlight 질문에서는 두 판본을 인용하면서 iOS 7.1의 동작을 6.1에도 적용한 생성 답변을 재현했습니다. 해당 판본만 검색하고 각각의 발췌를 그대로 표시하도록 수정했습니다. 격리 개발 DB에서 iOS 6.1의 오른쪽 쓸기와 iOS 7.1의 아래로 끌기를 각각 27쪽과 27–28쪽에서 확인했습니다.
 
 기존 Chrome의 데스크톱과 360px 화면, Android API 36의 16KB 에뮬레이터 320dp에서 검색·상세·판본 채팅을 확인했습니다. Pico 2 W의 `520 kB`와 `4 MB` 답변을 확인했고, 비교 응답의 여러 근거는 설명서 판본별 카드로 모였습니다. 좁은 화면에서 발췌를 펼치고, Chrome에서 인용한 Pico 2 W 원문 구간으로 이동했습니다. [근거 카드 동작](../frontend.md#5-api와-정적-카탈로그)
+
+2026-12-20에는 iPhone 17 iOS 27.2 시뮬레이터에서 Pico 2 W의 `743d086` 판본을 선택하고 키보드가 열린 채로 SRAM·플래시 용량을 질문했습니다. 키워드 폴백의 답변은 `520 kB`와 `4 MB`를 포함했고, 근거 발췌를 펼친 화면과 격리 DB의 한 질문·한 답변에서 같은 판본의 [공식 Pico 2 설명서](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico2) 인용을 확인했습니다.

@@ -26,6 +26,13 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - Xcode 시뮬레이터용 Release 빌드에 성공했다. iPhone 18 Pro의 iOS 27.2 시뮬레이터에 설치해 Metro 없이 첫 화면을 띄웠다. 생성 번들에 `PrivacyInfo.xcprivacy`가 포함되었음을 확인했다.
 - 실제 팀과 번들 ID를 확정한 뒤 서명된 기기용 Archive를 별도로 검증한다. 테스트용 임시 식별자와 루프백 API 주소는 이 사전 점검에만 사용한다.
 
+### 2026-12-20 iOS 시뮬레이터 재검증
+
+- 기존 네이티브 빌드로 최신 JavaScript 번들을 실행하는 로컬 검증에서 앱 복사본의 `Frameworks/`가 누락되어 실행이 실패했다. macOS 충돌 보고서에 `DYLD`, `Library missing`, `@rpath/ExpoFileSystem.framework/ExpoFileSystem`이 기록됐다.
+- 네이티브 프레임워크가 포함된 원본과 서명된 보관용 ZIP을 유지하고, 설치할 때마다 새 복사본을 만든다. 번들 생성과 서명 뒤 보관용 앱과 설치할 복사본을 `codesign --verify --deep --strict`로 검사하고, 설치 후 앱 컨테이너에도 같은 검사를 수행한다. Maestro 결과 디렉터리와 설치 파일은 별도 경로에 둔다.
+- iPhone 17의 iOS 27.2 시뮬레이터에서 검증을 통과한 복사본으로 `simctl launch`가 프로세스 ID를 반환했다. Maestro에서 Pico 2 W 검색·상세·판본 선택, 키보드가 열린 상태에서의 메시지 전송, 답변과 근거 발췌 펼침을 확인했다. 결과 디렉터리를 분리한 실행에서는 시뮬레이터 정리 후 보관용 앱과 설치 복사본의 서명도 유효했다.
+- 이 시험은 기존 네이티브 빌드에 현재 JavaScript 번들을 적용한 결과다. 현재 소스 전체의 Xcode Archive와 실기기 배포 서명은 별도 검증이 필요하다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
