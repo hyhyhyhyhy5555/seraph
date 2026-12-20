@@ -1,0 +1,71 @@
+[
+  {
+    "title": "Makers Making Change Ivy Nunchuck Joystick Adapter 1.0 사용 설명서",
+    "categorySlugPath": "computer/input-device",
+    "manufacturerName": "Makers Making Change",
+    "modelName": "Ivy Nunchuck Joystick Adapter",
+    "languageCode": "en",
+    "sourceUrl": "https://github.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/blob/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/README.md#documentation",
+    "pdfUrl": "https://cdn.jsdelivr.net/gh/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter@64ba143b0485b3d873f0ae11fb3245a21b0f0e16/Documentation/Ivy_Nunchuck_Joystick_Adapter_User_Guide.pdf",
+    "pdfPath": ".local/manuals/makers-making-change/Ivy_Nunchuck_Joystick_Adapter_User_Guide_1.0.pdf",
+    "expectedSha256": "162784ff4d3a3dcfdc613ce776c1ce4b1180f2797642c6a461d96397eb9d2e6d",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Nunchuck 컨트롤러를 USB 마우스나 게임패드로 사용하는 Ivy 어댑터의 연결, 모드 선택, 스크롤과 버튼 기능을 안내합니다.",
+    "revisionKey": "makers-making-change-ivy-nunchuck-user-guide-1.0",
+    "versionLabel": "1.0 · 2023-09",
+    "applicableModels": [
+      "Ivy Nunchuck Joystick Adapter",
+      "Ivy Nunchuck Adapter",
+      "아이비 눈차크 조이스틱 어댑터"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "64ba143b0485b3d873f0ae11fb3245a21b0f0e16",
+      "sourceRevisionDate": "2023-09",
+      "sourcePageCount": 2,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://github.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/blob/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/README.md#license",
+      "rightsReviewedAt": "2026-12-20",
+      "attribution": {
+        "creator": "Neil Squire / Makers Making Change",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Makers Making Change의 Ivy Nunchuck Joystick Adapter User Guide V1.0(2023-09)에서 본문을 발췌하고 사용 절차를 한국어로 요약했습니다. 발췌와 요약에 CC BY-SA 4.0을 적용합니다."
+      }
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 1,
+        "contentType": "procedure",
+        "content": "Ivy Nunchuck Joystick Adapter에 Nunchuck 컨트롤러를 연결하고 USB 케이블의 USB-C 끝을 어댑터에 연결합니다. 케이블의 반대쪽을 호스트 기기에 꽂으며 필요한 경우 적절한 변환 어댑터를 사용합니다."
+      },
+      {
+        "pageNumber": 1,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Ivy Nunchuck Joystick Adapter의 마우스·게임패드 모드를 바꾸려면 리셋하고 빨간 표시등이 꺼지기 전에 C와 Z 두 버튼을 누릅니다. 초록색이 되면 놓습니다. 둥근 C 버튼으로 모드를 고릅니다. 노란색은 USB HID Mouse, 파란색은 USB HID Gamepad입니다. 네모난 Z 버튼으로 확정하면 선택한 색으로 깜박입니다. 마지막으로 리셋 버튼을 누르거나 USB를 뺐다 다시 연결해 전원을 재시작합니다."
+      },
+      {
+        "pageNumber": 2,
+        "contentType": "reference",
+        "content": "Ivy Nunchuck Joystick Adapter의 마우스 모드에서는 조이스틱으로 커서를 움직이고 둥근 C 버튼으로 왼쪽 클릭, 네모난 Z 버튼으로 오른쪽 클릭을 합니다. 게임패드 모드에서는 C가 Button 1, Z가 Button 2입니다."
+      },
+      {
+        "pageNumber": 2,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Ivy Nunchuck Joystick Adapter의 마우스 모드에서 Z 버튼을 2초 동안 누르면 스크롤 모드로 들어가며 LED가 보라색이 됩니다. 조이스틱을 움직여 스크롤하고 Z 버튼을 다시 눌러 스크롤 모드에서 나옵니다. 설명서는 마우스 모드의 스크롤 기능을 안내하며 게임패드 모드의 스크롤 조작은 안내하지 않습니다. On the Ivy Nunchuck Joystick Adapter, enter and leave scroll mode in Mouse Mode: hold the Z button for 2 seconds (purple LED) and move the joystick to scroll. Press Z again to leave scroll mode. The guide gives no scroll-mode procedure for Gamepad Mode."
+      },
+      {
+        "pageNumber": 2,
+        "contentType": "reference",
+        "content": "Ivy Nunchuck Joystick Adapter의 USB HID Mouse 호환 기기는 PC, Mac, Android 스마트폰, iOS 13 이상 Apple 스마트폰입니다. USB HID Gamepad 호환 목록은 PC, Xbox Adaptive Controller, Android 스마트폰, iOS 13 이상 Apple 스마트폰입니다."
+      },
+      {
+        "pageNumber": 2,
+        "contentType": "procedure",
+        "content": "Ivy Nunchuck Joystick Adapter의 외함은 물에 적신 천으로 닦습니다. 뜨거운 물을 사용하거나 물에 담그지 않습니다."
+      }
+    ]
+  }
+]

@@ -162,6 +162,8 @@ function runRoute({
       assert.match(sql, /manuals\.rights_status = any/);
       assert.match(sql, /manual_revisions\.rights_status = any/);
       assert.match(sql, /when term ~ '\^\[a-z\]\{2\}\$' then manual_chunks.search_vector @@ plainto_tsquery\('simple', term\)/);
+      assert.ok(sql.includes("manual_chunks.content ~* ('(^|[^a-z0-9_.,])'"));
+      assert.ok(sql.includes("'\\1[[:space:]]*\\2'"));
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
       assert.match(sql, hybridRetrieval ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
@@ -426,6 +428,20 @@ for (const hybrid of [false, true]) {
     const result = runRoute({ route: "/api/rag/search", rows: [evidence], hybrid, question,
       expectedTerms: [["joystick", "interface", "cable", "connects", "mode", "2"]] });
     assert.equal(result.query, question);
+    assert.equal(result.evidence.length, 1);
+  });
+
+  test(`${hybrid ? "hybrid" : "lexical"} search keeps spaced and compact voltage/current quantities together`, () => {
+    const question = "Current draw on +12 V and -12V or 35 mA?";
+    const result = runRoute({ route: "/api/rag/search", rows: [{ ...evidence, content: "전원 소비 전류는 +12 V에서 35mA입니다." }],
+      hybrid, question, expectedTerms: [["current", "draw", "on", "12v", "and", "35ma"]] });
+    assert.equal(result.evidence.length, 1);
+  });
+
+  test(`${hybrid ? "hybrid" : "lexical"} search preserves decimal quantities and leaves the English article alone`, () => {
+    const question = "For mode 2 a supply of 1.5V and 2 A is needed?";
+    const result = runRoute({ route: "/api/rag/search", rows: [evidence], hybrid, question,
+      expectedTerms: [["mode", "2", "supply", "1.5v", "and", "2a", "needed"]] });
     assert.equal(result.evidence.length, 1);
   });
 }

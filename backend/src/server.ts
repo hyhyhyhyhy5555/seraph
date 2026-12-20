@@ -279,13 +279,11 @@ const searchStopWords = new Set([
 ]);
 
 function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
-  const terms = question
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
+  const terms = question.match(/(?<![a-zA-Z0-9_.,])\d+(?:[.,]\d+)?(?:\s*(?:[kKmM]?[vV]|[mM][aA]|A)|a)(?![a-zA-Z0-9])|[\p{L}\p{N}]+/gu) ?? [];
+  return [...new Set(terms
+    .map((term) => term.toLowerCase().replace(/\s+/g, ""))
     .map(normalizeTerm)
-    .filter((term) => term && !searchStopWords.has(term));
-  return [...new Set(terms)].slice(0, 12);
+    .filter((term) => term && !searchStopWords.has(term)))].slice(0, 12);
 }
 
 type RagSearchOptions = {
@@ -341,17 +339,24 @@ const maxSemanticDistanceWithKeywordMatch = 0.315;
 const maxLocalSemanticDistance = 0.48;
 const maxLocalSemanticDistanceWithKeywordMatch = 0.52;
 
+// A voltage/current quantity can have either compact or spaced notation, including a Korean suffix.
+function searchTermMatch(column: string) {
+  return String.raw`(case when term ~ '^[0-9]+(?:[.,][0-9]+)?(?:kv|mv|v|ma|a)$'
+    then ${column} ~* ('(^|[^a-z0-9_.,])' || replace(regexp_replace(term, '^([0-9]+(?:[.,][0-9]+)?)([a-z]+)$', '\1[[:space:]]*\2'), '.', '[.]') || '([^a-z0-9_]|$)')
+    else ${column} ilike '%' || term || '%' end)`;
+}
+
+const contentTermMatch = searchTermMatch("manual_chunks.content");
 const topicTermsQuery = `
   select
     count(*) as term_count,
     coalesce(bool_or(case
       when term ~ '^[a-z]{2}$' then manual_chunks.search_vector @@ plainto_tsquery('simple', term)
-      else manual_chunks.content ilike '%' || term || '%'
+      else ${contentTermMatch}
     end), false) as body_match
   from unnest($3::text[]) as term
   where term ~ '[[:alpha:]]' and length(term) >= 2
-    and concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)
-      not ilike '%' || term || '%'
+    and not ${searchTermMatch("concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)")}
 `;
 
 function literalSearchPattern(question: string) {
@@ -409,20 +414,20 @@ async function retrieveLexicalRagEvidence(
               select sum(
                 case
                   when
-                    manual_chunks.content ilike '%' || term || '%' and
+                    ${contentTermMatch} and
                     term ~ '[0-9]' and
                     term ~ '[[:alpha:]]' and
                     length(term) <= 8
                   then 30
                   when
-                    manual_chunks.content ilike '%' || term || '%' and
+                    ${contentTermMatch} and
                     term ~ '^[0-9]+$'
                   then 4
                   when
-                    manual_chunks.content ilike '%' || term || '%' and
+                    ${contentTermMatch} and
                     length(term) >= 3
                   then 12
-                  when manual_chunks.content ilike '%' || term || '%' then 3
+                  when ${contentTermMatch} then 3
                   else 0
                 end
               )
@@ -559,15 +564,15 @@ async function retrieveHybridRagEvidence(
             coalesce((
               select sum(
                 case
-                  when manual_chunks.content ilike '%' || term || '%'
+                  when ${contentTermMatch}
                     and term ~ '[0-9]'
                     and term ~ '[[:alpha:]]'
                     and length(term) <= 8 then 30
-                  when manual_chunks.content ilike '%' || term || '%'
+                  when ${contentTermMatch}
                     and term ~ '^[0-9]+$' then 4
-                  when manual_chunks.content ilike '%' || term || '%'
+                  when ${contentTermMatch}
                     and length(term) >= 3 then 12
-                  when manual_chunks.content ilike '%' || term || '%' then 3
+                  when ${contentTermMatch} then 3
                   else 0
                 end
               )

@@ -179,7 +179,7 @@ PDF 적재 명령은 각 파일의 `qualityReports`와 `ocrRequired`를 JSON으�
 
 정상 상태인 파일만 포함된 입력을 적재합니다. 실패 또는 OCR 대상이 섞여 있으면 전체 입력의 결과를 출력하고 DB 작업 전에 종료 코드 `1`을 반환합니다.
 
-검토한 번역이나 요약을 검색에 추가하려면 `expectedSha256`과 `pageNotes`를 지정합니다. 각 주석에 물리 쪽 번호인 `pageNumber`, 본문인 `content`, 필요한 경우 `contentType`을 넣습니다. 원본 해시와 쪽 범위가 확인되면 원문 페이지와 청크를 보존하면서 해당 쪽을 인용하는 별도 청크를 저장합니다. 입력에 요약이 있으면 리포트에서 `pageNoteCount`로 확인할 수 있습니다. [SideKick 예시](examples/manual-lulzbot-taz-sidekick.json)
+검토한 번역이나 요약을 검색에 추가하려면 `expectedSha256`과 `pageNotes`를 지정합니다. 각 주석에 물리 쪽 번호인 `pageNumber`, 본문인 `content`, 필요한 경우 `contentType`을 넣습니다. 원본 해시와 쪽 범위가 확인되면 원문 페이지와 청크를 보존하면서 해당 쪽을 인용하는 별도 청크를 저장합니다. 설정 적용 단계까지 원문과 대조해 확인한 요약을 그대로 답변하려면 선택 필드 `quoteVerbatim`을 `true`로 지정합니다. 이 청크가 첫 근거로 선택되면 저장된 요약과 해당 페이지가 답변에 표시됩니다. 입력에 요약이 있으면 리포트에서 `pageNoteCount`로 확인할 수 있습니다. [SideKick 예시](examples/manual-lulzbot-taz-sidekick.json) · [Ivy 예시](examples/manual-makers-making-change-ivy-nunchuck.json)
 
 ```bash
 node --test backend/test/manual-pdf-quality.test.mjs

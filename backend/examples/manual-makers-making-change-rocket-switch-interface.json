@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Makers Making Change Rocket Switch Interface 1.2 사용 설명서",
+    "categorySlugPath": "computer/input-device",
+    "manufacturerName": "Makers Making Change",
+    "modelName": "Rocket Switch Interface",
+    "languageCode": "en",
+    "sourceUrl": "https://github.com/makersmakingchange/Rocket-Switch-Interface/blob/1f8c22d23fb023c8e14fb110b52d232ff91361f5/README.md#documentation",
+    "pdfUrl": "https://cdn.jsdelivr.net/gh/makersmakingchange/Rocket-Switch-Interface@1f8c22d23fb023c8e14fb110b52d232ff91361f5/Documentation/Rocket_Switch_Interface_User_Guide.pdf",
+    "pdfPath": ".local/manuals/makers-making-change/Rocket_Switch_Interface_User_Guide_1.2.pdf",
+    "expectedSha256": "bcb98913a6db7e64ee1d91d6bed6b2cde9be7ba5cc5dcd5445eb0e16174d3dc4",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "두 개의 보조 스위치를 USB 키보드·마우스 입력으로 사용하는 Rocket Switch Interface의 연결, 모드와 반응 레벨을 안내합니다.",
+    "revisionKey": "makers-making-change-rocket-switch-interface-user-guide-1.2",
+    "versionLabel": "1.2 · 2024-02",
+    "applicableModels": [
+      "Rocket Switch Interface",
+      "로켓 스위치 인터페이스"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "1f8c22d23fb023c8e14fb110b52d232ff91361f5",
+      "sourceRevisionDate": "2024-02",
+      "sourcePageCount": 4,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://github.com/makersmakingchange/Rocket-Switch-Interface/blob/1f8c22d23fb023c8e14fb110b52d232ff91361f5/README.md#license",
+      "rightsReviewedAt": "2026-12-20",
+      "attribution": {
+        "creator": "Neil Squire / Makers Making Change",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Makers Making Change의 Rocket Switch Interface User Guide V1.2(2024-02)에서 본문을 발췌하고 사용 절차를 한국어로 요약했습니다. 발췌와 요약에 CC BY-SA 4.0을 적용합니다."
+      },
+      "editionNote": "README 문서 표는 1.1로 표기하나 원본 PDF 4쪽의 V1.2 February 2024를 판본 기준으로 사용합니다.",
+      "sourceCaveat": "3쪽의 반응 시간 증감 문구와 반응 레벨 표는 방향이 혼동될 수 있습니다. 반응 시간 수치는 4쪽의 레벨별 표를 기준으로 요약했습니다."
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 2,
+        "contentType": "procedure",
+        "content": "Rocket Switch Interface에는 3.5 mm 보조 스위치를 최대 두 개 연결합니다. 각 잭은 Switch 1과 Switch 2입니다. USB Type-A로 컴퓨터나 스마트폰에 연결하며 필요한 경우 어댑터를 사용합니다. 준비되면 측면 LED가 청록색으로 켜집니다."
+      },
+      {
+        "pageNumber": 3,
+        "contentType": "procedure",
+        "content": "Rocket Switch Interface의 작동 모드를 바꾸려면 Switch 1을 4초 동안 길게 누릅니다. 모드를 차례로 전환하며 Switch Mac 모드는 청록색, Switch 모드는 분홍색, 마우스 모드(Mouse)는 보라색, 설정 모드(Settings)는 주황색입니다. 마우스 모드로 바꾸려면 보라색 LED가 표시될 때까지 Switch 1을 4초씩 눌러 전환합니다."
+      },
+      {
+        "pageNumber": 3,
+        "contentType": "reference",
+        "content": "Rocket Switch Interface의 Switch Mac 모드에서는 Switch 1이 Space, Switch 2가 Enter를 입력합니다. Switch 모드에서는 각각 숫자 1과 2를 입력하고, Mouse 모드에서는 각각 왼쪽 클릭과 오른쪽 클릭을 합니다."
+      },
+      {
+        "pageNumber": 3,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Rocket Switch Interface의 반응 시간을 조정하려면 Switch 1을 4초씩 눌러 주황색 Settings 모드로 이동합니다. 3쪽의 반응 레벨 조작 표에서 Switch 1을 짧게 누르면 레벨이 낮아지고 Switch 2를 짧게 누르면 레벨이 높아진다고 안내합니다. 반응 시간 증감 설명과 4쪽의 시간 표는 방향이 혼동될 수 있으므로 선택한 레벨과 대응하는 시간을 확인합니다. 다시 Switch 1을 4초씩 눌러 원하는 작동 모드로 돌아갑니다. LED 깜박임 횟수가 선택한 레벨을 나타냅니다."
+      },
+      {
+        "pageNumber": 4,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Rocket Switch Interface의 반응 시간 표는 레벨 1부터 10까지 각각 500, 450, 400, 350, 300, 250, 200, 150, 100, 50 ms입니다. 기본값은 레벨 9의 100 ms입니다. 레벨을 높이면 표의 반응 시간은 짧아집니다. 최소 또는 최대 레벨에 도달하면 노란색 LED가 여섯 번 깜박입니다."
+      },
+      {
+        "pageNumber": 4,
+        "contentType": "procedure",
+        "content": "Rocket Switch Interface는 물에 적신 천으로 닦습니다. 물에 담그거나 높은 열에 노출하지 않습니다."
+      }
+    ]
+  }
+]

@@ -1,0 +1,123 @@
+[
+  {
+    "title": "Winterbloom Helium 사용 안내",
+    "categorySlugPath": "tv-audio",
+    "manufacturerName": "Winterbloom",
+    "modelName": "Helium",
+    "languageCode": "ko",
+    "sourceUrl": "https://helium.wntr.dev/",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "유로랙(Eurorack)용 Winterbloom Helium의 크기와 전원 사양, 버퍼 멀티플 및 정밀 가산기 사용법, 표시등과 보증 조건을 설명합니다.",
+    "revisionKey": "winterbloom-helium-1cecf97",
+    "versionLabel": "Git 1cecf97 (2025-04-18)",
+    "applicableModels": ["Helium", "Winterbloom Helium"],
+    "revisionMetadata": {
+      "sourceCommit": "1cecf97abaad73fea063ec5f1eea36465b804c06",
+      "rightsEvidenceUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/LICENSE.md#L1-L25",
+      "rightsReviewedAt": "2026-12-20",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "Winterbloom / Alethea Katherine Flowers",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Helium © 2021 Winterbloom / Alethea Katherine Flowers. 2024 Winterbloom 사용 안내의 공식 Git 판본 1cecf97을 한국어로 요약했습니다. 요약은 CC BY-SA 4.0으로 제공됩니다. 하드웨어 설계, 페이스플레이트, 로고와 그림은 포함하지 않았습니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "specifications",
+        "level": 1,
+        "ordinal": 0,
+        "title": "Helium 크기와 전원 사양 (Specifications)",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#specifications",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L7-L15"
+        }
+      },
+      {
+        "sectionKey": "installing-the-module",
+        "level": 1,
+        "ordinal": 1,
+        "title": "유로랙 전원 케이블 방향과 모듈 장착",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#installing-the-module",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L31-L33"
+        }
+      },
+      {
+        "sectionKey": "buffered-multiples",
+        "level": 1,
+        "ordinal": 2,
+        "title": "버퍼 멀티플 채널 연결과 최대 출력 수 (Buffered multiples)",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#using-the-buffered-multiples",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L36-L46"
+        }
+      },
+      {
+        "sectionKey": "led-colors",
+        "level": 1,
+        "ordinal": 3,
+        "title": "신호 종류별 LED 색상",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#using-the-buffered-multiples",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L42-L42"
+        }
+      },
+      {
+        "sectionKey": "precision-adder",
+        "level": 1,
+        "ordinal": 4,
+        "title": "CV 및 오디오 신호 정밀 가산기 (Precision adder)",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#using-the-precision-adder",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L49-L55"
+        }
+      },
+      {
+        "sectionKey": "warranty",
+        "level": 1,
+        "ordinal": 5,
+        "title": "제조사 보증 기간과 보증 제외 조건 (Warranty)",
+        "metadata": {
+          "sourceUrl": "https://helium.wntr.dev/#warranty-disclaimers-and-limits",
+          "sourceRevisionUrl": "https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/user_guide/docs/index.md#L69-L77"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "specifications",
+        "contentType": "reference",
+        "content": "Winterbloom Helium의 패널 너비는 6 HP, 깊이는 22 mm입니다. 전원 소비 전류는 +12 V에서 35 mA, -12 V에서 35 mA입니다."
+      },
+      {
+        "sectionKey": "installing-the-module",
+        "contentType": "procedure",
+        "content": "Helium을 유로랙에 장착할 때는 전원 케이블의 빨간 줄이 모듈의 red stripe 표시 쪽과 맞는지 확인합니다. 방향이 정해진 커넥터도 다시 확인합니다. 전원 케이블을 연결한 뒤 나사로 모듈을 랙 레일에 고정합니다."
+      },
+      {
+        "sectionKey": "buffered-multiples",
+        "contentType": "reference",
+        "content": "Helium 버퍼 멀티플은 독립적인 1입력 3출력 채널 3개로 이루어집니다. 각 채널의 입력은 왼쪽 위, 출력은 오른쪽과 아래에 있습니다. 2번 또는 3번 채널의 입력 단자가 비어 있으면 앞 채널의 입력 신호가 전달됩니다. 이 연결 방식으로 하나의 신호를 최대 9개 출력에 보낼 수 있습니다."
+      },
+      {
+        "sectionKey": "led-colors",
+        "contentType": "reference",
+        "content": "Helium 채널의 LED는 양의 신호에서 파란색, 음의 신호에서 빨간색, 오디오 신호에서 보라색으로 점등합니다."
+      },
+      {
+        "sectionKey": "precision-adder",
+        "contentType": "reference",
+        "content": "Helium의 정밀 가산기(precision adder)는 3개 입력의 신호를 합해 1개 출력으로 보내는 단위 이득 믹서입니다. CV와 오디오 신호에 모두 사용할 수 있습니다. 윗줄 두 단자와 왼쪽 아래 단자가 입력이고 오른쪽 아래 단자가 출력입니다. 연결하지 않은 입력은 출력에 영향을 주지 않습니다."
+      },
+      {
+        "sectionKey": "warranty",
+        "contentType": "reference",
+        "content": "Winterbloom에서 구매한 Helium 모듈은 구입일로부터 6개월 동안 제조 결함에 대한 보증을 제공합니다. 잘못된 취급, 보관 또는 전원 공급, 과전압, 개조에 의한 손상은 보증 대상에서 제외됩니다. 제조사는 보증 반품에 대해 환불, 교체, 수리 중 결정하며 발송 비용은 구매자가 부담합니다. 개조된 제품은 환불·수리·교체 대상에서 제외됩니다."
+      }
+    ]
+  }
+]

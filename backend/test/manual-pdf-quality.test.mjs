@@ -138,6 +138,28 @@ test("carries an authored note to import with the original page and extracted ch
   });
 });
 
+test("only explicitly enabled verbatim PDF page notes carry quote metadata", (t) => {
+  const notes = [
+    { pageNumber: 1, content: "기본 요약입니다." },
+    { pageNumber: 1, content: "일반 요약입니다.", quoteVerbatim: false },
+    { pageNumber: 1, content: "모드를 고른 뒤 전원을 다시 연결합니다.", contentType: "procedure", quoteVerbatim: true }
+  ];
+  const result = runPdfImport(t, [{
+    name: "verbatim-notes", pages: 1, text: "Select the mode and reconnect power.\f",
+    fields: { expectedSha256: fixtureSha256, pageNotes: notes }
+  }], { captureImport: true });
+  assert.equal(result.status, 0, result.stderr);
+  const { manuals: [manual] } = JSON.parse(result.stdout);
+  assert.deepEqual(manual.chunks.slice(1).map(({ metadata }) => metadata), [
+    { pdfPageNote: true }, { pdfPageNote: true }, { pdfPageNote: true, quoteVerbatim: true }
+  ]);
+  assert.throws(() => parseManualPdfInput(JSON.stringify([{
+    title: "Invalid note", categorySlugPath: "appliances/washer", pdfPath: "source.pdf",
+    rightsStatus: "licensed", expectedSha256: fixtureSha256,
+    pageNotes: [{ ...notes[0], quoteVerbatim: "true" }]
+  }])), /quoteVerbatim/);
+});
+
 test("rejects stale hashes and out-of-range page notes before extracting text or importing a batch", (t) => {
   const note = { pageNumber: 2, content: "두 번째 쪽의 요약입니다." };
   const result = runPdfImport(t, [

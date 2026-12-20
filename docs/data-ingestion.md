@@ -160,6 +160,17 @@ PDF 원본은 [PDF 적재](#pdf-적재)의 매니페스트 형식으로 준비�
 
 Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본 `743d086`, Arduino UNO R4 Minima와 Nano ESP32의 본문은 `0a68951`에서 한국어로 요약했습니다. 출처 등록 시 매니페스트의 `title`을 소스 이름으로, `sourceUrl`을 `baseUrl`로 사용합니다. 권리 승인 후 `manual-text-batch.sample.json`의 4개 판본을 적재하고 로컬 임베딩합니다. [작업 목록 예시](../backend/examples/manual-text-batch.sample.json) · [설명서 수집 대장](data/manual-inventory.md#3-컴퓨터주변기기) · [Raspberry Pi 온라인 문서 라이선스](https://www.raspberrypi.com/licensing/#document-licensing) · [Arduino 고정 판본 라이선스](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119)
 
+##### 보조 입력 장치와 신디사이저 모듈
+
+Makers Making Change의 Rocket Switch Interface V1.2, Ivy Nunchuck Joystick Adapter V1.0 PDF와 Winterbloom Helium 공식 안내 Git `1cecf97`을 같은 목록으로 관리합니다. PDF는 매니페스트에 기록된 `pdfUrl`에서 확보하고 `expectedSha256`과 일치하는지 확인합니다. 각각의 `title`과 `sourceUrl`로 출처를 등록하고 CC BY-SA 4.0 이용 근거를 기록한 뒤 다음 명령으로 확인·적재합니다. [혼합 작업 목록](../backend/examples/manual-pdf-web-batch.sample.json) · [수집 대장](data/manual-inventory.md#새-후보-기록)
+
+Rocket의 표는 반응 시간과 레벨의 증감 표현이 혼동될 수 있어 4쪽의 레벨별 시간과 3쪽의 조작 내용을 분명히 표시합니다. Ivy의 모드 설정은 마지막 전원 재시작까지, 스크롤은 마우스 모드의 사용 조건까지 포함한 쪽별 요약을 `quoteVerbatim`으로 지정합니다. PDF 열람 URL은 고정 Git 파일과 SHA-256이 일치하면서 `application/pdf`로 응답하는 주소를 사용합니다. [PDF 쪽별 요약](../backend/README.md#pdf-품질-검증)
+
+```sh
+npm run --silent import:manual-text:batch -- --file=backend/examples/manual-pdf-web-batch.sample.json
+npm run --silent import:manual-text:batch -- --file=backend/examples/manual-pdf-web-batch.sample.json --apply
+```
+
 #### Raspberry Pi 키보드 컴퓨터
 
 공식 `Keyboard computers` 웹 문서의 Git 판본 `743d086`에서 400·500·500+의 구간을 모델별로 한국어로 요약했습니다. 각 모델의 공식 구간을 별도 소스로 등록합니다. `500`과 `500+`는 별개 모델이며 `500 Plus`는 `500+`의 검색 별칭입니다. 요약은 CC BY-SA 4.0을 적용하고 로컬 모델로 처리합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [고정 판본](https://github.com/raspberrypi/documentation/blob/743d086def0d86e651ec1db7666ba1e4fdcd0ce1/documentation/asciidoc/computers/keyboard-computers/intro.adoc)

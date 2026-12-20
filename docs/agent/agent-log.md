@@ -682,3 +682,11 @@
 - 충돌 보고서에서 `ExpoFileSystem.framework` 누락을 확인했습니다. 서명된 앱을 ZIP으로 보관하고 설치본과 Maestro 결과 경로를 분리했습니다. 설치 전후 서명 확인과 `simctl launch`가 통과했고 임시 기기 정리 후에도 보관용·설치용 복사본의 서명이 유효했습니다. [iOS 검증 절차](../../운영/10-iOS출시.md#2026-12-20-ios-시뮬레이터-재검증)
 - iPhone 17 iOS 27.2의 제품 검색과 상세, Pico 2 W `743d086` 판본 선택, 키보드가 열린 상태의 질문 전송, `520 kB`·`4 MB` 답변 및 근거 발췌 펼침을 확인했습니다. 격리 DB에도 동일한 질문과 답변, 공식 설명서 인용 한 건이 저장됐습니다.
 - 이번 시험은 이전 네이티브 Release 빌드와 최신 JavaScript 번들을 사용했습니다. 실제 기기용 Xcode Archive·배포 서명은 [APP-04](todo.md)에 남겼습니다.
+
+## 2026-12-20 22:48:22 KST
+
+### 공개 설명서 3종 적재와 채팅 품질 개선
+
+- Makers Making Change의 Rocket Switch Interface V1.2와 Ivy Nunchuck Joystick Adapter V1.0 PDF, Winterbloom Helium 공식 웹 안내의 CC BY-SA 4.0 근거를 확인했습니다. 혼합 작업 목록으로 실제 개발 DB에 3개 판본·23개 로컬 벡터를 추가했습니다. 재실행에서 같은 판본과 벡터를 재사용했고 기존 Gemini 벡터 10,253개의 집계 해시가 일치했습니다. [수집 대장](../data/manual-inventory.md#개발-db-집계)
+- 전압·전류 단위 공백 차이를 키워드 검색과 하이브리드 점수에 반영했습니다. PDF 쪽별 요약의 `quoteVerbatim` 옵션으로 Ivy 모드 선택 후 전원 재시작과 마우스 스크롤 조건을 보존하고 Rocket의 반응 시간 표와 레벨 조작을 분명히 표시했습니다.
+- 최종 격리 DB의 양쪽 검색 경로 24/24문항, 실제 개발 DB 10/10문항, PostgreSQL 단위 경계 검사 10건과 자동 테스트 330개가 통과했습니다. 앱·백엔드 타입 검사와 백엔드 빌드도 통과했습니다. [평가](../data/rag-evaluation-2026-12-05.md#2026-12-20-보조-입력-장치와-helium)

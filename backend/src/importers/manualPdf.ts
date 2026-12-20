@@ -25,7 +25,8 @@ const execFileAsync = promisify(execFile);
 
 const pdfPageNoteSchema = chunkSchema.pick({ contentType: true }).extend({
   pageNumber: z.number().int().positive(),
-  content: z.string().trim().min(1).max(2_000)
+  content: z.string().trim().min(1).max(2_000),
+  quoteVerbatim: z.boolean().optional()
 });
 
 const manualPdfSchema = z.object({
@@ -275,12 +276,12 @@ async function toManualTextInput(
     softwareVersion: input.softwareVersion
   });
   const sectionCount = structured.sections.length;
-  const noteChunks = input.pageNotes.map(({ pageNumber, content, contentType }) => ({
+  const noteChunks = input.pageNotes.map(({ pageNumber, content, contentType, quoteVerbatim }) => ({
     pageStart: pageNumber,
     pageEnd: pageNumber,
     content,
     contentType,
-    metadata: { pdfPageNote: true }
+    metadata: { pdfPageNote: true, ...(quoteVerbatim === true && { quoteVerbatim: true }) }
   }));
   const chunks = [...structured.chunks, ...noteChunks];
   const warningChunkCount = chunks.filter((chunk) => chunk.contentType === "warning").length;

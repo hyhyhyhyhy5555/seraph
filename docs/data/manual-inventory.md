@@ -38,6 +38,9 @@
 | `3 컴퓨터/주변기기` | Raspberry Pi `Pico 2`, `Pico 2 W`와 각 헤더 포함 모델 | Git `743d086` · 영어 원문, 한국어 요약 | [공식 Pico 2 안내](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#pico2) | 웹 본문 요약 7개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://www.raspberrypi.com/licensing/#document-licensing) · 로컬 처리 |
 | `3 컴퓨터/주변기기` | Arduino `UNO R4 Minima` (`ABX00080`) | Git `0a68951` · 영어 원문, 한국어 요약 | [공식 사용자 안내](https://docs.arduino.cc/tutorials/uno-r4-minima/cheat-sheet/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119) · 로컬 처리 |
 | `3 컴퓨터/주변기기` | Arduino `Nano ESP32` (`ABX00083`, `ABX00092`) | Git `0a68951` · 영어 원문, 한국어 요약 | [공식 사용자 안내](https://docs.arduino.cc/tutorials/nano-esp32/cheat-sheet/) | 웹 본문 요약 7개 구간 | [개발 DB 등록](#3-컴퓨터주변기기) · 2026-12-13 [CC BY-SA 4.0](https://github.com/arduino/docs-content/blob/0a689519abe90189ab3fcf445684357e7fdff92e/CONTRIBUTING.md#L114-L119) · 로컬 처리 |
+| `3.3 입력 장치` | Makers Making Change `Rocket Switch Interface` | V1.2 · 2024-02 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Rocket-Switch-Interface/1f8c22d23fb023c8e14fb110b52d232ff91361f5/Documentation/Rocket_Switch_Interface_User_Guide.pdf) | 4쪽 · 9개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-20 [CC BY-SA 4.0](https://github.com/makersmakingchange/Rocket-Switch-Interface/blob/1f8c22d23fb023c8e14fb110b52d232ff91361f5/README.md#license) · 로컬 처리 |
+| `3.3 입력 장치` | Makers Making Change `Ivy Nunchuck Joystick Adapter` | V1.0 · 2023-09 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/Documentation/Ivy_Nunchuck_Joystick_Adapter_User_Guide.pdf) | 2쪽 · 8개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-20 [CC BY-SA 4.0](https://github.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/blob/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/README.md#license) · 로컬 처리 |
+| `4 TV/음향` | Winterbloom `Helium` | Git `1cecf97` · 2025-04-18 · 영어 원문, 한국어 요약 | [공식 사용 안내](https://helium.wntr.dev/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-20 [CC BY-SA 4.0](https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/LICENSE.md#L1-L25) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -164,21 +167,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-13 20:08:12 KST
+조회 시각 2026-12-20 22:47:32 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 221개 |
-| 등록 판본 | 221개 |
+| 등록 설명서 | 224개 |
+| 등록 판본 | 224개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 214개 |
-| 개발 환경에서 질문 가능한 판본 | 214개 |
-| 공개 환경에서 질문 가능한 설명서 | 36개 |
-| 공개 환경에서 질문 가능한 판본 | 36개 |
-| 전체 청크 | 10,543개 |
+| 개발 환경에서 질문 가능한 설명서 | 217개 |
+| 개발 환경에서 질문 가능한 판본 | 217개 |
+| 공개 환경에서 질문 가능한 설명서 | 39개 |
+| 공개 환경에서 질문 가능한 판본 | 39개 |
+| 전체 청크 | 10,566개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,530개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 214개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,553개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 217개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -708,6 +711,10 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 PDF` **Makers Making Change LipSync 4 사용 설명서**
   - V4.1 원본 51쪽과 청크 51개를 개발 DB에 적재했습니다. 청크에는 연결·표시등·메뉴의 한국어 쪽별 요약 5개가 포함되며 전부 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-makers-making-change-lipsync-4-1.json) · [평가](rag-evaluation-2026-12-05.md#2026-12-12-system76과-lipsync)
+- `공개 라이선스 PDF` **Makers Making Change Rocket Switch Interface V1.2**
+  - 원본 4쪽과 한국어 쪽별 요약을 포함한 청크 9개를 로컬 임베딩했습니다. README 목록에 표시된 V1.1과 원본의 V1.2가 다르므로 원본 PDF의 2024-02 판본을 등록했습니다. 4쪽의 반응 레벨별 시간을 별도로 확인했습니다. [매니페스트](../../backend/examples/manual-makers-making-change-rocket-switch-interface.json)
+- `공개 라이선스 PDF` **Makers Making Change Ivy Nunchuck Joystick Adapter V1.0**
+  - 원본 2쪽과 한국어 쪽별 요약을 포함한 청크 8개를 로컬 임베딩했습니다. 모드 설정 뒤 전원 재시작과 마우스 모드의 스크롤 조건을 해당 쪽으로 인용합니다. [매니페스트](../../backend/examples/manual-makers-making-change-ivy-nunchuck.json)
 
 ## 3.4 디스플레이
 
@@ -730,6 +737,8 @@ npm run inventory:manuals -- --write
   - 전원, 오디오 입출력과 레벨, PSET 저장, TAPE 녹음 등 보관판 `1d4f35d`의 8개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-monome-norns.json)
 - `공개 라이선스 웹 문서` **monome norns shield 설치 안내**
   - 보관판 `1d4f35d`에서 지원 보드, 전원 정격과 켜기·종료, 오디오 단자 등 shield에 해당하는 6개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-monome-norns-shield.json)
+- `공개 라이선스 웹 문서` **Winterbloom Helium 사용 안내**
+  - 공식 Git `1cecf97`의 크기·전원, 버퍼 멀티플, 정밀 가산기, 표시등, 보증 등 6개 구간을 한국어로 요약해 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-winterbloom-helium.json) · [신규 3종 평가](rag-evaluation-2026-12-05.md#2026-12-20-보조-입력-장치와-helium)
 
 ## 4.1 TV
 

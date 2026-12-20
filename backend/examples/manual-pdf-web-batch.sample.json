@@ -1,0 +1,16 @@
+[
+  {
+    "sourceName": "Makers Making Change Rocket Switch Interface 1.2 사용 설명서",
+    "manifestPath": "manual-makers-making-change-rocket-switch-interface.json",
+    "kind": "pdf"
+  },
+  {
+    "sourceName": "Makers Making Change Ivy Nunchuck Joystick Adapter 1.0 사용 설명서",
+    "manifestPath": "manual-makers-making-change-ivy-nunchuck.json",
+    "kind": "pdf"
+  },
+  {
+    "sourceName": "Winterbloom Helium 사용 안내",
+    "manifestPath": "manual-winterbloom-helium.json"
+  }
+]
