@@ -55,6 +55,34 @@ function literalTextPattern(values: readonly string[]) {
   return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9+]|[./_-][a-z0-9])`);
 }
 
+export function preferSpecificationModelEvidence<T extends { revisionId: string; content: string }>(
+  evidence: T[], applicability: ReadonlyMap<string, string[]>, question: string, selectedAlias?: string
+): T[] {
+  const revisionId = evidence[0]?.revisionId;
+  if (!revisionId || evidence.some((item) => item.revisionId !== revisionId)) return evidence;
+
+  const aliases = [...new Set((applicability.get(revisionId) ?? []).map(modelKey).filter(Boolean))]
+    .sort((left, right) => right.length - left.length);
+  if (!aliases.length) return evidence;
+
+  const pattern = new RegExp(literalTextPattern(aliases).source, "g");
+  const mentions = (value: string): string[] => modelKey(value).match(pattern) ?? [];
+  const requested = [...new Set(mentions(question))];
+  const target = selectedAlias ? modelKey(selectedAlias) : requested.length === 1 ? requested[0] : undefined;
+  if (!target || !aliases.includes(target)) return evidence;
+
+  const compatible = new Set(aliases.filter((alias) => literalTextPattern([alias]).test(target)));
+  const ranked = evidence.map((item) => {
+    const names = mentions(item.content);
+    const priority = names.includes(target) ? 2 : names.some((name) => compatible.has(name)) ? 1 : names.length ? -1 : 0;
+    return { item, priority };
+  });
+  if (!ranked.some(({ priority }) => priority > 0)) return evidence;
+
+  return ranked.filter(({ priority }) => priority >= 0)
+    .sort((left, right) => right.priority - left.priority).map(({ item }) => item);
+}
+
 export function compactCatalogComparisonFallback<T extends { revisionId: string; content: string; contentType: string }>(
   evidence: T[],
   groups: readonly (readonly string[])[],

@@ -10,7 +10,8 @@ import express, {
 import { z } from "zod";
 
 import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
-import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
+import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
+import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { closePool, query } from "./db";
 import {
   createEmbeddings,
@@ -290,6 +291,7 @@ type RagSearchOptions = {
   manualId?: string;
   revisionId?: string;
   revisionIds?: string[];
+  modelAlias?: string;
 };
 
 async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
@@ -751,8 +753,8 @@ async function retrieveRagEvidence(
   const catalogScope = pinned ? undefined : inferred;
   const evidenceLimit = catalogScope?.comparisonRevisions ? Math.max(limit, maxRagEvidence) : limit;
   const topic = catalogScope?.topic ?? question;
-  const terms = extractSearchTerms(topic);
-  if (!terms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
+  const topicTerms = extractSearchTerms(topic);
+  if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : { ...options };
   const hardwareVersions = catalogHardwareVersions(question);
@@ -760,6 +762,12 @@ async function retrieveRagEvidence(
     scope.revisionIds = await findHardwareRevisions(options, hardwareVersions);
     if (!scope.revisionIds.length) return { evidence: [] };
   }
+
+  const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length);
+  if (scoped && /^\s*(?:용량[은이를가]?|capacity)[\s?!]*$/iu.test((inferred?.topic ?? topic).normalize("NFKC"))) return { evidence: [] };
+  const specification = scoped && !catalogComparison(question) ? getSpecificationIntent(topic) : undefined;
+  const terms = specification ? [...new Set([...topicTerms, ...specification.terms])] : topicTerms;
+  const retrievalLimit = specification ? maxRagEvidence : evidenceLimit;
 
   let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();
@@ -774,7 +782,7 @@ async function retrieveRagEvidence(
         question,
         terms,
         queryEmbedding,
-        evidenceLimit,
+        retrievalLimit,
         scope,
         localProfile
       );
@@ -786,14 +794,26 @@ async function retrieveRagEvidence(
     }
   }
 
-  evidence ??= await retrieveLexicalRagEvidence(question, terms, evidenceLimit, scope);
+  const usedHybrid = evidence !== undefined;
+  evidence ??= await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope);
   const { previousQuestion, comparisonRevisions, comparisonAliases } = catalogScope ?? {};
   const comparisonScope = comparisonRevisions && {
     revisions: comparisonRevisions,
     aliases: comparisonAliases,
     topicTerms: extractSearchTerms(topic, stripSearchTermParticle)
   };
-  if (evidence.length || !(scope.manualId || scope.revisionId || scope.revisionIds?.length)) {
+  if (specification) {
+    const relevant = (items: RagEvidence[]) => items.filter(({ content }) => matchesSpecificationEvidence(specification, content));
+    evidence = relevant(evidence);
+    if (!evidence.length && usedHybrid) {
+      evidence = relevant(await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope));
+    }
+    if (evidence.length) {
+      evidence = preferSpecificationModelEvidence(evidence, await findEvidenceModels(evidence), question, scope.modelAlias);
+    }
+    return { evidence: evidence.slice(0, evidenceLimit), previousQuestion };
+  }
+  if (evidence.length || !scoped) {
     return { evidence, previousQuestion, comparisonScope };
   }
 
@@ -944,6 +964,7 @@ async function buildRagAnswer(
           selectedEvidence = cited;
           if (hasGroundedIndicatorConditions(question, generated.answer, excerpts) &&
             hasGroundedElectricalUnit(question, generated.answer, excerpts) &&
+            (coversBothModels || hasGroundedSpecificationAnswer(question, generated.answer, excerpts)) &&
             hasGroundedConnectorLabel(question, generated.answer, excerpts) &&
             hasGroundedDisplayMeasurements(question, generated.answer, excerpts, selectedModel)) {
             answer = generated.answer;
@@ -2315,7 +2336,8 @@ app.post(
     const { evidence, previousQuestion, comparisonScope } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
-      revisionIds
+      revisionIds,
+      modelAlias: body.modelAlias
     }, previousQuestions);
     const comparisonRevisions = comparisonScope?.revisions;
     const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias)) : evidence;

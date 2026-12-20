@@ -2,7 +2,36 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { catalogComparison } from "../src/catalogRagScope.ts";
-import { compactCatalogComparisonFallback, planChatEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+import { compactCatalogComparisonFallback, planChatEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+
+test("prefers the selected specification model and keeps neutral evidence", () => {
+  const revisionId = "pico2";
+  const base = { revisionId, content: "Pico 2: 4 MB flash." };
+  const wireless = { revisionId, content: "Pico 2 W: 4 MB flash and Wi-Fi." };
+  const wirelessHeaders = { revisionId, content: "Pico 2 W with headers: wireless connectivity." };
+  const neutral = { revisionId, content: "All boards have 520 kB SRAM." };
+  const anonymous = { revisionId, content: "USB voltage is 5 V." };
+  const names = new Map([[revisionId, ["Pico 2", "Pico 2 W", "Pico 2 with headers", "Pico 2 W with headers"]]]);
+  const evidence = [base, wirelessHeaders, anonymous, wireless, neutral];
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, names, "Flash?", "Pico 2 W"), [wireless, base, anonymous, neutral]);
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, names, "Pico 2 W flash?"), [wireless, base, anonymous, neutral]);
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, names, "Flash?", "Pico 2 with headers"), [base, anonymous, neutral]);
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, names, "Pico 2 with headers flash?"), [base, anonymous, neutral]);
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, names, "Pico 2 flash?"), [base, anonymous, neutral]);
+});
+
+test("keeps retrieval evidence when model applicability is uncertain", () => {
+  const revisionId = "pico2";
+  const names = new Map([[revisionId, ["Pico 2", "Pico 2 W", "Pico 2 with headers"]]]);
+  const wireless = { revisionId, content: "Pico 2 W: 4 MB flash." };
+  const translated = { revisionId, content: "피코 2 헤더 모델은 4 MB 플래시를 지원합니다." };
+  const evidence = [wireless, translated];
+  assert.strictEqual(preferSpecificationModelEvidence(evidence, names, "Pico 2 with headers flash?"), evidence);
+  assert.strictEqual(preferSpecificationModelEvidence(evidence, names, "Pico 2 or Pico 2 W?"), evidence);
+  assert.strictEqual(preferSpecificationModelEvidence(evidence, names, "피코 2 헤더 모델 사양?"), evidence);
+  const multipleRevisions = [...evidence, { ...wireless, revisionId: "another" }];
+  assert.strictEqual(preferSpecificationModelEvidence(multipleRevisions, names, "Pico 2 W flash?"), multipleRevisions);
+});
 
 function planQuestion(question, evidence, manualId) {
   return planChatEvidence(catalogComparison(question), evidence, manualId);

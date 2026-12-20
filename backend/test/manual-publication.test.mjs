@@ -422,7 +422,28 @@ test("scoped lexical search retries with the speaker noun after an empty first p
   assert.equal(result.evidence[0].chunkId, evidence.chunkId);
 });
 
+test("chat returns the manufacturer's excerpt when the generated memory answer is incomplete", () => {
+  const content = "The board has 264 kB SRAM and 2 MB flash.";
+  const result = runRoute({ route: "/api/chat/ask", rows: [{ ...evidence, content }],
+    question: "메모리 용량?", generation: "local", generationResult: { answer: "내장 플래시 2 MB", citationIndexes: [1] } });
+  assert.equal(result.answerStatus, "answered");
+  assert.ok(result.answer.includes(content));
+  assert.equal(result.citations[0].excerpt, content);
+});
+
 for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} specification search ranks matching model evidence and removes unrelated excerpts`, () => {
+    const rows = [
+      { ...evidence, chunkId: "startup", content: "BOOTSEL is in read-only memory." },
+      { ...evidence, chunkId: "wireless", content: "Pico 2 W has 520 kB SRAM." },
+      { ...evidence, chunkId: "base", content: "Pico 2 with headers has 520 kB SRAM." }
+    ];
+    const result = runRoute({ route: "/api/rag/search", rows, hybrid,
+      question: "Pico 2 with headers SRAM?", applicability: ["Pico 2", "Pico 2 W", "Pico 2 with headers"],
+      expectedLimit: 10, expectedTerms: [["pico", "2", "headers", "sram", "ram", "dram", "메모리", "memory"]] });
+    assert.deepEqual(result.evidence.map(({ chunkId }) => chunkId), ["base"]);
+  });
+
   test(`${hybrid ? "hybrid" : "lexical"} search keeps technical terms after English question wording`, () => {
     const question = "Could you tell me what I should do if I want to know where the joystick interface cable connects in mode 2?";
     const result = runRoute({ route: "/api/rag/search", rows: [evidence], hybrid, question,
