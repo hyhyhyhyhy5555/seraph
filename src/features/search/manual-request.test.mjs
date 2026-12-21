@@ -3,7 +3,7 @@ import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, saveManualRequestReceipt, submitManualRequest } from "../../lib/manualRequests.ts";
+import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, saveManualRequestReceipt, submitManualRequest, updateManualRequestDetails } from "../../lib/manualRequests.ts";
 
 const require = createRequire(import.meta.url);
 const screenPath = require.resolve("../../../app/manual-request.tsx");
@@ -57,6 +57,30 @@ test("keeps receipt access scoped to this device and sends the token only in the
   assert.equal(new URL(url).pathname, `/api/manual-requests/${receipt.id}`);
   assert.equal(new URL(url).search, "");
   assert.deepEqual(options.headers, { Authorization: `Bearer ${receipt.requestToken}` });
+});
+
+test("detail updates reuse the receipt token, omit empty fields, and validate the response scope", async (t) => {
+  const controller = new AbortController();
+  let data = { id: receipt.id, manufacturerName: "Maker", modelName: "X-42", status: "searching" };
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data }));
+  assert.deepEqual(await updateManualRequestDetails(receipt, { manufacturerName: " ", modelName: " X-42 " }, controller.signal), {
+    status: "searching", manufacturerName: "Maker", modelName: "X-42", manual: null
+  });
+  const [url, options] = fetch.mock.calls[0].arguments;
+  assert.equal(new URL(url).pathname, `/api/manual-requests/${receipt.id}`);
+  assert.equal(new URL(url).search, "");
+  assert.equal(options.method, "PATCH");
+  assert.equal(options.headers.Authorization, `Bearer ${receipt.requestToken}`);
+  assert.equal(options.signal, controller.signal);
+  assert.deepEqual(JSON.parse(options.body), { modelName: "X-42" });
+
+  await assert.rejects(updateManualRequestDetails(receipt, {}));
+  await assert.rejects(updateManualRequestDetails(receipt, { modelName: " ", manufacturerName: " " }));
+  await assert.rejects(updateManualRequestDetails(receipt, { modelName: "a".repeat(121) }));
+  assert.equal(fetch.mock.callCount(), 1);
+
+  data = { ...data, id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" };
+  await assert.rejects(updateManualRequestDetails(receipt, { manufacturerName: "Maker" }), /Invalid manual request status/);
 });
 
 test("opens a saved receipt from confirmation using only its ID", async (t) => {

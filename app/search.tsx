@@ -392,6 +392,12 @@ function ManualResults({ query, pendingQuery, categoryId, manufacturerId, ...lis
           />
         </View>
       ) : null}
+      {query && !loading && !failed && page?.manuals.length && list.emptyAction ? (
+        <View style={styles.listActions}>
+          <Text color="textSecondary" variant="caption">찾는 제품이 없나요?</Text>
+          {list.emptyAction}
+        </View>
+      ) : null}
     </>
   );
 }

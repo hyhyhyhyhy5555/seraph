@@ -35,6 +35,16 @@ test("catalogue shows a page at a time, retains earlier results on failure, and 
   assert.equal(find(render(), "Button", "설명서 더 보기"), undefined);
 });
 
+test("typed searches offer a prefilled request even when the returned products do not match", async (t) => {
+  const { screen, mount, requests, routes } = fixture(t, { q: "MODEL 42" });
+  const render = mount(find(screen(), "ManualResults"));
+  assert.equal(find(render(), "Button", "설명서 요청하기"), undefined);
+  requests[0].resolve(rows(1, 1));
+  await tick();
+  find(render(), "Button", "설명서 요청하기").props.onPress();
+  assert.deepEqual(routes, [{ pathname: "/manual-request", params: { productName: "MODEL 42" } }]);
+});
+
 test("category facets keep full counts and apply a late-page manufacturer from offset zero", async (t) => {
   const child = { id: "child", name: "노트북", slugPath: "computer/laptop", manualCount: 135, children: [] };
   const major = { id: "major", name: "컴퓨터", slugPath: "computer", manualCount: 0, children: [child] };
@@ -108,6 +118,7 @@ test("an existing query can be narrowed, and a new incoming search link starts i
 function fixture(t, params, categories = []) {
   const requests = [];
   const facetRequests = [];
+  const routes = [];
   const request = (list, fields) => new Promise((resolve, reject) => list.push({ ...fields, resolve, reject }));
   const jsx = (type, props, key) => ({ type, props, key });
   const originalLoad = Module._load;
@@ -132,7 +143,7 @@ function fixture(t, params, categories = []) {
       },
       useMemo: (read) => read()
     };
-    if (name === "expo-router") return { useLocalSearchParams: () => currentParams, useRouter: () => ({}) };
+    if (name === "expo-router") return { useLocalSearchParams: () => currentParams, useRouter: () => ({ navigate: (route) => routes.push(route) }) };
     if (name === "react-native") return {
       Platform: { select: (options) => options.default }, StyleSheet: { create: (styles) => styles }, View: "View"
     };
@@ -170,7 +181,7 @@ function fixture(t, params, categories = []) {
     route = next;
     return render();
   }
-  return { screen, changeRoute: (next) => { currentParams = next; }, mount, requests, facetRequests };
+  return { screen, changeRoute: (next) => { currentParams = next; }, mount, requests, facetRequests, routes };
 }
 
 function find(tree, type, label) {

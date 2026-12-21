@@ -143,7 +143,7 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
         ) : null}
         {onRequestManual ? (
           <View style={styles.responseDetails}>
-            <Text variant="caption" color="textSecondary">찾는 설명서가 없으면 요청할 수 있어요.</Text>
+            <Text variant="caption" color="textSecondary">{options?.length ? "찾는 제품이 없나요?" : "찾는 설명서가 없으면 요청할 수 있어요."}</Text>
             <Button label="설명서 요청하기" leadingIcon="add-outline" variant="secondary" size="sm" onPress={onRequestManual} />
           </View>
         ) : null}

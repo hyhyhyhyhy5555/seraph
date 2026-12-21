@@ -120,6 +120,43 @@ function searchField(tree) {
   return find(tree, (node) => node.type === "TextField");
 }
 
+test("offers a request for settled model results or empty categories, but not during lookup or errors", async (t) => {
+  const request = t.mock.fn();
+  const app = fixture(t, "android", categories, { onRequestManual: request });
+  await app.start();
+  const action = () => button(app.view(), /^설명서 요청하기$/);
+  assert.equal(action(), undefined);
+
+  searchField(app.view()).onChangeText("  MODEL 42  ");
+  app.advance();
+  assert.equal(action(), undefined);
+  app.requests[0].resolve([manual("MODEL 43")]);
+  await tick();
+  action().onPress();
+  assert.deepEqual(request.mock.calls[0].arguments, ["MODEL 42"]);
+
+  searchField(app.view()).onChangeText("MODEL 99");
+  app.advance();
+  assert.equal(action(), undefined);
+  app.requests[1].reject(new Error("network failure"));
+  await tick();
+  assert.equal(action(), undefined);
+  button(app.view(), /^제품 목록 다시 불러오기$/).onPress();
+  app.advance();
+  app.requests[2].resolve([]);
+  await tick();
+  action().onPress();
+  assert.deepEqual(request.mock.calls[1].arguments, ["MODEL 99"]);
+
+  searchField(app.view()).onChangeText("");
+  button(app.view(), /^세탁기$/).onPress();
+  app.advance();
+  app.requests[3].resolve([]);
+  await tick();
+  action().onPress();
+  assert.deepEqual(request.mock.calls[2].arguments, ["세탁기"]);
+});
+
 test("recent manuals preserve exact scope and reflow without truncating labels", async (t) => {
   const recent = [
     { manualId: "m1", revisionId: "r1", modelAlias: "MODEL-42W", label: "MODEL-42W · 2026년 사용 설명서" },

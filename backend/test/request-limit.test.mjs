@@ -83,7 +83,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   }
   async function limited(path, seconds, method = "POST") {
     const before = { parses, queries };
-    const response = await send(path, method, method === "POST" ? "{" : undefined);
+    const response = await send(path, method, method === "POST" || method === "PATCH" ? "{" : undefined);
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("Retry-After"), String(seconds));
     assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -117,10 +117,11 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   const requestStatus = "/api/manual-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
   const beforeMissingToken = queries;
   await status(requestStatus, "GET", 404);
-  await status(requestStatus, "GET", 404);
+  await status(requestStatus, "PATCH", 404, { modelName: "모델" });
   assert.equal(queries, beforeMissingToken);
   await limited(requestStatus, 60, "GET");
   await limited("/API/MANUAL-REQUESTS/9926fcd3-060b-40f1-bb44-e44e5f626084/", 60, "GET");
+  await limited(requestStatus, 60, "PATCH");
 
   now = 59_999;
   await limited("/api/chat/ask", 1);

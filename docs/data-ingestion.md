@@ -45,7 +45,7 @@ npm run --silent register:manual-sources -- --file=backend/examples/manual-sourc
 
 ## 접수된 설명서 요청 검토
 
-검색 결과가 비었거나, 설명서 대상을 정하지 않은 채팅에서 충분한 근거와 판본 선택지를 찾지 못하면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갈 수 있습니다. 접수한 기기나 브라우저의 **설명서 요청 내역**에서 상태를 확인합니다.
+검색 결과에서 찾는 제품이 없거나, 채팅의 제품 검색 결과 또는 제시된 설명서 중 맞는 제품이 없으면 설명서 요청을 열 수 있습니다. 요청 양식에는 제품 정보를 입력합니다. 접수하면 `manual_requests`에 `open`으로 저장되고, 채팅에서 연 양식은 원래 대화로 돌아갈 수 있습니다. 접수한 기기나 브라우저의 **설명서 요청 내역**에서 상태를 확인하고 대기 중인 요청의 제조사·모델명을 보완합니다.
 
 운영자는 저장소 루트에서 대상 DB 연결을 설정하고 대기 요청을 확인합니다.
 
@@ -60,7 +60,7 @@ npm run --silent inventory:requests
 | `missing` | 제조사와 모델이 정확히 일치하는 설명서를 찾습니다. 공식 출처와 이용 범위를 확인해 [수집 후보 표](data/manual-inventory.md#수집-후보와-권리-검토)에 기록합니다. |
 | `pending` | 연결된 설명서의 권리, 판본 처리 상태와 청크를 확인합니다. |
 | `ambiguous` | 같은 제조사와 모델로 찾은 설명서가 여러 개입니다. 적용 모델과 판본을 확인합니다. |
-| `needs_details` | 제조사 또는 모델 정보가 부족합니다. 제품명을 바탕으로 공식 모델을 확인합니다. |
+| `needs_details` | 제조사 또는 모델 정보가 부족합니다. 제품명을 바탕으로 공식 모델을 확인하고 접수자의 정보 보완 후 대기 목록을 다시 조회합니다. |
 | `ready` | 정확히 연결된 설명서 한 건에 공개 질문이 가능한 판본이 있습니다. |
 
 공식 원문을 적재한 뒤 다시 조회합니다. `ready` 묶음과 연결된 설명서를 확인하고 출력의 `requestId`와 `manualId`를 각각 `request_id`와 `manual_id`에 넣어 등록 처리를 합니다. 실행 시 권리와 판본 조건을 다시 확인하고 이 묶음의 대기 요청만 `added`로 바꾸면서 설명서 ID를 연결합니다.
@@ -69,7 +69,7 @@ npm run --silent inventory:requests
 npm run --silent inventory:requests -- --mark-added "$request_id" "$manual_id"
 ```
 
-등록 뒤 접수자는 요청 내역에서 해당 모델의 판본으로 질문할 수 있습니다. 상태 조회 시점에도 공개 권리와 청크를 확인하고, 이용할 수 있는 판본이 있을 때만 채팅 링크를 제공합니다. [접수 상태 API](backend-api.md#get-apimanual-requestsid)
+등록 뒤 접수자는 요청 내역에서 해당 모델의 판본으로 질문할 수 있습니다. 상태 조회 시점에도 공개 권리와 청크를 확인하고, 이용할 수 있는 판본이 있을 때만 채팅 링크를 제공합니다. [접수 상태 조회](backend-api.md#get-apimanual-requestsid) · [제품 정보 보완](backend-api.md#patch-apimanual-requestsid)
 
 ## 실행 환경
 
@@ -176,6 +176,10 @@ Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본
 ##### FarmBot 정원 자동화 장비
 
 `018` 마이그레이션으로 `garden-agriculture/automated-garden` 분류를 등록합니다. FarmBot Genesis와 Genesis XL v1.8의 Git `44e0fa2` 고정 원문에서 안전·정비·겨울 보관 등 13개 구간을 한국어로 요약했습니다. 공식 기능 문서의 CC0 정책과 고정 저장소의 MIT 라이선스를 대조해 권리 근거를 기록하고, 외부 AI 전송은 비활성화했습니다. 출처 이름은 `FarmBot Genesis와 Genesis XL v1.8 사용 안내`, `baseUrl`은 `https://genesis.farm.bot/v1.8/`입니다. 권리 승인 후 다음 매니페스트를 작업 목록에 추가해 로컬 임베딩합니다. [매니페스트](../backend/examples/manual-farmbot-genesis-v18.json) · [수집 대장](data/manual-inventory.md#51-정원-자동화-장비) · [공식 문서 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation) · [고정 판본 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE)
+
+##### OpenEnergyMonitor emonTH3
+
+`019` 마이그레이션으로 `appliances/energy-monitor` 분류를 등록합니다. 공식 제품 저장소의 사용자 문서 Git `83aaea1`과 루트 CC BY-SA 4.0 라이선스를 확인했습니다. 공개 웹 문서 접근이 차단된 상태여서 발행자가 공개한 고정 GitHub 원문만 사용합니다. 출처 이름은 `OpenEnergyMonitor emonTH3 사용자 안내`, `baseUrl`은 [매니페스트](../backend/examples/manual-openenergymonitor-emonth3.json)의 `sourceUrl`과 동일합니다. 한국어 요약 14개 구간을 승인된 작업 목록으로 로컬 적재합니다. 전원 제한, 보고 주기, 장치 설정, 오류값과 호환성 설명의 적용 모델을 확인할 수 있습니다. [사용자 문서](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/index.rst) · [수집 대장](data/manual-inventory.md#143-에너지-모니터)
 
 ##### 보조 입력 장치와 신디사이저 모듈
 
@@ -307,6 +311,10 @@ npm run import:manual-pdf -- --source='Makers Making Change LipSync 4.1 사용 �
 #### OpenSprinkler 관수 제어기
 
 공식 보관 PDF `os_fw214_manual.pdf`의 15쪽에서 CC BY-SA 3.0 이용 조건을 확인했습니다. AC 관수 제어기 v2.x의 펌웨어 2.1.4(2015-05-17) 판본이며 원본을 `.local/manuals/opensprinkler/os_fw214_manual.pdf`에 저장해 [매니페스트](../backend/examples/manual-opensprinkler-v2-fw214.json)의 SHA-256과 대조합니다. 출처 이름은 `OpenSprinkler v2.x 펌웨어 2.1.4 사용 설명서`, `baseUrl`은 발행자의 판본 보관 페이지입니다. 권리 승인 후 PDF 작업 목록으로 적재하고 로컬 임베딩합니다. 실외 설치 외함, 호환 변압기·밸브, Run-Once의 비 센서 무시 조건과 펌웨어 업데이트 전 백업 경고도 보존합니다. [공식 PDF](https://rayshobby.net/docs/os_fw214_manual.pdf#page=15) · [수집 대장](data/manual-inventory.md#51-정원-자동화-장비)
+
+#### Makers Making Change Twitch Switch
+
+공식 Git `2568bce`의 PDF 원본에서 V3.0(2024-03) 판본과 3·16쪽의 CC BY-SA 4.0 조건을 확인했습니다. PDF를 `.local/manuals/makers-making-change/Twitch_Switch_User_Guide_V3.0.pdf`에 저장하고 [매니페스트](../backend/examples/manual-makers-making-change-twitch-switch.json)의 SHA-256을 대조합니다. `sourceName`은 `Makers Making Change Twitch Switch V3.0 사용 설명서`입니다. 승인 PDF 작업 목록으로 적재하고 로컬 임베딩합니다. 센서·제어기의 사용 방법과 생명 유지·안전 장치 제어 용도 금지, 초기화의 프로필 삭제 및 물에 담그지 말라는 조건을 쪽별 요약에서 보존합니다. [공식 권리 표시](https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license) · [수집 대장](data/manual-inventory.md#33-입력-장치)
 
 #### 공개 라이선스 파일럿
 

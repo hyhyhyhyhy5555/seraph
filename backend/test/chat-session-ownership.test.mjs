@@ -17,10 +17,10 @@ Object.assign(process.env, {
 });
 
 const routes = new Map();
-for (const method of ["get", "post"]) {
+for (const method of ["get", "post", "patch"]) {
   const register = express.application[method];
   mock.method(express.application, method, function (path, ...handlers) {
-    if (handlers.length) routes.set(path, handlers.at(-1));
+    if (handlers.length) routes.set(method === "patch" ? `patch ${path}` : path, handlers.at(-1));
     return register.call(this, path, ...handlers);
   });
 }
@@ -219,4 +219,69 @@ test("manual request receipts expose only the owned status and current public ma
   await owned(published);
   matched = { manualId: null, revisionId: null, modelAlias: null };
   await owned(null);
+});
+
+test("owned open requests can be enriched atomically without changing the receipt or private fields", async (t) => {
+  const token = "a".repeat(43);
+  const digest = tokenDigest(token);
+  const summary = {
+    id: firstId, productName: "온습도 센서", manufacturerName: null, modelName: null,
+    status: "open", createdAt: "2026-12-21T10:00:00.000Z"
+  };
+  let writes = 0;
+  let race = false;
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.includes("update manual_requests")) {
+      writes++;
+      assert.match(sql, /where id = \$1::uuid and owner_token_hash = \$2::bytea\s+and status in \('open', 'searching'\)/u);
+      assert.match(sql, /manufacturer_name = coalesce\(\$3, manufacturer_name\)/u);
+      assert.doesNotMatch(sql, /requester_email|\bnote\b|set status|product_name =/u);
+      assert.equal(params[0], firstId);
+      assert.deepEqual(params[1], digest);
+      if (race) return { rows: [] };
+      summary.manufacturerName = params[2] ?? summary.manufacturerName;
+      summary.modelName = params[3] ?? summary.modelName;
+      return { rows: [{ ...summary }] };
+    }
+    assert.match(sql, /from manual_requests request/u);
+    if (params[2] !== firstId && params[2] !== legacyId) return { rows: [] };
+    return { rows: [{ ...summary, id: params[2], ownerTokenHash: params[2] === legacyId ? null : digest, manualId: null, revisionId: null, modelAlias: null }] };
+  });
+
+  const patch = (id, body, authorization = `Bearer ${token}`) => runRoute("patch /api/manual-requests/:id", {
+    params: { id }, body, headers: { authorization }
+  });
+  const denied = { status: 404, body: { error: "Manual request not found" }, headers: { "Cache-Control": "no-store" } };
+  const missingToken = await runRoute("patch /api/manual-requests/:id", { params: { id: firstId }, body: {}, headers: {} });
+  assert.deepEqual(missingToken, denied);
+  assert.deepEqual(await patch(firstId, { modelName: "X" }, `Bearer ${"b".repeat(43)}`), denied);
+  assert.deepEqual(await patch(legacyId, { modelName: "X" }), denied);
+  assert.deepEqual(await patch(unknownId, { modelName: "X" }), denied);
+  assert.equal(writes, 0);
+
+  for (const invalid of [{}, { modelName: "   " }, { manufacturerName: "a".repeat(121) }, { modelName: "X\u0000Y" }, { productName: "다른 제품", modelName: "X" }, { modelName: null }]) {
+    await assert.rejects(patch(firstId, invalid), { name: "ZodError" });
+  }
+  assert.equal(writes, 0);
+
+  const addedManufacturer = await patch(firstId, { manufacturerName: "  OpenEnergyMonitor  " });
+  assert.deepEqual(addedManufacturer, { status: 200, body: { data: { ...summary, manufacturerName: "OpenEnergyMonitor", manual: null } }, headers: { "Cache-Control": "no-store" } });
+  summary.status = "searching";
+  const addedModel = await patch(firstId, { modelName: " emonTH3 " });
+  assert.deepEqual(addedModel.body.data, { ...summary, manufacturerName: "OpenEnergyMonitor", modelName: "emonTH3", manual: null });
+  assert.equal(writes, 2);
+  const status = await runRoute("/api/manual-requests/:id", { params: { id: firstId }, headers: { authorization: `Bearer ${token}` } });
+  assert.deepEqual(status.body, addedModel.body);
+
+  const closed = { status: 409, body: { error: "Manual request is closed" }, headers: { "Cache-Control": "no-store" } };
+  summary.status = "added";
+  assert.deepEqual(await patch(firstId, { modelName: "other" }), closed);
+  summary.status = "rejected";
+  assert.deepEqual(await patch(firstId, { modelName: "other" }), closed);
+  assert.equal(writes, 2);
+  summary.status = "searching";
+  race = true;
+  assert.deepEqual(await patch(firstId, { modelName: "other" }), closed);
+  assert.equal(writes, 3);
+  assert.equal(summary.modelName, "emonTH3");
 });

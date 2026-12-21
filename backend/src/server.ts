@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, mayRequestNumberedWattModel, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { closePool, query } from "./db";
@@ -20,7 +20,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
-import { hasGroundedDisplayMeasurements, hasGroundedElectricalUnit, hasGroundedElectricalValues } from "./groundedAnswer";
+import { explicitEvidenceRequest, hasGroundedDisplayMeasurements, hasGroundedElectricalUnit, hasGroundedElectricalValues, matchesExplicitEvidenceRequest } from "./groundedAnswer";
 import { connectionTargets, filterConnectionEvidence, hasGroundedConnectorLabel } from "./connectionEvidence";
 import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
@@ -28,7 +28,7 @@ import { createLocalEmbeddings, getLocalEmbeddingProfile } from "./localEmbeddin
 import { generateLocalAnswer } from "./localGeneration";
 import { PDF_PARSER_VERSION } from "./manualParserVersion";
 import { developmentManualRights, pendingManualStatuses, pendingRevisionStatuses, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
-import { readManualRequestReceipt } from "./manualRequestTriageQueries";
+import { readManualRequestReceipt, updateManualRequestDetails } from "./manualRequestTriageQueries";
 import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
 
@@ -159,7 +159,9 @@ app.use(
 );
 app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
 app.post([contactRequestPath, manualRequestPath], createRequestLimit(env.apiSubmissionsPerMinute));
-app.get(manualRequestStatusPath, createRequestLimit(env.apiSubmissionsPerMinute));
+const manualRequestReceiptLimit = createRequestLimit(env.apiSubmissionsPerMinute);
+app.get(manualRequestStatusPath, manualRequestReceiptLimit);
+app.patch(manualRequestStatusPath, manualRequestReceiptLimit);
 app.use(express.json({ limit: "1mb" }));
 
 function isLocalDevelopmentRequest(request: Request) {
@@ -746,8 +748,12 @@ async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAl
   `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses, modelAlias ?? null]);
 
   const foundVersions = new Set<string>();
+  const documentVersions = [...versions].filter((version) => version.startsWith("document "));
   const matched = rows.filter(({ versionLabel, softwareVersions }) => {
+    const documentLabels = catalogDocumentVersions(versionLabel ?? "", true);
+    if (!documentVersions.every((version) => documentLabels.has(version))) return false;
     const rowVersions = [
+      ...documentLabels,
       ...catalogHardwareVersions(versionLabel ?? ""),
       ...catalogSoftwareVersions(versionLabel ?? ""),
       ...softwareVersions.flatMap((label) => [...catalogSoftwareVersions(label ?? "", true)])
@@ -815,14 +821,19 @@ async function retrieveRagEvidence(
     }
   }
   const softwareVersions = catalogSoftwareVersions(question);
+  const documentVersions = catalogDocumentVersions(question);
   const versions = pinned
-    ? new Set([...catalogHardwareVersions(question), ...softwareVersions])
-    : new Set([...softwareVersions].filter((version) => version.startsWith("release ")));
+    ? new Set([...catalogHardwareVersions(question), ...softwareVersions, ...documentVersions])
+    : new Set([...documentVersions, ...[...softwareVersions].filter((version) => version.startsWith("release "))]);
   if (versions.size && (pinned || catalogScope)) {
     scope.revisionIds = await findEditionRevisions(scope, versions);
     if (!scope.revisionIds.length) return { evidence: [] };
+    if (documentVersions.size) {
+      lexicalTopic = documentVersionTopic(topic);
+      topicTerms = extractSearchTerms(lexicalTopic);
+    }
     if ([...versions].some((version) => version.startsWith("release "))) {
-      const releaseTopic = softwareReleaseTopic(topic);
+      const releaseTopic = softwareReleaseTopic(lexicalTopic);
       if (extractSearchTerms(releaseTopic.withoutMention, stripSearchTermParticle).some((term) => !releaseQuestionWords.has(term))) {
         lexicalTopic = releaseTopic.withLabel;
         topicTerms = extractSearchTerms(lexicalTopic);
@@ -2215,6 +2226,13 @@ const manualRequestSchema = z.object({
   note: z.string().max(2000).optional()
 });
 
+const requestDetailField = z.string().trim().min(1).max(120)
+  .refine((value) => !/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(value));
+const manualRequestDetailsSchema = z.strictObject({
+  manufacturerName: requestDetailField.optional(),
+  modelName: requestDetailField.optional()
+}).refine(({ manufacturerName, modelName }) => manufacturerName !== undefined || modelName !== undefined);
+
 app.post(
   manualRequestPath,
   asyncHandler(async (request, response) => {
@@ -2256,23 +2274,53 @@ app.post(
   })
 );
 
+async function readOwnedManualRequest(request: Request) {
+  const id = z.uuid().safeParse(request.params.id);
+  const token = readBearerToken(request.headers.authorization);
+  const receipt = id.success && token ? await readManualRequestReceipt(id.data) : undefined;
+  return receipt && token && ownerTokenMatches(receipt.ownerTokenHash, token) ? { receipt, token } : undefined;
+}
+
 app.get(
   manualRequestStatusPath,
   asyncHandler(async (request, response) => {
     response.set("Cache-Control", "no-store");
-    const id = z.uuid().safeParse(request.params.id);
-    const token = readBearerToken(request.headers.authorization);
-    const receipt = id.success && token ? await readManualRequestReceipt(id.data) : undefined;
-    if (!receipt || !token || !ownerTokenMatches(receipt.ownerTokenHash, token)) {
+    const owned = await readOwnedManualRequest(request);
+    if (!owned) {
       response.status(404).json({ error: "Manual request not found" });
       return;
     }
 
-    const { id: requestId, productName, manufacturerName, modelName, status, createdAt, manualId, revisionId, modelAlias } = receipt;
+    const { id: requestId, productName, manufacturerName, modelName, status, createdAt, manualId, revisionId, modelAlias } = owned.receipt;
     const manual = status === "added" && manualId && revisionId
       ? { manualId, revisionId, ...(modelAlias && { modelAlias }) }
       : null;
     response.json({ data: { id: requestId, productName, manufacturerName, modelName, status, createdAt, manual } });
+  })
+);
+
+app.patch(
+  manualRequestStatusPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const owned = await readOwnedManualRequest(request);
+    if (!owned) {
+      response.status(404).json({ error: "Manual request not found" });
+      return;
+    }
+    if (owned.receipt.status !== "open" && owned.receipt.status !== "searching") {
+      response.status(409).json({ error: "Manual request is closed" });
+      return;
+    }
+
+    const details = manualRequestDetailsSchema.parse(request.body);
+    // The conditional update also checks ownership and status after a concurrent operator action.
+    const updated = await updateManualRequestDetails(owned.receipt.id, hashOwnerToken(owned.token), details);
+    if (!updated) {
+      response.status(409).json({ error: "Manual request is closed" });
+      return;
+    }
+    response.json({ data: { ...updated, manual: null } });
   })
 );
 
@@ -2444,14 +2492,27 @@ app.post(
       resolveModelContext: true
     }, previousQuestions);
     let evidence = retrieved;
+    let compatibilityGrounded = false;
     const namedModels = [...new Set(retrieved.flatMap(({ modelName }) => modelName ? [modelName] : []))];
     if (modelAlias) namedModels.push(modelAlias);
     if (hasUnregisteredNumberedFamilyRequest(body.question, namedModels)) {
       const applicable = await findEvidenceModels(retrieved);
-      if (hasUnregisteredNumberedFamilyRequest(body.question, [...namedModels, ...[...applicable.values()].flat()])) evidence = [];
+      const registered = [...namedModels, ...[...applicable.values()].flat()];
+      if (hasUnregisteredNumberedFamilyRequest(body.question, registered)) {
+        const selectedAlias = body.manualId && body.revisionId && modelAlias && applicable.get(body.revisionId)?.some((alias) => modelKey(alias) === modelKey(modelAlias));
+        const reference = selectedAlias && modelAlias ? scopedCompatibilityReference(body.question, modelAlias, registered) : undefined;
+        const anchors = reference ? extractSearchTerms(reference.topic, stripSearchTermParticle)
+          .map((term) => term.replace(/^([가-힣]{2,})[와과]$/u, "$1"))
+          .filter((term) => term.length > 1 && !/^(?:기본|기존|그대로|써도|되나요|돼요|사용해도|수신돼|수신되나요|함께|같이|호환|가능|가능한가요|값[은는이가을를]?|compatible|compatibility|reuse|work|works|use|still|old|existing|previous|default|also)$/iu.test(term)) : [];
+        evidence = reference && anchors.length ? retrieved.filter((item) => item.revisionId === body.revisionId &&
+          hasCompatibilityReferenceEvidence(reference, item.content) && anchors.every((term) => modelKey(item.content).includes(term))) : [];
+        compatibilityGrounded = evidence.length > 0;
+      }
     }
+    const explicitRequest = !comparison && !sharedModelComparison ? explicitEvidenceRequest(body.question) : undefined;
+    if (explicitRequest) evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(explicitRequest, item.content));
     const comparisonRevisions = comparisonScope?.revisions;
-    const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias && modelAlias)) : evidence;
+    const matchingEvidence = targets.length && !compatibilityGrounded ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias && modelAlias)) : evidence;
     const plan = comparisonRevisions
       ? { evidence, comparisonRevisions }
       : planChatEvidence(comparison, comparison ? matchingEvidence : matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
@@ -2474,7 +2535,7 @@ app.post(
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedModelComparison ? sharedComparison?.evidence ?? [] : sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
       previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
-      selectFallbackEvidence, verbatimComparison: compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
+      selectFallbackEvidence, verbatimComparison: compatibilityGrounded || Boolean(explicitRequest) || compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
     });
 
     const citedRevisionId = ragResponse.citations[0]?.revisionId;

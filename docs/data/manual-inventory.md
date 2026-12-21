@@ -45,6 +45,8 @@
 | `5.1 정원 자동화 장비` | FarmBot `Genesis`, `Genesis XL` | 문서 v1.8 · Git `44e0fa2` · 영어 원문, 한국어 요약 | [공식 v1.8 설명서](https://genesis.farm.bot/v1.8/) · [고정 원문](https://github.com/FarmBot-Docs/farmbot-genesis/tree/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/v1.8) | 웹 본문 요약 13개 구간 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [기능 문서 CC0 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation)과 [저장소 MIT 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE) 대조 · 로컬 처리 |
 | `1.23 에스프레소 머신` | diyPresso `Two` | V1.1 · 2026-10 · 영어 PDF, 한국어 쪽별 요약 | [공식 PDF](https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf) | 24쪽 · 29개 청크 | [개발 DB 등록](#123-에스프레소-머신) · 2026-12-21 [원본 4쪽 CC BY-SA 4.0](https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf#page=4) · 로컬 처리 |
 | `5.1 정원 자동화 장비` | OpenSprinkler `v2.x`, `2.0`–`2.3` | 펌웨어 2.1.4 · 2015-05-17 · 영어 PDF, 한국어 쪽별 요약 | [공식 보관 PDF](https://rayshobby.net/docs/os_fw214_manual.pdf) | 15쪽 · 57개 청크 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [원본 15쪽 CC BY-SA 3.0](https://rayshobby.net/docs/os_fw214_manual.pdf#page=15) · 로컬 처리 |
+| `1.43 에너지 모니터` | OpenEnergyMonitor `emonTH3` | Git `83aaea1` · 영어 원문, 한국어 요약 | [공식 저장소 사용자 문서](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/index.rst) | 웹 문서 14개 구간 | [개발 DB 등록](#143-에너지-모니터) · 2026-12-21 [CC BY-SA 4.0](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/LICENSE) · 로컬 처리 |
+| `3.3 입력 장치` | Makers Making Change `Twitch Switch` V3.0 | V3.0 · 2024-03 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf) | 16쪽 · 28개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-21 [CC BY-SA 4.0](https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -142,6 +144,7 @@
 | `1.40` | 휴대용 진공청소기 | `appliances/handheld-vacuum` |
 | `1.41` | 히터 | `appliances/heater` |
 | `1.42` | 공기질 측정기 | `appliances/air-quality-monitor` |
+| `1.43` | 에너지 모니터 | `appliances/energy-monitor` |
 | `2` | 디지털/모바일 | `digital-mobile` |
 | `2.1` | 스마트폰 | `digital-mobile/smartphone` |
 | `2.2` | 태블릿 | `digital-mobile/tablet` |
@@ -174,21 +177,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 12:58:16 KST
+조회 시각 2026-12-21 13:25:32 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 228개 |
-| 등록 판본 | 228개 |
+| 등록 설명서 | 230개 |
+| 등록 판본 | 230개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 221개 |
-| 개발 환경에서 질문 가능한 판본 | 221개 |
-| 공개 환경에서 질문 가능한 설명서 | 43개 |
-| 공개 환경에서 질문 가능한 판본 | 43개 |
-| 전체 청크 | 10,677개 |
+| 개발 환경에서 질문 가능한 설명서 | 223개 |
+| 개발 환경에서 질문 가능한 판본 | 223개 |
+| 공개 환경에서 질문 가능한 설명서 | 45개 |
+| 공개 환경에서 질문 가능한 판본 | 45개 |
+| 전체 청크 | 10,719개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,664개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 221개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,706개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 223개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -615,6 +618,11 @@ npm run inventory:manuals -- --write
 - `공개 라이선스 웹 문서` **AirGradient DIY Basic PCB 4.0 조립 안내**
   - D1 Mini 펌웨어, 핫스팟과 오프라인 전환, 케이블·센서·외함 등 8개 구간을 개발 DB에 적재하고 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-airgradient-diy-basic-pcb4.json)
 
+## 1.43 에너지 모니터
+
+- `공개 라이선스 웹 문서` **OpenEnergyMonitor emonTH3 사용자 안내**
+  - 공식 저장소 Git `83aaea1` 사용자 문서에서 설치·전원 경고, 설정·센서·펄스 계수·무선 주파수를 한국어로 요약한 14개 구간을 2026-12-21 개발 DB에 적재했습니다. 공식 웹 문서 페이지는 접근하지 못해 제조사가 공개한 고정 GitHub 원문을 사용했습니다. [매니페스트](../../backend/examples/manual-openenergymonitor-emonth3.json) · [CC BY-SA 4.0](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/LICENSE) · [18문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-emonth3와-twitch-switch-설명서)
+
 # 2. 디지털/모바일
 
 - `공개 라이선스 웹 문서` **SenseCAP T1000 트래커 시작 안내**
@@ -730,6 +738,8 @@ npm run inventory:manuals -- --write
   - 원본 4쪽과 한국어 쪽별 요약을 포함한 청크 9개를 로컬 임베딩했습니다. README 목록에 표시된 V1.1과 원본의 V1.2가 다르므로 원본 PDF의 2024-02 판본을 등록했습니다. 4쪽의 반응 레벨별 시간을 별도로 확인했습니다. [매니페스트](../../backend/examples/manual-makers-making-change-rocket-switch-interface.json)
 - `공개 라이선스 PDF` **Makers Making Change Ivy Nunchuck Joystick Adapter V1.0**
   - 원본 2쪽과 한국어 쪽별 요약을 포함한 청크 8개를 로컬 임베딩했습니다. 모드 설정 뒤 전원 재시작과 마우스 모드의 스크롤 조건을 해당 쪽으로 인용합니다. [매니페스트](../../backend/examples/manual-makers-making-change-ivy-nunchuck.json)
+- `공개 라이선스 PDF` **Makers Making Change Twitch Switch V3.0 사용 설명서**
+  - 고정 Git `2568bce`의 PDF 16쪽, 한국어 쪽별 요약 19개를 포함한 청크 28개를 2026-12-21 적재·로컬 임베딩했습니다. README 표기의 안내서 버전과 다르므로 PDF 표지·쪽 하단의 V3.0(2024-03)을 기록했습니다. 생명 유지 장치 용도 금지 등 원문의 안전 제한을 포함합니다. [매니페스트](../../backend/examples/manual-makers-making-change-twitch-switch.json) · [20문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-emonth3와-twitch-switch-설명서)
 
 ## 3.4 디스플레이
 

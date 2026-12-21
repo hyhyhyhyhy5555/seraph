@@ -6,6 +6,7 @@ import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { getManualRequestPrefill } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
@@ -369,7 +370,12 @@ export default function ChatScreen() {
       : editionCheck === "error" ? "판본을 확인하지 못했어요. 다시 시도해 주세요." : undefined
   } : undefined;
   const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
-    latestMessage?.answerStatus === "insufficient_evidence" && !latestMessage.clarification;
+    latestMessage?.answerStatus === "insufficient_evidence";
+
+  function openManualRequest(productName?: string) {
+    const prefill = getManualRequestPrefill(productName);
+    router.push({ pathname: "/manual-request", params: { returnTo: "chat", ...(prefill && { productName: prefill }) } });
+  }
 
   const scrollControls = short || (scopeLabel?.length ?? 0) > 48;
   const controls = (
@@ -483,6 +489,7 @@ export default function ChatScreen() {
                     onRecentManualSelect={openRecentManual}
                     onClearRecentManuals={() => void clearRecentHistory()}
                     onManualSelect={changeManual}
+                    onRequestManual={openManualRequest}
                     onIssueSelect={(issue) => setInput(`${selectedModel || "이 기기"}에서 ${issue}`)}
                   />
                 ) : null}
@@ -493,7 +500,7 @@ export default function ChatScreen() {
             isSending={isSending}
             onClarificationSelect={retryTurn ? undefined : chooseManualOption}
             editionAction={editionAction}
-            onRequestManual={canRequestManual ? () => router.push({ pathname: "/manual-request", params: { returnTo: "chat" } }) : undefined}
+            onRequestManual={canRequestManual ? () => openManualRequest() : undefined}
           />
           {!short ? retry : null}
           {!scopeBlocked && !activeConversation.current.sessionUnavailable && !retryTurn ? (

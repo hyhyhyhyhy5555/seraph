@@ -79,6 +79,11 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 이전 APK의 앱 소스가 커밋 `5917805`와 일치하는 것을 확인했다. API 36·16KB·320dp 에뮬레이터에서 Pico 2와 Pico 2 W의 비교 답변에 GP25·WL_GPIO0가 함께 표시되고, `743d086` 판본의 한 출처 카드에서 서로 다른 두 근거를 각각 펼치고 접을 수 있었다.
 - 기존 API에서는 같은 판본 선택 후 모델을 지정하지 않고 LED 핀을 재질문하면 GP25만 표시됐다. 수정한 격리 API로 연결해 다시 시험하자 두 모델의 근거를 함께 표시했다. 명시적으로 W를 질문하면 WL_GPIO0만 답하고 W 범위로 전환했으며 기존 비교 대화와 초기화도 확인했다. [최종 검증 로그](../.local/shared-comparison-android.IwbTiyz3/final-comparison-test.log)와 화면 증적을 보관했고 임시 에뮬레이터와 검증용 ADB 포트를 정리했다.
 
+### 2026-12-21 설명서 요청 보완에서 AI 채팅까지
+
+- 최신 프론트엔드 번들을 적용한 테스트 APK를 API 36·16KB·320dp 에뮬레이터에서 시험했다. 채팅의 제품 검색에서 결과가 없는 `QA 센서 요청 Android`를 요청 양식으로 전달하고 제품명만 접수했다. 같은 접수 내역에서 제조사 `OpenEnergyMonitor`와 모델 `emonTH3`를 저장하고 새로고침 후 두 입력값을 확인했다.
+- 격리 DB의 운영자 CLI로 해당 요청만 등록 완료 처리했고, 같은 접수 내역의 **AI에게 질문하기**가 `emonTH3 · 문서 Git 83aaea1` 범위로 이동하는 것을 확인했다. 실제 55초 보고 주기와 60초 피드 답변도 확인했다. [접수·보완 로그](../.local/request-journey-android.QC1LILb5/request-submit.log) · [등록 완료 이후 로그](../.local/request-journey-android.QC1LILb5/request-added.log). 임시 기기·ADB 포트를 정리했으며 충돌 로그는 0바이트였다.
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.

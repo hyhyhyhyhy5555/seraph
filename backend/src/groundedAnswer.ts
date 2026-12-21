@@ -101,6 +101,32 @@ export function matchesDisplayMeasurementEvidence(question: string, content: str
   return (!resolution || resolutions.size > 0) && (!touchCount || touches.size > 0);
 }
 
+const ingressRating = /\bip\s*([0-6x][0-9x])\b/giu;
+const waterProhibition = /방수(?:가|는)?\s*(?:아니|안\s*되|되지\s*않)|(?:물속|물)에\s*(?:넣|담그|잠기|잠그)[^.!?]{0,18}(?:지\s*마|안\s*됩|않)|\b(?:not waterproof|do not (?:immerse|submerge)|must not be (?:immersed|submerged))\b/iu;
+const immersion = /물속|침수|수심|깊이|\b(?:depth|immers(?:e|ion)|submerg(?:e|ed)|underwater)\b/iu;
+const lengthValue = /\d+(?:[.,]\d+)?\s*(?:m|cm|mm|meters?|metres?|미터|센티미터|밀리미터)(?![a-z0-9])/iu;
+const wonQuestion = /(?:몇|얼마(?:나)?)\s*(?:원|krw)|\bhow\s+(?:much|many)\b[^?]{0,35}\b(?:won|krw)\b/iu;
+const wonAmount = /(?:₩|krw\s*)\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:원|krw|won)(?![a-z0-9])/iu;
+const monetaryFormula = /(?:요금|금액|비용|가격|cost|price|tariff)\s*(?:=|＝)|(?:단가|tariff|unit price)\s*(?:×|\*|곱)/iu;
+
+export function explicitEvidenceRequest(question: string) {
+  const normalized = question.normalize("NFKC");
+  const ratings = [...new Set([...normalized.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()))];
+  const won = wonQuestion.test(normalized);
+  if (!ratings.length && !won) return undefined;
+  return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized) };
+}
+
+export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
+  const text = content.normalize("NFKC");
+  if (request.ratings.length && !waterProhibition.test(text)) {
+    const ratings = new Set([...text.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()));
+    if (!request.ratings.every((rating) => ratings.has(rating))) return false;
+    if (request.depth && !measurementClauses(text).some((clause) => immersion.test(clause) && lengthValue.test(clause))) return false;
+  }
+  return !request.won || wonAmount.test(text) || (request.givenAmount && monetaryFormula.test(text));
+}
+
 export function hasGroundedDisplayMeasurements(question: string, answer: string, excerpts: readonly string[], selectedModel?: string) {
   if (screenSizeRequest.test(question)) {
     const quotedSpecs = excerpts.flatMap(measurementClauses)

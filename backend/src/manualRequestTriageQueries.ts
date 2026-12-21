@@ -188,3 +188,22 @@ export async function readManualRequestReceipt(requestId: string) {
 
   return rows[0];
 }
+
+export async function updateManualRequestDetails(
+  requestId: string,
+  ownerTokenHash: Buffer,
+  details: { manufacturerName?: string; modelName?: string }
+) {
+  type UpdatedRequest = Pick<ManualRequestReceiptRow, "id" | "productName" | "manufacturerName" | "modelName" | "status" | "createdAt">;
+  const { rows } = await query<UpdatedRequest>(`
+    update manual_requests
+    set manufacturer_name = coalesce($3, manufacturer_name),
+        model_name = coalesce($4, model_name)
+    where id = $1::uuid and owner_token_hash = $2::bytea
+      and status in ('open', 'searching')
+    returning id, product_name as "productName", manufacturer_name as "manufacturerName",
+      model_name as "modelName", status, created_at as "createdAt"
+  `, [requestId, ownerTokenHash, details.manufacturerName ?? null, details.modelName ?? null]);
+
+  return rows[0];
+}

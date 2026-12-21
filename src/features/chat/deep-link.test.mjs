@@ -1012,7 +1012,7 @@ test("rate-limited clarification and follow-up retries keep the original scope a
 
 const noEvidence = { sessionId: "session", answer: "설명서에서 근거를 찾지 못했어요.", citations: [], answerStatus: "insufficient_evidence" };
 
-test("offers manual intake from the latest unscoped miss without sending the question or session to the form", async (t) => {
+test("offers manual intake from unscoped misses and clarification choices without sending the question or session to the form", async (t) => {
   const { view, questions, routes } = fixture(t, {}, (_request, turn, ApiError) => {
     if (turn === 2) return { ...noEvidence, clarification: { options: [manualOption] } };
     if (turn === 3) throw new ApiError(429);
@@ -1029,7 +1029,11 @@ test("offers manual intake from the latest unscoped miss without sending the que
 
   compose(view, "판본을 확인해 주세요");
   await tick();
-  assert.equal(requestAction(), undefined);
+  requestAction()();
+  assert.deepEqual(routes, [
+    { pathname: "/manual-request", params: { returnTo: "chat" } },
+    { pathname: "/manual-request", params: { returnTo: "chat" } }
+  ]);
   pickRevision(view);
   await tick();
   assert.equal(requestAction(), undefined);
@@ -1038,6 +1042,14 @@ test("offers manual intake from the latest unscoped miss without sending the que
   assert.equal(requestAction(), undefined);
   assert.equal(questions.at(-1).revisionId, "ready");
   assert.equal(questions.at(-1).sessionToken, sessionToken);
+});
+
+test("starts a request from the device lookup with only its safe editable search text", (t) => {
+  const { view, questions, routes } = fixture(t, {});
+  const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  picker.onRequestManual("  MODEL\n42  ");
+  assert.deepEqual(routes, [{ pathname: "/manual-request", params: { returnTo: "chat", productName: "MODEL 42" } }]);
+  assert.deepEqual(questions, []);
 });
 
 test("does not offer manual intake for a known manual even with insufficient evidence", async (t) => {

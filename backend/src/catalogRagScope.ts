@@ -56,6 +56,28 @@ function softwareVersionMentions(text: string): Mention[] {
 
 const releaseNumber = String.raw`\d+\.\d+\.\d+(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?(?:\+[a-z0-9]+(?:[.-][a-z0-9]+)*)?`;
 const labeledRelease = new RegExp(String.raw`(?<![\p{L}\p{N}])((?:server|software|firmware|서버|소프트웨어|펌웨어)\s+(?:(?:version|release|버전)\s*:?\s*)?)v?(${releaseNumber})(?![a-z0-9_+]|[./-][a-z0-9])`, "giu");
+const labeledDocumentVersion = /(?<![\p{L}\p{N}])(?:문서|설명서|매뉴얼|판본|manual|guide|document(?:ation)?)\s*(?:(버전|판본|version|edition|revision)\s*:?\s*)?(?:(?:git|commit)\s+([a-f0-9]{7,40})|(v?\d+(?:\.\d+)*))(?![a-z0-9_+]|[./-][a-z0-9])/giu;
+
+export function catalogDocumentVersions(text: string, storedLabel = false): ReadonlySet<string> {
+  const normalized = normalizeModelPunctuation(text);
+  const versions = new Set<string>();
+  for (const [, marker, commit, value] of normalized.matchAll(labeledDocumentVersion)) {
+    if (commit) versions.add(`document git ${commit.toLowerCase()}`);
+    else if (marker || /^v/i.test(value) || value.includes(".")) versions.add(`document ${value.replace(/^v/i, "")}`);
+  }
+  if (storedLabel) {
+    const bare = normalized.trim().match(/^(?:(?:version|edition|버전|판본)\s*:?\s*)?v?(\d+(?:\.\d+)*)(?:$|\s*·\s*\d{4}-\d{2}(?:-\d{2})?(?=\s*(?:·|$)))/iu);
+    const git = normalized.trim().match(/^(?:git|commit)\s+([a-f0-9]{7,40})$/iu);
+    if (bare) versions.add(`document ${bare[1]}`);
+    if (git) versions.add(`document git ${git[1].toLowerCase()}`);
+  }
+  return versions;
+}
+
+export function documentVersionTopic(text: string) {
+  return normalizeModelPunctuation(text).replace(labeledDocumentVersion, (label, marker, commit, value) =>
+    marker || commit || /^v/i.test(value) || value.includes(".") ? " " : label);
+}
 
 export function catalogSoftwareVersions(text: string, storedRelease = false): ReadonlySet<string> {
   const normalized = normalizeModelPunctuation(text);
@@ -191,18 +213,21 @@ function numberedModelParts(label: string) {
   return /\p{L}.*\p{L}/u.test(family) ? { family, identifier: match[2] } : undefined;
 }
 
-function identifiersInFamily(text: string, family: string, requestedModel = false) {
+function numberedFamilyPattern(family: string, requestedModel = false) {
   const literal = family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const versionPrefix = requestedModel ? "(?:v\\s*)?" : "";
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${literal}\\s*${versionPrefix}(${numberedIdentifier.source})(?![a-z0-9+]|[./_-][a-z0-9])`, "gu");
-  return [...text.matchAll(pattern)].filter((match) => {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${literal}\\s*${versionPrefix}(${numberedIdentifier.source})(?![a-z0-9+]|[./_-][a-z0-9])`, "gu");
+}
+
+function identifiersInFamily(text: string, family: string, requestedModel = false, allowUsageSuffix = false) {
+  return [...text.matchAll(numberedFamilyPattern(family, requestedModel))].filter((match) => {
     const suffix = text.slice(match.index + match[0].length);
     if (requestedModel && adjacentMeasurement.test(match[1] + suffix)) return false;
-    return !/^\p{L}/u.test(suffix) || koreanParticle.test(suffix);
+    return !/^\p{L}/u.test(suffix) || koreanParticle.test(suffix) || (allowUsageSuffix && /^용(?![\p{L}\p{N}])/u.test(suffix));
   }).map((match) => match[1]);
 }
 
-export function hasUnregisteredNumberedFamilyRequest(question: string, modelNames: readonly string[]) {
+function unregisteredNumberedFamilyRequests(question: string, modelNames: readonly string[]) {
   const models = new Map<string, Set<string>>();
   for (const name of modelNames) {
     const model = numberedModelParts(modelKey(name));
@@ -213,7 +238,32 @@ export function hasUnregisteredNumberedFamilyRequest(question: string, modelName
     models.set(family, identifiers);
   }
   const text = modelKey(question);
-  return [...models].some(([family, allowed]) => identifiersInFamily(text, family, true).some((identifier) => !allowed.has(identifier)));
+  return [...models].flatMap(([family, allowed]) => {
+    const identifiers = [...new Set(identifiersInFamily(text, family, true))].filter((identifier) => !allowed.has(identifier));
+    return identifiers.length ? [{ family, identifiers }] : [];
+  });
+}
+
+export function hasUnregisteredNumberedFamilyRequest(question: string, modelNames: readonly string[]) {
+  return unregisteredNumberedFamilyRequests(question, modelNames).length > 0;
+}
+
+export function scopedCompatibilityReference(question: string, selectedAlias: string, modelNames: readonly string[]) {
+  if (catalogComparison(question) || !/호환|그대로|함께\s*(?:사용|연결|수신)|같이\s*(?:사용|연결|수신)|\b(?:compatible|compatibility|reuse|work(?:s)? with|use with)\b/iu.test(question)) return undefined;
+  const selected = numberedModelParts(modelKey(selectedAlias));
+  const unmatched = unregisteredNumberedFamilyRequests(question, modelNames);
+  if (!selected || unmatched.length !== 1 || unmatched[0].identifiers.length !== 1) return undefined;
+  const { family, identifiers: [reference] } = unmatched[0];
+  const selectedFamily = selected.family.replace(/\s+v$/u, "");
+  if (selectedFamily !== family && !selectedFamily.endsWith(` ${family}`)) return undefined;
+  const text = modelKey(question);
+  if (!identifiersInFamily(text, family, true).includes(selected.identifier)) return undefined;
+  return { family, primary: selected.identifier, reference, topic: text.replace(numberedFamilyPattern(family, true), " ") };
+}
+
+export function hasCompatibilityReferenceEvidence(reference: NonNullable<ReturnType<typeof scopedCompatibilityReference>>, content: string) {
+  const ids = identifiersInFamily(modelKey(content), reference.family, true, true);
+  return ids.includes(reference.primary) && ids.includes(reference.reference);
 }
 
 export function hasGroundedModelIdentifiers(

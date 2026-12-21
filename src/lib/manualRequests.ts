@@ -23,6 +23,8 @@ export type ManualRequestStatus = {
   manual: { manualId: string; revisionId: string; modelAlias?: string } | null;
 };
 
+export type ManualRequestDetails = { manufacturerName?: string; modelName?: string };
+
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
@@ -115,8 +117,27 @@ export async function getManualRequestStatus(receipt: ManualRequestReceipt, sign
     signal
   });
   if (!response.ok) throw ApiError.fromResponse(response, "요청 상태를 불러오지 못했습니다.");
+  return readRequestStatus(await response.json(), receipt);
+}
 
-  const payload: unknown = await response.json();
+export async function updateManualRequestDetails(receipt: ManualRequestReceipt, details: ManualRequestDetails, signal?: AbortSignal): Promise<ManualRequestStatus> {
+  const manufacturerName = details.manufacturerName?.trim() || undefined;
+  const modelName = details.modelName?.trim() || undefined;
+  if ((!manufacturerName && !modelName) || (manufacturerName?.length ?? 0) > manualRequestLimits.manufacturerName ||
+      (modelName?.length ?? 0) > manualRequestLimits.modelName) throw new Error("Invalid manual request details");
+
+  const response = await fetch(`${requestUrl}/${receipt.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${receipt.requestToken}` },
+    body: JSON.stringify({ manufacturerName, modelName }),
+    cache: "no-store",
+    signal
+  });
+  if (!response.ok) throw ApiError.fromResponse(response, "제품 정보를 저장하지 못했습니다.");
+  return readRequestStatus(await response.json(), receipt);
+}
+
+function readRequestStatus(payload: unknown, receipt: ManualRequestReceipt): ManualRequestStatus {
   const data = asRecord(asRecord(payload)?.data);
   const status = data?.status;
   if (!data || parseManualRequestId(data.id) !== receipt.id ||

@@ -1,0 +1,153 @@
+[
+  {
+    "title": "Makers Making Change Twitch Switch V3.0 사용 설명서",
+    "categorySlugPath": "computer/input-device",
+    "manufacturerName": "Makers Making Change",
+    "modelName": "Twitch Switch",
+    "languageCode": "en",
+    "sourceUrl": "https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#documentation",
+    "pdfUrl": "https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf",
+    "pdfPath": ".local/manuals/makers-making-change/Twitch_Switch_User_Guide_V3.0.pdf",
+    "expectedSha256": "3a00a68b875a7b76f6980f8debcb6a0e9c516ed156fb8e602b4ccc5790656a16",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "미세한 움직임을 무선 센서로 감지하는 보조 입력 장치 Twitch Switch의 센서 배치, 충전, 민감도 보정, 스위치 대응 장치 연결, 마우스·태블릿·키보드 모드, 프로필과 문제 해결을 안내합니다. 생명 유지 또는 생명 안전 용도로 사용하면 안 됩니다.",
+    "revisionKey": "makers-making-change-twitch-switch-user-guide-3.0-2024-03",
+    "versionLabel": "V3.0 · 2024-03",
+    "applicableModels": [
+      "Twitch Switch",
+      "Twitch Switch V3.0",
+      "트위치 스위치",
+      "트위치 스위치 V3.0"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "2568bce0ad01b6f720d286bd0e26e99f339be0e4",
+      "sourceRevisionDate": "2024-03",
+      "sourcePageCount": 16,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license",
+      "pdfRightsEvidenceUrl": "https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf#page=16",
+      "rightsReviewedAt": "2026-12-21",
+      "attribution": {
+        "creator": "Stan Cassidy Centre for Rehabilitation / Horizon Health Network; Makers Making Change (Neil Squire Society)",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Stan Cassidy Centre for Rehabilitation의 Twitch Switch User Guide V3.0(2024-03)에서 본문을 발췌하고 사용 절차를 한국어 쪽별로 요약했습니다. 공식 저장소와 원본 PDF 3·16쪽의 CC BY-SA 4.0 이용 조건에 따라 한국어 요약도 같은 라이선스로 제공합니다."
+      },
+      "editionNote": "공식 README의 User Guide 표는 1.0으로 표시되어 있으나 제조사 설명에서 V3.0 하드웨어를 안내하고 PDF 표지 및 16쪽에 V3.0 March 2024가 인쇄되어 있어 원본 표기를 판본으로 사용합니다. 펌웨어 버전은 문서에서 별도로 확인되지 않아 지정하지 않습니다. USB 연결 12쪽의 Apple 어댑터 설명에 있는 다른 장치명은 Twitch Switch의 적용 모델로 등록하지 않습니다."
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 3,
+        "contentType": "warning",
+        "content": "Twitch Switch V3.0은 생명 유지 장치(life support) 또는 생명 안전 장치(life safety)의 조작 스위치로 사용해서는 안 됩니다."
+      },
+      {
+        "pageNumber": 4,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch는 사용자가 제어할 수 있는 작은 신체 움직임을 무선 센서로 감지해 제어기에 전달하는 보조 입력 장치입니다. 센서는 한 개, 두 개 또는 최대 세 개를 동시에 사용할 수 있고, 이미 스위치로 조작할 수 있는 장치 또는 개인용 컴퓨터의 입력에 사용합니다."
+      },
+      {
+        "pageNumber": 7,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch의 센서를 고정할 위치는 움직임을 제어하고 반복할 수 있는 신체 부위입니다. 일반적인 센서 고정 부위는 손가락, 손목, 발, 이마입니다. 자가 점착 랩, 머리띠 또는 부드러운 스트랩으로 센서를 고정하며 센서에 스트랩을 넣는 고정 고리가 있습니다. 설명서 기준 Windows 및 Mac 컴퓨터와 Apple 및 Android 모바일 기기와 호환됩니다."
+      },
+      {
+        "pageNumber": 8,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch를 초기 설정하려면 먼저 센서를 제어 가능한 움직임이 있는 신체 부위에 고정합니다. 센서의 전원 스위치를 ON으로 밀면 센서 표시등이 빨간색으로 다섯 번 깜박인 뒤 계속 켜집니다. 그다음 제어기의 전원을 ON으로 켭니다. 제어기 모드 표시등은 보라색으로 간헐적으로 깜박이다가 현재 모드에 해당하는 색으로 바뀝니다. 표시등이 전혀 깜박이지 않으면 배터리가 부족하므로 사용 전 충전합니다. 필요하면 수동 민감도 보정을 진행합니다."
+      },
+      {
+        "pageNumber": 9,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch 센서와 제어기 충전 케이블은 서로 다릅니다. 센서는 mini-USB(미니 USB), 제어기는 micro-USB(마이크로 USB) 충전 포트를 사용합니다. 알맞은 충전 케이블을 USB 충전 어댑터나 컴퓨터의 USB 포트 및 장치에 연결합니다. 충전하는 데 최대 1시간이 걸릴 수 있습니다."
+      },
+      {
+        "pageNumber": 10,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch 센서의 민감도가 낮아 작은 움직임이나 느린 동작이 감지되지 않으면 해당 센서 번호의 Manual Calibration Dial을 반시계 방향으로 돌려 민감도를 높입니다. 민감도가 지나치게 높으면 해당 다이얼을 시계 방향으로 돌려 민감도를 낮춥니다. 보정값은 현재 선택한 프로필에 자동 저장됩니다."
+      },
+      {
+        "pageNumber": 10,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch로 외부 보조 스위치 대응 장치를 최대 세 개까지 조작할 수 있습니다. 대상 장치는 이미 보조 스위치로 작동할 수 있도록 개조되었거나 스위치 입력을 지원해야 합니다. 수-수 오디오 케이블을 사용하여 제어기의 원하는 채널과 대상 장치를 연결합니다. 채널 위의 번호는 해당 채널을 조작하는 센서 번호입니다."
+      },
+      {
+        "pageNumber": 11,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch 사용 안내에는 스위치 대응 장난감, Xbox Adaptive Controller 및 개조한 미디어 리모컨 사용 예가 있습니다. 스위치 입력으로 Xbox One이나 Windows 10/11 PC에서 사용하는 Xbox Adaptive Controller, 또는 TV 채널·볼륨을 조절하는 미디어 리모컨의 기능을 최대 세 개 조작할 수 있다고 안내합니다."
+      },
+      {
+        "pageNumber": 12,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch를 Bluetooth(블루투스)로 컴퓨터·태블릿·스마트폰에 연결하려면 대상 기기의 Bluetooth 설정에서 검색 결과에 나타난 Twitch Switch를 선택합니다. 설명서에서는 기기가 항상 페어링 모드라고 안내합니다. 다른 단말기에 이미 연결되어 있다면 새 기기에서 연결하기 전에 기존 단말기의 Bluetooth 설정에서 Twitch Switch를 제거하거나 연결을 해제합니다. 유선 연결은 micro-USB 케이블과 필요한 경우 연결 대상에 맞는 USB 어댑터를 사용합니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch 제어기의 Mode 버튼(M 표시)으로 동작 모드를 바꿀 수 있습니다. 모드에 따라 LED 표시등의 색깔이 달라집니다. Mouse Mode(마우스 모드)는 녹색, Tablet Mode(태블릿 모드)는 파란색, Keyboard Mode(키보드 모드)는 노란색 LED로 구분합니다. 마우스 모드는 커서 이동과 왼쪽 클릭, 태블릿 모드는 왼쪽 클릭과 스크롤, 키보드 모드는 F1·F2·F3 입력 기능을 제공합니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch의 녹색 마우스 모드에서 센서 1은 왼쪽 클릭을 입력하고 센서 2는 커서를 좌우로, 센서 3은 위아래로 이동시킵니다. 센서 2 또는 3을 작동하면 해당 방향으로 커서가 움직이기 시작합니다. 커서가 움직이는 동안 세 센서 중 아무 센서나 작동하여 멈출 수 있습니다. 멈춘 뒤 센서 2 또는 3을 다시 작동하면 반대 방향으로 이동합니다. 실수로 더블 클릭을 하는 것을 막기 위해 클릭 사이에 짧은 지연이 있습니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch의 파란색 태블릿 모드에서 센서 1은 마우스 왼쪽 클릭, 센서 2는 아래로 스크롤, 센서 3은 위로 스크롤하는 입력을 보냅니다. 태블릿에서는 컴퓨터에서와 반대로 센서 2가 위로 스크롤하고 센서 3이 아래로 스크롤할 수 있습니다. 단말기에 따라 달라지는 스크롤 방향을 확인합니다."
+      },
+      {
+        "pageNumber": 14,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch의 노란색 키보드 모드에서 센서 1은 F1 키, 센서 2는 F2 키, 센서 3은 F3 키 입력에 대응합니다. 키에 동작을 지정할 수 있으며 Apple 기기의 Switch Control(스위치 제어) 접근성 기능 등에서 활용할 수 있습니다."
+      },
+      {
+        "pageNumber": 14,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch 제어기의 사용자 설정 프로필은 최대 3개입니다. 각 프로필에는 센서 민감도 보정값과 동작 모드를 저장합니다. 앉아 있거나 누워 있는 자세 또는 사용하는 기능에 따라 프로필을 바꿀 수 있습니다. 제어기의 Profile 버튼을 누르면 프로필이 전환되고 프로필 표시등이 현재 선택을 알려 줍니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch가 아무 움직임에도 반응을 안 하면 센서와 제어기가 모두 켜져 있고 충전이 충분한지 확인합니다. 센서와 제어기의 거리가 너무 멀다면 서로 가까이 배치합니다. 움직임 중 일부만 감지된다면 센서 민감도가 낮거나 거리가 멀 수 있으므로 수동 보정으로 감도를 높이거나 가까이 배치합니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch가 의도하지 않은 동작을 무작위로 감지하거나 임의 입력이 발생할 때는 센서의 민감도가 지나치게 높은지 확인합니다. 수동 보정으로 민감도를 낮추거나 기기를 재설정할 수 있습니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "warning",
+        "content": "Twitch Switch가 응답하지 않거나 센서 보정에 어려움이 있는 경우 공장 초기화(Factory Reset)를 할 수 있습니다. 이 작업은 세 개 프로필의 저장 설정을 모두 삭제합니다. 초기화하려면 제어기 전원을 끄고 Mode 버튼과 Profile 버튼을 함께 누른 상태에서 전원을 다시 켭니다. 모드 표시등이 간헐적으로 보라색으로 깜박인 뒤 빨간색으로 세 번 깜박이면 초기화가 이루어진 것입니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "warning",
+        "content": "Twitch Switch 제어기와 센서는 젖은 천 또는 소독용 티슈로 닦아 청소할 수 있습니다. 제어기와 센서 모두 방수되지 않으므로 물에 담그면 영구적인 손상이 생길 수 있습니다. 배터리를 보존하려면 사용 후 제어기와 센서 전원을 모두 끄고, 1시간 이상 사용할 때에는 사용 사이에 장치를 충전합니다."
+      },
+      {
+        "pageNumber": 16,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "Twitch Switch V3.0 제어기와 센서 무게는 제어기가 125 g, 무선 센서가 개당 15 g입니다. 제어기의 노브 제외 높이는 3.3 cm, 노브 포함 높이는 4.5 cm, 길이는 8.1 cm, 폭은 6.0 cm입니다. 각 센서의 높이는 1.5 cm, 길이는 5.1 cm이며 폭은 고정 고리 제외 1.9 cm, 고리 포함 2.6 cm입니다."
+      }
+    ]
+  }
+]

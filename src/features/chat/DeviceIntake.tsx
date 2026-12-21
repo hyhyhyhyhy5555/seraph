@@ -11,6 +11,7 @@ import { radii, sizes, spacing } from "@/theme/tokens";
 type DeviceIntakeProps = {
   onIssueSelect: (issue: string) => void;
   onManualSelect: (manual?: ManualSummary) => void;
+  onRequestManual?: (productName: string) => void;
   selectedManual?: ManualSummary;
   short: boolean;
   recentManuals?: readonly RecentManual[];
@@ -34,7 +35,7 @@ function hasManuals(category: Category): boolean {
   return category.manualCount > 0 || category.children.some(hasManuals);
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
+export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
@@ -222,6 +223,13 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, selectedManual, sh
               <Button label="이전 제품" size="sm" variant="secondary" disabled={filter.offset === 0} onPress={() => setFilter({ ...filter, offset: filter.offset - pageSize })} />
               <Text accessibilityLiveRegion="polite" variant="caption" color="textSecondary">{filter.offset / pageSize + 1}페이지</Text>
               <Button label="다음 제품" size="sm" variant="secondary" disabled={!hasNextPage} onPress={() => setFilter({ ...filter, offset: filter.offset + pageSize })} />
+            </View>
+          ) : null}
+          {manuals && (filter.query.trim() || manuals.length === 0) && onRequestManual ? (
+            <View style={styles.section}>
+              {manuals.length > 0 ? <Text color="textSecondary" variant="caption">찾는 제품이 없나요?</Text> : null}
+              <Button label="설명서 요청하기" leadingIcon="add-outline" size="sm" variant="secondary"
+                onPress={() => onRequestManual(filter.query.trim() || filter.category?.name || "")} />
             </View>
           ) : null}
         </View>

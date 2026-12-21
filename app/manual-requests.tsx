@@ -1,13 +1,15 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Button, Card, EmptyState, Screen, ScreenHeader, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Screen, ScreenHeader, Text, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import {
   getManualRequestStatus,
   listManualRequestReceipts,
+  manualRequestLimits,
   parseManualRequestId,
+  updateManualRequestDetails,
   type ManualRequestReceipt,
   type ManualRequestStatus
 } from "@/lib/manualRequests";
@@ -107,11 +109,22 @@ function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
   const router = useRouter();
   const [state, setState] = useState<StatusState>({ phase: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [manufacturerName, setManufacturerName] = useState("");
+  const [modelName, setModelName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>();
+  const updateController = useRef<AbortController | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
+    setSaving(false);
     void getManualRequestStatus(receipt, controller.signal).then(
-      (request) => { if (!controller.signal.aborted) setState({ phase: "ready", request }); },
+      (request) => {
+        if (controller.signal.aborted) return;
+        setManufacturerName(request.manufacturerName ?? "");
+        setModelName(request.modelName ?? "");
+        setState({ phase: "ready", request });
+      },
       (error: unknown) => {
         if (controller.signal.aborted) return;
         let message = "요청 상태를 확인하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.";
@@ -124,27 +137,108 @@ function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
         setState({ phase: "failed", message });
       }
     );
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      updateController.current?.abort();
+      updateController.current = undefined;
+    };
   }, [receipt, attempt]);
 
   function refresh() {
+    if (updateController.current) return;
+    setFeedback(undefined);
     setState({ phase: "loading" });
     setAttempt((current) => current + 1);
   }
 
   const request = state.phase === "ready" ? state.request : undefined;
   const manual = request?.manual;
+  const editable = request?.status === "open" || request?.status === "searching";
   const productDetails = request && [request.manufacturerName, request.modelName].filter(Boolean).join(" · ");
+  const changedManufacturer = manufacturerName.trim() && manufacturerName.trim() !== (request?.manufacturerName ?? "").trim() ? manufacturerName.trim() : undefined;
+  const changedModel = modelName.trim() && modelName.trim() !== (request?.modelName ?? "").trim() ? modelName.trim() : undefined;
+  const manufacturerTooLong = (changedManufacturer?.length ?? 0) > manualRequestLimits.manufacturerName;
+  const modelTooLong = (changedModel?.length ?? 0) > manualRequestLimits.modelName;
+  const canSave = editable && Boolean(changedManufacturer || changedModel) && !manufacturerTooLong && !modelTooLong;
+
+  async function saveDetails() {
+    if (!canSave || updateController.current) return;
+    const controller = new AbortController();
+    updateController.current = controller;
+    setSaving(true);
+    setFeedback(undefined);
+    try {
+      const updated = await updateManualRequestDetails(receipt, { manufacturerName: changedManufacturer, modelName: changedModel }, controller.signal);
+      if (controller.signal.aborted) return;
+      setManufacturerName(updated.manufacturerName ?? "");
+      setModelName(updated.modelName ?? "");
+      setState({ phase: "ready", request: updated });
+      setFeedback({ message: "제품 정보를 저장했어요." });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      let message = "제품 정보를 저장하지 못했어요. 다시 시도해 주세요.";
+      if (error instanceof ApiError) {
+        if (error.status === 409) {
+          setFeedback({ message: "요청 상태가 바뀌어 저장하지 못했어요.", error: true });
+          setState({ phase: "loading" });
+          setAttempt((current) => current + 1);
+          return;
+        }
+        if (error.status === 404) message = "이 요청의 상태를 확인할 수 없어요.";
+        if (error.status === 400) message = "제조사와 모델명을 다시 확인해 주세요.";
+        if (error.status === 429) message = error.retryAfterSeconds
+          ? `요청이 많아요. ${error.retryAfterSeconds}초 후에 다시 시도해 주세요.`
+          : "요청이 많아요. 잠시 후에 다시 시도해 주세요.";
+      }
+      setFeedback({ message, error: true });
+    } finally {
+      if (updateController.current === controller) {
+        updateController.current = undefined;
+        setSaving(false);
+      }
+    }
+  }
 
   return (
     <Card style={styles.card}>
       <Text accessibilityRole="header" variant="heading">{receipt.productName}</Text>
-      {productDetails ? <Text color="textSecondary">{productDetails}</Text> : null}
+      {!editable && productDetails ? <Text color="textSecondary">{productDetails}</Text> : null}
       <Text color="textSecondary" variant="caption">{receiptDate.format(new Date(receipt.createdAt))}</Text>
       {state.phase === "loading" ? <Text accessibilityLiveRegion="polite">요청 상태를 확인하고 있어요.</Text> : null}
       {state.phase === "failed" ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{state.message}</Text> : null}
       {request ? (
         <Text accessibilityLiveRegion="polite" variant="bodyStrong">{statusLabels[request.status]}</Text>
+      ) : null}
+      {editable ? (
+        <View style={styles.details}>
+          {(!request.manufacturerName?.trim() || !request.modelName?.trim()) ? (
+            <Text color="textSecondary" variant="caption">제조사와 모델명을 알려 주시면 설명서를 더 정확하게 찾을 수 있어요.</Text>
+          ) : null}
+          <TextField
+            label="제조사"
+            disabled={saving}
+            maxLength={manualRequestLimits.manufacturerName}
+            error={manufacturerTooLong ? "120자 이내로 입력해 주세요." : undefined}
+            value={manufacturerName}
+            onChangeText={(value) => { setManufacturerName(value); setFeedback(undefined); }}
+          />
+          <TextField
+            label="모델명"
+            autoCorrect={false}
+            disabled={saving}
+            maxLength={manualRequestLimits.modelName}
+            error={modelTooLong ? "120자 이내로 입력해 주세요." : undefined}
+            value={modelName}
+            onChangeText={(value) => { setModelName(value); setFeedback(undefined); }}
+          />
+          {((request.manufacturerName && !manufacturerName.trim()) || (request.modelName && !modelName.trim())) ? (
+            <Text color="textSecondary" variant="caption">비워 둔 항목은 기존 정보를 유지해요.</Text>
+          ) : null}
+          <Button label="제품 정보 저장" disabled={!canSave} loading={saving} onPress={() => void saveDetails()} />
+        </View>
+      ) : null}
+      {feedback ? (
+        <Text accessibilityRole={feedback.error ? "alert" : undefined} accessibilityLiveRegion="polite" color={feedback.error ? "danger" : "textSecondary"}>{feedback.message}</Text>
       ) : null}
       {request?.status === "added" && !manual ? <Text color="textSecondary">현재 이 설명서로 질문할 수 없어요.</Text> : null}
       {manual ? (
@@ -154,7 +248,7 @@ function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
         })} />
       ) : null}
       {state.phase !== "loading" ? (
-        <Button label="다시 불러오기" variant="secondary" style={styles.action} onPress={refresh} />
+        <Button label="다시 불러오기" disabled={saving} variant="secondary" style={styles.action} onPress={refresh} />
       ) : null}
     </Card>
   );
@@ -164,5 +258,6 @@ const styles = StyleSheet.create({
   page: { maxWidth: 720, gap: spacing.md },
   back: { alignSelf: "flex-start", paddingHorizontal: 0 },
   card: { gap: spacing.sm },
+  details: { gap: spacing.md },
   action: { alignSelf: "flex-start", maxWidth: "100%" }
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, scopedCompatibilityReference, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -171,6 +171,31 @@ test("retrieved numbered model families reject an unregistered identifier while 
   for (const question of ["OpenSprinkler 2.1에서 구역 수는?", "OpenSprinkler v2.3의 구역 수", "OpenSprinkler 2.x 구역 수", "OpenSprinkler 12 V 어댑터를 연결하나요?", "OpenSprinkler 5개 구역 설정", "OpenSprinkler의 9.0 버전 펌웨어", "OtherProduct 9.0 사양"]) {
     assert.equal(hasUnregisteredNumberedFamilyRequest(question, models), false, question);
   }
+});
+
+test("compatibility references require an explicit primary, related identifier and usage context", () => {
+  const aliases = ["emonTH3", "OpenEnergyMonitor emonTH3"];
+  const reference = scopedCompatibilityReference("emonTH3에 emonTH2 디코더를 그대로 써도 돼?", "emonTH3", aliases);
+  assert.equal(reference.primary, "3");
+  assert.equal(reference.reference, "2");
+  assert.match(reference.topic, /디코더/);
+  assert.equal(hasCompatibilityReferenceEvidence(reference, "emonTH3용 디코더를 사용합니다. emonTH2와 달리 필드가 추가됩니다."), true);
+  assert.equal(hasCompatibilityReferenceEvidence(reference, "emonTH3용 디코더를 사용합니다."), false);
+  assert.equal(scopedCompatibilityReference("emonTH2 디코더를 그대로 써도 돼?", "emonTH3", aliases), undefined);
+  assert.equal(scopedCompatibilityReference("emonTH3와 emonTH2의 디코더 차이 비교", "emonTH3", aliases), undefined);
+  assert.equal(scopedCompatibilityReference("emonTH3 말고 emonTH2 디코더 설명해 줘", "emonTH3", aliases), undefined);
+});
+
+test("extracts explicit document editions independently of firmware, hardware and ordinary quantities", () => {
+  assert.deepEqual([...catalogDocumentVersions("emonTH3 문서 v9.9에서 기본 보고 주기는?")], ["document 9.9"]);
+  assert.deepEqual([...catalogDocumentVersions("문서 Git 83aaea1")], ["document git 83aaea1"]);
+  assert.deepEqual([...catalogDocumentVersions("v1.2", true)], ["document 1.2"]);
+  assert.deepEqual([...catalogDocumentVersions("V3.0 · 2024-03", true)], ["document 3.0"]);
+  assert.deepEqual([...catalogDocumentVersions("V1.2 · 2022-02-09", true)], ["document 1.2"]);
+  assert.deepEqual([...catalogDocumentVersions("v2.x · Firmware 2.1.4 · Hardware 2.3", true)], []);
+  assert.deepEqual([...catalogDocumentVersions("emonTH3 firmware v1.2.3의 주기는?")], []);
+  assert.deepEqual([...catalogDocumentVersions("emonTH3 문서 5개 질문")], []);
+  assert.equal(documentVersionTopic("emonTH3 문서 v9.9 기본 보고 주기").trim().replace(/\s+/g, " "), "emonTH3 기본 보고 주기");
 });
 
 test("resolves separately requested answers for joined catalog models with multiple attributes", () => {

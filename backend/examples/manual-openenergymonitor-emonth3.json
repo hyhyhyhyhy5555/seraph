@@ -1,0 +1,326 @@
+[
+  {
+    "title": "OpenEnergyMonitor emonTH3 사용자 안내",
+    "categorySlugPath": "appliances/energy-monitor",
+    "manufacturerName": "OpenEnergyMonitor",
+    "modelName": "emonTH3",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/index.rst",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "emonTH3의 배터리 운용, 상태 표시등, 보고 주기, 노드 ID, 외부 온도 센서, 전력계 펄스 계수와 선택형 CO₂ 센서의 사용 조건을 안내합니다. 공식 사용자 문서의 고정 커밋을 한국어로 요약했습니다.",
+    "revisionKey": "openenergymonitor-emonth3-83aaea1",
+    "versionLabel": "문서 Git 83aaea1",
+    "applicableModels": [
+      "emonTH3",
+      "OpenEnergyMonitor emonTH3"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "83aaea17f602e62477c41418b196d025abee7e7c",
+      "sourceDocumentationRevision": "Git 83aaea1 (2026-12-07); firmware release number not asserted",
+      "rightsEvidenceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/LICENSE",
+      "rightsReviewedAt": "2026-12-21",
+      "rightsScope": "Repository LICENSE is CC BY-SA 4.0; docs/index.rst explicitly identifies these files as the emonTH3 User Guide. No narrower docs license or exception appears in the inspected official files.",
+      "allowExternalProcessing": false,
+      "attribution": {
+        "creator": "OpenEnergyMonitor 및 emonTH3 문서 기여자",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "공식 emonTH3 사용자 문서의 Git 83aaea1 판본을 한국어로 요약했습니다. 원문과 이 한국어 요약은 CC BY-SA 4.0 조건으로 이용할 수 있으며, 기능·수치·명령은 해당 고정 문서 기준입니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "power-safety",
+        "level": 1,
+        "ordinal": 0,
+        "title": "AAA 배터리 전원과 J5 5 V 연결 금지",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L11-L17",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L11-L17",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 11,
+          "sourceLineEnd": 17
+        }
+      },
+      {
+        "sectionKey": "report-feed-interval",
+        "level": 1,
+        "ordinal": 1,
+        "title": "기본 55초 보고와 60초 피드 간격",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L1-L7",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L1-L7",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 1,
+          "sourceLineEnd": 7,
+          "additionalSourceUrls": [
+            "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L67-L69"
+          ]
+        }
+      },
+      {
+        "sectionKey": "status-led",
+        "level": 1,
+        "ordinal": 2,
+        "title": "STAT 표시등의 시작·정상 송신·오류 상태",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L19-L27",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L19-L27",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 19,
+          "sourceLineEnd": 27
+        }
+      },
+      {
+        "sectionKey": "placement",
+        "level": 1,
+        "ordinal": 3,
+        "title": "통풍과 직사광선을 고려한 설치 위치",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L29-L31",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L29-L31",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 29,
+          "sourceLineEnd": 31
+        }
+      },
+      {
+        "sectionKey": "decoder-generation",
+        "level": 1,
+        "ordinal": 4,
+        "title": "emonTH2 디코더와 emonTH3 디코더의 차이",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L33-L69",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L33-L69",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 33,
+          "sourceLineEnd": 69
+        }
+      },
+      {
+        "sectionKey": "node-id-switches",
+        "level": 1,
+        "ordinal": 5,
+        "title": "DIP 스위치별 노드 ID 27·28·29·30",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L95-L110",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L95-L110",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 95,
+          "sourceLineEnd": 110
+        }
+      },
+      {
+        "sectionKey": "serial-setup",
+        "level": 1,
+        "ordinal": 6,
+        "title": "115200 8N1과 5초 설정 진입 창",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L9-L57",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L9-L57",
+          "sourcePath": "docs/configuration.md",
+          "sourceLineStart": 9,
+          "sourceLineEnd": 57
+        }
+      },
+      {
+        "sectionKey": "save-restore-settings",
+        "level": 1,
+        "ordinal": 7,
+        "title": "설정 저장 s·종료 f·복원 r와 rs의 차이",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L61-L87",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L61-L87",
+          "sourcePath": "docs/configuration.md",
+          "sourceLineStart": 61,
+          "sourceLineEnd": 87
+        }
+      },
+      {
+        "sectionKey": "external-temperature",
+        "level": 1,
+        "ordinal": 8,
+        "title": "외부 DS18B20 수와 300·302·304 오류값",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L134-L161",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L134-L161",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 134,
+          "sourceLineEnd": 161
+        }
+      },
+      {
+        "sectionKey": "pulse-enable",
+        "level": 1,
+        "ordinal": 9,
+        "title": "기본 비활성 펄스 계수와 활성화 저장",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L165-L186",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L165-L186",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 165,
+          "sourceLineEnd": 186
+        }
+      },
+      {
+        "sectionKey": "pulse-accumulator",
+        "level": 1,
+        "ordinal": 10,
+        "title": "배터리 교체와 재설정 뒤 누적 펄스 유지",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L198-L200",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L198-L200",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 198,
+          "sourceLineEnd": 200
+        }
+      },
+      {
+        "sectionKey": "co2-options",
+        "level": 1,
+        "ordinal": 11,
+        "title": "선택형 CO₂ 센서와 배터리 운용 조건",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L204-L229",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L204-L229",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 204,
+          "sourceLineEnd": 229
+        }
+      },
+      {
+        "sectionKey": "report-period-limits",
+        "level": 1,
+        "ordinal": 12,
+        "title": "보고 주기 5~16384초와 CO₂ 측정 주기 조건",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L84-L93",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L84-L93",
+          "sourcePath": "docs/configuration.md",
+          "sourceLineStart": 84,
+          "sourceLineEnd": 93,
+          "additionalSourceUrls": [
+            "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/configuration.md#L86-L87"
+          ]
+        }
+      },
+      {
+        "sectionKey": "radio-frequency",
+        "level": 1,
+        "ordinal": 13,
+        "title": "기본 433.92 MHz와 기존 433.00 MHz 수신 조건",
+        "metadata": {
+          "sourceUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L71-L91",
+          "sourceRevisionUrl": "https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/install.md#L71-L91",
+          "sourcePath": "docs/install.md",
+          "sourceLineStart": 71,
+          "sourceLineEnd": 91
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "power-safety",
+        "contentType": "warning",
+        "content": "emonTH3는 극성 표시를 따라 AAA 배터리 2개를 넣어 사용합니다. J5의 두 3V3 단자 어느 쪽에도 5 V를 연결하지 마세요. 제조사 설명서는 이 연결이 마이크로컨트롤러, 무선부와 센서를 손상시킨다고 경고합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "report-feed-interval",
+        "contentType": "reference",
+        "content": "emonTH3는 AAA 배터리 2개를 넣고 베이스스테이션의 emonhub.conf에 일치하는 노드 디코더를 설정하면 기본 55초마다 측정값을 자동 보고합니다. Emoncms 피드를 만들 때는 기본 운용에 60초 간격을 선택하거나 실제 설정한 보고 주기에 맞는 간격을 선택합니다.",
+        "metadata": {}
+      },
+      {
+        "sectionKey": "status-led",
+        "contentType": "troubleshooting",
+        "content": "emonTH3의 빨간 STAT 표시등은 전원 켜짐이나 재설정 직후 5초 동안 부드럽게 밝기가 바뀌며 설정 입력을 기다립니다. 설정 메뉴에서는 계속 켜집니다. 정상 운전에서는 처음 5번의 송신마다 500 ms 동안 한 번 깜박인 뒤 절전을 위해 꺼집니다. BOOT 버튼을 누른 채 시작한 부트로더 모드에서도 빠르게 깜박입니다. 시작 시 RFM69 무선부 또는 HDC2010 센서 초기화에 실패하면 100 ms 간격의 빠른 깜박임이 계속되므로, 빠른 깜박임만으로 두 상태를 혼동하지 않도록 시작 조건을 확인합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "placement",
+        "contentType": "procedure",
+        "content": "emonTH3를 케이스에 넣을 때 HDC2010 센서 쪽 통풍구가 막히지 않게 방향을 맞춥니다. 열원 위나 직사광선이 닿는 곳은 피합니다. 안내된 케이스는 Camden Boss CBRS01VBK이며 크기는 86 × 86 × 25.5 mm입니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "decoder-generation",
+        "contentType": "reference",
+        "content": "emonTH3 수신에는 노드 ID가 일치하는 emonTH3용 디코더를 사용합니다. emonTH2와 달리 패킷 끝에 co2 필드가 추가되며, 외부 온도와 배터리 값의 배율이 0.1에서 0.01로 바뀝니다. 외부 온도 센서를 4개 슬롯으로 설정한 e4 모드에서는 external temperature1부터 external temperature4까지 있는 전용 디코더가 필요합니다.",
+        "metadata": {}
+      },
+      {
+        "sectionKey": "node-id-switches",
+        "contentType": "reference",
+        "content": "emonTH3의 기본 베이스 노드 ID는 27입니다. SW1의 ID0·ID1 순서로 OFF/OFF이면 27, ON/OFF이면 28, OFF/ON이면 29, ON/ON이면 30이며 출고 스위치 위치는 ON/ON입니다. 스위치는 전원 시작이나 RESET 때 읽으므로 전원을 끄고 변경하거나 변경 뒤 RESET을 누릅니다.",
+        "metadata": {}
+      },
+      {
+        "sectionKey": "serial-setup",
+        "contentType": "procedure",
+        "content": "emonTH3의 설정 메뉴 진입과 통신 설정은 J7에 3.3 V USB-UART 어댑터를 연결하고 115200 baud, 8N1, CR 또는 LF 줄끝으로 터미널을 열어 수행합니다. J7의 VCC는 연결되지 않으므로 설정 중에도 AAA 배터리 2개를 장착합니다. 전원을 켜거나 RESET을 누른 뒤 5초 안에 아무 키나 보내면 설정 모드에 들어갑니다. emonTH2의 +++ 입력 방식과 달리 +++를 보낼 필요는 없으며, 창을 놓치면 RESET으로 다시 진입합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "save-restore-settings",
+        "contentType": "procedure",
+        "content": "emonTH3에서 f만 누르면 설정이 영구 저장되지 않습니다. 설정을 전원 꺼짐이나 재설정 뒤에도 유지하려면 s 명령으로 NVM에 저장해야 합니다. f는 설정 모드를 나가 부팅을 계속하는 명령입니다. l 또는 lh로 저장되지 않은 변경 여부를 확인할 수 있습니다. r과 rs 명령의 차이는 다음과 같습니다. r은 공장 기본값을 RAM에 복원하므로 영구 저장에는 s가 필요하고, rs는 마지막으로 NVM에 저장했던 설정을 불러옵니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "external-temperature",
+        "contentType": "troubleshooting",
+        "content": "emonTH3의 외부 DS18B20 슬롯은 0개, 1개 또는 4개로 설정하며 기본은 e1입니다. e4 다음 s를 실행하면 최대 4개 슬롯 설정을 저장하고, e0 다음 s를 실행하면 외부 센서 검색을 끕니다. 외부 온도의 300.00 °C는 사용하지 않는 슬롯, 302.00 °C는 범위 초과, 304.00 °C는 센서 실패를 뜻하는 표시값입니다. 실제로 300 °C를 측정했다는 뜻이 아닙니다. 원문에 제시된 센서 판정 범위는 -55 °C부터 +125 °C입니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "pulse-enable",
+        "contentType": "procedure",
+        "content": "emonTH3의 외부 펄스 계수는 emonTH2와 달리 기본적으로 꺼져 있습니다. 원문의 광학 펄스 센서 예에서는 m 1 d 25로 펄스 계수를 켜고 내부 풀다운과 최소 25 ms 펄스 간격을 설정한 뒤 s로 저장합니다. P 입력의 펄스 계수는 마이크로컨트롤러가 STANDBY 절전 중에도 계속됩니다. 이 명령 예는 원문에서 지정한 광학 센서 조건에 해당합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "pulse-accumulator",
+        "contentType": "procedure",
+        "content": "emonTH3의 배터리를 교체하거나 재설정한 뒤에도 누적 펄스 합계를 이어 기록하려면 Emoncms의 wh_accumulator 입력 처리 기능을 사용합니다. 이 기능은 카운터가 0으로 돌아간 것을 감지해 마지막 기록 합계에서 계속 누적합니다.",
+        "metadata": {
+          "quoteVerbatim": true
+        }
+      },
+      {
+        "sectionKey": "co2-options",
+        "contentType": "reference",
+        "content": "emonTH3의 CO₂ 측정은 J6에 별도 센서를 추가하는 선택 기능입니다. 배터리 운용에는 Sensirion SEK-STCC4가 권장되며, 시작 시 약 20~22초의 재조정 과정을 거칩니다. SCD41과 SCD43은 전원을 켰다 끄는 방식으로 기본 600초마다 측정합니다. SCD40은 같은 단발 측정 방식을 지원하지 않아 연속 전원이 필요한 주기 모드로 동작하므로 원문은 외부 전원 사용 시에만 권장합니다.",
+        "metadata": {}
+      },
+      {
+        "sectionKey": "report-period-limits",
+        "contentType": "reference",
+        "content": "emonTH3의 d<n> 보고 주기는 5초부터 16384초까지 설정할 수 있고 기본은 55초입니다. 보고 주기는 CO₂ 센서 측정 주기보다 길 수 없으며, CO₂ 측정 주기의 기본값은 600초입니다. 600초보다 긴 보고 주기를 원하면 a <고도> <측정주기>로 CO₂ 측정 주기를 먼저 늘립니다. 변경을 계속 유지하려면 s로 저장합니다.",
+        "metadata": {}
+      },
+      {
+        "sectionKey": "radio-frequency",
+        "contentType": "reference",
+        "content": "emonTH3의 기본 무선 주파수는 433.92 MHz이며 LowPowerLabs 형식으로 베이스스테이션에 전송합니다. 수신기의 emonHub SPI 설정에서 freqBand = 49는 433.92 MHz, 43은 기존 433 MHz를 뜻합니다. 수신 주파수를 433.00 MHz에서 433.92 MHz로 바꾸면 기존 출고 펌웨어를 쓰는 emonTH2와 통신할 수 없으므로 해당 장치의 주파수 대응 펌웨어를 별도로 확인해야 합니다.",
+        "metadata": {}
+      }
+    ]
+  }
+]

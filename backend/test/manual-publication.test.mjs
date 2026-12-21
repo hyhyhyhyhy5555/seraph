@@ -795,6 +795,73 @@ test("chat rejects an unknown numbered family after retrieval and verifies regis
   assert.deepEqual(aliasPinned.generationRequests, []);
 });
 
+test("pinned compatibility questions quote exact predecessor evidence without accepting wrong-model questions", () => {
+  const modelName = "emonTH3";
+  const applicability = [modelName, "OpenEnergyMonitor emonTH3"];
+  const catalogRows = [{ alias: "emonth3", product: "emonth3", revisionId, versions: [] }];
+  const aliasScope = { value: modelName, revisionId, revisions: [revisionId] };
+  const decoder = { ...evidence, modelName, chunkId: "decoder", content: "emonTH3용 디코더를 사용합니다. emonTH2와 달리 co2 필드가 추가되고 외부 온도와 배터리 값의 배율은 0.01입니다." };
+  const radio = { ...decoder, chunkId: "radio", content: "emonTH3의 기본 무선 주파수는 433.92 MHz입니다. freqBand = 49입니다. 기존 emonTH2와 통신할 수 없습니다." };
+  const distractor = { ...decoder, chunkId: "other", content: "emonTH3는 emonTH2와 달리 펄스 계수가 기본으로 꺼져 있습니다." };
+  const options = { route: "/api/chat/ask", rows: [distractor, decoder, radio], applicability, catalogRows, aliasScope, generation: "local" };
+  for (const hybrid of [false, true]) {
+    for (const [question, expectedChunk] of [["emonTH3에 emonTH2 디코더를 그대로 써도 돼?", decoder], ["emonTH3 기본 주파수와 freqBand 값은? 기존 emonTH2도 그대로 수신돼?", radio]]) {
+      const answer = runRoute({ ...options, hybrid, question });
+      assert.equal(answer.answerStatus, "answered", question);
+      assert.equal(answer.resolvedModelAlias, modelName);
+      assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [expectedChunk.chunkId]);
+      assert.deepEqual(answer.generationRequests, []);
+    }
+    for (const question of ["emonTH2 디코더를 그대로 써도 돼?", "emonTH3에 emonTH9 디코더를 그대로 써도 돼?", "emonTH3와 emonTH2 배터리 사용 시간 그대로 맞아?"]) {
+      const answer = runRoute({ ...options, hybrid, question });
+      assert.equal(answer.answerStatus, "insufficient_evidence", question);
+      assert.deepEqual(answer.citations, []);
+    }
+  }
+});
+
+test("explicit document editions must match revision metadata independently of firmware", () => {
+  const modelName = "emonTH3";
+  const row = { ...evidence, modelName, versionLabel: "문서 Git 83aaea1", content: "emonTH3 기본 보고 주기는 55초입니다." };
+  const aliasScope = { value: modelName, revisionId, revisions: [revisionId] };
+  const options = { route: "/api/chat/ask", rows: [row], aliasScope, applicability: [modelName], catalogRows: [{ alias: "emonth3", product: "emonth3", revisionId, versions: [] }], editionRows: [{ id: revisionId, versionLabel: row.versionLabel, softwareVersions: ["9.9.9"] }] };
+  for (const question of ["emonTH3 문서 v9.9에서 기본 보고 주기는?", "emonTH3 문서 v9.9.9에서 기본 보고 주기는?"]) {
+    const blocked = runRoute({ ...options, question, generation: "local" });
+    assert.equal(blocked.answerStatus, "insufficient_evidence");
+    assert.deepEqual(blocked.citations, []);
+    assert.deepEqual(blocked.generationRequests, []);
+  }
+  const matched = runRoute({ ...options, question: "emonTH3 문서 Git 83aaea1에서 기본 보고 주기는?" });
+  assert.equal(matched.answerStatus, "answered");
+  assert.match(matched.answer, /55초/);
+});
+
+test("explicit IP rating and monetary questions require matching protection or currency evidence", () => {
+  const question = "IP67 방수 인증과 물속 허용 깊이는?";
+  const options = { route: "/api/chat/ask", generation: "local", hybrid: true };
+  const irrelevant = { ...evidence, content: "직사광선을 피합니다. 케이스 크기는 86×86×25.5 mm입니다." };
+  for (const rows of [[irrelevant], [{ ...irrelevant, content: "제품은 IP67입니다. 크기는 25.5 mm입니다." }], [{ ...irrelevant, content: "제품은 IP65로 보호됩니다." }]]) {
+    const missing = runRoute({ ...options, question, rows });
+    assert.equal(missing.answerStatus, "insufficient_evidence");
+    assert.deepEqual(missing.generationRequests, []);
+  }
+  for (const content of ["제품은 IP67이며 수심 1 m까지 일시 침수할 수 있습니다.", "제품은 방수가 아니므로 물에 담그지 마세요."]) {
+    const matched = runRoute({ ...options, question, rows: [{ ...irrelevant, content }] });
+    assert.equal(matched.answerStatus, "answered");
+    assert.deepEqual(matched.generationRequests, []);
+    assert.equal(matched.citations[0].excerpt, content);
+  }
+  const priceQuestion = "도시가스 계량기 1펄스당 정확히 몇 원으로 계산해?";
+  const missingPrice = runRoute({ ...options, question: priceQuestion, rows: [{ ...irrelevant, content: "누적 펄스 합계는 wh_accumulator를 사용합니다." }] });
+  assert.equal(missingPrice.answerStatus, "insufficient_evidence");
+  const actualPrice = runRoute({ ...options, question: priceQuestion, rows: [{ ...irrelevant, content: "1펄스당 2원으로 계산합니다." }] });
+  assert.equal(actualPrice.answerStatus, "answered");
+  assert.match(actualPrice.answer, /2원/);
+  const formula = runRoute({ ...options, question: "단가가 200원일 때 3펄스에 몇 원인지 계산해?", rows: [{ ...irrelevant, content: "요금 = 펄스 수 × 단가입니다." }] });
+  assert.equal(formula.answerStatus, "answered");
+  assert.match(formula.answer, /펄스 수 × 단가/);
+});
+
 test("chat holds an unknown numbered W variant even when its base manual was selected", () => {
   const answer = runRoute({
     ...lipSyncRequest, scoped: true, question: "Pico 3 W에서 내장 플래시 용량은 얼마예요?",
