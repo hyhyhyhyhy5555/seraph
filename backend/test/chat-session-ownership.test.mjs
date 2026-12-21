@@ -44,6 +44,7 @@ const firstId = "db7b2b62-6316-4f47-ada3-e95aa03f94f1";
 const secondId = "cb2f489f-1a31-46ac-8ee7-b8106f2eddd0";
 const legacyId = "56023bd4-662f-41cc-9d06-ae6b18cff2f9";
 const unknownId = "39e76581-4126-4713-b426-47db8d06402e";
+const assistantId = "c501239f-7651-426a-9e5d-166767679a77";
 const tokenDigest = (token) => createHash("sha256").update(token).digest();
 
 function ask(body, authorization) {
@@ -87,7 +88,7 @@ test("chat capabilities are stored as digests and checked before history, retrie
     }
     if (sql.includes("insert into chat_messages")) {
       operations.push(`write ${params[1]}`);
-      return { rows: [{ sessionId: params[0], role: params[1] }] };
+      return { rows: [{ sessionId: params[0], role: params[1], id: params[1] === "assistant" ? assistantId : unknownId }] };
     }
     assert.fail(`Unexpected query ${sql}`);
   });
@@ -99,6 +100,7 @@ test("chat capabilities are stored as digests and checked before history, retrie
     assert.equal(response.status, 201);
     assert.equal(response.headers["Cache-Control"], "no-store");
     assert.equal(sessionId, expectedId);
+    assert.equal(response.body.data.assistantMessageId, assistantId);
     assert.match(sessionToken, /^[A-Za-z0-9_-]{43}$/);
     assert.deepEqual(sessions.get(sessionId), tokenDigest(sessionToken));
   }
@@ -132,32 +134,76 @@ test("chat capabilities are stored as digests and checked before history, retrie
   assert.deepEqual(operations, ["check owner", "read history", "look up models", "retrieve evidence", "write user", "write assistant"]);
 });
 
-test("readiness requires both ownership migrations and masks a missing migration", async (t) => {
+test("reporting checks ownership and targets a saved assistant message, returning a stable receipt", async (t) => {
+  const token = "a".repeat(43);
+  const receipt = { id: secondId, createdAt: "2026-12-21T04:00:00.000Z" };
+  const payload = { sessionId: firstId, messageId: assistantId, reason: "unsafe", detail: "  근거 오류  " };
+  const operations = [];
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.startsWith("select owner_token_hash")) {
+      operations.push("owner");
+      return { rows: params[0] === firstId ? [{ owner_token_hash: tokenDigest(token) }] : [] };
+    }
+    operations.push("report");
+    assert.match(sql, /message\.role = 'assistant'/);
+    assert.match(sql, /session\.owner_token_hash = \$5/);
+    assert.match(sql, /on conflict \(message_id\) do update set message_id = excluded\.message_id/);
+    assert.equal(params[0], firstId);
+    assert.deepEqual(params[4], tokenDigest(token));
+    if (params[1] !== assistantId) return { rows: [] };
+    assert.equal(params[2], "unsafe");
+    assert.equal(params[3], "근거 오류");
+    return { rows: [receipt] };
+  });
+  const report = (body, authorization) => runRoute("/api/chat/answer-reports", { body, headers: { authorization } });
+  const denied = { status: 404, body: { error: "Answer not found" }, headers: { "Cache-Control": "no-store" } };
+  assert.deepEqual(await report(payload), denied);
+  assert.deepEqual(await report(payload, "Bearer invalid"), denied);
+  assert.deepEqual(operations, []);
+  assert.deepEqual(await report(payload, `Bearer ${"b".repeat(43)}`), denied);
+  assert.deepEqual(await report({ ...payload, sessionId: secondId }, `Bearer ${token}`), denied);
+  assert.deepEqual(operations, ["owner", "owner"]);
+  for (const messageId of [legacyId, secondId, unknownId]) {
+    assert.deepEqual(await report({ ...payload, messageId }, `Bearer ${token}`), denied);
+  }
+  assert.deepEqual(operations.slice(2), ["owner", "report", "owner", "report", "owner", "report"]);
+  const expected = { status: 201, body: { data: { ...receipt, status: "received" } }, headers: { "Cache-Control": "no-store" } };
+  assert.deepEqual(await report(payload, `Bearer ${token}`), expected);
+  assert.deepEqual(await report(payload, `Bearer ${token}`), expected);
+  const beforeInvalid = operations.length;
+  await assert.rejects(report({ ...payload, reason: "invalid" }, `Bearer ${token}`), { name: "ZodError" });
+  await assert.rejects(report({ ...payload, detail: "가".repeat(501) }, `Bearer ${token}`), { name: "ZodError" });
+  assert.equal(operations.length, beforeInvalid);
+});
+
+test("readiness requires ownership and report migrations and masks a missing migration", async (t) => {
   const request = { headers: {}, socket: { remoteAddress: "192.0.2.10" } };
-  let currentSchema = false;
+  let missingTable = "manual_requests";
   const checked = new Set();
   t.mock.method(pg.Pool.prototype, "query", async (sql) => {
     assert.ok(["select owner_token_hash from chat_sessions limit 0",
-      "select owner_token_hash, manual_id from manual_requests limit 0"].includes(sql));
+      "select owner_token_hash, manual_id from manual_requests limit 0",
+      "select message_id from chat_answer_reports limit 0"].includes(sql));
     checked.add(sql);
-    if (!currentSchema && sql.includes("manual_requests")) throw new Error("Synthetic missing manual request columns");
+    if (missingTable && sql.includes(missingTable)) throw new Error("Synthetic missing migration");
     return { rows: [] };
   });
-  const unavailable = await runRoute("/health", request);
-  assert.equal(unavailable.status, 503);
-  assert.deepEqual(unavailable.body, {
-    ok: false,
-    service: "seraph-backend",
-    db: "down",
-    message: "Database unavailable"
-  });
-
-  currentSchema = true;
+  for (missingTable of ["manual_requests", "chat_answer_reports"]) {
+    const unavailable = await runRoute("/health", request);
+    assert.equal(unavailable.status, 503);
+    assert.deepEqual(unavailable.body, {
+      ok: false,
+      service: "seraph-backend",
+      db: "down",
+      message: "Database unavailable"
+    });
+  }
+  missingTable = null;
   checked.clear();
   const ready = await runRoute("/health", request);
   assert.equal(ready.status, 200);
   assert.equal(ready.body.ok, true);
-  assert.equal(checked.size, 2);
+  assert.equal(checked.size, 3);
 });
 
 test("manual request receipts expose only the owned status and current public manual", async (t) => {

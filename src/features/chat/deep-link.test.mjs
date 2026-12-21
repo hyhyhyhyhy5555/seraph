@@ -17,6 +17,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
   const effects = [];
   const lookups = [];
   const questions = [];
+  const reports = [];
   const routes = [];
   const rememberedManuals = [];
   let recents = initialRecents;
@@ -112,7 +113,8 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
         questions.push(request);
         if (answerQuestion) return answerQuestion(request, questions.length, ApiError);
         return { sessionId: "session", answer: "답변", citations: [] };
-      }
+      },
+      reportChatAnswer: async (request) => { reports.push(request); }
     };
     return load.call(this, name, ...args);
   });
@@ -137,7 +139,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
     return tree;
   }
 
-  return { ApiError, lookups, questions, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
+  return { ApiError, lookups, questions, reports, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
 }
 
 function find(tree, type, predicate = () => true) {
@@ -155,6 +157,32 @@ function compose(view, question = "사용 방법") {
   find(view(), "ChatComposer").onChangeText(question);
   find(view(), "ChatComposer").onSend();
 }
+
+test("only a persisted assistant answer from the owned conversation is reportable; reset invalidates callback", async (t) => {
+  const id = "3912e9c8-2f72-4248-9b8c-7627b9f28c69";
+  const { view, reports } = fixture(t, {}, (_request, number) => ({
+    sessionId: "session", sessionToken: number === 1 ? "capability" : undefined,
+    answer: "답변", citations: [], assistantMessageId: number === 1 ? id : undefined
+  }));
+  assert.equal(find(view(), "ChatMessageList").onReportAnswer, undefined);
+  compose(view);
+  await tick();
+  let list = find(view(), "ChatMessageList");
+  assert.equal(list.messages.at(-1).serverMessageId, id);
+  assert.equal(list.messages[0].serverMessageId, undefined);
+  const signal = new AbortController().signal;
+  await list.onReportAnswer(id, "incorrect", "설명", signal);
+  assert.deepEqual(reports[0], { sessionId: "session", sessionToken: "capability", messageId: id, reason: "incorrect", detail: "설명", signal });
+  compose(view, "후속 질문");
+  await tick();
+  list = find(view(), "ChatMessageList");
+  assert.equal(list.messages.at(-1).serverMessageId, undefined);
+  const stale = list.onReportAnswer;
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  assert.equal(find(view(), "ChatMessageList").onReportAnswer, undefined);
+  await assert.rejects(stale(id, "other", undefined, signal));
+  assert.equal(reports.length, 1);
+});
 
 test("short chat panes scroll the scope while keeping the draft and active manual", async (t) => {
   const { view, lookups, questions } = fixture(t, { manualId: "a" });

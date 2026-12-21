@@ -8,7 +8,7 @@ Express API는 기본 포트 4000에서 실행됩니다. 요청 본문은 JSON�
 
 ## 요청 한도
 
-API 프로세스마다 1분 동안 AI 검색과 채팅을 합해 기본 60건, 문의와 설명서 요청 접수를 합해 기본 20건을 받습니다. 설명서 요청 상태 조회와 제품 정보 수정은 함께 별도의 기본 20건 한도를 사용합니다. 이 한도는 호출자 전체에 적용됩니다. 본문 파싱 전 적용되므로 잘못된 입력도 포함합니다. 일반 카탈로그 조회와 브라우저 사전 요청은 해당 한도에 포함되지 않습니다.
+API 프로세스마다 1분 동안 AI 검색과 채팅을 합해 기본 60건, 문의·설명서 요청·AI 답변 신고 접수를 합해 기본 20건을 받습니다. 설명서 요청 상태 조회와 제품 정보 수정은 함께 별도의 기본 20건 한도를 사용합니다. 이 한도는 호출자 전체에 적용됩니다. 본문 파싱 전 적용되므로 잘못된 입력도 포함합니다. 일반 카탈로그 조회와 브라우저 사전 요청은 해당 한도에 포함되지 않습니다.
 
 한도를 넘기면 `429`와 `{"error":"Too many requests"}`를 반환합니다. `Retry-After` 헤더에는 다시 시도하기까지 남은 초가 들어가며, 허용된 웹 origin에서 이 헤더를 읽을 수 있습니다. `Cache-Control`은 `no-store`입니다. [배포 설정](deployment.md#4-백엔드와-앱-설정) · [HTTP 429](https://www.rfc-editor.org/rfc/rfc6585.html#section-4)
 
@@ -20,7 +20,7 @@ API 프로세스마다 1분 동안 AI 검색과 채팅을 합해 기본 60건, �
 
 ### `GET /health`
 
-DB에 연결해 채팅 세션의 소유권 열(`011`)과 설명서 요청의 소유권·설명서 연결 열(`016`)을 확인합니다. 로컬 임베딩을 설정한 경우 마이그레이션 `010`이 만드는 테이블과 필드도 조회합니다. 준비가 완료되면 `200`을 반환합니다.
+DB에 연결해 채팅 세션의 소유권 열(`011`), 설명서 요청의 소유권·설명서 연결 열(`016`), AI 답변 신고 테이블(`023`)을 확인합니다. 로컬 임베딩을 설정한 경우 마이그레이션 `010`이 만드는 테이블과 필드도 조회합니다. 준비가 완료되면 `200`을 반환합니다.
 
 ```json
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
@@ -316,7 +316,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 }
 ```
 
-`201`의 `data`에는 `sessionId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다. 후속 응답에는 `sessionToken` 필드가 없습니다.
+`201`의 `data`에는 `sessionId`, `assistantMessageId`, `answer`, `answerStatus`, `citations`, `messages`가 들어갑니다. `assistantMessageId`는 이번에 저장된 어시스턴트 메시지의 UUID이며 답변 신고에 사용합니다. `citations`의 항목은 검색 근거와 같은 필드를 사용하며 본문 키는 `excerpt`입니다. `messages`는 이번에 저장한 사용자와 어시스턴트 메시지 두 개이며, 각 항목에 `sessionId`가 포함됩니다. 후속 응답에는 `sessionToken` 필드가 없습니다.
 
 한 판본의 근거로 답했고 질문에서 확인된 모델이 그 판본에 등록된 적용 모델이면 선택 필드 `resolvedModelAlias`에 등록된 별칭을 반환합니다. 클라이언트는 한 판본으로 대화를 이어가거나 최근 설명서를 저장할 때 해당 별칭을 사용할 수 있습니다. 비교·다중 판본·근거 부족 응답에는 단일 모델 별칭이 반환되지 않습니다.
 
@@ -348,6 +348,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
   "data": {
     "sessionId": "a1234567-b234-4567-8abc-123456789005",
     "sessionToken": "<sessionToken>",
+    "assistantMessageId": "a1234567-b234-4567-8abc-123456789007",
     "answer": "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
     "answerStatus": "insufficient_evidence",
     "citations": [],
@@ -374,3 +375,22 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 ```
 
 검색·답변 생성과 장애 시 동작은 [RAG 파이프라인](rag-pipeline.md)을 참고합니다.
+
+### `POST /api/chat/answer-reports`
+
+저장된 AI 답변을 해당 채팅 세션의 소유자가 신고합니다. `Authorization: Bearer <sessionToken>`을 보내고 `sessionId`와 `messageId`에 각각 채팅 세션과 `assistantMessageId`를 지정합니다.
+
+```json
+{
+  "sessionId": "a1234567-b234-4567-8abc-123456789005",
+  "messageId": "a1234567-b234-4567-8abc-123456789007",
+  "reason": "unsafe",
+  "detail": "사용 조건이 빠졌어요."
+}
+```
+
+- `reason`은 `incorrect`, `unsafe`, `offensive`, `other` 중 하나입니다. `detail`은 선택 문자열이며 공백 제거 후 최대 500자입니다.
+- 성공 시 `201`과 `data: { id, status: "received", createdAt }`를 반환합니다. 같은 답변을 반복 신고해도 최초 접수증과 사유를 보존합니다.
+- 잘못된 필드나 UUID는 `400`, 토큰이 없거나 다른 세션·사용자 메시지를 지정했거나 존재하지 않는 답변은 `404`와 `{"error":"Answer not found"}`를 반환합니다. 응답에는 `Cache-Control: no-store`가 설정됩니다.
+- 문의·설명서 요청과 같은 `API_SUBMISSIONS_PER_MINUTE` 제한을 사용합니다. 한도 초과 시 `429` 및 `Retry-After`를 반환합니다.
+- 운영자는 DB 접속이 허용된 환경에서 `npm run inventory:answer-reports`로 미검토 접수 목록을 조회합니다. `-- --offset N`으로 다음 목록, `-- --show <reportId>`로 해당 신고 사유·선택 설명·답변·인용 근거, `-- --reviewed <reportId>`로 검토 시각을 기록합니다. 검토 처리 후에도 최초 접수증은 유지됩니다. 상세 신고 내용을 출력하는 명령은 접근이 제한된 운영 환경에서 실행합니다.

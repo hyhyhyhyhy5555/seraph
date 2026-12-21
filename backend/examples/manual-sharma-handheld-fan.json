@@ -1,0 +1,191 @@
+[
+  {
+    "title": "Arnov Sharma DIY Handheld Fan 휴대용 선풍기 사용 안내",
+    "categorySlugPath": "appliances/fan",
+    "manufacturerName": "Arnov Sharma",
+    "modelName": "DIY Handheld Fan",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Arnov Sharma가 직접 제작·시험한 2022년 DIY 휴대용 선풍기의 전원 스위치, 풍량 단계, 충전 단자와 표시등에 관한 한국어 요약입니다.",
+    "revisionKey": "sharma-diy-handheld-fan-web-2022-07-17-61ee1b38",
+    "versionLabel": "2022-07-17 첫 번째 및 최종판 웹 안내 (2026-12-21 확보)",
+    "applicableModels": [
+      "DIY Handheld Fan",
+      "Arnov Sharma DIY Handheld Fan"
+    ],
+    "revisionMetadata": {
+      "sourceVersionKind": "dated-web-snapshot",
+      "rightsEvidenceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+      "rightsReviewedAt": "2026-12-21",
+      "allowExternalProcessing": false,
+      "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "localSnapshot": ".local/data-27-sharma-handheld-fan/source.html",
+          "sha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      ],
+      "attribution": {
+        "creator": "Arnov Sharma (PCBWay 표시명 Arnov Arnov sharma)",
+        "licenseName": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "notice": "Based on “DIY Handheld Fan” (2022-07-17) by Arnov Sharma (PCBWay display name Arnov Arnov sharma), CC BY-SA 3.0. 한국어 요약·범위 표시를 추가한 변경본도 CC BY-SA 3.0입니다. 사진·도안·코드·납땜·전지 개조 절차는 편입하지 않았습니다. 이 모델은 제작자가 완성 후 작동 시험한 DIY 장치로, 타 제조사의 상용 제품이나 안전 인증 자료가 아닙니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "model-overview",
+        "level": 1,
+        "ordinal": 0,
+        "title": "제작 용도, 실제 완성·작동 시험 및 공개 판본 (2022년 첫 번째이자 최종판)",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "power-on",
+        "level": 1,
+        "ordinal": 1,
+        "title": "처음 전원 켜기, 팬 구동 토글 버튼과 길게 누르기·자동 꺼짐 예약 여부",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "fan-modes",
+        "level": 1,
+        "ordinal": 2,
+        "title": "팬 조작 버튼 풍량 단계와 세 번째 누르기 정지: 100%, 50%, OFF",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "battery-charging",
+        "level": 1,
+        "ordinal": 3,
+        "title": "충전기를 연결하는 USB Type-C 단자, 전지 전압·용량, 충전 및 사용 시간",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "indicator",
+        "level": 1,
+        "ordinal": 4,
+        "title": "충전기를 연결했을 때 빨간색 LED, 충전 완료 시 파란색 LED, 교대 점멸 고장 표시",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "device-construction",
+        "level": 1,
+        "ordinal": 5,
+        "title": "DC 모터와 소음 크기, ATtiny13A 제어기 및 3D 프린팅 몸체",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      },
+      {
+        "sectionKey": "safety-scope",
+        "level": 1,
+        "ordinal": 6,
+        "title": "전지 교체·납땜, 보호망 제거와 회전 중 날개, 어린이·충전 중 사용 안전 인증",
+        "metadata": {
+          "sourceUrl": "https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html",
+          "sourceDocumentSha256": "61ee1b38982817e631bb70543f15da0c45bbca70eeedfbfcaec58a45e86a57b5"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "model-overview",
+        "contentType": "overview",
+        "content": "Arnov Sharma의 DIY Handheld Fan은 외출할 때 휴대하고 사용할 용도로 제작한 소형 충전식 직류(DC) 선풍기입니다. 이 제품은 단순 설계안으로 공개한 것이 아니라 제작자가 실물을 완성하고 작동 시험을 마친 장치입니다. 공개일은 2022년 7월 17일이며, 제작자가 밝힌 공개 판본은 첫 번째이자 최종판입니다. 이 제작 기록은 Arnov Sharma의 DIY 모델에만 해당합니다. 다른 상용 제조사의 선풍기 모델에 그대로 적용할 수 있는 사용 설명은 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "power-on",
+        "contentType": "procedure",
+        "content": "DIY Handheld Fan을 처음 켜려면 먼저 메인 ON/OFF 전원 스위치를 누릅니다. 이어 팬을 구동하는 별도의 토글 버튼을 누릅니다. 이 버튼은 초기 구동과 풍량 단계 변경에 사용됩니다. 토글 버튼을 길게 누르는 조작, 자동 꺼짐이나 예약 타이머 기능은 문서에서 안내하지 않습니다. 리모컨, 스마트폰 앱 등 별도 원격 제어 사용법도 확인되지 않았습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "fan-modes",
+        "contentType": "procedure",
+        "content": "전원이 켜진 상태에서 팬 조작 버튼을 첫 번째로 누르면 제작자 안내의 100% 풍량 단계, 두 번째로 누르면 50% 풍량 단계입니다. 같은 조작 버튼을 세 번째로 누르면 모터가 완전히 정지하여 팬이 OFF됩니다. 50%는 제작자 설명의 풍량 단계 표기입니다. 실제 회전수(RPM) 측정치나 풍속, 소비 전력 및 정확한 PWM 듀티비 50%라는 검증 자료는 제시하지 않았습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "battery-charging",
+        "contentType": "procedure",
+        "content": "DIY Handheld Fan에 충전기를 연결하는 입력 단자는 Type-C(USB-C) 포트입니다. 제작판에 사용된 리튬 전지의 표기 전압은 3.7V이며 용량은 1200mAh입니다. 충전 회로의 소자는 TP4056입니다. 완전히 충전하는 데 걸리는 충전 시간과 한 번 충전 후 사용 시간은 문서에 명시되어 있지 않습니다. 충전기 권장 출력이나 PD 고속 충전 지원 사양도 명시되지 않았습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "indicator",
+        "contentType": "procedure",
+        "content": "제작자의 충전 시험에서는 충전기를 연결하면 빨간색(RED) LED가 점등됩니다. 전지 전압이 4.2V에 이른 시점에 빨간색 LED가 꺼지고 파란색(BLUE) LED가 켜졌습니다. 제작자는 이를 충전 완료 상태로 확인했습니다. 빨간색과 파란색 LED의 교대 점멸 등 별도의 오류 표시 및 고장 코드는 문서에 명시되어 있지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "device-construction",
+        "contentType": "overview",
+        "content": "제작자는 소형 브러시형 DC 모터를 사용하고 ATtiny13A 제어기로 모터를 구동한다고 설명했습니다. 완성 후 작동 결과에서 제작자는 소음이 크다고 설명했습니다. 정확한 소음 수치(dB)나 팬 지름은 명시하지 않았습니다. 3D 프린팅 몸체의 위쪽에 모터가 들어가고 가운데 부분에는 회로와 전지가 자리합니다. 바람 방향을 모으는 망 구조(NET)가 포함됩니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "safety-scope",
+        "contentType": "warning",
+        "content": "이 한국어 안내의 수록 범위에는 리튬 전지 교체, 충전 회로 개조 및 납땜 등의 수리 절차가 포함되지 않습니다. 보호망을 제거하거나 선풍기가 회전 중일 때 날개에 접근하는 작업 절차도 수록하지 않습니다. 원문에서는 어린이 사용 적합성, 충전 중 가동 여부, 공식 안전 인증을 확인하지 못했습니다. 방수 등급, 청소 방법 및 손상된 제품의 고장 진단 방법 역시 확인되지 않았습니다. 이러한 조건의 안전 여부는 이 안내로 판단할 수 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위와 미기재 문장은 편집자의 원문 검토 결과이며 제작자의 별도 안전 판정이나 인증이 아닙니다."
+        }
+      }
+    ]
+  }
+]

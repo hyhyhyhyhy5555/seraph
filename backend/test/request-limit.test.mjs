@@ -44,7 +44,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   let queries = 0;
   t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
     queries += 1;
-    assert.match(sql, /select owner_token_hash|insert into (chat_sessions|chat_messages|contact_requests|manual_requests)/);
+    assert.match(sql, /select owner_token_hash|select message_id from chat_answer_reports|insert into (chat_sessions|chat_messages|contact_requests|manual_requests)/);
     if (/insert into manual_requests/.test(sql)) assert.equal(params[0], "테스트 제품");
     return { rows: [{ id: "db7b2b62-6316-4f47-ada3-e95aa03f94f1" }] };
   });
@@ -113,6 +113,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await status("/api/manual-requests?source=example", "POST", 201, { productName: " \t테스트 제품\n " });
   await limited("/api/contact-requests/", 60);
   await limited("/API/MANUAL-REQUESTS", 60);
+  await limited("/api/chat/answer-reports", 60);
 
   const requestStatus = "/api/manual-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
   const beforeMissingToken = queries;

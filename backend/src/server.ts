@@ -150,6 +150,7 @@ function readManualAttribution(value: unknown) {
 const app = express();
 const ragSearchPath = "/api/rag/search";
 const chatAskPath = "/api/chat/ask";
+const chatAnswerReportPath = "/api/chat/answer-reports";
 const contactRequestPath = "/api/contact-requests";
 const manualRequestPath = "/api/manual-requests";
 const manualRequestStatusPath = `${manualRequestPath}/:id`;
@@ -162,7 +163,7 @@ app.use(
   })
 );
 app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
-app.post([contactRequestPath, manualRequestPath], createRequestLimit(env.apiSubmissionsPerMinute));
+app.post([contactRequestPath, manualRequestPath, chatAnswerReportPath], createRequestLimit(env.apiSubmissionsPerMinute));
 const manualRequestReceiptLimit = createRequestLimit(env.apiSubmissionsPerMinute);
 app.get(manualRequestStatusPath, manualRequestReceiptLimit);
 app.patch(manualRequestStatusPath, manualRequestReceiptLimit);
@@ -1200,6 +1201,7 @@ app.get(
     try {
       await query("select owner_token_hash from chat_sessions limit 0");
       await query("select owner_token_hash, manual_id from manual_requests limit 0");
+      await query("select message_id from chat_answer_reports limit 0");
       if (getLocalEmbeddingProfile()) {
         await query("select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0");
       }
@@ -2667,11 +2669,50 @@ app.post(
       data: {
         sessionId,
         ...(sessionToken && { sessionToken }),
+        assistantMessageId: assistantMessage.id,
         ...ragResponse,
         ...(resolvedModelAlias && { resolvedModelAlias }),
         messages: [userMessage, assistantMessage]
       }
     });
+  })
+);
+
+const chatAnswerReportSchema = z.strictObject({
+  sessionId: z.string().uuid(),
+  messageId: z.string().uuid(),
+  reason: z.enum(["incorrect", "unsafe", "offensive", "other"]),
+  detail: z.string().trim().max(500).optional()
+});
+
+app.post(
+  chatAnswerReportPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const { sessionId, messageId, reason, detail } = chatAnswerReportSchema.parse(request.body);
+    const token = readBearerToken(request.headers.authorization);
+    if (!token || !await ownsChatSession(sessionId, request.headers.authorization)) {
+      response.status(404).json({ error: "Answer not found" });
+      return;
+    }
+
+    // A repeated request returns the original report, including during concurrent submissions.
+    const { rows: [report] } = await query<{ id: string; createdAt: Date }>(`
+      insert into chat_answer_reports (message_id, reason, detail)
+      select message.id, $3, $4
+        from chat_messages message
+        join chat_sessions session on session.id = message.session_id
+        where session.id = $1 and message.id = $2 and message.role = 'assistant'
+          and session.owner_token_hash = $5
+      on conflict (message_id) do update set message_id = excluded.message_id
+      returning id, created_at as "createdAt"
+    `, [sessionId, messageId, reason, detail || null, hashOwnerToken(token)]);
+
+    if (!report) {
+      response.status(404).json({ error: "Answer not found" });
+      return;
+    }
+    response.status(201).json({ data: { ...report, status: "received" } });
   })
 );
 

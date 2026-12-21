@@ -1,6 +1,7 @@
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export type ChatAnswerStatus = "answered" | "insufficient_evidence";
+export type ChatAnswerReportReason = "incorrect" | "unsafe" | "offensive" | "other";
 
 export type ChatManualOption = {
   manualId: string;
@@ -48,6 +49,7 @@ type AskResponse = {
   data: {
     sessionId: string;
     sessionToken?: string;
+    assistantMessageId?: string;
     answer: string;
     answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
@@ -78,6 +80,28 @@ export async function askManualQuestion({ sessionToken, ...params }: {
   }
 
   const payload = (await response.json()) as AskResponse;
+  return payload.data;
+}
+
+export async function reportChatAnswer({ sessionToken, signal, ...params }: {
+  sessionId: string;
+  sessionToken: string;
+  messageId: string;
+  reason: ChatAnswerReportReason;
+  detail?: string;
+  signal?: AbortSignal;
+}) {
+  const response = await fetch(`${API_URL}/api/chat/answer-reports`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${sessionToken}`
+    },
+    body: JSON.stringify(params),
+    signal
+  });
+  if (!response.ok) throw ApiError.fromResponse(response, "답변 신고에 실패했습니다.");
+  const payload = (await response.json()) as { data: { id: string; status: "received"; createdAt: string } };
   return payload.data;
 }
 

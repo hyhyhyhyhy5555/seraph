@@ -26,6 +26,7 @@
     "db:migrate": "tsx backend/src/migrate.ts",
     "inventory:manuals": "node --import tsx backend/src/manualInventory.ts",
     "inventory:requests": "node --import tsx backend/src/manualRequestTriage.ts",
+    "inventory:answer-reports": "node --import tsx backend/src/chatAnswerReportTriage.ts",
     "register:manual-sources": "node --import tsx backend/src/importers/registerManualSources.ts",
     "import:manuall:categories": "tsx backend/src/importers/manuall.ts",
     "import:manuall:categories:dry": "tsx backend/src/importers/manuall.ts --dry-run",

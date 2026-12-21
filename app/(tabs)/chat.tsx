@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { getManualRequestPrefill } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
@@ -254,7 +254,11 @@ export default function ChatScreen() {
         text: result.answer,
         answerStatus: result.answerStatus,
         citations: result.citations,
-        clarification
+        clarification,
+        ...(conversation.session.token && conversation.session.id === result.sessionId && result.assistantMessageId &&
+          /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(result.assistantMessageId)
+          ? { serverMessageId: result.assistantMessageId }
+          : {})
       };
       setMessages((current) => choice
         ? current.map((item) => item.id === id ? message : item)
@@ -454,6 +458,9 @@ export default function ChatScreen() {
     </View>
   ) : null;
   const showIntake = messages.length === 0 && !scopeBlocked;
+  const reportConversation = activeConversation.current;
+  const reportSession = reportConversation.session;
+  const reportToken = reportSession?.token;
 
   return (
     <KeyboardAvoidingView behavior={Platform.select({ ios: "padding", android: "height" })} style={styles.keyboard}>
@@ -499,6 +506,12 @@ export default function ChatScreen() {
             messages={messages}
             isSending={isSending}
             onClarificationSelect={retryTurn ? undefined : chooseManualOption}
+            onReportAnswer={reportSession && reportToken && !reportConversation.sessionUnavailable ? (messageId, reason, detail, signal) => {
+              if (activeConversation.current !== reportConversation || reportConversation.session !== reportSession || signal.aborted) {
+                return Promise.reject(new Error("대화가 변경되었어요."));
+              }
+              return reportChatAnswer({ sessionId: reportSession.id, sessionToken: reportToken, messageId, reason, detail, signal });
+            } : undefined}
             editionAction={editionAction}
             onRequestManual={canRequestManual ? () => openManualRequest() : undefined}
           />

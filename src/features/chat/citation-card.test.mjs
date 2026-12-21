@@ -76,6 +76,7 @@ function fixture(t) {
     };
     if (name === "@/components/ui") return { Button: require(buttonPath).Button, Card: "Card", Icon: "Icon", Text: "Text" };
     if (name === "@/components/ManualSourceCredit") return { ManualSourceCredit: "ManualSourceCredit" };
+    if (name === "./AnswerReport") return { AnswerReport: "AnswerReport" };
     if (name === "@/theme/ThemeProvider") return {
       createThemedStyles: (create) => () => create({}),
       useThemeColors: () => ({})
@@ -96,9 +97,9 @@ function fixture(t) {
   return {
     opened,
     scrolls,
-    render(messages, isSending = false, header, editionAction) {
+    render(messages, isSending = false, header, editionAction, onReportAnswer) {
       cursor = 0;
-      return ChatMessageList({ header, messages, isSending, editionAction });
+      return ChatMessageList({ header, messages, isSending, editionAction, onReportAnswer });
     }
   };
 }
@@ -122,6 +123,21 @@ function findAll(tree, type) {
 function button(tree, label) {
   return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
 }
+
+test("report actions appear on persisted assistant answers with a session callback, including older turns", (t) => {
+  const { render } = fixture(t);
+  const messages = [
+    { ...assistantMessage([]), id: "persisted", serverMessageId: "assistant-id" },
+    { ...assistantMessage([]), id: "user", role: "user", serverMessageId: "user-id" },
+    { ...assistantMessage([]), id: "local-error" }
+  ];
+  assert.equal(findAll(render(messages), "AnswerReport").length, 0);
+  const onSubmit = () => {};
+  const reports = findAll(render(messages, false, undefined, undefined, onSubmit), "AnswerReport");
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].props.messageId, "assistant-id");
+  assert.equal(reports[0].props.onSubmit, onSubmit);
+});
 
 test("the cited edition action is offered once on the latest answer with accessible loading and retry states", (t) => {
   const { render } = fixture(t);

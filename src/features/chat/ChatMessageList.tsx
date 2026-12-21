@@ -8,6 +8,7 @@ import type { ChatManualOption, RagCitation } from "@/lib/api";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
+import { AnswerReport, type AnswerReportSubmit } from "./AnswerReport";
 import { chatManualLabel, type ChatMessage } from "./types";
 
 type ChatMessageListProps = {
@@ -17,6 +18,7 @@ type ChatMessageListProps = {
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
   onRequestManual?: () => void;
+  onReportAnswer?: AnswerReportSubmit;
   editionAction?: { onPress: () => void; loading: boolean; error?: string };
 };
 
@@ -34,7 +36,7 @@ function groupCitations(citations: RagCitation[]) {
   return [...groups];
 }
 
-export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, editionAction }: ChatMessageListProps) {
+export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, editionAction, onReportAnswer }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
@@ -68,6 +70,7 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           isSending={isSending}
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
+          onReportAnswer={onReportAnswer}
           editionAction={index === messages.length - 1 ? editionAction : undefined}
         />
       ))}
@@ -77,11 +80,12 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
   );
 }
 
-function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, editionAction }: {
+function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, editionAction, onReportAnswer }: {
   message: ChatMessage;
   isSending: boolean;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
   onRequestManual?: ChatMessageListProps["onRequestManual"];
+  onReportAnswer?: AnswerReportSubmit;
   editionAction?: ChatMessageListProps["editionAction"];
 }) {
   const styles = useStyles();
@@ -146,6 +150,9 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
             <Text variant="caption" color="textSecondary">{options?.length ? "찾는 제품이 없나요?" : "찾는 설명서가 없으면 요청할 수 있어요."}</Text>
             <Button label="설명서 요청하기" leadingIcon="add-outline" variant="secondary" size="sm" onPress={onRequestManual} />
           </View>
+        ) : null}
+        {!isUser && message.serverMessageId && onReportAnswer ? (
+          <AnswerReport key={message.serverMessageId} messageId={message.serverMessageId} onSubmit={onReportAnswer} />
         ) : null}
       </View>
     </View>

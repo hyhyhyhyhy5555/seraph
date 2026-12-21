@@ -379,6 +379,13 @@ npm run import:manual-pdf -- --source='Purism Librem 5 빠른 시작 설명서' 
 
 기존 `appliances/washer`와 `appliances/water-purifier` 분류에 등록할 때 출처의 이용 조건과 로컬 원본 해시를 검증합니다. 두 장치는 각각 수동 제작 세탁기와 가정용 모래 여과 장치로 해당 설계의 실제 적용 범위를 표시합니다.
 
+#### Entropie 태양열 오븐과 Sharma 휴대용 선풍기 후보
+
+- [오븐 후보](../backend/examples/manual-entropie-solar-oven-v2.json)는 공식 PDF 20쪽의 CC BY-SA 4.0 권리 표시와 원본 SHA-256을 확인했습니다. 원본에 Poppler 구문 오류가 있어 PDF 적재가 중단됐습니다. 원본을 수정하지 않고 별도로 열람한 물리 4·5·6·16·18·19쪽의 사용 관련 한국어 발췌를 텍스트 매니페스트로 준비했습니다. 인용은 원문 페이지가 포함된 구간 URL을 사용합니다. 승인 일괄 목록의 `kind`는 `text`입니다.
+- [선풍기 후보](../backend/examples/manual-sharma-handheld-fan.json)는 제작자 웹 안내의 CC BY-SA 3.0 원문과 SHA-256을 확인했습니다. 모델의 전원·풍량·충전·표시등 등 7개 구간을 요약했습니다.
+
+두 매니페스트는 원본 사본 검증과 격리 적재를 통과했지만 답변 정확도 및 안전 보류가 완료될 때까지 실제 개발 DB의 일괄 적재 목록에 포함하지 않습니다. [평가 결과](data/rag-evaluation-2026-12-05.md#2026-12-21-태양열-오븐과-휴대용-선풍기-후보)
+
 ### 임베딩 생성
 
 `embedManualChunks.ts`는 새 임베딩이 필요한 청크를 기본적으로 최대 1,000개 조회해 64개씩 처리합니다. `--limit`과 `--batch-size`로 조절할 수 있으며 상한은 각각 10,000과 256입니다. 필요하면 `--manual-id` 또는 `--revision-id`로 범위를 좁힙니다. 두 공급자 모두 `--dry-run`은 모델 호출과 벡터 쓰기 없이 대기 청크를 세고 `import_jobs`에 이력을 기록합니다.

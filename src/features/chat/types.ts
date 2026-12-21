@@ -7,6 +7,7 @@ export type ChatMessage = {
   clarificationFailed?: boolean;
   id: string;
   role: "assistant" | "user";
+  serverMessageId?: string;
   text: string;
 };
 

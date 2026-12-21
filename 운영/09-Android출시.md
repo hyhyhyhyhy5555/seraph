@@ -94,6 +94,11 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 격리 운영 설정 API에서 냉장고의 등록 설명서 수와 질문 가능 수가 모두 0개인 말단 분류임을 확인했다. 최신 앱 번들을 Android API 36·16KB·320dp 에뮬레이터에서 실행해 질문 가능 분류 우선 표시, 전체 보기의 분류 순서와 접근성 버튼 이름 `냉장고, 질문 가능 0개`를 확인했다.
 - 냉장고를 선택해 빈 제품 결과의 설명서 요청 버튼을 눌렀으며 요청 화면에 제품명 `냉장고`가 자동 입력됐다. 요청은 접수하지 않았다. 임시 에뮬레이터와 전용 ADB 포트를 정리했고 충돌 로그는 비어 있었다. [결과](../.local/empty-category-android.ElrYcsff/result.json) · [빈 결과](../.local/empty-category-android.ElrYcsff/04-zero-empty-results.png) · [요청 화면](../.local/empty-category-android.ElrYcsff/05-request-prefilled.png)
 
+### 2026-12-21 AI 답변 신고 검증
+
+- 격리 운영 설정 API와 Android API 36·16KB·320dp 화면에서 저장된 AI 답변의 신고 사유 선택·추가 설명·취소·제출·접수 표시, 두 번째 질문 뒤 이전 접수 표시가 보존되는 동작을 확인했다. 격리 DB에서 앱이 제출한 위험한 안내 신고 한 건이 실제 어시스턴트 메시지에 연결됐음을 대조했다. [실행 결과](../.local/answer-report-android.ioMvYPji/result.json) · [접수 화면](../.local/answer-report-android.ioMvYPji/04-receipt.png)
+- 좁은 화면에서 `기타` 글자 일부가 잘리는 현상을 확인해 신고 사유의 최소 글자 폭과 라디오 접근성 상태를 보완했다. 수정 APK에서 4개 사유 표시 및 선택 상태를 실제 화면과 UI 계층으로 재확인했다. [수정 화면](../.local/answer-report-android.ioMvYPji/11-fixed-text-selected.png)
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.
@@ -178,7 +183,7 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 | 앱과 빌드 | 영구 패키지명, 표시 버전과 고유 `versionCode`, Play App Signing, 업로드 키로 서명한 AAB, 대상 API 36 이상과 네이티브 라이브러리 16KB 페이지 크기 호환 검증. [앱 설정](https://support.google.com/googleplay/android-developer/answer/9859152?hl=ko) · [대상 API](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko) · [16KB 지원](https://developer.android.com/guide/practices/page-sizes) |
 | 스토어 페이지 | 기본 언어, 앱 이름, 짧은·자세한 설명, 카테고리, 무료·유료, 배포 국가. 512×512 아이콘, 1024×500 그래픽 이미지, 실제 화면 스크린샷 2장 이상. [등록 이미지 규격](https://support.google.com/googleplay/android-developer/answer/9866151?hl=ko) |
 | 개인정보·심사 | 앱 내부와 Console에서 접근 가능한 공개 웹 개인정보처리방침, Data safety, 지원 이메일, 콘텐츠 등급, 대상 연령, 광고 여부, 앱 접근 안내. 계정 생성이 있는 경우 앱과 웹의 삭제 요청 경로, 접근 제한이 있는 경우 심사용 접근 정보. [사용자 데이터 정책](https://support.google.com/googleplay/android-developer/answer/10144311?hl=ko) · [심사 준비](https://support.google.com/googleplay/android-developer/answer/9859455?hl=ko) |
-| AI 답변 | 생성형 AI를 제공하는 빌드는 금지 콘텐츠 생성 방지와 앱 내 답변 신고 기능을 준비한다. [Google Play AI 생성 콘텐츠 정책](https://support.google.com/googleplay/android-developer/answer/13985936?hl=ko) |
+| AI 답변 | 생성형 AI를 제공하는 빌드는 금지 콘텐츠 생성 방지와 앱 내 답변 신고 기능을 준비한다. 앱 내 신고와 접수·검토 명령을 구현했다. 운영자는 신고 내용 및 인용 근거를 검토하고 필요한 검색·생성 정책 보완과 재평가를 진행한다. [신고 API·검토 명령](../docs/backend-api.md#post-apichatanswer-reports) · [Google Play AI 생성 콘텐츠 정책](https://support.google.com/googleplay/android-developer/answer/13985936?hl=ko) |
 
 순서:
 

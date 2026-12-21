@@ -18,6 +18,7 @@ erDiagram
     manual_revisions ||--o{ manual_chunks : "1:N (CASCADE)"
     manual_sections o|--o{ manual_chunks : "1:N (SET NULL)"
     chat_sessions ||--o{ chat_messages : "1:N (CASCADE)"
+    chat_messages ||--o| chat_answer_reports : "1:0..1 (CASCADE)"
     source_sites ||--o{ source_categories : "1:N (CASCADE)"
     source_categories o|--o{ source_categories : "자기참조 (CASCADE)"
     source_sites o|--o{ import_jobs : "1:N (SET NULL)"
@@ -29,7 +30,7 @@ erDiagram
     source_categories ||--o{ category_source_mappings : "1:N (CASCADE)"
 ```
 
-## 애플리케이션 테이블 (18개)
+## 애플리케이션 테이블
 
 ### 핵심 및 설명서 데이터
 1. **categories**: 내부 카테고리 트리 
@@ -61,18 +62,22 @@ erDiagram
    - `uuid` PK, `product_name`, `manufacturer_name`, `model_name`, `status` CHECK
    - `016`에서 요청별 소유 토큰의 SHA-256 해시와 연결할 `manual_id`를 추가했습니다. 조회 토큰으로 소유권을 확인하고 `open`·`searching`인 요청의 제조사·모델을 보완할 수 있습니다. 수정 쿼리는 해시와 상태를 함께 대조하여 운영자의 등록 처리 이후 변경되지 않도록 합니다. [접수 내역 수정 API](backend-api.md#patch-apimanual-requestsid)
 
+13. **chat_answer_reports**: AI 답변 신고
+   - `id` UUID PK, `message_id` FK CASCADE UNIQUE, `reason` CHECK, `detail`(선택, 최대 500자), `created_at`, `reviewed_at`(선택)
+   - `023`에서 추가했습니다. 답변 ID로 연결하고 접수 사유·추가 설명을 보관합니다. 채팅 메시지 삭제 시 함께 삭제되며 미검토 목록은 `reviewed_at IS NULL` 부분 인덱스로 조회합니다. API는 답변 역할과 해당 세션의 소유권을 대조합니다. [답변 신고 API](backend-api.md#post-apichatanswer-reports)
+
 ### 외부 소스 및 수집 데이터
-13. **source_sites**: 외부 소스 
+14. **source_sites**: 외부 소스
    - `uuid` PK, `name` UNIQUE, `base_url` UNIQUE, `import_policy` CHECK, `rights_status` CHECK, `license_url`, `permission_document_url`
-14. **source_categories**: 소스 카테고리 
+15. **source_categories**: 소스 카테고리
    - `uuid` PK, `source_site_id` FK CASCADE, `parent_id` 자기참조, `source_slug_path`, `name`, `depth` 1~4, `category_kind` CHECK
-15. **category_source_mappings**: 카테고리 매핑 
+16. **category_source_mappings**: 카테고리 매핑
    - `uuid` PK, `category_id` FK CASCADE, `source_category_id` FK CASCADE, `confidence` numeric(4,3), `mapping_status` CHECK
-16. **import_jobs**: 수집 작업 
+17. **import_jobs**: 수집 작업
    - `uuid` PK, `source_site_id` FK, `job_type` CHECK, `status` CHECK, `requested_mode` CHECK, `found`/`imported`/`skipped` count
-17. **manual_import_candidates**: 설명서 후보 
+18. **manual_import_candidates**: 설명서 후보
    - `uuid` PK, `source_site_id` FK CASCADE, `source_category_id` FK, `manual_id` FK, `candidate_status` CHECK, `rights_status` CHECK, `import_mode` CHECK
-18. **source_rights_events**: 권한 변경 이력 
+19. **source_rights_events**: 권한 변경 이력
    - `uuid` PK, `source_site_id` FK CASCADE, `previous/new import_policy`, `previous/new rights_status`, `license_url`, `reason`
 
 ## 마이그레이션 이력

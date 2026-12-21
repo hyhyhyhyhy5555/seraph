@@ -36,7 +36,7 @@ const verifyRoutes = `
   const publicRoutes = [
     "get /live", "get /health", "get /api/library-stats", "get /api/categories", "get /api/manufacturers",
     "get /api/manuals", "get /api/manuals/:id/overview", "post /api/rag/search", "post /api/chat/ask",
-    "post /api/contact-requests", "post /api/manual-requests", "get /api/manual-requests/:id", "patch /api/manual-requests/:id"
+    "post /api/contact-requests", "post /api/chat/answer-reports", "post /api/manual-requests", "get /api/manual-requests/:id", "patch /api/manual-requests/:id"
   ];
   const forwarded = [{ forwarded: "" }, { "x-forwarded-for": "192.0.2.10" }, { "x-real-ip": "192.0.2.10" }];
   const request = (remoteAddress, headers = {}) => ({ socket: { remoteAddress }, headers });

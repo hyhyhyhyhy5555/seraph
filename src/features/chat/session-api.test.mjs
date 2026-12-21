@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ApiError, askManualQuestion, getManualOverview } from "../../lib/api.ts";
+import { ApiError, askManualQuestion, getManualOverview, reportChatAnswer } from "../../lib/api.ts";
+
+test("answer report sends only the session capability in the authorization header and propagates retry advice", async (t) => {
+  const signal = new AbortController().signal;
+  const data = { id: "report", status: "received", createdAt: "2026-01-01" };
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data }, { status: 201 }));
+  const request = { sessionId: "session", sessionToken: "capability", messageId: "assistant", reason: "unsafe", detail: "위험", signal };
+  assert.deepEqual(await reportChatAnswer(request), data);
+  const [url, init] = fetch.mock.calls[0].arguments;
+  assert.equal(new URL(url).pathname, "/api/chat/answer-reports");
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Authorization, "Bearer capability");
+  assert.equal(init.signal, signal);
+  assert.deepEqual(JSON.parse(init.body), { sessionId: "session", messageId: "assistant", reason: "unsafe", detail: "위험" });
+  fetch.mock.mockImplementation(async () => new Response("rate limited", { status: 429, headers: { "Retry-After": "10" } }));
+  await assert.rejects(reportChatAnswer(request), { status: 429, retryAfterSeconds: 10 });
+});
 
 test("overview preserves alias punctuation and accepts only a confirmed alias scope", async (t) => {
   const controller = new AbortController();

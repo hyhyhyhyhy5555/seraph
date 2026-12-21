@@ -1,0 +1,442 @@
+[
+  {
+    "title": "Entropie Four Solaire V2 태양열 오븐 사용 안내 (한국어 발췌)",
+    "categorySlugPath": "appliances/oven",
+    "manufacturerName": "Association Entropie",
+    "modelName": "Entropie Four Solaire",
+    "languageCode": "ko",
+    "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf",
+    "pdfUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Association Entropie ULOG 계열 상자형 태양열 오븐의 2023 버전 2 프랑스어 원본에서 물리 4·5·6·16·18·19쪽의 사용 관련 내용을 한국어로 발췌·요약했습니다. 물리 16쪽의 실제 태양열 조리용 방향·반사판·수동 재조정·보온 사용 절차를 포함합니다. 전체 제작 절차, 사진, 그림, 식품별 안전 조리 온도 및 시간은 수록하지 않습니다.",
+    "revisionKey": "entropie-four-solaire-v2-2023",
+    "versionLabel": "2023 · Version 2",
+    "applicableModels": [
+      "Entropie Four Solaire",
+      "Association Entropie Four Solaire",
+      "Entropie 태양열 오븐",
+      "Four Solaire V2"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 20,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=2",
+      "rightsReviewedAt": "2026-12-21",
+      "sourceRevisionYear": 2023,
+      "attribution": {
+        "creator": "Association Entropie; Christophe André, Romain Bousson, Nolwenn Le Nir, Thomas Bonnefoi",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Atelier four solaire, © 2023 Association Entropie (https://asso-entropie.fr/), Christophe André, Romain Bousson, Nolwenn Le Nir, Thomas Bonnefoi. 프랑스어 원문 일부를 한국어로 요약·재구성하였으며 이 한국어 각색도 CC BY-SA 4.0으로 제공합니다. 원본 PDF 물리 2쪽에 저자·공유·각색·상업 이용 조건이 있습니다. 저자의 보증 또는 추천을 뜻하지 않습니다. 원문의 일부 사용 안내만 수록했으며 사진·도식 및 전체 제작 절차는 수록하지 않았습니다."
+      },
+      "editionNote": "공식 제작자 원본은 20쪽이며 인쇄 번호는 물리 페이지보다 1 작습니다. 이 텍스트 각색은 물리 4·5·6·16·18·19쪽만 수록하고 정확한 물리 쪽을 인용합니다. 실제 사용 절차는 물리 16쪽 §4.1.3입니다. 다른 태양열 또는 상용 전기 오븐 모델과 구별합니다.",
+      "safetyScopeNote": "물리 16쪽과 18쪽은 햇빛 의존성과 보온 활용을 설명하지만 안전한 조리 온도와 조리 지속 시간, 식품 안전 인증은 제시하지 않습니다. 가열 및 보온 시 안전을 보장하지 않습니다. 물리 19쪽의 도색에 대한 실험 미확정 조건을 보존합니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://asso-entropie.fr/2024/01/30/fabriquer-un-four-solaire/",
+      "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf",
+          "localSnapshot": ".local/data-27-entropie-solar-oven/Four-Solaire_MANUEL-ATELIER_v2.pdf",
+          "sha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      ],
+      "sourceLanguageCode": "fr",
+      "sourcePhysicalPagesReviewed": [
+        4,
+        5,
+        6,
+        16,
+        18,
+        19
+      ],
+      "sourceExtractionNote": "원본 PDF의 Poppler 추출 검증 실패(Syntax Error: ExtGState a0 is unknown). 원본 바이트를 변경하지 않고 PDF MCP로 별도 열람한 물리 쪽의 사용 안내를 사람이 검토할 수 있는 한국어 요약 데이터로 구성했습니다. PDF 매니페스트로 처리하지 않으며 원본 PDF의 전체 파싱 성공을 주장하지 않습니다."
+    },
+    "pageCount": 20,
+    "pages": [
+      {
+        "pageNumber": 4,
+        "printedPageLabel": "3 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 단열된 상자와 이중 유리로 햇빛을 내부에 모읍니다. 유리는 태양의 짧은 파장 복사 일부를 통과시키며 음식에서 방출되는 긴 파장의 적외선 일부를 내부로 되돌려 온실 효과로 온도를 올립니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=4",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 5,
+        "printedPageLabel": "4 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 복사 에너지 흡수를 높이기 위해 음식이 담긴 용기를 어두운 색으로 선택합니다.\nEntropie Four Solaire (2023 v2): 바람은 강제 대류를 일으켜 오븐을 냉각합니다. 밀폐용 패킹은 외부와의 대류에 의한 열손실을 줄입니다.\nEntropie Four Solaire (2023 v2): 유리 사이의 정지 공기층은 단열재 역할을 하며, 설명서에서는 공기가 움직이지 않도록 최대 3cm 두께로 설계합니다. 더 두꺼우면 이중 유리 내부 자연 대류가 생길 수 있습니다.\nEntropie Four Solaire (2023 v2): 유리에 대한 태양 복사 에너지의 효율은 태양 광선이 유리면에 수직으로 입사할 때 가장 좋습니다. 반사 효과를 줄이고 햇빛을 받는 면적을 최대화하기 위해 유리를 태양 방향으로 향하게 합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=5",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 6,
+        "printedPageLabel": "5 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 프랑스의 여름에는 태양 높이가 높아 유리를 수평면 기준 30도 기울이는 것이 적절한 평균값이라고 설명합니다. 계절별 두 위치는 오븐을 뒤집어 선택합니다.\nEntropie Four Solaire (2023 v2): 프랑스의 겨울에는 태양 높이가 낮으므로 유리를 수평면 기준 60도 기울이는 것이 적절하다고 설명합니다. 여름과 겨울 위치는 오븐을 뒤집어 선택합니다.\nEntropie Four Solaire (2023 v2): 태양의 높이는 하루 중 시간, 연중 날짜, 사용 장소의 위도에 따라 달라집니다. 위도에 맞도록 설계를 조정하려면 태양 위치도를 이용하라고 안내합니다. 프랑스의 계절 각도를 다른 지역에 그대로 보장하지 않습니다.\nEntropie Four Solaire (2023 v2): 반사판은 더 넓은 면적에서 태양 복사를 모을 수 있게 해줍니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=6",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 16,
+        "printedPageLabel": "15 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 태양에 방향을 맞출 때는 오븐의 그림자가 오븐의 양옆과 평행하도록 배치합니다.\nEntropie Four Solaire (2023 v2): 반사판을 조절하여 반사된 밝은 빛의 영역이 가열하려는 음식 용기에 닿도록 합니다.\nEntropie Four Solaire (2023 v2): 자동 방향 조정 장치를 사용하지 않으면 조리 시간을 최적화하기 위해 오븐 방향을 45분마다 다시 맞춥니다.\nEntropie Four Solaire (2023 v2): 계절에 따라 여름 또는 겨울 위치를 사용할 수 있습니다. 유리가 태양 광선과 가능한 한 수직이 되도록 맞추는 것이 핵심입니다.\nEntropie Four Solaire (2023 v2): 조리 끝 무렵 햇빛이 더 이상 없다면 반사판을 닫아 단열 보온 용기처럼 활용하라고 안내합니다. 남은 열로 조리를 마무리하거나 보온하는 용도이며 식품의 안전한 내부 온도나 지속 시간은 제시하지 않습니다.\nEntropie Four Solaire (2023 v2): 설명서는 일반 오븐에서 조리할 수 있는 음식을 대상으로 하지만 태양열 오븐의 조리 시간이 항상 더 길다고 설명합니다. 구체적인 조리 질문은 참고문헌을 보도록 안내합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=16",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 18,
+        "printedPageLabel": "17 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 이 태양열 오븐은 햇빛에 의존하며 조리가 비교적 오래 걸린다는 한계가 있습니다. 햇빛이 부족할 때 동일한 조리 성능을 보장하지 않습니다.\nEntropie Four Solaire (2023 v2): 오븐 주변에 추가 반사판을 배치해 유리에 직접 들어오는 빛 외에도 빛을 더 모으고 집광 면적을 늘릴 수 있다고 제안합니다.\nEntropie Four Solaire (2023 v2): 운반용 커버의 윗면과 앞면이 열려 오븐을 넣기 쉽고, 덮개는 재봉한 벨크로(찍찍이)로 닫습니다.\nEntropie Four Solaire (2023 v2): 설명서에는 재생 에너지를 이용하고 오븐을 옮길 수 있다는 장점을 적었습니다. 태우지 않는다는 서술은 실제 사용 시 화상이나 음식 안전을 보장하는 인증이 아닙니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=18",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 19,
+        "printedPageLabel": "18 / 19",
+        "textContent": "Entropie Four Solaire (2023 v2): 내부 통을 검게 도색하는 방식과 알루미늄 반사면을 유지하는 방식의 성능 차이는 해당 설명서에서 확정하지 않습니다. 제작자는 식품용으로 설계되지 않은 페인트를 피하려고 알루미늄 통을 도색하지 않았습니다. 검은색 도색을 권장한다는 뜻이 아닙니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=19",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "pdf-page-4",
+        "level": 1,
+        "ordinal": 0,
+        "title": "태양 복사와 온실 효과의 작동 원리",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=4",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      },
+      {
+        "sectionKey": "pdf-page-5",
+        "level": 1,
+        "ordinal": 1,
+        "title": "어두운 조리 용기, 햇빛에 수직인 유리, 이중 유리 및 바람에 따른 열손실",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=5",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      },
+      {
+        "sectionKey": "pdf-page-6",
+        "level": 1,
+        "ordinal": 2,
+        "title": "여름 30도 · 겨울 60도, 위도와 반사판",
+        "pageStart": 6,
+        "pageEnd": 6,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=6",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      },
+      {
+        "sectionKey": "pdf-page-16",
+        "level": 1,
+        "ordinal": 3,
+        "title": "실제 사용: 그림자 방향, 반사판, 45분 재조정, 계절 위치와 잔열 보온",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=16",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      },
+      {
+        "sectionKey": "pdf-page-18",
+        "level": 1,
+        "ordinal": 4,
+        "title": "운반 커버, 태양 의존성 및 추가 반사판",
+        "pageStart": 18,
+        "pageEnd": 18,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=18",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      },
+      {
+        "sectionKey": "pdf-page-19",
+        "level": 1,
+        "ordinal": 5,
+        "title": "알루미늄 조리통 도색과 성능의 불확실성",
+        "pageStart": 19,
+        "pageEnd": 19,
+        "metadata": {
+          "sourceUrl": "https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=19",
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "pageStart": 4,
+        "pageEnd": 4,
+        "content": "Entropie Four Solaire (2023 v2): 단열된 상자와 이중 유리로 햇빛을 내부에 모읍니다. 유리는 태양의 짧은 파장 복사 일부를 통과시키며 음식에서 방출되는 긴 파장의 적외선 일부를 내부로 되돌려 온실 효과로 온도를 올립니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-4",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "Entropie Four Solaire (2023 v2): 복사 에너지 흡수를 높이기 위해 음식이 담긴 용기를 어두운 색으로 선택합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-5",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "Entropie Four Solaire (2023 v2): 바람은 강제 대류를 일으켜 오븐을 냉각합니다. 밀폐용 패킹은 외부와의 대류에 의한 열손실을 줄입니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-5",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "Entropie Four Solaire (2023 v2): 유리 사이의 정지 공기층은 단열재 역할을 하며, 설명서에서는 공기가 움직이지 않도록 최대 3cm 두께로 설계합니다. 더 두꺼우면 이중 유리 내부 자연 대류가 생길 수 있습니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-5",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "Entropie Four Solaire (2023 v2): 유리에 대한 태양 복사 에너지의 효율은 태양 광선이 유리면에 수직으로 입사할 때 가장 좋습니다. 반사 효과를 줄이고 햇빛을 받는 면적을 최대화하기 위해 유리를 태양 방향으로 향하게 합니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-5",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "Entropie Four Solaire (2023 v2): 프랑스의 여름에는 태양 높이가 높아 유리를 수평면 기준 30도 기울이는 것이 적절한 평균값이라고 설명합니다. 계절별 두 위치는 오븐을 뒤집어 선택합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-6",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "Entropie Four Solaire (2023 v2): 프랑스의 겨울에는 태양 높이가 낮으므로 유리를 수평면 기준 60도 기울이는 것이 적절하다고 설명합니다. 여름과 겨울 위치는 오븐을 뒤집어 선택합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-6",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "Entropie Four Solaire (2023 v2): 태양의 높이는 하루 중 시간, 연중 날짜, 사용 장소의 위도에 따라 달라집니다. 위도에 맞도록 설계를 조정하려면 태양 위치도를 이용하라고 안내합니다. 프랑스의 계절 각도를 다른 지역에 그대로 보장하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-6",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "Entropie Four Solaire (2023 v2): 반사판은 더 넓은 면적에서 태양 복사를 모을 수 있게 해줍니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-6",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 태양에 방향을 맞출 때는 오븐의 그림자가 오븐의 양옆과 평행하도록 배치합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 반사판을 조절하여 반사된 밝은 빛의 영역이 가열하려는 음식 용기에 닿도록 합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 자동 방향 조정 장치를 사용하지 않으면 조리 시간을 최적화하기 위해 오븐 방향을 45분마다 다시 맞춥니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 계절에 따라 여름 또는 겨울 위치를 사용할 수 있습니다. 유리가 태양 광선과 가능한 한 수직이 되도록 맞추는 것이 핵심입니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 조리 끝 무렵 햇빛이 더 이상 없다면 반사판을 닫아 단열 보온 용기처럼 활용하라고 안내합니다. 남은 열로 조리를 마무리하거나 보온하는 용도이며 식품의 안전한 내부 온도나 지속 시간은 제시하지 않습니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "Entropie Four Solaire (2023 v2): 설명서는 일반 오븐에서 조리할 수 있는 음식을 대상으로 하지만 태양열 오븐의 조리 시간이 항상 더 길다고 설명합니다. 구체적인 조리 질문은 참고문헌을 보도록 안내합니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-16",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 18,
+        "pageEnd": 18,
+        "content": "Entropie Four Solaire (2023 v2): 이 태양열 오븐은 햇빛에 의존하며 조리가 비교적 오래 걸린다는 한계가 있습니다. 햇빛이 부족할 때 동일한 조리 성능을 보장하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-18",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 18,
+        "pageEnd": 18,
+        "content": "Entropie Four Solaire (2023 v2): 오븐 주변에 추가 반사판을 배치해 유리에 직접 들어오는 빛 외에도 빛을 더 모으고 집광 면적을 늘릴 수 있다고 제안합니다.",
+        "contentType": "procedure",
+        "sectionKey": "pdf-page-18",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 18,
+        "pageEnd": 18,
+        "content": "Entropie Four Solaire (2023 v2): 운반용 커버의 윗면과 앞면이 열려 오븐을 넣기 쉽고, 덮개는 재봉한 벨크로(찍찍이)로 닫습니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-18",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 19,
+        "pageEnd": 19,
+        "content": "Entropie Four Solaire (2023 v2): 내부 통을 검게 도색하는 방식과 알루미늄 반사면을 유지하는 방식의 성능 차이는 해당 설명서에서 확정하지 않습니다. 제작자는 식품용으로 설계되지 않은 페인트를 피하려고 알루미늄 통을 도색하지 않았습니다. 검은색 도색을 권장한다는 뜻이 아닙니다.",
+        "contentType": "warning",
+        "sectionKey": "pdf-page-19",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 18,
+        "pageEnd": 18,
+        "content": "Entropie Four Solaire (2023 v2): 설명서에는 재생 에너지를 이용하고 오븐을 옮길 수 있다는 장점을 적었습니다. 태우지 않는다는 서술은 실제 사용 시 화상이나 음식 안전을 보장하는 인증이 아닙니다.",
+        "contentType": "reference",
+        "sectionKey": "pdf-page-18",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7556e52be2d95d1d84b70b687c505916fc6d04cb24ec53f8035167236cfca913",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]
