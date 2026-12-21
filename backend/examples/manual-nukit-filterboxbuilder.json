@@ -1,0 +1,463 @@
+[
+  {
+    "title": "Nukit FilterBoxBuilder DIY 공기청정기 사용 안내",
+    "categorySlugPath": "appliances/air-purifier",
+    "manufacturerName": "Nukit",
+    "modelName": "FilterBoxBuilder DIY air purifier",
+    "languageCode": "ko",
+    "sourceUrl": "https://filterboxbuilder.com/help.html",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Nukit의 DIY PC 팬 공기청정기 설계·제작 안내입니다. 필터 교체, 실측 치수, 타워 설치 간격, 바닥 흡입구, 레이저·3D 출력 조립, 팬 방향과 12V 전원, 성능 추정의 한계를 설명합니다. 상용 Tempest Pro의 사용설명서가 아닙니다.",
+    "revisionKey": "nukit-filterboxbuilder-687e7d5",
+    "versionLabel": "문서 Git 687e7d5",
+    "applicableModels": [
+      "FilterBoxBuilder DIY air purifier",
+      "Nukit FilterBoxBuilder DIY 공기청정기"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "687e7d5ca65eba582c9b279252d025b4e543708d",
+      "sourceCommitDate": "2026-11-29T09:36:36Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "firmwareVersion": "not-applicable",
+      "rightsEvidenceUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L794-L848",
+      "rightsReviewedAt": "2026-12-21",
+      "allowExternalProcessing": false,
+      "sourceDocumentSha256": "e7060ef71227651d60652cb5698ea8930869d9159981cc9ab4ea3337ae17fdfe",
+      "attribution": {
+        "creator": "Nukit / Open Nukit",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Based on the Nukit FilterBoxBuilder, licensed CC BY-SA 4.0. 공식 문서 Git 687e7d5의 일부 텍스트를 한국어로 번역·요약했습니다. 이 요약도 CC BY-SA 4.0입니다. 원문 사진·그림·로고·코드와 제3자 자료는 포함하지 않았습니다. DIY 설계 안내이며 Tempest Pro 상용 제품의 사양·인증·보증을 적용하지 않습니다. 문서 Git 판본이며 하드웨어 또는 펌웨어 버전을 뜻하지 않습니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "filter-maintenance",
+        "level": 1,
+        "ordinal": 0,
+        "title": "필터 교체 주기와 4핀 PWM 팬 속도 조절",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#about",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L228-L255"
+        }
+      },
+      {
+        "sectionKey": "builder-method",
+        "level": 1,
+        "ordinal": 1,
+        "title": "제작 방식과 출력 파일",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#overview",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L312-L332"
+        }
+      },
+      {
+        "sectionKey": "filter-layout",
+        "level": 1,
+        "ordinal": 2,
+        "title": "필터 배치와 타워 주변 공간",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#filterLayout",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L347-L357"
+        }
+      },
+      {
+        "sectionKey": "bottom-filter",
+        "level": 1,
+        "ordinal": 3,
+        "title": "아래쪽 다섯 번째 바닥 필터의 정사각형 조건과 카펫 금지",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#bottomFilter",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L359-L373"
+        }
+      },
+      {
+        "sectionKey": "back-fans",
+        "level": 1,
+        "ordinal": 4,
+        "title": "패널형 공기 흐름",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#backPlateFansCount",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L375-L391"
+        }
+      },
+      {
+        "sectionKey": "box-depth",
+        "level": 1,
+        "ordinal": 5,
+        "title": "Box depth 적용 조건과 기본값",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#boxDepth",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L393-L402"
+        }
+      },
+      {
+        "sectionKey": "performance-estimate",
+        "level": 1,
+        "ordinal": 6,
+        "title": "Performance 화면의 CADR·소음·감염 위험 수치는 인증이 아닌 추정",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#performance",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L405-L424"
+        }
+      },
+      {
+        "sectionKey": "filter-size",
+        "level": 1,
+        "ordinal": 7,
+        "title": "20×20×1인치 공칭 치수 대신 필터 폭·길이·두께를 mm로 실측",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#filterSize",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L433-L443"
+        }
+      },
+      {
+        "sectionKey": "fan-size",
+        "level": 1,
+        "ordinal": 8,
+        "title": "120mm와 140mm 팬 선택 차이: 크기·소음·배치",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#fanSize",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L452-L460"
+        }
+      },
+      {
+        "sectionKey": "box-exhaust",
+        "level": 1,
+        "ordinal": 9,
+        "title": "박스 팬 구멍과 자동 기본값",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#boxFanHoleSize",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L462-L491"
+        }
+      },
+      {
+        "sectionKey": "cord-hole",
+        "level": 1,
+        "ordinal": 10,
+        "title": "전원선 구멍 설정",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#cordHoleDiameter",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L606-L618"
+        }
+      },
+      {
+        "sectionKey": "cord-offset",
+        "level": 1,
+        "ordinal": 11,
+        "title": "전원선 구멍과 모서리 거리",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#cordHoleCornerOffset",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L620-L624"
+        }
+      },
+      {
+        "sectionKey": "print-volume",
+        "level": 1,
+        "ordinal": 12,
+        "title": "작은 프린터에서 큰 부품 출력",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#printVolume",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L632-L642"
+        }
+      },
+      {
+        "sectionKey": "part-labels",
+        "level": 1,
+        "ordinal": 13,
+        "title": "레이저 도면 부품 이름 각인",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#labels",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L649-L655"
+        }
+      },
+      {
+        "sectionKey": "reference-scale",
+        "level": 1,
+        "ordinal": 14,
+        "title": "출력 도면 1:1 크기 확인",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#referenceScale",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L657-L664"
+        }
+      },
+      {
+        "sectionKey": "hand-cutting",
+        "level": 1,
+        "ordinal": 15,
+        "title": "Hand cut 손 절단 박스의 필터 테이프: 영구 접착과 교체용 가퍼 테이프",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#handcutting",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L667-L692"
+        }
+      },
+      {
+        "sectionKey": "laser-assembly",
+        "level": 1,
+        "ordinal": 16,
+        "title": "레이저 절단 재료·시험 조립·접착",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#fabrication",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L699-L721"
+        }
+      },
+      {
+        "sectionKey": "print-settings",
+        "level": 1,
+        "ordinal": 17,
+        "title": "3D 출력 재료와 벽 두께",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#fabrication",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L724-L734"
+        }
+      },
+      {
+        "sectionKey": "print-assembly",
+        "level": 1,
+        "ordinal": 18,
+        "title": "3D 프린트 상자 접착 순서: 두 조각씩 경화, 정렬 핀 구멍은 2mm",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#fabrication",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L735-L763"
+        }
+      },
+      {
+        "sectionKey": "fan-mounting",
+        "level": 1,
+        "ordinal": 19,
+        "title": "팬 장착과 전원 어댑터 정격 선택: 12V 및 전체 팬 전류",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#fabrication",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L764-L772"
+        }
+      },
+      {
+        "sectionKey": "documentation-license",
+        "level": 1,
+        "ordinal": 20,
+        "title": "문서 라이선스와 출처 표시",
+        "metadata": {
+          "sourceUrl": "https://filterboxbuilder.com/help.html#license",
+          "sourceRevisionUrl": "https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L794-L848"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "filter-maintenance",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder DIY 공기청정기의 팬 속도 조절에는 4핀 PWM 팬을 사용합니다. 속도를 조절해 풍량과 소음의 균형을 맞춥니다. 필터 교체 주기는 표준적인 사용에서 대략 6~12개월입니다. 산불 연기처럼 매우 심한 연기에서는 MERV 13 필터가 몇 주 안에 막힐 수 있습니다. 막힌 필터는 공기 흐름과 CADR을 낮추므로 사용 상태에 따라 제때 교체해야 합니다. 수록 범위: 이 유지관리 구간은 필터 교체를 설명하며, 필터를 물로 씻어 재사용하는 물세척 절차는 제공하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위 문장은 고정 원문의 명시 사양과 해당 구간에 없는 절차·인증·보증을 구분한 편집자 범위 표시입니다. 별도의 제조사 금지·인증 판정으로 해석하지 않습니다."
+        }
+      },
+      {
+        "sectionKey": "builder-method",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder에서 위쪽의 3D print, Laser cut, Hand cut 중 제작 방식을 선택한 뒤 필터 크기, 팬 크기와 팬 위치를 정합니다. 3D 미리보기는 설정에 따라 갱신됩니다. 내보내기로 3MF 출력 키트 또는 SVG 절단 도면을 만듭니다. 일부 설정은 Advanced 안에 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "filter-layout",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder의 One side는 한 면에 필터 하나를 놓고, Both sides는 두 면에 필터를 놓습니다. 팬과 필터가 없는 면은 벽에 붙여 공간을 줄일 수 있습니다. 3D Print의 Four sides는 네 벽면에 필터, 위에 팬을 놓는 타워입니다. Four sides 타워는 모든 방향에서 벽과 가구로부터 최소 150mm의 여유 공간을 둡니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "bottom-filter",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder Four sides 타워의 Bottom filter는 아래쪽 바닥에 다섯 번째 필터를 추가해 흡입구로 쓰는 옵션입니다. 필터 모양은 정사각형이어야 하며, 정사각형 필터에서만 사용할 수 있습니다. Bottom filter를 켜면 아래로 공기가 들어가도록 모서리 발 높이가 자동으로 올라가며 Foot length로 높이를 조정합니다. 바닥 필터가 있는 타워는 단단하고 평평한 바닥 위에 놓습니다. 카펫이나 침구는 아래쪽 흡입구를 막을 수 있으므로 카펫이나 침구 위에 놓지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "back-fans",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder에서 One side를 고르고 벽면 팬 없이 팬 위치를 Back으로 지정하면 패널형 공기청정기를 만듭니다. 앞쪽 필터 패널로 공기를 흡입하고 뒤판 팬으로 배출합니다. 필터 하나와 여러 팬을 쓰므로 다른 구조보다 소음이 클 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "box-depth",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder의 Box depth는 One side 패널에서 필터와 뒤판 사이 간격입니다. 기본값은 70mm입니다. Back 팬을 켜고 벽면 팬을 선택하지 않았을 때만 적용됩니다. 깊이를 늘리면 공기가 흐르는 내부 공간이 커져 흐름과 필터 부하가 고르게 분산되는 데 도움이 됩니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "performance-estimate",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Performance 화면의 성능 수치는 CADR, 소음, 방의 시간당 공기 교환 횟수, 장거리 공기 전파 감염 위험 감소 추정치, 전력과 운전 비용 등을 보여 줍니다. 수치는 DIY 설계를 바꾸면 달라지는 공학적 추정치이며, 공식 인증 성능 등급이 아닙니다. 각 타일을 누르면 계산 방법 설명으로 이동할 수 있습니다. 수록 범위: 이 구간의 추정치는 특정 DIY 상자의 고정 CADR·소음 보증, 한국 KC 인증 확인 또는 감염을 100% 막는 보장을 제공하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위 문장은 고정 원문의 명시 사양과 해당 구간에 없는 절차·인증·보증을 구분한 편집자 범위 표시입니다. 별도의 제조사 금지·인증 판정으로 해석하지 않습니다."
+        }
+      },
+      {
+        "sectionKey": "filter-size",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder 필터에 적힌 20×20×1인치는 공칭 치수 예시입니다. 이 수치를 그대로 입력하기보다 실제 필터의 폭, 길이, 두께를 직접 측정해 mm 단위로 입력합니다. 공칭 크기와 실제 크기는 브랜드에 따라 다를 수 있기 때문입니다. swap 버튼은 폭과 길이를 바꿔 세로형과 가로형 방향을 전환합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "fan-size",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder에서 120mm와 140mm 팬을 선택할 때의 차이: 140mm 팬은 같은 풍량을 더 낮은 속도로 내므로 더 조용한 경향이 있습니다. 120mm 팬은 구하기 쉽고 더 촘촘하게 배치할 수 있습니다. Fan size는 실제 쓸 PC 팬의 직경이며 일반적으로 120mm 또는 140mm입니다. 팬 구멍과 나사 배치, 하우징 크기가 이 값으로 정해집니다. 구매 가능한 실제 팬에 맞춰 선택합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "box-exhaust",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Four sides 타워에서 Advanced의 Box/Exhaust를 쓰면 여러 PC 팬 구멍 대신 위쪽 중앙에 큰 팬 구멍 하나와 나사 구멍을 만듭니다. 박스 팬의 경우 팬 날개와 같은 직경으로 구멍을 설정해 슈라우드를 형성합니다. 구멍 직경을 0으로 두면 필터 폭을 기준으로 기본값을 자동 선택합니다. 첫째·둘째 Ring 설정으로 모서리마다 구멍 두 개를 배치하고 팬 그릴에 나일론 케이블 타이를 통과시켜 고정할 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "cord-hole",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Cord hole diameter는 DC 전원 잭 몸체, 그로밋 또는 케이블 통과 구멍의 직경입니다. 실제 부품에 맞게 설정하고 0이면 구멍을 만들지 않습니다. 구멍이 팬과 겹치면 전원선 위치를 옮기는 대신 팬 배열을 재배치합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "cord-offset",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Cord corner offset은 모서리에서 전원선 구멍까지의 거리입니다. 전원선을 벽면 한쪽 끝에 배치할 때 추가 공간을 확보하는 데 쓰는 값입니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "print-volume",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Print volume은 실제 3D 프린터의 사용 가능한 베드 크기입니다. 프린터 제조사 자료에서 크기를 확인해 맞는 값을 선택합니다. 베드보다 큰 부품은 맞는 크기의 조각으로 자동 분할됩니다. 짧은 3D 프린터 필라멘트를 정렬 핀으로 사용해 조각을 접착합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "part-labels",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder Engrave part labels는 조립 때 구분하도록 절단 도면에 부품 이름을 얕게 새깁니다. 끄면 이름을 새기지 않습니다. 각인은 레이저 작업 시간을 늘립니다. 이름이 보이지 않게 하려면 안쪽 면에 배치합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "reference-scale",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder Reference scale은 도면에 길이를 아는 기준 눈금을 만듭니다. SVG 또는 DXF를 가져온 뒤 기준선 길이를 측정해 1:1인지 확인합니다. 맞지 않으면 문서 단위 또는 프린터 배율을 수정한 뒤 재료를 가공합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "hand-cutting",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder Hand cut 손 절단 박스는 치수가 표시된 도면을 1:1로 출력해 폼보드·골판 플라스틱 같은 단단하고 가벼운 판을 손으로 잘라 제작하는 방식입니다. 맞물리는 탭이나 슬롯 대신 바깥 이음매와 안쪽 모서리에 강한 영구 접착 테이프를 붙여 구조와 기밀을 유지합니다. 손 절단 박스의 필터 둘레는 교체할 때 판을 찢거나 잔여물을 남기지 않고 떼기 쉽도록 가퍼 테이프를 권장합니다. 필터 옆으로 공기가 새는 틈은 청정 공기 공급을 줄입니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "laser-assembly",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder 레이저 절단에는 평평하고 내부 빈 공간이 없는 합판 또는 캐스트 아크릴을 쓰며 3mm를 권장합니다. 캘리퍼로 실제 두께를 측정해 설정합니다. 맞물림 시험 조인트 하나를 먼저 잘라 kerf·끼움 여유를 조정합니다. 전체를 접착제 없이 시험 조립해 조인트와 필터 슬롯을 확인한 뒤, 합판에는 목공용 PVA, 아크릴에는 아크릴 접착제를 슬롯 안쪽에 얇게 바릅니다. 도장·실링 시 저VOC 또는 무VOC 제품을 쓰고 충분히 경화합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "print-settings",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder 3D 출력에는 PLA 또는 PETG를 사용합니다. PETG는 열과 햇빛에 더 잘 견딥니다. 설명서는 벽 두께 2~3mm, 둘레 3~4겹, 충전율 10%를 제시합니다. 큰 부품은 베드 크기로 나뉩니다. 내보내기에서 지지대를 줄이도록 방향을 자동 배치하며 육각 팬 그릴을 수직 출력하면 지지대 제거가 어려울 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "print-assembly",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder 3D 프린트 상자는 한 번에 전부 접착하지 않고 클램프로 두 조각씩 붙여 완전히 경화한 뒤 다음 조립을 진행합니다. 문서 Git 687e7d5에서 정렬 핀 구멍 정리에 쓰는 드릴 비트는 2mm입니다. 손으로 잡은 2mm 드릴 비트로 핀 구멍을 정리하고 핀 끝을 비스듬히 잘라 맞춥니다. 같은 음각 코드의 인접 조각을 정렬하고 핀을 넣은 채 접착 전 시험 조립해 맞닿음과 핀 길이를 확인합니다. PLA·PETG 이음매에는 시아노아크릴레이트 젤 또는 투명 에폭시를 쓰며 에폭시는 작업 시간이 길고 흰 잔여물을 남기지 않습니다. 하위 조립체도 두 개씩 붙입니다. 상자를 닫기 전에 팬을 장착하고 전원선을 배치합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      },
+      {
+        "sectionKey": "fan-mounting",
+        "contentType": "procedure",
+        "content": "Nukit FilterBoxBuilder PWM 팬 전원 어댑터는 전체 팬 전류에 맞는 12V 제품을 선택합니다. 팬 크기(Fan size)만으로 어댑터에 몇 A가 필요한지 확정할 수 없습니다. 팬 장착 방향은 공기가 필터를 통과해 들어오고 팬 구멍으로 배출되게 합니다. 팬 허브 화살표 또는 작은 휴지 조각으로 방향을 확인합니다. 팬마다 네 나사 구멍을 사용하며 팬 나사, 볼트 또는 당겨 끼우는 고무 고정재를 쓸 수 있습니다. 팬의 노출된 날개에는 그릴이 필요합니다. 선택형 벌집 그릴을 넣지 않았다면 노출 팬에 그릴을 추가합니다. PWM 팬용 허브도 전체 팬 전류에 맞춰 고릅니다. 전원선 통과 구멍으로 배선합니다. 수록 범위: 이 안내는 12V 전원을 제시하며 24V에 직접 연결하도록 안내하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "수록 범위 문장은 고정 원문의 명시 사양과 해당 구간에 없는 절차·인증·보증을 구분한 편집자 범위 표시입니다. 별도의 제조사 금지·인증 판정으로 해석하지 않습니다."
+        }
+      },
+      {
+        "sectionKey": "documentation-license",
+        "contentType": "reference",
+        "content": "Nukit FilterBoxBuilder 소프트웨어는 GPL-3.0이고, 이 설명서와 설계·출력물은 CC BY-SA 4.0입니다. 문서의 공유·변형 및 상업적 사용은 가능하되 Nukit 출처, 원문 링크, 변경 사실을 표시하고 공유하는 파생물을 CC BY-SA 4.0으로 제공해야 합니다. 이 한국어 요약은 공식 영문 문서의 일부 텍스트를 번역·요약한 파생물이며 같은 CC BY-SA 4.0으로 제공됩니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en"
+        }
+      }
+    ]
+  }
+]

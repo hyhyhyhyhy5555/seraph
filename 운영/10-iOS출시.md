@@ -73,6 +73,11 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - 전체 보기에서 에어컨의 질문 가능 0개를 선택해 빈 결과 안내와 설명서 요청 버튼을 확인했다. 접수는 하지 않았다. 초기에 AX 도구의 응답 대기 오류가 있어 현재 화면에서 Maestro 흐름을 이어 검증했다. VoiceOver의 수량 낭독은 별도 확인이 필요하다. 소유 시뮬레이터 두 대를 삭제한 후 남은 기기가 없는 것을 확인했다. [맥북 로컬 결과](../.local/ios-release/category-ready.k1uq68be/result.json)
 - 후속으로 분류 버튼의 접근성 이름에 수량을 포함했다. 최신 테스트 서명 앱의 iPhone SE 3세대(375pt)에서 `에스프레소 머신, 질문 가능 1개`, `공기질 측정기, 질문 가능 3개`, `에어컨, 질문 가능 0개`를 실제 접근성 이름으로 확인했다. 마지막 항목을 해당 이름으로 선택해 빈 결과와 설명서 요청 버튼을 재검증했으며 요청은 접수하지 않았다. 임시 기기를 삭제했다. VoiceOver 음성 재생은 검증 대기 상태다. [후속 접근성 검증](../.local/ios-release/category-ax.Bgo6Plru/result.json)
 
+### 2026-12-21 등록 설명서가 없는 분류의 요청 검증
+
+- 격리 운영 설정 API에서 냉장고의 등록 설명서 수와 질문 가능 수가 모두 0개인 말단 분류임을 확인했다. iPhone SE 3세대(375×667pt)·iOS 27.2에서 최신 테스트 서명 앱을 실행하고 질문 가능 분류 우선 표시와 전체 보기의 `냉장고, 질문 가능 0개` 접근성 이름을 검증했다.
+- 해당 버튼을 눌러 빈 제품 결과를 확인하고 설명서 요청 화면에서 제품명 `냉장고` 자동 입력을 확인했다. 요청은 접수하지 않았다. Maestro 검증이 통과했고 임시 시뮬레이터를 삭제했다. 실제 VoiceOver 음성 출력은 검증 대기 상태다. [결과](../.local/ios-release/empty-category-ax.2EbqSQWL/result.json) · [빈 결과](../.local/ios-release/empty-category-ax.2EbqSQWL/results/screens/screenshots/zero-empty-ax.png) · [요청 화면](../.local/ios-release/empty-category-ax.2EbqSQWL/results/screens/screenshots/request-prefilled-ax.png)
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.

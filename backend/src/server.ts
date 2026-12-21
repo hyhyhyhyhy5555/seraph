@@ -32,6 +32,7 @@ import { readManualRequestReceipt, updateManualRequestDetails } from "./manualRe
 import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
 import { contentsListPattern, contentsNavigationQuestion } from "./ragContents";
+import { reportsBatterySwelling, transferredBatteryModel } from "./batterySafety";
 
 type CategoryRow = {
   id: string;
@@ -382,9 +383,10 @@ function questionAcronyms(question: string) {
   return [...new Set((question.match(/(?<![a-zA-Z0-9_])[A-Z]{2,5}(?![a-zA-Z0-9_])/gu) ?? []).map((term) => term.toLowerCase()))];
 }
 
-function contentTermScore(acronymParam: string) {
+function contentTermScore(acronymParam: string, pinned: string) {
   return `coalesce((
     select sum(case
+      when (${pinned}) and ${searchTermMatch(catalogTermText)} then 0
       when term = '+++' and ${contentTermMatch} then 30
       when term = any(${acronymParam}) then case when ${exactLatinTerm} then 30 else 0 end
       when ${contentTermMatch} and term ~ '[0-9]' and term ~ '[[:alpha:]]' and length(term) <= 8 then 30
@@ -400,6 +402,15 @@ function contentTermScore(acronymParam: string) {
 }
 
 const catalogTermText = "concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)";
+const sectionTermMatch = searchTermMatch("coalesce(manual_sections.title, '')");
+
+function sectionTopicScore(acronymParam: string) {
+  return `coalesce((
+    select sum(case when term = any(${acronymParam}) then 12 when length(term) >= 2 then 8 else 0 end)
+    from unnest($3::text[]) as term
+    where ${sectionTermMatch} and not ${searchTermMatch(catalogTermText)}
+  ), 0)`;
+}
 
 function topicTermsQuery(acronymParam: string) {
   return `
@@ -471,7 +482,7 @@ async function retrieveLexicalRagEvidence(
               else 0
             end +
             case when manual_chunks.content ilike $2 then 12 else 0 end +
-            ${contentTermScore("$9::text[]")}
+            ${contentTermScore("$9::text[]", "$4::uuid is not null or $5::uuid is not null")} + ${sectionTopicScore("$9::text[]")}
           )::int as content_score,
           (
             case when manuals.title ilike $2 then 10 else 0 end +
@@ -603,7 +614,7 @@ async function retrieveHybridRagEvidence(
               else 0
             end +
             case when manual_chunks.content ilike $2 then 12 else 0 end +
-            ${contentTermScore(acronymParam)} +
+            ${contentTermScore(acronymParam, "$5::uuid is not null or $6::uuid is not null")} + ${sectionTopicScore(acronymParam)} +
             case when manuals.title ilike $2 then 10 else 0 end +
             case when coalesce(manuals.model_name, '') ilike $2 then 10 else 0 end +
             case when coalesce(manufacturers.name, '') ilike $2 then 8 else 0 end
@@ -804,7 +815,7 @@ async function retrieveRagEvidence(
   comparisonScope?: { revisions: string[][]; aliases?: string[][]; topicTerms: string[]; aspects?: { topic: string; terms: string[] }[] };
   sharedModelComparison?: { aliases: [string, string]; topicTerms: string[]; aspects?: { topic: string; terms: string[] }[] };
 }> {
-  if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
+  if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0 || reportsBatterySwelling(question)) return { evidence: [] };
 
   const pinned = Boolean(options.manualId || options.revisionId);
   const inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
@@ -973,11 +984,14 @@ const insufficientEvidence = {
 const chatAnswerCopy = {
   ko: {
     missing: "설명서에서 이 질문에 답할 근거를 찾지 못했어요. 모델명과 확인하려는 기능이나 증상을 알려주세요.",
+    // USFA swollen-battery advice: https://www.usfa.fema.gov/blog/lithium-ion-batteries/
+    swollenBattery: "배터리가 부풀었다면 충전과 사용을 중단하고 제조사 지원에 문의하세요. 이 상태에서 일반 충전이나 잔량 보정 절차를 진행할 근거를 찾지 못했어요.",
     choose: "제품이나 판본을 골라 주세요. 찾는 제품이 없으면 모델명을 입력해 주세요.",
     excerpt: (title: string) => `${title}에서 찾은 발췌문입니다.`
   },
   en: {
     missing: "I couldn’t find an answer in the manual. Tell me the model and the feature or issue you want to check.",
+    swollenBattery: "If a battery is swollen, stop charging and using it and contact the manufacturer. I couldn’t find grounds to continue normal charging or calibration in this condition.",
     choose: "Choose a product or manual edition. If yours isn’t listed, enter its model name.",
     excerpt: (title: string) => `Excerpt from ${title}.`
   }
@@ -2451,6 +2465,8 @@ app.post(
     const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
     const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, scope);
     let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);
+    const supplyRequest = explicitEvidenceRequest(body.question);
+    if (supplyRequest?.supplyCurrent) evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(supplyRequest, item.content));
     const support = !catalogComparison(body.question) ? explicitSupportEvidenceRequest(body.question) : undefined;
     if (support) evidence = filterSupportedContacts(support, evidence);
     const limit = body.limit ?? defaultRagEvidenceLimit;
@@ -2528,15 +2544,22 @@ async function filterNumberedModelEvidence(question: string, retrieved: RagEvide
     const applicable = await findEvidenceModels(retrieved);
     const registered = [...namedModels, ...[...applicable.values()].flat()];
     if (hasUnregisteredNumberedFamilyRequest(question, registered)) {
-      const selectedAlias = scope.manualId && scope.revisionId && modelAlias && applicable.get(scope.revisionId)?.some((alias) => modelKey(alias) === modelKey(modelAlias));
-      const reference = selectedAlias && modelAlias ? scopedCompatibilityReference(question, modelAlias, registered) : undefined;
+      const candidateAlias = modelAlias ?? (namedModels.length === 1 ? namedModels[0] : undefined);
+      const selectedAlias = scope.manualId && scope.revisionId && candidateAlias && applicable.get(scope.revisionId)?.some((alias) => modelKey(alias) === modelKey(candidateAlias));
+      const reference = selectedAlias && candidateAlias ? scopedCompatibilityReference(question, candidateAlias, registered) : undefined;
       const anchors = reference ? extractSearchTerms(reference.topic, stripSearchTermParticle)
         .map((term) => term.replace(/^([가-힣]{2,})[와과]$/u, "$1"))
-        .filter((term) => term.length > 1 && !/^(?:기본|기존|그대로|써도|되나요|돼요|사용해도|수신돼|수신되나요|함께|같이|호환|가능|가능한가요|값[은는이가을를]?|compatible|compatibility|reuse|work|works|use|still|old|existing|previous|default|also)$/iu.test(term)) : [];
+        .filter((term) => term.length > 1 && !/^(?:에서|기본|기존|그대로|써도|되나|되나요|되죠|되는지|돼요|사용해도|수신돼|수신되나요|함께|같이|호환|가능|가능한가요|가능한지|값[은는이가을를]?|compatible|compatibility|reuse|work|works|use|still|old|existing|previous|default|also)$/iu.test(term)) : [];
       evidence = reference && anchors.length ? retrieved.filter((item) => item.revisionId === scope.revisionId &&
         hasCompatibilityReferenceEvidence(reference, item.content) && anchors.every((term) => modelKey(item.content).includes(term))) : [];
       compatibilityGrounded = evidence.length > 0;
     }
+  }
+  const transferModel = transferredBatteryModel(question);
+  if (transferModel && evidence.length) {
+    const applicable = await findEvidenceModels(evidence);
+    evidence = evidence.filter((item) =>
+      [item.modelName, ...(applicable.get(item.revisionId) ?? [])].some((alias) => alias && modelKey(alias) === transferModel));
   }
   return { evidence, compatibilityGrounded };
 }
@@ -2594,7 +2617,10 @@ app.post(
     const selectFallbackEvidence = comparisonScope && !comparisonScope.aspects && (comparisonScope.aliases || compareEditions)
       ? (excerpts: RagEvidence[]) => compactCatalogComparisonFallback(excerpts, comparisonScope.revisions, comparisonScope.aliases, comparisonScope.topicTerms)
       : undefined;
-    const ragResponse = plan.clarification && !sharedComparison && !sharedModelComparison ? {
+    const ragResponse = reportsBatterySwelling(body.question) ? {
+      ...insufficientEvidence,
+      answer: copy.swollenBattery
+    } : plan.clarification && !sharedComparison && !sharedModelComparison ? {
       ...insufficientEvidence,
       answer: copy.choose,
       clarification: plan.clarification

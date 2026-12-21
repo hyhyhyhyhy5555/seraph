@@ -327,6 +327,8 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 - `answered`는 답변에 사용한 근거를 `citations`에 반환합니다. 첫 근거의 `contentType`이 `warning`이면 모델 호출 없이 그 발췌문과 출처를 반환합니다. 모델을 사용할 수 없거나 생성 요청에 실패했거나 생성한 전기 단위 수치를 인용문에서 확인할 수 없을 때도 같은 방식으로 반환합니다.
 - `insufficient_evidence`는 검색이나 생성에서 충분한 근거를 얻지 못한 경우입니다. `answer`에 안내를 담고 `citations`는 빈 배열을 반환합니다.
 
+배터리 팽창 증상이 포함된 질문에서는 일반 충전·잔량 보정 절차의 검색을 보류합니다. 채팅 응답은 `insufficient_evidence`로 사용·충전을 중단하고 제조사 지원에 문의하도록 안내하며, 설명서 인용 목록은 비워 둡니다. 영문과 숫자로 된 다른 모델명을 명시해 같은 배터리 절차의 적용을 질문하면 대상 모델이 근거 판본의 등록 적용 모델인지 확인합니다. 전원 공급 장치의 암페어 정격을 명시적으로 묻는 경우에는 전류 조건 또는 전류 수치를 다루는 전원 근거를 사용합니다. [USFA 배터리 안전 안내](https://www.usfa.fema.gov/blog/lithium-ion-batteries/) · [EPA 팽창 배터리 대응](https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries)
+
 생성 답변에서 표시등의 색이나 소등에 따른 충전·절전 상태를 설명할 때 인용 구간의 전원 조건을 대조합니다. 해당 구절에서 필요한 전원 상태가 빠지거나 달라지면, 채택한 인용 구간의 발췌문을 판본별로 표시합니다.
 
 검색 근거가 여러 제품 또는 판본에 걸쳐 대상을 고를 수 없으면 `insufficient_evidence`와 함께 `clarification.options`를 반환합니다. 상위 검색 근거에서 최대 4개의 설명서·판본을 고르며 각 선택지에는 `manualId`, `revisionId`, `title`, `modelName`, `versionLabel`, `softwareVersion`이 있습니다. 같은 질문과 `sessionId`에 선택한 `manualId`, `revisionId`를 담고 기존 토큰을 헤더로 보내면 그 판본으로 답변합니다. 질문에 비교 대상 제품 또는 같은 제품의 여러 OS 판본이 명시됐고 해당 근거가 함께 검색되면 그 근거로 비교 답변을 생성합니다.

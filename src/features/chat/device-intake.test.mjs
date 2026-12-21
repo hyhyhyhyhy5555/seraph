@@ -277,6 +277,35 @@ test("prioritizes ready categories, sums direct and nested counts, and leaves ze
   assert.deepEqual(request.mock.calls[0].arguments, ["대기 5"]);
 });
 
+test("includes unregistered leaf categories in the full list and lets users request their manuals", async (t) => {
+  const catalog = [{
+    id: "appliances", name: "가전", manualCount: 0, aiReadyCount: 0, children: [
+      { id: "fridge", name: "냉장고", manualCount: 0, aiReadyCount: 0, children: [] },
+      { id: "heaters", name: "난방", manualCount: 0, aiReadyCount: 0, children: [
+        { id: "heater", name: "히터", manualCount: 0, aiReadyCount: 0, children: [] }
+      ] }
+    ]
+  }, ...Array.from({ length: 5 }, (_, index) => ({
+    id: `ready-${index}`, name: `등록 ${index}`, manualCount: 1, aiReadyCount: 1, children: []
+  })), { id: "pending", name: "등록 대기", manualCount: 1, aiReadyCount: 0, children: [] }];
+  const request = t.mock.fn();
+  const app = fixture(t, "android", catalog, { onRequestManual: request });
+  await app.start();
+  assert.ok(button(app.view(), /^등록 대기, 질문 가능 0개$/));
+  assert.equal(button(app.view(), /^냉장고/), undefined);
+  button(app.view(), /^전체 보기$/).onPress();
+  assert.ok(button(app.view(), /^냉장고, 질문 가능 0개$/));
+  button(app.view(), /^히터, 질문 가능 0개$/).onPress();
+  app.advance();
+  assert.equal(button(app.view(), /^히터, 질문 가능 0개$/).accessibilityState.selected, true);
+  assert.equal(app.requests[0].params.categoryId, "heater");
+  assert.equal(app.requests[0].params.aiReady, true);
+  app.requests[0].resolve([]);
+  await tick();
+  button(app.view(), /^설명서 요청하기$/).onPress();
+  assert.deepEqual(request.mock.calls[0].arguments, ["히터"]);
+});
+
 test("web category buttons include their count in the accessible name and retain pressed state", async (t) => {
   const catalog = [{ id: "device", name: "기기", manualCount: 1, aiReadyCount: 1, children: [] }];
   const app = fixture(t, "web", catalog);

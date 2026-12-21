@@ -89,6 +89,11 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 최신 앱 번들을 Android API 36·16KB 에뮬레이터에서 실행했다. 실제 개발 DB 복제본의 운영 설정 API와 320dp 화면의 30개 등록 분류를 대조해 질문 가능 분류 15개가 0개인 등록 분류 15개보다 먼저 표시되고, 컴퓨터/주변기기 27개와 디지털/모바일 7개가 하위 분류까지 합산되는 것을 확인했다.
 - 전체 보기에서 질문 가능 0개인 에어컨을 선택해 빈 결과와 설명서 요청 버튼을 확인했다. 320dp의 가로 범위와 400dp 화면의 열 배치도 확인했다. 임시 에뮬레이터를 정리했고 요청은 접수하지 않았다. [맥북 로컬 결과](../.local/category-coverage-android.cBo2ot18/result.json)
 
+### 2026-12-21 등록 설명서가 없는 분류의 요청 검증
+
+- 격리 운영 설정 API에서 냉장고의 등록 설명서 수와 질문 가능 수가 모두 0개인 말단 분류임을 확인했다. 최신 앱 번들을 Android API 36·16KB·320dp 에뮬레이터에서 실행해 질문 가능 분류 우선 표시, 전체 보기의 분류 순서와 접근성 버튼 이름 `냉장고, 질문 가능 0개`를 확인했다.
+- 냉장고를 선택해 빈 제품 결과의 설명서 요청 버튼을 눌렀으며 요청 화면에 제품명 `냉장고`가 자동 입력됐다. 요청은 접수하지 않았다. 임시 에뮬레이터와 전용 ADB 포트를 정리했고 충돌 로그는 비어 있었다. [결과](../.local/empty-category-android.ElrYcsff/result.json) · [빈 결과](../.local/empty-category-android.ElrYcsff/04-zero-empty-results.png) · [요청 화면](../.local/empty-category-android.ElrYcsff/05-request-prefilled.png)
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.

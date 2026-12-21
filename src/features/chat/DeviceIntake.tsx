@@ -31,10 +31,6 @@ const pageSize = 6;
 type ProductFilter = { category?: Category; query: string; offset: number };
 type ProductLookup = { filter: ProductFilter; manuals: ManualSummary[] | null };
 
-function hasManuals(category: Category): boolean {
-  return category.manualCount > 0 || category.children.some(hasManuals);
-}
-
 function subtreeReadyCount(category: Category): number | undefined {
   if (category.aiReadyCount === undefined) return undefined;
   let count = category.aiReadyCount;
@@ -44,6 +40,16 @@ function subtreeReadyCount(category: Category): number | undefined {
     count += childCount;
   }
   return count;
+}
+
+function selectableCategories(category: Category): Category[] {
+  const direct = category.manualCount > 0 || category.children.length === 0 ? [category] : [];
+  return [...direct, ...category.children.flatMap(selectableCategories)];
+}
+
+function categoryPriority(category: Category) {
+  if ((subtreeReadyCount(category) ?? 0) > 0) return 2;
+  return category.manualCount > 0 ? 1 : 0;
 }
 
 export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
@@ -65,9 +71,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
     void getCategories(controller.signal)
       .then((items) => {
         if (controller.signal.aborted) return;
-        const types = items.flatMap((item) => item.manualCount > 0 ? [item, ...item.children] : item.children);
-        setCategories(types.filter(hasManuals).sort((a, b) =>
-          Number((subtreeReadyCount(b) ?? 0) > 0) - Number((subtreeReadyCount(a) ?? 0) > 0)));
+        setCategories(items.flatMap(selectableCategories).sort((a, b) => categoryPriority(b) - categoryPriority(a)));
       })
       .catch(() => { if (!controller.signal.aborted) setCategories(null); });
     return () => controller.abort();

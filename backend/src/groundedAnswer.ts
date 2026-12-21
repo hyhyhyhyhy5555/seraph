@@ -108,13 +108,17 @@ const lengthValue = /\d+(?:[.,]\d+)?\s*(?:m|cm|mm|meters?|metres?|미터|센티�
 const wonQuestion = /(?:몇|얼마(?:나)?)\s*(?:원|krw)|\bhow\s+(?:much|many)\b[^?]{0,35}\b(?:won|krw)\b/iu;
 const wonAmount = /(?:₩|krw\s*)\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:원|krw|won)(?![a-z0-9])/iu;
 const monetaryFormula = /(?:요금|금액|비용|가격|cost|price|tariff)\s*(?:=|＝)|(?:단가|tariff|unit price)\s*(?:×|\*|곱)/iu;
+const supplyLabel = /전원\s*(?:어댑터|공급(?:기|장치))|충전기|\b(?:power\s+adapter|power\s+supply|charger)\b/iu;
+const currentRequest = /몇\s*(?:mA|A(?![a-z])|암페어|밀리암페어)|\bhow\s+many\s+(?:amps?|amperes?|milliamps?)\b/iu;
+const currentEvidence = /전류|암페어|\b(?:current|amperage)\b|(?<![a-z0-9.])\d+(?:\.\d+)?\s*m?A(?![a-z0-9])/iu;
 
 export function explicitEvidenceRequest(question: string) {
   const normalized = question.normalize("NFKC");
   const ratings = [...new Set([...normalized.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()))];
   const won = wonQuestion.test(normalized);
-  if (!ratings.length && !won) return undefined;
-  return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized) };
+  const supplyCurrent = supplyLabel.test(normalized) && currentRequest.test(normalized);
+  if (!ratings.length && !won && !supplyCurrent) return undefined;
+  return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }) };
 }
 
 export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
@@ -124,6 +128,7 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
     if (!request.ratings.every((rating) => ratings.has(rating))) return false;
     if (request.depth && !measurementClauses(text).some((clause) => immersion.test(clause) && lengthValue.test(clause))) return false;
   }
+  if (request.supplyCurrent && (!supplyLabel.test(text) || !currentEvidence.test(text))) return false;
   return !request.won || wonAmount.test(text) || (request.givenAmount && monetaryFormula.test(text));
 }
 

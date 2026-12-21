@@ -333,7 +333,7 @@ export function catalogComparison(question: string) {
   if (!comparison.test(text) && versions.size < 2) return undefined;
   const models = new Set(catalogMentions(text).map((mention) => mention.key));
   const numberedModelGroups = text.split(comparisonJoin)
-    .map((part) => new Set(modelMentions(part).map(({ key }) => key)))
+    .map((part) => new Set(modelMentions(part).map(({ key }) => key).filter((key) => !adjacentMeasurement.test(key))))
     .filter((group) => group.size > 0);
   return { models, versions, numberedModelGroups, multipleNumberedModels: numberedModelGroups.length > 1 };
 }

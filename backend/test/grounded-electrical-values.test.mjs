@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasGroundedElectricalValues } from "../src/groundedAnswer.ts";
+import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEvidenceRequest } from "../src/groundedAnswer.ts";
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
+
+test("requires power supply current evidence for an explicit amperage request", () => {
+  const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
+  assert.ok(request?.supplyCurrent);
+  assert.equal(matchesExplicitEvidenceRequest(request, "140mm 팬은 같은 풍량을 더 낮은 속도로 냅니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "전원 어댑터는 12V입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "전원 어댑터는 12V이며 전체 팬 전류에 맞춰 선택합니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(request, "Use a 12 V, 3 A power supply."), true);
+  assert.equal(explicitEvidenceRequest("팬 크기는 몇 mm인가요?"), undefined);
+});
 
 test("rejects current generated with a different number or unit from the cited excerpt", () => {
   assert.equal(hasGroundedElectricalValues("5 V, 3 A 전원에서는 6.000 A로 제한됩니다.", [power]), false);

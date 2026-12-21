@@ -44,6 +44,11 @@ const singleNameRecords = [
   { alias: "mochi", product: "mochi", revisionId: "mochi", versions: [] }
 ];
 
+test("distinguishes two dimensional measurements from two numbered product models", () => {
+  assert.equal(catalogComparison("120mm와 140mm 팬 중에서 선택할 때 차이가 뭔가요?")?.multipleNumberedModels, false);
+  assert.equal(catalogComparison("Raspberry Pi 5와 Raspberry Pi 500의 차이")?.multipleNumberedModels, true);
+});
+
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {
   assert.ok(catalogModelKeys("Arduino UNO R4 WiFi의 Qwiic 커넥터").includes("uno r4 wifi"));
   assert.ok(catalogModelKeys("FX4VC에서 탈수 중 헹굼이 반복돼요").includes("fx4vc"));

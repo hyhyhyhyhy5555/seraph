@@ -352,6 +352,13 @@ npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설�
 
 `022`로 신시사이저 분류를 등록합니다. 제작자가 연결한 공식 문서 저장소의 Git `14d04a7` 원문과 저장소 README의 CC BY-SA 3.0을 확인했습니다. [매니페스트](../backend/examples/manual-mutable-instruments-beads.json)의 18개 구간에는 전원 극성·소비 전류·입력 설정·그레인·클록·딜레이·업데이트 신호음의 안전 안내를 한국어로 요약하고 공식 구간 앵커와 고정 원문 위치를 기록했습니다. 출처 이름은 `Mutable Instruments Beads 사용 안내`입니다. 원본은 `.local/manuals/mutable-instruments-beads-14d04a7/`에 보관합니다. 이 Git 커밋은 문서 판본으로 사용하며 펌웨어 버전 정보는 별도 확인이 필요합니다. [공식 설명서](https://pichenettes.github.io/mutable-instruments-documentation/modules/beads/manual/) · [고정 라이선스](https://github.com/pichenettes/mutable-instruments-documentation/blob/14d04a75ad54cd97e5e5f7b8f5a2ec7bb23046d5/README.md#L1-L7)
 
+#### Purism Librem 11 태블릿과 Nukit FilterBoxBuilder 공기청정기
+
+- `Purism Librem 11 사용 안내`는 2026-12-21 열람한 시작 안내·전원·키보드·전원 문제 해결 공식 웹 문서 네 개의 CC BY-SA 4.0 표시를 확인했습니다. 개별 원문의 SHA-256과 섹션 앵커를 [매니페스트](../backend/examples/manual-purism-librem-11.json)에 넣고 원본은 `.local/data-25-librem11/`에 보관합니다. 제조사 문서의 번호가 없는 웹 열람본이므로 제품의 펌웨어 버전은 별도로 확인합니다. [공식 시작 안내](https://docs.puri.sm/Hardware/l11/overview/get-started.html) · [문서 권리 정책](https://docs.puri.sm/about/policy.html#about-this-website)
+- `Nukit FilterBoxBuilder DIY 공기청정기 사용 안내`는 공식 웹 문서와 저장소의 Git `687e7d5` 원문을 대조했습니다. 문서와 설계에 CC BY-SA 4.0이 적용됨을 확인한 뒤 21개 구간을 한국어로 요약했습니다. 원본은 `.local/manuals/nukit-filterboxbuilder-687e7d5/`에 보관합니다. 출처와 적용 대상은 직접 제작하는 FilterBoxBuilder이며 상용 Tempest Pro의 성능·인증·보증은 이 문서의 적용 범위에 포함되지 않습니다. [매니페스트](../backend/examples/manual-nukit-filterboxbuilder.json) · [공식 문서](https://filterboxbuilder.com/help.html) · [고정 라이선스](https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L794-L848)
+
+두 문서는 기존 `digital-mobile/tablet`과 `appliances/air-purifier` 분류에 등록하며, 문서의 저작자·라이선스·한국어 요약 변경 고지를 보존합니다. 등록 전 출처 증빙과 열람 원문의 해시를 대조하고, 승인 일괄 적재와 로컬 임베딩 이후 같은 판본의 앵커·권리·질문 가능 상태를 확인합니다.
+
 #### Purism Librem 5 빠른 시작 설명서
 
 공식 `1.3.5` PDF 20쪽의 CC BY-SA 4.0 표기와 문서 리비전 `b25d6cf`를 확인했습니다. 원본을 `.local/manuals/purism/Librem5-Quick-Start-1.3.5.pdf`에 저장합니다. 매니페스트의 SHA-256이 일치해야 적재하며 충전·전원 표시를 설명하는 5·6쪽에 한국어 요약을 추가합니다. [공식 PDF 권리 표시](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=20) · [매니페스트](../backend/examples/manual-purism-librem-5.json)

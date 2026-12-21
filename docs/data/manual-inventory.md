@@ -49,6 +49,9 @@
 | `3.3 입력 장치` | Makers Making Change `Twitch Switch` V3.0 | V3.0 · 2024-03 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf) | 16쪽 · 28개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-21 [CC BY-SA 4.0](https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license) · 로컬 처리 |
 | `3.6 3D 프린터` | LulzBot `Mini` | `6.0-20161006` · 영어 PDF, 한국어 쪽별 요약 | [공식 PDF](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf) | 90쪽 · 90개 청크 | [개발 DB 등록](#36-3d-프린터) · 2026-12-21 [2쪽 CC BY-SA 4.0](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2) · 로컬 처리 |
 | `4.3 신시사이저` | Mutable Instruments `Beads` | 문서 Git `14d04a7` · 영어 원문, 한국어 구간 요약 | [공식 보관 설명서](https://pichenettes.github.io/mutable-instruments-documentation/modules/beads/manual/) | 웹 18개 구간 | [개발 DB 등록](#43-신시사이저) · 2026-12-21 [CC BY-SA 3.0](https://github.com/pichenettes/mutable-instruments-documentation/blob/14d04a75ad54cd97e5e5f7b8f5a2ec7bb23046d5/README.md#L1-L7) · 로컬 처리 |
+| `2.2 태블릿` | Purism `Librem 11` | 2026-12-21 웹 열람본 · 영어 원문, 한국어 구간 요약 | [공식 시작 안내](https://docs.puri.sm/Hardware/l11/overview/get-started.html) | 웹 4개 문서·18개 구간 | [개발 DB 등록](#22-태블릿) · 2026-12-21 [CC BY-SA 4.0](https://docs.puri.sm/about/policy.html#about-this-website) · 로컬 처리 |
+| `2.2 태블릿` | PINE64 `PineTab2` | USB Guide · 판본 확인 대기 | [공식 위키 PDF](https://wiki.pine64.org/images/4/4d/PineTab2_USB_Guide.pdf) | PDF 권리 표시 확인 | 권리 확인 대기 · 2026-12-21 PDF 3쪽의 GFDL 1.3 이상과 파일 설명의 GFDL 1.2 이상 표기를 확인했다. 번역·재배포 시 적용 조건을 확정한 뒤 적재 검토 |
+| `1.7 공기 청정기` | Nukit `FilterBoxBuilder DIY air purifier` | 문서 Git `687e7d5` · 영어 원문, 한국어 구간 요약 | [공식 제작 안내](https://filterboxbuilder.com/help.html) | 웹 21개 구간 | [개발 DB 등록](#17-공기-청정기) · 2026-12-21 [CC BY-SA 4.0](https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L794-L848) · 로컬 처리 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
@@ -72,6 +75,22 @@
 | `1.5 진공 청소기` | 로보락 `S6 MaxV` | 판본 미확인 · `S6 MaxV KR 설명서.pdf` | 31쪽, OCR 점검 | [로보락 설명서](https://support.roborock.com/hc/ko-kr/articles/900002143603-S6-MaxV-KR-%EC%84%A4%EB%AA%85%EC%84%9C) | 권리 확인 대기 · [로보락 이용약관](https://kr.roborock.com/pages/user-agreement) |
 | `1 가전` (밥솥 분류 대기) | 쿠쿠 `CRP-P0620FDM` | `383-919A Rev.3` · `crp-p0620fdm_사용설명서.pdf` | 60쪽, OCR 점검 | [쿠쿠 제품 페이지](https://www.cuckoo.co.kr/mall/productView?productNo=3530) | 권리 확인 대기 · [쿠쿠 이용약관](https://www.cuckoo.co.kr/policy/service) |
 | `1.32 제습기` | 위닉스 `DXJE193-LMK`, `DXJP193-LMK`, `DXJH193-KWK`, `DXJW193-IWK` | `2610-0364-09 Rev.02` · `250722113813479-f24abd8a65f746debc7cb39e715c83ed.pdf` | 38쪽, 한글 추출 확인 | [위닉스 제품 페이지](https://www.winix.com/product/1374) | 권리 확인 대기 · [위닉스 이용약관](https://www.winix.com/terms/agree) |
+
+### 2026-12-21 등록 문서의 공개 이용 권리 검토
+
+이번 수집 전 실제 DB 기준으로 등록 문서가 있으면서 공개 질문 가능 설명서가 없는 분류는 15개, 해당 등록 문서는 77개였다. 등록 수에는 제품 메타데이터만 있는 항목과 샘플 자료가 포함된다. 접수 내역은 0건이었다. [분류별 최신 집계](#분류별-설명서-집계)
+
+| 우선순위 | 분류와 등록 문서 수 (수집 전) | 확인한 공식 권리 근거 | 다음 확인 |
+| --- | --- | --- | --- |
+| 1 | LG 실제 PDF 34개가 세탁기·정수기·공기청정기·식기세척기·의류건조기·전자레인지·오븐·진공청소기·김치냉장고·레인지·세탁건조기·제습기 등 12분류에 분포 | [공식 설명서 검색](https://www.lge.co.kr/support/product-manuals), [계정 서비스 약관](https://account.lge.co.kr/terms/emp/detailView?tmsDvdCd=RQD&tmsId=A_ITG_TOU), [기존 웹사이트 약관](https://www.lge.co.kr/lgekor/common/commonAgreementDetail.do?category=AM0203&fsite=AM0101&part=C). 설명서의 공개 RAG 이용 허락 근거는 확인하지 못했다. [뉴스룸 운영정책](https://www.lge.co.kr/newsroom-policy)의 콘텐츠 이용 조건은 고객지원 설명서에 별도 확인이 필요하다. | 제조사에 문서 목록과 판본별 이용 범위를 확인할 수 있는 증빙 확보 |
+| 2 | 태블릿 35개 (기존 Apple 문서) | [Apple iPad 공식 설명서](https://support.apple.com/ko-kr/docs/ipad), [사이트 이용약관](https://www.apple.com/legal/internet-services/terms/site.html). 다운로드 자료의 개인·비상업 정보용 조건을 확인했다. | [저작물 사용 허락 문의 경로](https://www.apple.com/legal/contact/rights-permissions.html)에서 해당 문서의 이용 조건 확인 |
+| 3 | 에어컨 1개와 가습기 1개는 실제 원본 또는 적재 근거가 부족한 기존 등록 항목 | [삼성 AR06A1171HZN](https://www.samsungsvc.co.kr/download/view?code=AR06A1171HZN), 등록 가습기 모델 Boneco U350 | 실제 원문·권리 확인 후 등록 검토 |
+
+사용자가 직접 수령한 PDF 7개는 위 수령 목록의 판본·OCR 및 권리 상태를 유지한다. Epson L3250 설명서의 8쪽에는 정보검색시스템 저장에 대한 사전 서면 동의 조건이 있으며, 로보락·쿠쿠·위닉스의 공식 사이트 이용 조건에서도 공개·영리 또는 제3자 이용 제한을 확인했다. 삼성의 공식 검색 색인에 표시된 약관 제20조는 사전 승낙 조건을 포함하며 자동 접근이 제한돼 직접 약관 사본 확인이 남아 있다. 검토에서는 공개 질문 서비스로 승격할 직접 허용 증거를 확보하지 못했다.
+
+공개 이용 권리를 확인할 때 문서·판본별 본문 및 OCR 저장, 임베딩·검색, 공개 답변과 인용, 상업 이용, 외부 AI 전송을 구분해 기록한다. 확인 전에는 기존 권리 상태를 유지한다. 제조사에 별도 연락은 하지 않았다.
+
+두 설명서의 등록 이후 등록 문서는 있으나 공개 질문 가능 설명서가 0개인 말단 분류는 13개(등록 38개)로 줄었다. 등록 여부와 관계없이 공개 질문 가능 설명서가 0개인 말단 분류는 41개다. [Librem 11과 FilterBoxBuilder 평가](rag-evaluation-2026-12-05.md#2026-12-21-librem-11과-filterboxbuilder-설명서)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -182,21 +201,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 14:14:23 KST
+조회 시각 2026-12-21 14:34:28 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 232개 |
-| 등록 판본 | 232개 |
+| 등록 설명서 | 234개 |
+| 등록 판본 | 234개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 225개 |
-| 개발 환경에서 질문 가능한 판본 | 225개 |
-| 공개 환경에서 질문 가능한 설명서 | 47개 |
-| 공개 환경에서 질문 가능한 판본 | 47개 |
-| 전체 청크 | 10,827개 |
+| 개발 환경에서 질문 가능한 설명서 | 227개 |
+| 개발 환경에서 질문 가능한 판본 | 227개 |
+| 공개 환경에서 질문 가능한 설명서 | 49개 |
+| 공개 환경에서 질문 가능한 판본 | 49개 |
+| 전체 청크 | 10,866개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,814개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 225개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,853개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 227개 |
 
 #### 분류별 설명서 집계
 
@@ -204,9 +223,9 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 47개 | 41개 | 5개 |
+| 가전 | appliances | 48개 | 42개 | 6개 |
 | 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
-| 공기 청정기 | appliances/air-purifier | 4개 | 4개 | 0개 |
+| 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
 | 제빵기 | appliances/bread-maker | 0개 | 0개 | 0개 |
 | 커피 머신 | appliances/coffee-machine | 0개 | 0개 | 0개 |
@@ -255,11 +274,11 @@ npm run inventory:manuals -- --write
 | 입력 장치 | computer/input-device | 4개 | 4개 | 4개 |
 | 노트북 | computer/laptop | 61개 | 61개 | 4개 |
 | 프린터 | computer/printer | 0개 | 0개 | 0개 |
-| 디지털/모바일 | digital-mobile | 93개 | 92개 | 7개 |
+| 디지털/모바일 | digital-mobile | 94개 | 93개 | 8개 |
 | 카메라 | digital-mobile/camera | 3개 | 3개 | 3개 |
 | 현미경 | digital-mobile/microscope | 1개 | 1개 | 1개 |
 | 스마트폰 | digital-mobile/smartphone | 52개 | 51개 | 1개 |
-| 태블릿 | digital-mobile/tablet | 35개 | 35개 | 0개 |
+| 태블릿 | digital-mobile/tablet | 36개 | 36개 | 1개 |
 | 정원/농업 장비 | garden-agriculture | 2개 | 2개 | 2개 |
 | 정원 자동화 장비 | garden-agriculture/automated-garden | 2개 | 2개 | 2개 |
 | TV/음향 | tv-audio | 5개 | 5개 | 5개 |
@@ -414,6 +433,9 @@ npm run inventory:manuals -- --write
 
 ## 1.7 공기 청정기
 
+- `공개 라이선스 웹 문서` **Nukit FilterBoxBuilder DIY 공기청정기 사용 안내**
+  - 제조사/모델: `Nukit` / `FilterBoxBuilder DIY air purifier`. 문서 Git `687e7d5`, 2026-11-29 공식 저장소의 문서·설계 CC BY-SA 4.0 표시를 확인했다. DIY 제작·설치·유지관리와 추정 성능 범위이며 상용 Tempest Pro의 제품 사양·인증·보증 적용은 확인되지 않았다.
+  - 상태: 개발 DB 등록·21개 구간과 로컬 벡터 완료. 운영 설정에서 질문 가능하며 원문 구간 앵커와 저작자·라이선스 표시를 확인했다. [매니페스트](../../backend/examples/manual-nukit-filterboxbuilder.json) · [공식 원문](https://filterboxbuilder.com/help.html)
 - `실제 PDF` **퓨리케어 오브제컬렉션 에어로부스터 사용 설명서**
   - 제조사/모델: `LG` / `AS155GWDL`
   - 판본: `MFL71891993 Rev.01`
@@ -726,6 +748,9 @@ npm run inventory:manuals -- --write
 
 ## 2.2 태블릿
 
+- `공개 라이선스 웹 문서` **Purism Librem 11 사용 안내**
+  - 제조사/모델: `Purism` / `Librem 11`. 2026-12-21의 공식 시작·전원·키보드·전원 문제 해결 문서 네 개와 원본 SHA-256을 확인했다. CC BY-SA 4.0 텍스트를 한국어로 요약했다.
+  - 상태: 개발 DB 등록·18개 구간과 로컬 벡터 완료. 운영 설정에서 질문 가능하며 각 원문 앵커와 저작자·라이선스 표시를 확인했다. [매니페스트](../../backend/examples/manual-purism-librem-11.json) · [공식 원문](https://docs.puri.sm/Hardware/l11/overview/get-started.html)
 - `실제 PDF` **iPad 사용 설명서 iOS 7.1용(2013년 10월)**
   - 모델/판본: `iPad 2` / `iOS 7.1`
   - 원본 파일: `apple-ma1683-ipad-ios7-user-guide.pdf`
