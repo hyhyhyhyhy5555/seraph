@@ -292,7 +292,7 @@ const releaseQuestionWords = new Set([
 ]);
 
 function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
-  const terms = question.match(/(?<![a-zA-Z0-9_.,])\d+(?:[.,]\d+)?(?:\s*(?:[kKmM]?[vV]|[mM][aA]|A|[mcMC][mM](?:\s*\/\s*[sS])?)|a)(?![a-zA-Z0-9])|(?<![a-zA-Z0-9+])\+{3}(?![a-zA-Z0-9+])|[\p{L}\p{N}]+/gu) ?? [];
+  const terms = question.match(/(?<![a-zA-Z0-9_.,])\d+(?:[.,]\d+)?(?:\s*(?:[kKmM]?[vV]|[mM][aA]|A|[mcMC][mM](?:\s*\/\s*[sS])?|[mM]?[lL]|[kK][gG])|a)(?![a-zA-Z0-9])|(?<![a-zA-Z0-9+])\+{3}(?![a-zA-Z0-9+])|[\p{L}\p{N}]+/gu) ?? [];
   return [...new Set(terms
     .map((term) => term.toLowerCase().replace(/\s+/g, ""))
     .map(normalizeTerm)
@@ -366,7 +366,7 @@ const maxLocalSemanticDistanceWithKeywordMatch = 0.52;
 // Quantities can have compact or spaced units, including a Korean suffix.
 function searchTermMatch(column: string) {
   return String.raw`(case when term = '+++' then ${column} ~ '(^|[^+])[+]{3}([^+]|$)'
-    when term ~ '^[0-9]+(?:[.,][0-9]+)?(?:kv|mv|v|ma|a|(?:mm|cm)(?:/s)?)$'
+    when term ~ '^[0-9]+(?:[.,][0-9]+)?(?:kv|mv|v|ma|a|ml|l|kg|(?:mm|cm)(?:/s)?)$'
     then ${column} ~* ('(^|[^a-z0-9_.,])' || replace(replace(regexp_replace(term, '^([0-9]+(?:[.,][0-9]+)?)([a-z]+(?:/s)?)$', '\1[[:space:]]*\2'), '.', '[.]'), '/', '[[:space:]]*/[[:space:]]*') ||
       case when term ~ '(mm|cm)$' then '(?![[:space:]]*/)' else '' end || '([^a-z0-9_]|$)')
     else ${column} ilike '%' || term || '%' end)`;
@@ -789,6 +789,12 @@ async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAl
 
 function preferCompleteControlEvidence(question: string, evidence: RagEvidence[], modelAlias?: string) {
   if (evidence.length < 2 || evidence[0].contentType === "warning" || new Set(evidence.map(({ revisionId }) => revisionId)).size !== 1) return evidence;
+  const ordinals = [...new Set((question.match(/(?:첫|두|세|네|다섯|여섯|일곱|여덟|아홉|열|\d+)\s*번째/gu) ?? []).map((value) => value.replace(/\s+/g, "")))];
+  if (ordinals.length === 1) {
+    const [ordinal] = ordinals;
+    const match = evidence.findIndex(({ sectionTitle }) => sectionTitle?.replace(/\s+/g, "").startsWith(ordinal));
+    if (match > 0) return [evidence[match], ...evidence.slice(0, match), ...evidence.slice(match + 1)];
+  }
   const labels = evidence.flatMap(({ title, modelName, manufacturerName, categoryName, versionLabel, softwareVersion }) =>
     [title, modelName, manufacturerName, categoryName, versionLabel, softwareVersion]);
   labels.push(modelAlias ?? null);
@@ -2463,10 +2469,16 @@ app.post(
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
     const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
-    const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, scope);
+    const requestedEvidence = explicitEvidenceRequest(body.question);
+    const waterRequest = explicitEvidenceRequest(body.question, true);
+    const needsTargetedEvidence = requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin;
+    const retrievalLimit = needsTargetedEvidence ? maxRagEvidence : body.limit ?? defaultRagEvidenceLimit;
+    const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, retrievalLimit, scope);
     let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);
-    const supplyRequest = explicitEvidenceRequest(body.question);
-    if (supplyRequest?.supplyCurrent) evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(supplyRequest, item.content));
+    const explicitRequest = evidence.some((item) => item.categorySlugPath === "appliances/water-purifier") ? waterRequest : requestedEvidence;
+    if (explicitRequest && needsTargetedEvidence) {
+      evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(explicitRequest, item.content));
+    }
     const support = !catalogComparison(body.question) ? explicitSupportEvidenceRequest(body.question) : undefined;
     if (support) evidence = filterSupportedContacts(support, evidence);
     const limit = body.limit ?? defaultRagEvidenceLimit;
@@ -2584,7 +2596,9 @@ app.post(
     const comparison = catalogComparison(body.question);
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
     const targets = comparison ? [] : connectionTargets(body.question);
-    const limit = comparison || targets.length ? maxRagEvidence : defaultRagEvidenceLimit;
+    const requestedEvidence = !comparison ? explicitEvidenceRequest(body.question) : undefined;
+    const waterRequest = !comparison ? explicitEvidenceRequest(body.question, true) : undefined;
+    const limit = comparison || targets.length || requestedEvidence || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety ? maxRagEvidence : defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
@@ -2593,7 +2607,7 @@ app.post(
       resolveModelContext: true
     }, previousQuestions);
     let { evidence, compatibilityGrounded } = await filterNumberedModelEvidence(body.question, retrieved, body, modelAlias);
-    const explicitRequest = !comparison && !sharedModelComparison ? explicitEvidenceRequest(body.question) : undefined;
+    const explicitRequest = !sharedModelComparison ? (evidence.some((item) => item.categorySlugPath === "appliances/water-purifier") ? waterRequest : requestedEvidence) : undefined;
     if (explicitRequest) evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(explicitRequest, item.content));
     const support = !comparison && !sharedModelComparison ? explicitSupportEvidenceRequest(body.question) : undefined;
     if (support) evidence = filterSupportedContacts(support, evidence);

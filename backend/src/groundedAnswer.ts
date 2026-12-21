@@ -111,14 +111,43 @@ const monetaryFormula = /(?:요금|금액|비용|가격|cost|price|tariff)\s*(?:
 const supplyLabel = /전원\s*(?:어댑터|공급(?:기|장치))|충전기|\b(?:power\s+adapter|power\s+supply|charger)\b/iu;
 const currentRequest = /몇\s*(?:mA|A(?![a-z])|암페어|밀리암페어)|\bhow\s+many\s+(?:amps?|amperes?|milliamps?)\b/iu;
 const currentEvidence = /전류|암페어|\b(?:current|amperage)\b|(?<![a-z0-9.])\d+(?:\.\d+)?\s*m?A(?![a-z0-9])/iu;
+const drinkingWater = /마셔도|마셔야|마실|음용|식수|먹어도|먹을\s*수|\b(?:drink(?:ing)?|potable)\b/iu;
+const waterTreatment = /정수|여과|필터|생물층|\b(?:filter(?:ed|ing|s)?|treatment|biolayer)\b/iu;
+const disinfection = /소독|\bdisinfect(?:s|ed|ing|ion)?\b/iu;
+const treatmentLimit = /(?:병원체|세균|바이러스).{0,40}(?:제거하지 못|제거할 수 없)|(?:안전성|식수|음용).{0,35}보장하지|\b(?:does not remove all|cannot remove all|does not guarantee|not safe to drink)\b/iu;
+const directConsumption = /그냥|바로|안전|소독|병원체|100\s*%|\b(?:safe|directly|immediately|right away|without disinfect(?:ion|ing)|all pathogens)\b/iu;
+const pesticide = /농약|\bpesticides?\b/iu;
+const chemicalContamination = /화학\s*(?:물질|오염)|\bchemical\s+(?:contaminants?|pollution|compounds?)\b/iu;
+const contaminantRemoval = /제거|걸러|\b(?:remov(?:e|es|al)|reduc(?:e|es|tion))\b/iu;
+const biofilm = /생물층|바이오필름|\b(?:biofilm|biolayer)\b/iu;
+const initialPhase = /처음|설치|완성|형성|며칠|\b(?:initial|first|installed|establish)\b/iu;
+const phaseDuration = /\d+\s*(?:일|주|개월|days?|weeks?|months?)|한\s*달|\b(?:one month|first month)\b/iu;
+const certificateNumber = /인증(?:서)?\s*번호|\b(?:certificate|certification)\s+(?:number|id)\b/iu;
+const certificateValidity = /유효기간|만료일|\b(?:expiry|expiration)(?:\s+date)?\b/iu;
+const certificationScheme = /(?<![a-z0-9])(?:kc|nsf|ce|ul|fcc)(?![a-z0-9])/giu;
+const flowRate = /유량|\bflow\s*rate\b/iu;
+const measurementAction = /재(?:고|면|는|려면|기)|잽니다|측정|\bmeasur(?:e|es|ed|ing|ement)\b/iu;
+const measuredVolume = /(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:ml|l)(?![a-z0-9])/giu;
+const spinCycle = /탈수|\b(?:spin\s*(?:cycle|dry)|wring(?:ing)?)\b/iu;
+const rotationRate = /\brpm\b|회전\s*(?:수|속도)|\b(?:rotation|spin)\s+(?:speed|rate)\b/iu;
 
-export function explicitEvidenceRequest(question: string) {
+export function explicitEvidenceRequest(question: string, waterPurifierContext = false) {
   const normalized = question.normalize("NFKC");
   const ratings = [...new Set([...normalized.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()))];
   const won = wonQuestion.test(normalized);
   const supplyCurrent = supplyLabel.test(normalized) && currentRequest.test(normalized);
-  if (!ratings.length && !won && !supplyCurrent) return undefined;
-  return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }) };
+  const initialWaterTreatment = biofilm.test(normalized) && initialPhase.test(normalized) && (drinkingWater.test(normalized) || disinfection.test(normalized));
+  const waterContext = waterPurifierContext || waterTreatment.test(normalized) || disinfection.test(normalized);
+  const chemicalWaterSafety = waterContext && drinkingWater.test(normalized) && (pesticide.test(normalized) || chemicalContamination.test(normalized))
+    ? { pesticide: pesticide.test(normalized), chemical: chemicalContamination.test(normalized) } : undefined;
+  const waterSafety = waterContext && drinkingWater.test(normalized) && directConsumption.test(normalized) && !chemicalWaterSafety;
+  const certification = certificateNumber.test(normalized) ? { validity: certificateValidity.test(normalized), schemes: [...new Set((normalized.match(certificationScheme) ?? []).map((scheme) => scheme.toLowerCase()))] } : undefined;
+  const flowMeasurement = flowRate.test(normalized) && measurementAction.test(normalized)
+    ? { volumes: (normalized.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")) } : undefined;
+  const spin = spinCycle.test(normalized) ? { rate: rotationRate.test(normalized) } : undefined;
+  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !chemicalWaterSafety && !certification && !flowMeasurement && !spin) return undefined;
+  return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }),
+    ...(initialWaterTreatment && { initialWaterTreatment }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }) };
 }
 
 export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
@@ -129,6 +158,20 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
     if (request.depth && !measurementClauses(text).some((clause) => immersion.test(clause) && lengthValue.test(clause))) return false;
   }
   if (request.supplyCurrent && (!supplyLabel.test(text) || !currentEvidence.test(text))) return false;
+  if (request.initialWaterTreatment && (!biofilm.test(text) || !disinfection.test(text) || !phaseDuration.test(text))) return false;
+  if (request.waterSafety && !request.initialWaterTreatment && (!disinfection.test(text) || !treatmentLimit.test(text))) return false;
+  if (request.chemicalWaterSafety && (!contaminantRemoval.test(text) || (request.chemicalWaterSafety.pesticide && !pesticide.test(text)) ||
+    (request.chemicalWaterSafety.chemical && !chemicalContamination.test(text)))) return false;
+  if (request.certification) {
+    const schemes = new Set((text.match(certificationScheme) ?? []).map((scheme) => scheme.toLowerCase()));
+    if (!certificateNumber.test(text) || !request.certification.schemes.every((scheme) => schemes.has(scheme)) ||
+      (request.certification.validity && !certificateValidity.test(text))) return false;
+  }
+  if (request.flowMeasurement) {
+    const volumes = new Set((text.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")));
+    if (!flowRate.test(text) || !measurementAction.test(text) || !request.flowMeasurement.volumes.every((value) => volumes.has(value))) return false;
+  }
+  if (request.spin && (!spinCycle.test(text) || (request.spin.rate && !rotationRate.test(text)))) return false;
   return !request.won || wonAmount.test(text) || (request.givenAmount && monetaryFormula.test(text));
 }
 

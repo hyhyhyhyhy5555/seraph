@@ -26,6 +26,7 @@ const comparisonJoin = /\b(?:vs|versus|and)\b\.?|(?:와|과|이랑|랑)(?=\s|\p{
 const separateAnswers = /(?<![\p{L}\p{N}])각각(?![\p{L}\p{N}])/u;
 const wattModelSuffix = /\d+\s*w(?![a-z0-9])/i;
 const productSwitch = /다른\s*(?:기기|제품|모델|설명서)|\b(?:another|different)\s+(?:device|product|model|manual)\b/i;
+const procedureTransfer = /(?:같은|동일한)\s*(?:사용\s*)?(?:방법|절차|사용법)|(?:방법|절차|사용법)(?:을|를)?\s*(?:똑같이|동일하게|그대로)\s*적용|\bsame\s+(?:method|procedure)\b/iu;
 const technicalCode = /\b[a-z]{1,3}\d{1,2}(?=\s*(?:오류|에러|코드|핀|\b(?:error|code|pin)\b))|(?:오류\s*코드|에러\s*코드|\berror\s+code)\s*[a-z]{1,3}\d{1,2}\b/gi;
 const koreanParticles = "에서부터|으로부터|에서는|에서의|에게서|으로는|까지는|이라면|이라고|이랑|와는|과는|에서|에게|에는|으로|까지|부터|처럼|보다|은|는|이|가|에|의|을|를|와|과|랑|로|도|만";
 const koreanParticle = new RegExp(`^(?:${koreanParticles})(?![\\p{L}\\p{N}])`, "u");
@@ -527,7 +528,11 @@ function resolveScope(
       (index + join.length <= start && !text.slice(index + join.length, start).trim()))
   )) return resolveProductComparison(text, byAlias, models);
   const candidates = models.flatMap((mention) => byAlias.get(mention.key) ?? []);
-  if (new Set(candidates.map((record) => record.product)).size !== 1) return undefined;
+  const products = new Set(candidates.map((record) => record.product));
+  if (products.size !== 1) {
+    if (products.size > 1 && procedureTransfer.test(text)) return { revisionIds: [], topic: text, unmatchedModel: true };
+    return undefined;
+  }
 
   const versions = versionMentions(text);
   const requested = followUpVersions.length ? followUpVersions : versions;

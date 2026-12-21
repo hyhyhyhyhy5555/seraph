@@ -52,6 +52,11 @@
 | `2.2 태블릿` | Purism `Librem 11` | 2026-12-21 웹 열람본 · 영어 원문, 한국어 구간 요약 | [공식 시작 안내](https://docs.puri.sm/Hardware/l11/overview/get-started.html) | 웹 4개 문서·18개 구간 | [개발 DB 등록](#22-태블릿) · 2026-12-21 [CC BY-SA 4.0](https://docs.puri.sm/about/policy.html#about-this-website) · 로컬 처리 |
 | `2.2 태블릿` | PINE64 `PineTab2` | USB Guide · 판본 확인 대기 | [공식 위키 PDF](https://wiki.pine64.org/images/4/4d/PineTab2_USB_Guide.pdf) | PDF 권리 표시 확인 | 권리 확인 대기 · 2026-12-21 PDF 3쪽의 GFDL 1.3 이상과 파일 설명의 GFDL 1.2 이상 표기를 확인했다. 번역·재배포 시 적용 조건을 확정한 뒤 적재 검토 |
 | `1.7 공기 청정기` | Nukit `FilterBoxBuilder DIY air purifier` | 문서 Git `687e7d5` · 영어 원문, 한국어 구간 요약 | [공식 제작 안내](https://filterboxbuilder.com/help.html) | 웹 21개 구간 | [개발 DB 등록](#17-공기-청정기) · 2026-12-21 [CC BY-SA 4.0](https://github.com/opennukit/Nukit-Air-Purifier-Builder/blob/687e7d5ca65eba582c9b279252d025b4e543708d/public/help.html#L794-L848) · 로컬 처리 |
+| `1.2 세탁기` | dooiy `Bucket Washing Machine` | 2026-12-21 웹 열람본 · 영어 원문, 한국어 구간 요약 | [공식 사용 안내](https://dooiy.org/guides/bucket-washing-machine/) | 웹 11개 구간 | [개발 DB 등록](#12-세탁기) · 2026-12-21 [CC BY-SA 4.0](https://dooiy.org/terms-of-use#content-and-licenses) · 로컬 처리 |
+| `1.4 정수기` | CAWST `Biosand Filter Version 10.0` | 2012-08 · Version 10.0 · 영어 PDF, 한국어 쪽별 요약 | [공식 설명서](https://washresources.cawst.org/en/resources/b6be2637/biosand-filter-construction-manual) | 190쪽 · 127개 청크 | [개발 DB 등록](#14-정수기) · 2026-12-21 [물리 3쪽 CC BY 3.0](https://cdn.sanity.io/files/r8bm187e/production/e84806e136a6ddf9a5eb0cae095c5f10b28350dc.pdf#page=3) · 로컬 처리 |
+| `1.25 오븐` (태양열 조리기 범위 확인) | Field Ready `NU007 Solar Cooker` | 2019-12-10 User Manual ZIP | [제작자 문서 포트폴리오](https://www.appropedia.org/Global_Field_Ready_Portfolio/Solar_cooker) · [설명서 파일 페이지](https://www.appropedia.org/File:NU007_User_Manual.zip) | 원본 획득 대기 | 2026-12-21 파일 페이지의 CC BY 4.0 표기 확인. 원본 ZIP 다운로드 HTTP 403으로 차단. 실제 운용 내용·적용 분류 검토 후 적재 |
+| `1.1 가습기` | FarmHack `Auto-fill High Output Temperature Controlled Humidifier` | 2014-02-18 웹 사용자 안내 · 제작 프로토타입 | [제작자 공식 페이지](https://farmhack.org/node/2368) | 원본 HTML 획득 대기 | 2026-12-21 공개 검색 색인에 사용자 안내와 CC BY 4.0이 표시됨. 원본 접근 HTTP 403으로 차단되어 해시와 라이선스 원문 재확인 대기. 농업·저장 공간용 프로토타입의 적용 범위 확인 필요 |
+| `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
@@ -91,6 +96,8 @@
 공개 이용 권리를 확인할 때 문서·판본별 본문 및 OCR 저장, 임베딩·검색, 공개 답변과 인용, 상업 이용, 외부 AI 전송을 구분해 기록한다. 확인 전에는 기존 권리 상태를 유지한다. 제조사에 별도 연락은 하지 않았다.
 
 두 설명서의 등록 이후 등록 문서는 있으나 공개 질문 가능 설명서가 0개인 말단 분류는 13개(등록 38개)로 줄었다. 등록 여부와 관계없이 공개 질문 가능 설명서가 0개인 말단 분류는 41개다. [Librem 11과 FilterBoxBuilder 평가](rag-evaluation-2026-12-05.md#2026-12-21-librem-11과-filterboxbuilder-설명서)
+
+후속 수집에서 dooiy 수동 버킷 세탁기와 CAWST Biosand Filter의 이용 조건을 확인해 각 분류에 등록했다. 공개 질문 가능 설명서가 0개인 등록 말단 분류는 11개(등록 24개), 전체 공개 질문 가능 설명서가 0개인 말단 분류는 39개다. Field Ready NU007와 FarmHack 가습기 원본은 자동 접근이 차단됐으며 사용자가 이후 직접 다운로드할 예정이라고 확인했다. [가전 설명서 평가](rag-evaluation-2026-12-05.md#2026-12-21-수동-버킷-세탁기와-cawst-모래-여과-장치)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -201,21 +208,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 14:34:28 KST
+조회 시각 2026-12-21 14:55:24 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 234개 |
-| 등록 판본 | 234개 |
+| 등록 설명서 | 236개 |
+| 등록 판본 | 236개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 227개 |
-| 개발 환경에서 질문 가능한 판본 | 227개 |
-| 공개 환경에서 질문 가능한 설명서 | 49개 |
-| 공개 환경에서 질문 가능한 판본 | 49개 |
-| 전체 청크 | 10,866개 |
+| 개발 환경에서 질문 가능한 설명서 | 229개 |
+| 개발 환경에서 질문 가능한 판본 | 229개 |
+| 공개 환경에서 질문 가능한 설명서 | 51개 |
+| 공개 환경에서 질문 가능한 판본 | 51개 |
+| 전체 청크 | 11,004개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,853개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 227개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,991개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 229개 |
 
 #### 분류별 설명서 집계
 
@@ -223,7 +230,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 48개 | 42개 | 6개 |
+| 가전 | appliances | 50개 | 44개 | 8개 |
 | 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -261,10 +268,10 @@ npm run inventory:manuals -- --write
 | 토스터 | appliances/toaster | 0개 | 0개 | 0개 |
 | 진공 청소기 | appliances/vacuum | 3개 | 2개 | 0개 |
 | 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
-| 세탁기 | appliances/washer | 9개 | 7개 | 0개 |
+| 세탁기 | appliances/washer | 10개 | 8개 | 1개 |
 | 세탁기 겸 건조기 | appliances/washer-dryer | 2개 | 2개 | 0개 |
 | 워터 디스펜서 | appliances/water-dispenser | 0개 | 0개 | 0개 |
-| 정수기 | appliances/water-purifier | 5개 | 4개 | 0개 |
+| 정수기 | appliances/water-purifier | 6개 | 5개 | 1개 |
 | 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
 | 와인 캐비닛 | appliances/wine-cabinet | 0개 | 0개 | 0개 |
 | 컴퓨터/주변기기 | computer | 85개 | 85개 | 28개 |
@@ -318,6 +325,9 @@ npm run inventory:manuals -- --write
 
 ## 1.2 세탁기
 
+- `공개 라이선스 웹 문서` **dooiy Bucket Washing Machine 수동 버킷 세탁기 사용 안내**
+  - 제조사/모델: `dooiy` / `Bucket Washing Machine`. 2026-12-21 공식 웹 설명서와 권리 정책의 CC BY-SA 4.0 표시, 원본 해시를 확인했다. 손으로 작동하는 DIY 세탁 장치의 준비물·세탁·헹굼·배수·수동 탈수·건조 구간을 요약했다.
+  - 상태: 개발 DB 등록·11개 구간·로컬 임베딩 완료. 원문 구간 앵커·저작자·권리 표시와 운영 설정의 질문 가능 상태를 확인했다. [매니페스트](../../backend/examples/manual-dooiy-bucket-washer.json) · [공식 원문](https://dooiy.org/guides/bucket-washing-machine/)
 - `실제 PDF` **통돌이 스마트 인버터/표준형 16kg 사용 설명서**
   - 제조사/모델: `LG` / `TR16DV6`
   - 판본: `MFL71831233 Rev.00`
@@ -377,6 +387,9 @@ npm run inventory:manuals -- --write
 
 ## 1.4 정수기
 
+- `공개 라이선스 PDF` **CAWST Biosand Filter Version 10.0 사용 및 설치 설명서**
+  - 제조사/모델: `Centre for Affordable Water and Sanitation Technology (CAWST)` / `Biosand Filter Version 10.0`. 문서 판본 `2012-08 · Version 10.0`, 공식 원본 190쪽의 CC BY 3.0 표기와 SHA-256을 확인했다.
+  - 상태: 개발 DB 등록·190쪽(텍스트 188쪽, 빈 쪽 2·4)·127개 청크·로컬 임베딩 완료. 운영 설정에서 질문 가능하며 음용·소독·화학 오염물 제거 한계를 물리 페이지 근거로 검증했다. [매니페스트](../../backend/examples/manual-cawst-biosand-v10.json) · [공식 원본 출처](https://washresources.cawst.org/en/resources/b6be2637/biosand-filter-construction-manual)
 - `실제 PDF` **퓨리케어 오브제컬렉션 얼음정수기 사용 설명서**
   - 제조사/모델: `LG` / `WD721RE`
   - 판본: `MFL72129601 Rev.03`

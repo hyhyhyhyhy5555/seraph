@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -118,6 +119,63 @@ export const manualTextSchema = z.object({
 
 export const manualTextsSchema = z.array(manualTextSchema);
 export type ManualTextInput = z.infer<typeof manualTextSchema>;
+
+const sourceDocumentsSchema = z.array(z.object({
+  sourceUrl: z.url(),
+  localSnapshot: z.string().trim().min(1),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/)
+})).min(1);
+
+function documentUrl(value: string) {
+  const url = new URL(value);
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error("웹 원문 출처 URL에는 HTTP(S)가 필요합니다.");
+  }
+  url.hash = "";
+  return url.href;
+}
+
+function insideFolder(folder: string, file: string) {
+  const path = relative(folder, file);
+  return path !== "" && path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+}
+
+export async function verifyTextSnapshots(manual: ManualTextInput) {
+  if (manual.revisionMetadata.sourceDocuments === undefined) return;
+  const documents = sourceDocumentsSchema.parse(manual.revisionMetadata.sourceDocuments);
+  const snapshotFolder = resolve(".local");
+  const verified = new Map<string, string>();
+  for (const { sourceUrl, localSnapshot, sha256 } of documents) {
+    const url = documentUrl(sourceUrl);
+    if (verified.has(url)) throw new Error("동일한 웹 원문 URL이 중복됩니다.");
+    const file = resolve(localSnapshot);
+    if (isAbsolute(localSnapshot) || !insideFolder(snapshotFolder, file)) {
+      throw new Error("웹 원문 스냅샷은 프로젝트 .local 디렉토리 안의 상대 경로가 필요합니다.");
+    }
+    let actualHash: string;
+    try {
+      const [folder, actualFile] = await Promise.all([realpath(snapshotFolder), realpath(file)]);
+      if (!insideFolder(folder, actualFile)) throw new Error("outside snapshot directory");
+      actualHash = createHash("sha256").update(await readFile(actualFile)).digest("hex");
+    } catch {
+      throw new Error("웹 원문 스냅샷을 읽지 못했습니다. .local에 있는 원본을 확인하세요.");
+    }
+    if (actualHash !== sha256) throw new Error("웹 원문 스냅샷 SHA-256이 일치하지 않습니다.");
+    verified.set(url, sha256);
+  }
+
+  const primaryHash = manual.sourceUrl && verified.get(documentUrl(manual.sourceUrl));
+  if (!primaryHash || (manual.revisionMetadata.sourceDocumentSha256 !== undefined && manual.revisionMetadata.sourceDocumentSha256 !== primaryHash)) {
+    throw new Error("대표 웹 원문의 출처 URL 또는 SHA-256을 확인하세요.");
+  }
+  for (const { metadata } of manual.sections) {
+    const source = metadata.sourceUrl;
+    const hash = typeof source === "string" ? verified.get(documentUrl(source)) : primaryHash;
+    if (!hash || (metadata.sourceDocumentSha256 !== undefined && metadata.sourceDocumentSha256 !== hash)) {
+      throw new Error("설명서 구간의 웹 원문 URL 또는 SHA-256을 확인하세요.");
+    }
+  }
+}
 
 function parseArgs() {
   const fileArg = process.argv.find((arg) => arg.startsWith("--file="));
@@ -1070,6 +1128,7 @@ export async function importManualTexts(
   dryRun: boolean,
   importerName = "manual-text"
 ) {
+  for (const manual of manuals) await verifyTextSnapshots(manual);
   const sourceSite = await getSourceSite(sourceName);
   const jobId = await createImportJob(
     sourceSite?.id ?? null,

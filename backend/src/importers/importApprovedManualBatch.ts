@@ -13,6 +13,7 @@ import {
   importApprovedRevision,
   inspectApprovedRevision,
   parseManualTextInput,
+  verifyTextSnapshots,
   type ManualTextInput
 } from "./manualText";
 
@@ -71,6 +72,7 @@ async function readBatch(file: string) {
         if (manuals.some(({ fileSha256 }) => fileSha256 !== undefined)) {
           throw new Error("PDF 파일 해시가 있는 판본은 목록에서 kind를 pdf로 지정하세요.");
         }
+        for (const manual of manuals) await verifyTextSnapshots(manual);
       }
     } catch (error) {
       if (error instanceof z.ZodError) {

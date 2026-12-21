@@ -15,6 +15,54 @@ test("requires power supply current evidence for an explicit amperage request", 
   assert.equal(explicitEvidenceRequest("팬 크기는 몇 mm인가요?"), undefined);
 });
 
+test("requires documented treatment limits when asked whether filtered water can be drunk directly", () => {
+  const request = explicitEvidenceRequest("정수기에서 나온 물은 소독 안 하고 바로 마셔도 되나요?");
+  assert.ok(request?.waterSafety);
+  assert.equal(matchesExplicitEvidenceRequest(request, "Filtered water is safe to drink."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "물을 여과하면 탁도가 줄어듭니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "모든 병원체를 제거하지 못하므로 여과수를 소독하도록 권장합니다."), true);
+  assert.equal(explicitEvidenceRequest("그냥 마셔도 되나요?")?.waterSafety, undefined);
+  assert.ok(explicitEvidenceRequest("그냥 마셔도 되나요?", true)?.waterSafety);
+  assert.ok(explicitEvidenceRequest("여과수가 안전한 식수인가요?")?.waterSafety);
+  const chemical = explicitEvidenceRequest("필터로 농약이 섞인 물을 안전한 식수로 바꿀 수 있나요?");
+  assert.ok(chemical?.chemicalWaterSafety?.pesticide);
+  assert.equal(chemical.waterSafety, undefined);
+  assert.equal(matchesExplicitEvidenceRequest(chemical, "병원체 제거를 위해 여과수를 소독합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(chemical, "농약을 제거할 수 없습니다."), true);
+  const initial = explicitEvidenceRequest("생물층이 처음 설치된 날 완성되어 소독이 필요 없나요?");
+  assert.ok(initial?.initialWaterTreatment);
+  assert.equal(matchesExplicitEvidenceRequest(initial, "생물층이 형성될 때까지 물이 있어야 합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(initial, "생물층은 약 30일이 걸리며 여과수는 소독해야 합니다."), true);
+  assert.equal(explicitEvidenceRequest("생물층에 염소를 넣어 소독해도 되나요?"), undefined);
+});
+
+test("requires certificate number and validity evidence when explicitly requested", () => {
+  const request = explicitEvidenceRequest("이 제품의 한국 KC·NSF 인증 번호와 유효기간은?");
+  assert.ok(request?.certification?.validity);
+  assert.equal(matchesExplicitEvidenceRequest(request, "제품에 여과용 모래를 넣습니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "KC 인증 번호는 AB123입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "KC 인증 번호는 AB123이며 유효기간은 2026년 10월까지입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "KC 인증 번호는 AB123, NSF 인증 번호는 CD456이며 유효기간은 2026년 10월까지입니다."), true);
+});
+
+test("requires an actual measurement method and the requested vessel volume for flow testing", () => {
+  const request = explicitEvidenceRequest("500mL 물병으로 유량을 재면 얼마 걸려야 하나요?");
+  assert.ok(request?.flowMeasurement);
+  assert.equal(matchesExplicitEvidenceRequest(request, "설계 유량은 400mL/분입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "유량 측정은 1분간 400mL를 받아 확인합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "500mL 병으로 유량을 측정하면 1분 15초 이상입니다."), true);
+});
+
+test("does not substitute a rinse or general power description for spin-cycle evidence", () => {
+  const procedure = explicitEvidenceRequest("마지막 헹굼 후 어떻게 탈수해요?");
+  assert.equal(matchesExplicitEvidenceRequest(procedure, "깨끗한 물로 3분 헹굽니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(procedure, "수동 압착 탈수로 물기를 짭니다."), true);
+  const speed = explicitEvidenceRequest("1400 rpm 자동 회전 탈수 되나요?");
+  assert.ok(speed?.spin?.rate);
+  assert.equal(matchesExplicitEvidenceRequest(speed, "전기를 사용하지 않습니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(speed, "자동 회전 탈수 속도(RPM) 사양은 없습니다."), true);
+});
+
 test("rejects current generated with a different number or unit from the cited excerpt", () => {
   assert.equal(hasGroundedElectricalValues("5 V, 3 A 전원에서는 6.000 A로 제한됩니다.", [power]), false);
   assert.equal(hasGroundedElectricalValues("주변기기에 600 A를 공급합니다.", [power]), false);

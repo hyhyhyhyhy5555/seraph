@@ -111,6 +111,8 @@ npm run import:manual-text -- --file=backend/examples/manual-text.sample.json --
 
 웹 설명서에 쪽수가 없으면 `pages`를 빈 배열로 두고 `pageCount`를 생략합니다. `chunks`의 각 항목을 `sections`의 `sectionKey`와 연결하고 양쪽의 쪽 번호 필드를 비웁니다. `sections[].metadata.sourceUrl`에는 원문 섹션 링크를 넣습니다. [Raspberry Pi 5 매니페스트](../backend/examples/manual-raspberry-pi-5.json)
 
+웹 원문의 열람 사본을 보존하는 판본은 `revisionMetadata.sourceDocuments` 배열에 각 페이지의 `sourceUrl`, 저장소 루트 기준 `.local/` 경로 `localSnapshot`, 원본 `sha256`을 기록합니다. 대표 원문의 `sourceDocumentSha256`과 구간의 `metadata.sourceDocumentSha256`은 해당 페이지의 해시를 사용합니다. 이 배열을 선언한 매니페스트는 개별 텍스트 적재와 승인 일괄 적재 모두 DB 접근 전에 사본 존재 여부, SHA-256, 대표·구간 출처 대응을 확인합니다. 누락·변경·잘못된 경로가 있으면 적재를 중단합니다. [Librem 11 매니페스트](../backend/examples/manual-purism-librem-11.json)
+
 Raspberry Pi 5 시작 안내는 커밋 `743d086`의 전원 공급과 Imager 설치 두 섹션을 한국어로 요약했습니다. `Raspberry Pi 5 Getting started` 소스에 이 범위와 CC BY-SA 4.0 증빙을 등록한 뒤 적재합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install)
 
 ```bash
@@ -369,6 +371,13 @@ npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설�
 npm run import:manual-pdf -- --source='Purism Librem 5 빠른 시작 설명서' --file=backend/examples/manual-purism-librem-5.json --dry-run
 npm run import:manual-pdf -- --source='Purism Librem 5 빠른 시작 설명서' --file=backend/examples/manual-purism-librem-5.json
 ```
+
+#### dooiy 수동 버킷 세탁기와 CAWST 모래 여과 장치
+
+- `dooiy Bucket Washing Machine 수동 버킷 세탁기 사용 안내`는 2026-12-21 열람한 제작자 웹 문서와 사이트 이용 조건의 CC BY-SA 4.0 표시를 대조했습니다. [매니페스트](../backend/examples/manual-dooiy-bucket-washer.json)의 원문·권리 페이지 해시와 사용 절차의 앵커를 확인합니다. 원문 사본은 `.local/data-26-dooiy-bucket-washer/`에 보관합니다. 수동 세탁·헹굼·압착·건조 범위이며 열을 이용한 가공 단계는 한국어 요약에서 제외했습니다. [공식 안내](https://dooiy.org/guides/bucket-washing-machine/) · [이용 조건](https://dooiy.org/terms-of-use#content-and-licenses)
+- `CAWST Biosand Filter Version 10.0 사용 및 설치 설명서`는 2012-08 공식 원본 PDF 190쪽이며 3쪽의 CC BY 3.0 및 출처 표기를 확인했습니다. [매니페스트](../backend/examples/manual-cawst-biosand-v10.json)에 원본 SHA-256과 22개 한국어 쪽별 요약을 기록했습니다. 원본은 `.local/data-26-cawst-biosand-v10/BSF-PI-Construction-Manual-2012-08-en.pdf`에 보관하며 승인 일괄 목록의 `kind`를 `pdf`로 지정합니다. 물리 30·101쪽의 여과수 소독 권장과 30쪽의 화학 오염물 제거 한계를 보존합니다. [공식 출처](https://washresources.cawst.org/en/resources/b6be2637/biosand-filter-construction-manual)
+
+기존 `appliances/washer`와 `appliances/water-purifier` 분류에 등록할 때 출처의 이용 조건과 로컬 원본 해시를 검증합니다. 두 장치는 각각 수동 제작 세탁기와 가정용 모래 여과 장치로 해당 설계의 실제 적용 범위를 표시합니다.
 
 ### 임베딩 생성
 

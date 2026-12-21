@@ -49,6 +49,14 @@ test("distinguishes two dimensional measurements from two numbered product model
   assert.equal(catalogComparison("Raspberry Pi 5와 Raspberry Pi 500의 차이")?.multipleNumberedModels, true);
 });
 
+test("does not transfer an appliance procedure to another named product", () => {
+  const models = [...records, { alias: "bucket washing machine", product: "bucket washer", revisionId: "bucket", versions: [] }];
+  const question = "dooiy Bucket Washing Machine: LG Tromm FX4VC에도 이 수동 세탁기 사용 방법을 똑같이 적용해도 되나요?";
+  assert.equal(inferCatalogRagScope(question, models)?.unmatchedModel, true);
+  assert.deepEqual(inferCatalogRagScope("Bucket Washing Machine 사용 방법은?", models)?.revisionIds, ["bucket"]);
+  assert.equal(inferCatalogRagScope("Bucket Washing Machine와 FX4VC 비교", models)?.comparisonRevisions?.length, 2);
+});
+
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {
   assert.ok(catalogModelKeys("Arduino UNO R4 WiFi의 Qwiic 커넥터").includes("uno r4 wifi"));
   assert.ok(catalogModelKeys("FX4VC에서 탈수 중 헹굼이 반복돼요").includes("fx4vc"));

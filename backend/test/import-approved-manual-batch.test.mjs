@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, join, relative } from "node:path";
 import { test } from "node:test";
 
 const metadata = {
@@ -92,4 +92,78 @@ test("requires PDF preparation for a text manifest that supplies fileSha256", (t
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /kind를 pdf로 지정/);
   assert.doesNotMatch(result.stderr, /ECONNREFUSED/);
+});
+
+function webSnapshot(t) {
+  mkdirSync(".local", { recursive: true });
+  const folder = mkdtempSync(join(process.cwd(), ".local", "web-snapshot-test-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const file = join(folder, "source.html");
+  const bytes = "<html><h1 id='start'>Start the device</h1></html>";
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  writeFileSync(file, bytes);
+  const document = { sourceUrl: metadata.sourceUrl, localSnapshot: relative(process.cwd(), file), sha256 };
+  const manual = {
+    ...metadata,
+    revisionMetadata: { sourceDocuments: [document], sourceDocumentSha256: sha256 },
+    pages: [],
+    sections: [{ sectionKey: "start", level: 1, ordinal: 0, title: "Start", metadata: { sourceUrl: `${metadata.sourceUrl}#start`, sourceDocumentSha256: sha256 } }],
+    chunks: [{ sectionKey: "start", content: "Start the device." }]
+  };
+  return { file, document, manual };
+}
+
+test("validates declared web source bytes before opening the database", (t) => {
+  const { run } = fixture(t);
+  const { file, manual } = webSnapshot(t);
+  const list = [{ sourceName: "Text fixture", manifestPath: "text.json" }];
+  const valid = run({ "text.json": [manual] }, list);
+  assert.equal(valid.status, 1, valid.stderr);
+  assert.match(valid.stderr, /connect (?:ECONNREFUSED|EPERM)/);
+
+  writeFileSync(file, "unapproved replacement");
+  const changed = run({ "text.json": [manual] }, list);
+  assert.equal(changed.status, 1, changed.stderr);
+  assert.match(changed.stderr, /웹 원문 스냅샷 SHA-256/);
+  assert.doesNotMatch(changed.stderr, /connect (?:ECONNREFUSED|EPERM)/);
+});
+
+test("rejects section provenance inconsistent with the declared web source", (t) => {
+  const { run } = fixture(t);
+  const { manual } = webSnapshot(t);
+  manual.sections[0].metadata.sourceUrl = "https://example.invalid/unrecorded#start";
+  const result = run({ "text.json": [manual] }, [{ sourceName: "Text fixture", manifestPath: "text.json" }]);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /설명서 구간의 웹 원문 URL 또는 SHA-256/);
+  assert.doesNotMatch(result.stderr, /connect (?:ECONNREFUSED|EPERM)/);
+});
+
+test("rejects missing snapshots and local paths outside the evidence directory", (t) => {
+  const { run, pdfPath } = fixture(t);
+  const { file, document, manual } = webSnapshot(t);
+  const list = [{ sourceName: "Text fixture", manifestPath: "text.json" }];
+  document.localSnapshot = pdfPath;
+  const outside = run({ "text.json": [manual] }, list);
+  assert.equal(outside.status, 1, outside.stderr);
+  assert.match(outside.stderr, /\.local 디렉토리 안의 상대 경로/);
+  document.localSnapshot = relative(process.cwd(), `${file}.missing`);
+  const missing = run({ "text.json": [manual] }, list);
+  assert.equal(missing.status, 1, missing.stderr);
+  assert.match(missing.stderr, /웹 원문 스냅샷을 읽지 못했습니다/);
+  assert.doesNotMatch(missing.stderr, /connect (?:ECONNREFUSED|EPERM)/);
+});
+
+test("checks the web snapshot before an individual text import starts", (t) => {
+  const { file, manual } = webSnapshot(t);
+  const manifest = join(file, "..", "manual.json");
+  writeFileSync(manifest, JSON.stringify([manual]));
+  writeFileSync(file, "unapproved replacement");
+  const result = spawnSync(process.execPath, ["--import", "tsx", "backend/src/importers/manualText.ts", `--file=${manifest}`, "--source=Text fixture", "--dry-run"], {
+    encoding: "utf8",
+    env: { ...process.env, DOTENV_CONFIG_PATH: "/dev/null", DATABASE_URL: "postgres://fixture:fixture@127.0.0.1:1/fixture" },
+    timeout: 15_000
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /웹 원문 스냅샷 SHA-256/);
+  assert.doesNotMatch(result.stderr, /connect (?:ECONNREFUSED|EPERM)/);
 });
