@@ -297,6 +297,7 @@ type RagSearchOptions = {
   revisionId?: string;
   revisionIds?: string[];
   modelAlias?: string;
+  resolveModelContext?: boolean;
 };
 
 async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
@@ -756,13 +757,14 @@ async function retrieveRagEvidence(
   previousQuestions: readonly string[] = []
 ): Promise<{
   evidence: RagEvidence[];
+  modelAlias?: string;
   previousQuestion?: string;
   comparisonScope?: { revisions: string[][]; aliases?: string[][]; topicTerms: string[] };
 }> {
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
   const pinned = Boolean(options.manualId || options.revisionId);
-  const inferred = !pinned || mayRequestNumberedWattModel(question)
+  const inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
     ? await findCatalogRagScope(question, previousQuestions) : undefined;
   if (inferred?.unmatchedModel) return { evidence: [] };
   const catalogScope = pinned ? undefined : inferred;
@@ -772,7 +774,22 @@ async function retrieveRagEvidence(
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   let lexicalTopic = topic;
-  const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds } : { ...options };
+  const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds, modelAlias: catalogScope.modelAlias } : { ...options };
+  if (pinned && options.resolveModelContext && !catalogComparison(question) && inferred?.modelAlias &&
+      (!inferred.inheritedModel || (!options.modelAlias && options.revisionId))) {
+    const alias = inferred.modelAlias;
+    const revisions = options.manualId && modelKey(options.modelAlias ?? "") !== alias
+      ? await findManualAliasRevisions(options.manualId, alias, options.revisionId)
+      : inferred.revisionIds;
+    const compatible = revisions.filter((revisionId) => inferred.revisionIds.includes(revisionId) &&
+      (!options.revisionId || options.revisionId === revisionId) &&
+      (!options.revisionIds || options.revisionIds.includes(revisionId)));
+    if (!compatible.length && !inferred.inheritedModel) return { evidence: [] };
+    if (compatible.length) {
+      scope.revisionIds = compatible;
+      scope.modelAlias = options.modelAlias && modelKey(options.modelAlias) === alias ? options.modelAlias : alias;
+    }
+  }
   const softwareVersions = catalogSoftwareVersions(question);
   const versions = pinned
     ? new Set([...catalogHardwareVersions(question), ...softwareVersions])
@@ -792,8 +809,10 @@ async function retrieveRagEvidence(
   const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length);
   if (scoped && /^\s*(?:용량[은이를가]?|capacity)[\s?!]*$/iu.test((inferred?.topic ?? topic).normalize("NFKC"))) return { evidence: [] };
   const specification = scoped && !catalogComparison(question) ? getSpecificationIntent(topic) : undefined;
+  const indicator = options.resolveModelContext && scoped && scope.modelAlias && !catalogComparison(question) &&
+    /\bLED\b|표시등|지시등/iu.test(topic);
   const terms = specification ? [...new Set([...topicTerms, ...specification.terms])] : topicTerms;
-  const retrievalLimit = specification ? maxRagEvidence : evidenceLimit;
+  const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
 
   let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();
@@ -828,24 +847,25 @@ async function retrieveRagEvidence(
     aliases: comparisonAliases,
     topicTerms: extractSearchTerms(lexicalTopic, stripSearchTermParticle)
   };
-  if (specification) {
-    const relevant = (items: RagEvidence[]) => items.filter(({ content }) => matchesSpecificationEvidence(specification, content));
-    evidence = relevant(evidence);
+  if (specification || indicator) {
+    async function rank(items: RagEvidence[]) {
+      const relevant = specification ? items.filter(({ content }) => matchesSpecificationEvidence(specification, content)) : items;
+      if (!relevant.length) return relevant;
+      return preferSpecificationModelEvidence(relevant, await findEvidenceModels(relevant), question, scope.modelAlias, Boolean(indicator));
+    }
+    evidence = await rank(evidence);
     if (!evidence.length && usedHybrid) {
-      evidence = relevant(await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope));
+      evidence = await rank(await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope));
     }
-    if (evidence.length) {
-      evidence = preferSpecificationModelEvidence(evidence, await findEvidenceModels(evidence), question, scope.modelAlias);
-    }
-    return { evidence: evidence.slice(0, evidenceLimit), previousQuestion };
+    return { evidence: evidence.slice(0, evidenceLimit), previousQuestion, modelAlias: scope.modelAlias };
   }
   if (evidence.length || !scoped) {
-    return { evidence, previousQuestion, comparisonScope };
+    return { evidence, previousQuestion, comparisonScope, modelAlias: scope.modelAlias };
   }
 
   const fallbackTerms = extractSearchTerms(lexicalTopic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonScope };
-  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonScope };
+  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonScope, modelAlias: scope.modelAlias };
+  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonScope, modelAlias: scope.modelAlias };
 }
 
 const insufficientEvidence = {
@@ -2319,7 +2339,7 @@ async function findManualAliasRevisions(manualId: string, modelAlias: string, re
   return rows.map(({ id }) => id);
 }
 
-async function findEvidenceModels(evidence: RagEvidence[], modelAlias?: string) {
+async function findEvidenceModels(evidence: readonly { revisionId: string }[], modelAlias?: string) {
   const revisionIds = [...new Set(evidence.map(({ revisionId }) => revisionId))];
   if (!revisionIds.length) return new Map<string, string[]>();
   if (modelAlias) return new Map(revisionIds.map((revisionId) => [revisionId, [modelAlias]]));
@@ -2349,7 +2369,7 @@ app.post(
       return;
     }
 
-    const previousQuestions = sessionId && !body.manualId && !body.revisionId
+    const previousQuestions = sessionId && ((!body.manualId && !body.revisionId) || (body.revisionId && !body.modelAlias))
       ? await readRecentChatQuestions(sessionId)
       : [];
     const revisionIds = body.modelAlias && body.manualId
@@ -2359,14 +2379,15 @@ app.post(
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
     const targets = comparison ? [] : connectionTargets(body.question);
     const limit = comparison || targets.length ? maxRagEvidence : defaultRagEvidenceLimit;
-    const { evidence, previousQuestion, comparisonScope } = await retrieveRagEvidence(body.question, limit, {
+    const { evidence, modelAlias, previousQuestion, comparisonScope } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds,
-      modelAlias: body.modelAlias
+      modelAlias: body.modelAlias,
+      resolveModelContext: true
     }, previousQuestions);
     const comparisonRevisions = comparisonScope?.revisions;
-    const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias)) : evidence;
+    const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias && modelAlias)) : evidence;
     const plan = comparisonRevisions
       ? { evidence, comparisonRevisions }
       : planChatEvidence(comparison, comparison ? matchingEvidence : matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
@@ -2388,9 +2409,14 @@ app.post(
       answer: copy.choose,
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
-      previousQuestion, modelAlias: body.modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
+      previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
       selectFallbackEvidence, compareEditions
     });
+
+    const citedRevisionId = ragResponse.citations[0]?.revisionId;
+    const resolvedModelAlias = !comparison && modelAlias && citedRevisionId && ragResponse.answerStatus === "answered" &&
+      ragResponse.citations.every(({ revisionId }) => revisionId === citedRevisionId) &&
+      (await findEvidenceModels(ragResponse.citations)).get(citedRevisionId)?.find((alias) => modelKey(alias) === modelKey(modelAlias));
 
     let sessionToken: string | undefined;
     if (!sessionId) {
@@ -2412,6 +2438,7 @@ app.post(
         sessionId,
         ...(sessionToken && { sessionToken }),
         ...ragResponse,
+        ...(resolvedModelAlias && { resolvedModelAlias }),
         messages: [userMessage, assistantMessage]
       }
     });

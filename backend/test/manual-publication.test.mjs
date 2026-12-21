@@ -112,7 +112,7 @@ function runRoute({
         return { rows: recentQuestions.map((content) => ({ content })) };
       }
       if (sql.includes("with matching_models as")) {
-        assert.ok(!scoped || expectedCatalogAlias, "an explicit selector only checks flagged model qualifiers");
+        assert.ok(!scoped || expectedCatalogAlias || route === "/api/chat/ask", "pinned search only checks flagged model qualifiers outside chat");
         catalogLookups++;
         if (expectedCatalogAlias) assert.ok(params[0].includes(expectedCatalogAlias));
         return { rows: (catalogRows ?? []).filter(({ alias }) => params[0].includes(alias)) };
@@ -126,7 +126,8 @@ function runRoute({
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
         const selectedRevision = scoped ? aliasScope ? aliasScope.revisionId ?? null : manualOnly ? null : revisionId : null;
         const eligibleRevisions = aliasScope?.revisions ?? (!scoped ? catalogRows.map(({ revisionId }) => revisionId) : null);
-        assert.deepEqual(params, [scoped ? manualId : null, selectedRevision, eligibleRevisions, rights, ["parsed", "ready"], aliasScope?.value.trim() ?? null]);
+        const selectedAlias = aliasScope?.value.trim() ?? (!scoped ? catalogRows[0]?.alias ?? null : null);
+        assert.deepEqual(params, [scoped ? manualId : null, selectedRevision, eligibleRevisions, rights, ["parsed", "ready"], selectedAlias]);
         assert.match(sql, /manual\.rights_status = any\(\$4::text\[\]\)/);
         assert.match(sql, /manual_chunks\.revision_id = revision\.id/);
         assert.match(sql, /applicable\.revision_id = revision\.id/);
@@ -135,22 +136,26 @@ function runRoute({
       }
       if (sql.includes('as "applicableModels"')) {
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
-        assert.deepEqual(params, [[revisionId], rights, ["parsed", "ready"]]);
+        assert.deepEqual(params.slice(1), [rights, ["parsed", "ready"]]);
+        assert.ok(params[0].every((candidate) => rows.some(({ revisionId }) => candidate === revisionId)));
         assert.match(sql, /revision\.id = any\(\$1::uuid\[\]\)/);
         assert.match(sql, /manuals\.rights_status = any\(\$2::text\[\]\)/);
         assert.match(sql, /revision\.rights_status = any\(\$2::text\[\]\)/);
         assert.match(sql, /revision\.ingestion_status = any\(\$3::text\[\]\)/);
-        return { rows: applicability ? [{ revisionId, applicableModels: applicability }] : [] };
+        return { rows: applicability ? params[0].map((revisionId) => ({ revisionId, applicableModels: applicability })) : [] };
       }
       if (sql.includes("select distinct revision.id")) {
-        assert.ok(aliasScope);
-        aliasLookups++;
+        const originalAlias = aliasScope && params[1].toLowerCase() === aliasScope.value.trim().toLowerCase();
+        if (originalAlias) aliasLookups++;
         const rights = environment === "development" ? ["allowed", "licensed", "user_provided"] : ["allowed", "licensed"];
-        assert.deepEqual(params, [manualId, aliasScope.value.trim(), aliasScope.revisionId ?? null, rights, ["parsed", "ready"]]);
+        const selectedRevision = aliasScope ? aliasScope.revisionId ?? null : manualOnly ? null : revisionId;
+        assert.deepEqual(params, [manualId, originalAlias ? aliasScope.value.trim() : params[1], selectedRevision, rights, ["parsed", "ready"]]);
         assert.match(sql, /where manuals\.id = \$1[\s\S]*and \(\$3::uuid is null or revision\.id = \$3\)/);
         assert.ok(sql.includes(${JSON.stringify(`${modelKeySql("applicable.model_name")} = ${modelKeySql("$2")}`)}));
         assert.match(sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
-        return { rows: aliasScope.revisions.map((id) => ({ id })) };
+        const matched = originalAlias ? aliasScope.revisions : (catalogRows ?? []).filter(({ alias, revisionId }) =>
+          alias === params[1].toLowerCase() && revisionId && (!selectedRevision || selectedRevision === revisionId)).map(({ revisionId }) => revisionId);
+        return { rows: matched.map((id) => ({ id })) };
       }
       if (route === "/api/manuals") {
         assert.match(sql, /exists \(select 1 from manual_revisions where manual_id = manuals.id\) as "hasRevisions"/);
@@ -449,6 +454,62 @@ for (const hybrid of [false, true]) {
     assert.deepEqual(result.evidence.map(({ chunkId }) => chunkId), ["base"]);
   });
 
+  test(`${hybrid ? "hybrid" : "lexical"} chat resolves and retains an applicable submodel in one shared revision`, () => {
+    const applicability = ["Pico 2", "Pico 2 W", "Pico 2 with headers", "Pico 2 W with headers"];
+    const catalogRows = [
+      ...applicability.map((model) => ({ alias: model.toLowerCase(), product: "pico 2", revisionId, versions: [] })),
+      { alias: "pico", product: "pico", revisionId: "pico-old", versions: [] },
+      { alias: "pico h", product: "pico", revisionId: "pico-old", versions: [] },
+      { alias: "pico w", product: "pico", revisionId: "pico-old", versions: [] }
+    ];
+    const base = { ...evidence, modelName: "Pico 2", chunkId: "base", content: "Pico 2는 SRAM 520 kB, 최대 클록 150 MHz입니다. 내장 LED는 GP25로 제어합니다." };
+    const wireless = { ...base, chunkId: "wireless", content: "Pico 2 W는 SRAM 520 kB, 최대 클록 150 MHz입니다. 내장 LED는 WL_GPIO0에 연결되어 있습니다." };
+    const rows = [base, wireless];
+    const options = { route: "/api/chat/ask", rows, hybrid, applicability, catalogRows };
+    const question = "Pico 2 W 메모리 용량을 알려줘";
+    const first = runRoute({ ...options, question, scoped: false });
+    assert.equal(first.answerStatus, "answered");
+    assert.equal(first.resolvedModelAlias, "Pico 2 W");
+    assert.equal(first.citations[0].chunkId, "wireless");
+    const unverified = runRoute({ ...options, rows: [wireless], question, scoped: false, applicability: [] });
+    assert.equal(unverified.answerStatus, "answered");
+    assert.equal(unverified.resolvedModelAlias, undefined);
+
+    const aliasScope = { value: "Pico 2 W", revisions: [revisionId], revisionId };
+    const followup = runRoute({ ...options, question: "최대 클록 속도?", aliasScope });
+    assert.equal(followup.resolvedModelAlias, "Pico 2 W");
+    assert.equal(followup.citations[0].chunkId, "wireless");
+
+    const legacy = runRoute({ ...options, question: "내장 LED는요?", recentQuestions: [question] });
+    assert.equal(legacy.resolvedModelAlias, "Pico 2 W");
+    assert.equal(legacy.citations[0].chunkId, "wireless");
+    assert.match(legacy.answer, /WL_GPIO0/);
+    assert.doesNotMatch(legacy.answer, /GP25/);
+    const staleLegacy = runRoute({ ...options, question: "최대 클록 속도?", recentQuestions: ["Pico H 메모리 용량"] });
+    assert.equal(staleLegacy.answerStatus, "answered");
+    assert.equal(staleLegacy.resolvedModelAlias, undefined);
+
+    const switched = runRoute({ ...options, question: "Pico 2 내장 LED는요?", aliasScope });
+    assert.equal(switched.resolvedModelAlias, "Pico 2");
+    assert.equal(switched.citations[0].chunkId, "base");
+    assert.match(switched.answer, /GP25/);
+
+    for (const unknown of ["Pico 3 W 내장 LED는요?", "Pico H 내장 LED는요?"]) {
+      const blocked = runRoute({ ...options, question: unknown, aliasScope });
+      assert.equal(blocked.answerStatus, "insufficient_evidence", unknown);
+      assert.equal(blocked.resolvedModelAlias, undefined);
+    }
+
+    const wrongVariant = runRoute({ ...options, rows: [base], question: "내장 LED는요?", aliasScope });
+    assert.equal(wrongVariant.answerStatus, "insufficient_evidence");
+    assert.equal(wrongVariant.resolvedModelAlias, undefined);
+
+    const compared = runRoute({ ...options, question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
+    assert.equal(compared.answerStatus, "insufficient_evidence");
+    assert.equal(compared.resolvedModelAlias, undefined);
+    assert.deepEqual(compared.citations, []);
+  });
+
   test(`${hybrid ? "hybrid" : "lexical"} search keeps technical terms after English question wording`, () => {
     const question = "Could you tell me what I should do if I want to know where the joystick interface cable connects in mode 2?";
     const result = runRoute({ route: "/api/rag/search", rows: [evidence], hybrid, question,
@@ -704,13 +765,24 @@ test("an unavailable named revision does not reopen chat search across the catal
   assert.deepEqual(answer.generationRequests, []);
 });
 
-test("chat keeps the selected manual and revision when the question names another model", () => {
+test("chat holds an explicit model outside the selected manual and revision", () => {
   const answer = runRoute({ ...lipSyncRequest, scoped: true, expectedCatalogAlias: undefined,
     catalogRows: [{ ...lipSyncCandidate, revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554" }], rows: [evidence],
     generationResult: { answer: generatedAnswer, citationIndexes: [1] } });
-  assert.equal(answer.answerStatus, "answered");
-  assert.equal(answer.answer, generatedAnswer);
-  assert.deepEqual(answer.citations.map(({ revisionId }) => revisionId), [revisionId]);
+  assert.equal(answer.answerStatus, "insufficient_evidence");
+  assert.deepEqual(answer.citations, []);
+  assert.deepEqual(answer.generationRequests, []);
+});
+
+test("chat rejects an unregistered version qualifier of the pinned model", () => {
+  const alias = "FarmBot Genesis";
+  const rows = [{ ...evidence, modelName: alias, content: "FarmBot Genesis v1.8은 겨울 보관 전에 급수를 차단합니다." }];
+  const response = runRoute({ route: "/api/chat/ask", rows, question: "FarmBot Genesis v9.9 겨울 보관 절차는?",
+    aliasScope: { value: alias, revisionId, revisions: [revisionId] }, applicability: [alias],
+    catalogRows: [{ alias: alias.toLowerCase(), product: alias.toLowerCase(), revisionId, versions: ["v1.8"] }] });
+  assert.equal(response.answerStatus, "insufficient_evidence");
+  assert.deepEqual(response.citations, []);
+  assert.equal(response.resolvedModelAlias, undefined);
 });
 
 const wioGuide = {

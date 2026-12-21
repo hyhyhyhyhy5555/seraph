@@ -42,7 +42,7 @@
 | `3.3 입력 장치` | Makers Making Change `Ivy Nunchuck Joystick Adapter` | V1.0 · 2023-09 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/Documentation/Ivy_Nunchuck_Joystick_Adapter_User_Guide.pdf) | 2쪽 · 8개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-20 [CC BY-SA 4.0](https://github.com/makersmakingchange/Ivy-Nunchuck-Joystick-Adapter/blob/64ba143b0485b3d873f0ae11fb3245a21b0f0e16/README.md#license) · 로컬 처리 |
 | `4 TV/음향` | Winterbloom `Helium` | Git `1cecf97` · 2025-04-18 · 영어 원문, 한국어 요약 | [공식 사용 안내](https://helium.wntr.dev/) | 웹 본문 요약 6개 구간 | [개발 DB 등록](#4-tv음향) · 2026-12-20 [CC BY-SA 4.0](https://github.com/wntrblm/Helium/blob/1cecf97abaad73fea063ec5f1eea36465b804c06/LICENSE.md#L1-L25) · 로컬 처리 |
 | `2.4 현미경` | OpenFlexure `OpenFlexure Microscope` | HW `v7.0.0-beta5` · 서버 `v3.0.0-beta1` · Git `3c1b7b4` · 영어 원문, 한국어 요약 | [공식 handbook](https://openflexure.gitlab.io/microscope-handbook/) · [고정 판본](https://gitlab.com/openflexure/microscope-handbook/-/blob/3c1b7b40686b612c49631b9029537a81d401d45a/data.json) | 웹 본문 요약 12개 구간 | [개발 DB 등록](#24-현미경) · 2026-12-20 [CC BY-SA 4.0](https://gitlab.com/openflexure/microscope-handbook/-/blob/3c1b7b40686b612c49631b9029537a81d401d45a/LICENSE) · 로컬 처리 |
-| 미분류 (정원·농업 장비) | FarmBot `Genesis`, `Genesis XL` | 문서 v1.8 · Git `44e0fa2` · 영어 원문 | [공식 겨울 보관 안내](https://genesis.farm.bot/v1.8/extras/maintenance/storing-farmbot-for-winter.html) | 고정 원문 확인, 구간 추출 대기 | 2026-12-20 권리 근거 확인 중 · [문서 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html)과 [저장소 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE) 범위 대조 후 분류·요약·적재 |
+| `5.1 정원 자동화 장비` | FarmBot `Genesis`, `Genesis XL` | 문서 v1.8 · Git `44e0fa2` · 영어 원문, 한국어 요약 | [공식 v1.8 설명서](https://genesis.farm.bot/v1.8/) · [고정 원문](https://github.com/FarmBot-Docs/farmbot-genesis/tree/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/v1.8) | 웹 본문 요약 13개 구간 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [기능 문서 CC0 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation)과 [저장소 MIT 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE) 대조 · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -154,6 +154,8 @@
 | `4` | TV/음향 | `tv-audio` |
 | `4.1` | TV | `tv-audio/tv` |
 | `4.2` | 사운드바 | `tv-audio/soundbar` |
+| `5` | 정원/농업 장비 | `garden-agriculture` |
+| `5.1` | 정원 자동화 장비 | `garden-agriculture/automated-garden` |
 
 ## 전체 현황
 
@@ -170,21 +172,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-20 23:24:53 KST
+조회 시각 2026-12-21 12:23:45 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 225개 |
-| 등록 판본 | 225개 |
+| 등록 설명서 | 226개 |
+| 등록 판본 | 226개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 218개 |
-| 개발 환경에서 질문 가능한 판본 | 218개 |
-| 공개 환경에서 질문 가능한 설명서 | 40개 |
-| 공개 환경에서 질문 가능한 판본 | 40개 |
-| 전체 청크 | 10,578개 |
+| 개발 환경에서 질문 가능한 설명서 | 219개 |
+| 개발 환경에서 질문 가능한 판본 | 219개 |
+| 공개 환경에서 질문 가능한 설명서 | 41개 |
+| 공개 환경에서 질문 가능한 판본 | 41개 |
+| 전체 청크 | 10,591개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,565개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 218개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,578개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 219개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -757,6 +759,13 @@ npm run inventory:manuals -- --write
 ## 4.2 사운드바
 
 - 등록 제품 없음
+
+# 5. 정원/농업 장비
+
+## 5.1 정원 자동화 장비
+
+- `공개 라이선스 웹 문서` **FarmBot Genesis와 Genesis XL v1.8 사용 안내**
+  - Git `44e0fa2` 고정 원문의 안전·정비·겨울 보관 등 13개 구간을 한국어로 요약하여 2026-12-21 개발 DB와 로컬 벡터에 적재했습니다. [매니페스트](../../backend/examples/manual-farmbot-genesis-v18.json) · [공식 문서 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation) · [17문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-farmbot-설명서와-모델별-후속-질문)
 
 # PDF 매니페스트 등록 제품
 

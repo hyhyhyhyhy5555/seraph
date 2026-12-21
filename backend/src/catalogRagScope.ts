@@ -10,6 +10,8 @@ export type CatalogModelCandidate = {
 type CatalogRagScope = {
   revisionIds: string[];
   topic: string;
+  modelAlias?: string;
+  inheritedModel?: true;
   previousQuestion?: string;
   comparisonRevisions?: string[][];
   comparisonAliases?: string[][];
@@ -426,7 +428,12 @@ function resolveScope(
     }
   }
 
-  return { revisionIds: [...revisionIds], topic: topicWithoutMentions(text, version.size === 1 ? [...models, ...versions] : models) };
+  const aliases = new Set(models.map(({ key }) => key));
+  return {
+    revisionIds: [...revisionIds],
+    topic: topicWithoutMentions(text, version.size === 1 ? [...models, ...versions] : models),
+    ...(aliases.size === 1 && { modelAlias: [...aliases][0] })
+  };
 }
 
 function localizedModelFamily(key: string) {
@@ -496,6 +503,7 @@ export function inferCatalogRagScope(
       return {
         revisionIds: inherited.revisionIds,
         topic: topicWithoutMentions(text, currentVersions),
+        ...(inherited.modelAlias && { modelAlias: inherited.modelAlias, inheritedModel: true }),
         ...(followUpVersions.length === 0 && { previousQuestion: previousQuestions[0] })
       };
     }

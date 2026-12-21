@@ -466,6 +466,113 @@ test("continues with a cited edition inside the already confirmed alias", async 
   assert.equal(questions[1].sessionToken, sessionToken);
 });
 
+test("continues with the server-resolved alias and accepts a verified sibling switch without resetting the edition", async (t) => {
+  const { view, lookups, questions, rememberedManuals } = fixture(t, {}, (_request, number) => ({
+    ...citedAnswer,
+    ...(number <= 2 ? { resolvedModelAlias: "Pico 2 W" } : number === 3 ? { resolvedModelAlias: "Pico 2" } : {})
+  }));
+  compose(view, "Pico 2 W 메모리 용량을 알려줘");
+  await tick();
+  assert.equal(rememberedManuals[0].modelAlias, "Pico 2 W");
+  assert.equal(rememberedManuals[0].label, "Pico 2 W · Rev. 2");
+  compose(view, "추가 설명");
+  await tick();
+
+  const list = () => find(view(), "ChatMessageList");
+  const composer = () => find(view(), "ChatComposer");
+  composer().onChangeText("Pico 2 클록은?");
+  const beforePin = list().messages;
+  list().editionAction.onPress();
+  assert.equal(lookups[0].modelAlias, "Pico 2 W");
+  lookups[0].resolve({ ...citedOverview, matchedModelName: "PICO 2 W" });
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "PICO 2 W · Rev. 2 · 영어 · 16쪽"));
+  assert.strictEqual(list().messages, beforePin);
+  assert.equal(composer().value, "Pico 2 클록은?");
+
+  composer().onSend();
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "Pico 2 · Rev. 2 · 영어 · 16쪽"));
+  assert.equal(rememberedManuals.at(-1).modelAlias, "Pico 2");
+  assert.equal(rememberedManuals.at(-1).label, "Pico 2 · Rev. 2");
+  compose(view, "다음 질문");
+  await tick();
+  assert.deepEqual(questions.map(({ manualId, revisionId, modelAlias, sessionId, sessionToken }) =>
+    [manualId, revisionId, modelAlias, sessionId, sessionToken]), [
+    [undefined, undefined, undefined, undefined, undefined],
+    [undefined, undefined, undefined, "session", sessionToken],
+    [citedEdition.manualId, citedEdition.revisionId, "PICO 2 W", "session", sessionToken],
+    [citedEdition.manualId, citedEdition.revisionId, "Pico 2", "session", sessionToken]
+  ]);
+
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  compose(view, "범위 없는 새 질문");
+  assert.equal(questions.at(-1).manualId, undefined);
+  assert.equal(questions.at(-1).modelAlias, undefined);
+  assert.equal(questions.at(-1).sessionId, undefined);
+});
+
+test("retains a confirmed route alias unless a single answered edition verifies a replacement", async (t) => {
+  const invalidAlias = "Model\nUnverified";
+  const responses = [
+    { ...citedAnswer, resolvedModelAlias: "Pico 2", answerStatus: "insufficient_evidence" },
+    { ...citedAnswer, resolvedModelAlias: "Pico 2", citations: [citedEdition, { ...citedEdition, revisionId: "other" }] },
+    { ...citedAnswer, resolvedModelAlias: "Pico 2", citations: [{ ...citedEdition, manualId: "other" }] },
+    { ...citedAnswer, resolvedModelAlias: invalidAlias },
+    { ...citedAnswer, resolvedModelAlias: ["Pico 2"] },
+    { ...citedAnswer, resolvedModelAlias: "   " },
+    { ...citedAnswer, resolvedModelAlias: "A".repeat(161) },
+    citedAnswer,
+    { ...citedAnswer, resolvedModelAlias: "Pico 2" },
+    citedAnswer,
+    citedAnswer
+  ];
+  const { view, lookups, questions, rememberedManuals } = fixture(t, {
+    manualId: citedEdition.manualId, revisionId: citedEdition.revisionId, modelAlias: "pico 2 w"
+  }, (_request, number) => responses[number - 1]);
+  view();
+  lookups[0].resolve({ ...citedOverview, matchedModelName: "Pico 2 W" });
+  await tick();
+
+  for (let index = 0; index < 8; index += 1) {
+    compose(view, `질문 ${index}`);
+    await tick();
+    assert.ok(find(view(), "Button", (props) => props.label === "Pico 2 W · Rev. 2"));
+    assert.equal(questions.at(-1).modelAlias, "Pico 2 W");
+  }
+  assert.ok(rememberedManuals.every(({ modelAlias }) => modelAlias === "Pico 2 W"));
+
+  compose(view, "Pico 2로 변경");
+  await tick();
+  assert.ok(find(view(), "Button", (props) => props.label === "Pico 2 · Rev. 2"));
+  assert.equal(rememberedManuals.at(-1).modelAlias, "Pico 2");
+  compose(view, "변경된 모델 질문");
+  await tick();
+  assert.equal(questions.at(-1).modelAlias, "Pico 2");
+  assert.equal(questions.at(-1).sessionId, "session");
+
+  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  assert.ok(find(view(), "Button", (props) => props.label === "Pico 2 W · Rev. 2"));
+  compose(view, "원래 링크로 새 질문");
+  assert.equal(questions.at(-1).modelAlias, "Pico 2 W");
+  assert.equal(questions.at(-1).sessionId, undefined);
+});
+
+test("an inferred alias is checked when opening a cited edition and cannot silently broaden on failure", async (t) => {
+  const { view, lookups, questions } = fixture(t, {}, () => ({ ...citedAnswer, resolvedModelAlias: "Pico 2 W" }));
+  compose(view);
+  await tick();
+  const action = () => find(view(), "ChatMessageList").editionAction;
+  action().onPress();
+  assert.equal(lookups[0].modelAlias, "Pico 2 W");
+  lookups[0].resolve(citedOverview);
+  await tick();
+  assert.match(action().error, /지금 질문할 수 없어요/);
+  compose(view, "추가 질문");
+  assert.equal(questions.at(-1).manualId, undefined);
+  assert.equal(questions.at(-1).modelAlias, undefined);
+});
+
 test("a failed or obsolete cited edition check leaves the conversation intact and can be retried", async (t) => {
   const { view, lookups, questions } = fixture(t, {}, () => citedAnswer);
   compose(view);

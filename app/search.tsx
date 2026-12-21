@@ -22,7 +22,8 @@ const majorCategoryIcons: Record<string, IconName> = {
   appliances: "home-outline",
   "digital-mobile": "phone-portrait-outline",
   "tv-audio": "tv-outline",
-  computer: "laptop-outline"
+  computer: "laptop-outline",
+  "garden-agriculture": "leaf-outline"
 };
 const manualPageSize = 20;
 

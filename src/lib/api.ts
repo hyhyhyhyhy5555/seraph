@@ -51,6 +51,7 @@ type AskResponse = {
     answer: string;
     answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
+    resolvedModelAlias?: string;
     clarification?: ChatClarification;
   };
 };
@@ -175,7 +176,7 @@ export function getManualManufacturerFacets(categoryId: string, signal?: AbortSi
 
 export function parseManualModelAlias(value?: string | string[]) {
   if (value === undefined) return undefined;
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string" || /[\u0000-\u001f\u007f]/u.test(value)) return null;
   const alias = value.trim();
   return alias.length > 0 && alias.length <= 160 ? alias : null;
 }

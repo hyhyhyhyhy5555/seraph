@@ -20,8 +20,9 @@ type Conversation = {
   sessionUnavailable?: boolean;
   hasQuestion?: boolean;
   sending?: boolean;
+  modelAlias?: string;
   clarification?: { messageId: string; question: string; options: ChatManualOption[] };
-  citedEdition?: { messageId: string; manualId: string; revisionId: string };
+  citedEdition?: { messageId: string; manualId: string; revisionId: string; modelAlias?: string };
   editionCheck?: AbortController;
   continuedEditionLabel?: string;
 };
@@ -182,6 +183,7 @@ export default function ChatScreen() {
     const id = retryId ?? choice?.messageId ?? `assistant-${++messageCounter.current}`;
     const revision = choice?.option ?? conversation.revision ?? conversation.edition ?? readyTarget?.revision;
     const requestedManualId = revision?.manualId ?? readyTarget?.manual.id;
+    const requestedAlias = requestedManualId ? conversation.modelAlias ?? selectedAlias : undefined;
     conversation.citedEdition = undefined;
     setEditionCheck(undefined);
     conversation.sending = true;
@@ -201,13 +203,13 @@ export default function ChatScreen() {
         sessionToken: conversation.session?.token,
         manualId: requestedManualId,
         revisionId: revision?.revisionId,
-        modelAlias: selectedAlias
+        modelAlias: requestedAlias
       });
       if (activeConversation.current !== conversation) return;
       setRetryTurn(undefined);
       const options = result.clarification?.options;
       const clarification = options?.length ? {
-        options: selectedAlias ? options.map((option) => ({ ...option, modelName: selectedAlias })) : options
+        options: requestedAlias ? options.map((option) => ({ ...option, modelName: requestedAlias })) : options
       } : undefined;
       conversation.session ??= { id: result.sessionId, token: result.sessionToken };
       conversation.clarification = clarification && { messageId: id, question, options: clarification.options };
@@ -221,8 +223,10 @@ export default function ChatScreen() {
         (!requestedManualId || citation.manualId === requestedManualId) &&
         (!revision || citation.revisionId === revision.revisionId) &&
         result.citations.every((item) => item.manualId === citation.manualId && item.revisionId === citation.revisionId)) {
+        const resolvedAlias = parseManualModelAlias(result.resolvedModelAlias) ?? requestedAlias;
+        if (requestedManualId && resolvedAlias) conversation.modelAlias = resolvedAlias;
         if (!revision) {
-          conversation.citedEdition = { messageId: id, manualId: citation.manualId, revisionId: citation.revisionId };
+          conversation.citedEdition = { messageId: id, manualId: citation.manualId, revisionId: citation.revisionId, modelAlias: resolvedAlias };
         }
         const edition = editionChoices.length > 1 && readyTarget?.manual.id === citation.manualId
           ? editionChoices.find(({ revision: item }) => item.id === citation.revisionId)
@@ -230,12 +234,12 @@ export default function ChatScreen() {
         const recent: RecentManual = {
           manualId: citation.manualId,
           revisionId: citation.revisionId,
-          modelAlias: selectedAlias,
-          label: edition ? `${selectedAlias ?? citation.modelName ?? citation.title} · ${edition.label}` : chatManualLabel({
+          modelAlias: resolvedAlias,
+          label: edition ? `${resolvedAlias ?? citation.modelName ?? citation.title} · ${edition.label}` : chatManualLabel({
             manualId: citation.manualId,
             revisionId: citation.revisionId,
             title: citation.title,
-            modelName: selectedAlias ?? citation.modelName,
+            modelName: resolvedAlias ?? citation.modelName,
             versionLabel: citation.versionLabel ?? null,
             softwareVersion: citation.softwareVersion ?? null
           })
@@ -299,7 +303,7 @@ export default function ChatScreen() {
     conversation.editionCheck = controller;
     setEditionCheck("checking");
     try {
-      const manual = await getManualOverview(target.manualId, controller.signal, selectedAlias);
+      const manual = await getManualOverview(target.manualId, controller.signal, target.modelAlias);
       if (controller.signal.aborted || activeConversation.current !== conversation) return;
       const revision = manual.revisions.find(({ id }) => id === target.revisionId);
       if (manual.id !== target.manualId || manual.aiStatus !== "ready" || revision?.aiStatus !== "ready") {
@@ -307,9 +311,15 @@ export default function ChatScreen() {
         return;
       }
 
-      const option = { ...manualOption(manual, revision), modelName: selectedAlias ?? null };
+      const confirmedAlias = target.modelAlias ? parseManualModelAlias(manual.matchedModelName ?? undefined) : undefined;
+      if (target.modelAlias && !confirmedAlias) {
+        setEditionCheck("unavailable");
+        return;
+      }
+      const option = { ...manualOption(manual, revision), modelName: confirmedAlias ?? null };
       conversation.revision = option;
-      conversation.continuedEditionLabel = `${selectedAlias ?? manual.title} · ${editionLabel(revision)}`;
+      conversation.modelAlias = confirmedAlias ?? undefined;
+      conversation.continuedEditionLabel = editionLabel(revision);
       conversation.citedEdition = undefined;
       setSelectedRevision(option);
       setEditionCheck(undefined);
@@ -324,7 +334,8 @@ export default function ChatScreen() {
 
   const selectedManual = readyTarget?.manual;
   const displayedRevision = selectedRevision ?? readyTarget?.revision;
-  const selectedModel = selectedAlias || selectedManual?.modelName || selectedManual?.title;
+  const activeAlias = activeConversation.current.modelAlias ?? selectedAlias;
+  const selectedModel = activeAlias || selectedManual?.modelName || selectedManual?.title;
   const readyEditions = selectedManual?.revisions.filter((revision) => revision.aiStatus === "ready") ?? [];
   const labels = readyEditions.map(editionLabel);
   const editionChoices = readyEditions.map((revision, index) => ({
@@ -334,10 +345,11 @@ export default function ChatScreen() {
   const selectedEditionId = activeConversation.current.edition?.revisionId;
   const displayedEdition = selectedEditionId && displayedRevision?.revisionId === selectedEditionId
     ? editionChoices.find(({ revision }) => revision.id === selectedEditionId) : undefined;
-  const scopeLabel = activeConversation.current.continuedEditionLabel ?? (displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
+  const continuedLabel = activeConversation.current.continuedEditionLabel;
+  const scopeLabel = continuedLabel && displayedRevision ? `${activeAlias ?? displayedRevision.title} · ${continuedLabel}` : displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
     ...displayedRevision,
-    modelName: selectedAlias ?? displayedRevision.modelName
-  }) : selectedModel);
+    modelName: activeAlias ?? displayedRevision.modelName
+  }) : selectedModel;
   const canChooseEdition = revisionId === undefined && editionChoices.length > 1 && messages.length === 0;
 
   function selectEdition(revision?: ManualOverviewRevision) {

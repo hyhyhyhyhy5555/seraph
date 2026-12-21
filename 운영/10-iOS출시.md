@@ -46,6 +46,11 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - iPhone 14 Pro는 unavailable 상태였다. 개인 대화·요청 데이터를 제외한 개발 DB 복제본을 사용하는 독립 LAN API 스크립트를 준비했지만 실행하지 않았다. 기기가 연결되면 LAN 주소를 재확인한 뒤 테스트한다.
 - 증적은 맥북 로컬의 [실기기 준비 기록](../.local/ios-release/archive-device.8vGImQDE/DEVICE-TEST.md), [무서명 Archive 로그](../.local/ios-release/archive-device.8vGImQDE/archive-device.log), [자동 서명 로그](../.local/ios-release/archive-device.8vGImQDE/archive-signed.log)에 보관했다. 이 아카이브와 로그는 저장소 커밋 대상에서 제외한다.
 
+### 2026-12-21 모델별 후속 질문 검증 준비
+
+- 공용 판본의 모델 별칭을 유지하는 최신 JavaScript 번들과 프레임워크를 포함한 테스트 서명 앱을 준비했다. 소스 해시와 번들, 서명, Maestro 시나리오를 확인했다. 키보드를 닫고 기존 답변을 찾아 W 모델로 이어 질문한 뒤 WL_GPIO0, 명시적으로 Pico 2로 전환했을 때 GP25와 범위 표시, 기존 대화 유지 및 새 대화 초기화를 검사할 예정이다.
+- 사용자 요청으로 일시 중지하여 이 시나리오는 아직 실행하지 않았다. 재개할 때 [맥북 로컬 준비 기록](../.local/ios-release/alias-continuation-data14.a372_inf/prep.md)과 같은 폴더의 `qa.sh`, `manual.yaml`을 확인하고 최신 소스 일치 여부와 격리 API를 다시 검증한다. 실기기 Archive 서명과 LAN 테스트도 위의 약관 동의 및 기기 연결 조건이 충족된 다음 진행한다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.

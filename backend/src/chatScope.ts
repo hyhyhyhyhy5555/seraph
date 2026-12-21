@@ -56,7 +56,7 @@ function literalTextPattern(values: readonly string[]) {
 }
 
 export function preferSpecificationModelEvidence<T extends { revisionId: string; content: string }>(
-  evidence: T[], applicability: ReadonlyMap<string, string[]>, question: string, selectedAlias?: string
+  evidence: T[], applicability: ReadonlyMap<string, string[]>, question: string, selectedAlias?: string, exactVariant = false
 ): T[] {
   const revisionId = evidence[0]?.revisionId;
   if (!revisionId || evidence.some((item) => item.revisionId !== revisionId)) return evidence;
@@ -71,13 +71,15 @@ export function preferSpecificationModelEvidence<T extends { revisionId: string;
   const target = selectedAlias ? modelKey(selectedAlias) : requested.length === 1 ? requested[0] : undefined;
   if (!target || !aliases.includes(target)) return evidence;
 
-  const compatible = new Set(aliases.filter((alias) => literalTextPattern([alias]).test(target)));
+  const compatible = new Set(aliases.filter((alias) => exactVariant
+    ? target.endsWith(` ${alias}`) || alias.endsWith(` ${target}`)
+    : literalTextPattern([alias]).test(target)));
   const ranked = evidence.map((item) => {
     const names = mentions(item.content);
     const priority = names.includes(target) ? 2 : names.some((name) => compatible.has(name)) ? 1 : names.length ? -1 : 0;
     return { item, priority };
   });
-  if (!ranked.some(({ priority }) => priority > 0)) return evidence;
+  if (!exactVariant && !ranked.some(({ priority }) => priority > 0)) return evidence;
 
   return ranked.filter(({ priority }) => priority >= 0)
     .sort((left, right) => right.priority - left.priority).map(({ item }) => item);

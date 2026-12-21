@@ -173,6 +173,10 @@ Raspberry Pi Pico 1세대와 Pico 2의 본문은 공식 웹 문서의 Git 판본
 ]
 ```
 
+##### FarmBot 정원 자동화 장비
+
+`018` 마이그레이션으로 `garden-agriculture/automated-garden` 분류를 등록합니다. FarmBot Genesis와 Genesis XL v1.8의 Git `44e0fa2` 고정 원문에서 안전·정비·겨울 보관 등 13개 구간을 한국어로 요약했습니다. 공식 기능 문서의 CC0 정책과 고정 저장소의 MIT 라이선스를 대조해 권리 근거를 기록하고, 외부 AI 전송은 비활성화했습니다. 출처 이름은 `FarmBot Genesis와 Genesis XL v1.8 사용 안내`, `baseUrl`은 `https://genesis.farm.bot/v1.8/`입니다. 권리 승인 후 다음 매니페스트를 작업 목록에 추가해 로컬 임베딩합니다. [매니페스트](../backend/examples/manual-farmbot-genesis-v18.json) · [수집 대장](data/manual-inventory.md#51-정원-자동화-장비) · [공식 문서 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation) · [고정 판본 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE)
+
 ##### 보조 입력 장치와 신디사이저 모듈
 
 Makers Making Change의 Rocket Switch Interface V1.2, Ivy Nunchuck Joystick Adapter V1.0 PDF와 Winterbloom Helium 공식 안내 Git `1cecf97`을 같은 목록으로 관리합니다. PDF는 매니페스트에 기록된 `pdfUrl`에서 확보하고 `expectedSha256`과 일치하는지 확인합니다. 각각의 `title`과 `sourceUrl`로 출처를 등록하고 CC BY-SA 4.0 이용 근거를 기록한 뒤 다음 명령으로 확인·적재합니다. [혼합 작업 목록](../backend/examples/manual-pdf-web-batch.sample.json) · [수집 대장](data/manual-inventory.md#새-후보-기록)

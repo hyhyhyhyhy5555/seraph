@@ -33,6 +33,18 @@ test("keeps retrieval evidence when model applicability is uncertain", () => {
   assert.strictEqual(preferSpecificationModelEvidence(multipleRevisions, names, "Pico 2 W flash?"), multipleRevisions);
 });
 
+test("keeps shared indicator guidance but excludes the incompatible Pico LED pin", () => {
+  const revisionId = "pico2";
+  const aliases = new Map([[revisionId, ["Pico 2", "Pico 2 W", "Raspberry Pi Pico 2 W"]]]);
+  const base = { revisionId, content: "Pico 2 LED is controlled by GP25." };
+  const wireless = { revisionId, content: "Pico 2 W LED uses WL_GPIO0." };
+  const shared = { revisionId, content: "The indicator lights up when set to high." };
+  const evidence = [base, shared, wireless];
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, aliases, "LED?", "Raspberry Pi Pico 2 W", true), [wireless, shared]);
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, aliases, "LED?", "Pico 2", true), [base, shared]);
+  assert.deepEqual(preferSpecificationModelEvidence([base], aliases, "LED?", "Pico 2 W", true), []);
+});
+
 function planQuestion(question, evidence, manualId) {
   return planChatEvidence(catalogComparison(question), evidence, manualId);
 }
