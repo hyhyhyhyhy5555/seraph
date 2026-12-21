@@ -48,6 +48,7 @@
 | `1.43 에너지 모니터` | OpenEnergyMonitor `emonTH3` | Git `83aaea1` · 영어 원문, 한국어 요약 | [공식 저장소 사용자 문서](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/index.rst) | 웹 문서 14개 구간 | [개발 DB 등록](#143-에너지-모니터) · 2026-12-21 [CC BY-SA 4.0](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/LICENSE) · 로컬 처리 |
 | `3.3 입력 장치` | Makers Making Change `Twitch Switch` V3.0 | V3.0 · 2024-03 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf) | 16쪽 · 28개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-21 [CC BY-SA 4.0](https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license) · 로컬 처리 |
 | `3.6 3D 프린터` | LulzBot `Mini` | `6.0-20161006` · 영어 PDF, 한국어 쪽별 요약 | [공식 PDF](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf) | 90쪽 · 90개 청크 | [개발 DB 등록](#36-3d-프린터) · 2026-12-21 [2쪽 CC BY-SA 4.0](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2) · 로컬 처리 |
+| `4.3 신시사이저` | Mutable Instruments `Beads` | 문서 Git `14d04a7` · 영어 원문, 한국어 구간 요약 | [공식 보관 설명서](https://pichenettes.github.io/mutable-instruments-documentation/modules/beads/manual/) | 웹 18개 구간 | [개발 DB 등록](#43-신시사이저) · 2026-12-21 [CC BY-SA 3.0](https://github.com/pichenettes/mutable-instruments-documentation/blob/14d04a75ad54cd97e5e5f7b8f5a2ec7bb23046d5/README.md#L1-L7) · 로컬 처리 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
@@ -162,6 +163,7 @@
 | `4` | TV/음향 | `tv-audio` |
 | `4.1` | TV | `tv-audio/tv` |
 | `4.2` | 사운드바 | `tv-audio/soundbar` |
+| `4.3` | 신시사이저 | `tv-audio/synthesizer` |
 | `5` | 정원/농업 장비 | `garden-agriculture` |
 | `5.1` | 정원 자동화 장비 | `garden-agriculture/automated-garden` |
 
@@ -180,21 +182,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 13:52:36 KST
+조회 시각 2026-12-21 14:14:23 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 231개 |
-| 등록 판본 | 231개 |
+| 등록 설명서 | 232개 |
+| 등록 판본 | 232개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 224개 |
-| 개발 환경에서 질문 가능한 판본 | 224개 |
-| 공개 환경에서 질문 가능한 설명서 | 46개 |
-| 공개 환경에서 질문 가능한 판본 | 46개 |
-| 전체 청크 | 10,809개 |
+| 개발 환경에서 질문 가능한 설명서 | 225개 |
+| 개발 환경에서 질문 가능한 판본 | 225개 |
+| 공개 환경에서 질문 가능한 설명서 | 47개 |
+| 공개 환경에서 질문 가능한 판본 | 47개 |
+| 전체 청크 | 10,827개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,796개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 224개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,814개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 225개 |
 
 #### 분류별 설명서 집계
 
@@ -260,7 +262,8 @@ npm run inventory:manuals -- --write
 | 태블릿 | digital-mobile/tablet | 35개 | 35개 | 0개 |
 | 정원/농업 장비 | garden-agriculture | 2개 | 2개 | 2개 |
 | 정원 자동화 장비 | garden-agriculture/automated-garden | 2개 | 2개 | 2개 |
-| TV/음향 | tv-audio | 4개 | 4개 | 4개 |
+| TV/음향 | tv-audio | 5개 | 5개 | 5개 |
+| 신시사이저 | tv-audio/synthesizer | 1개 | 1개 | 1개 |
 | TV | tv-audio/tv | 0개 | 0개 | 0개 |
 
 <!-- manual-inventory-snapshot:end -->
@@ -850,6 +853,12 @@ npm run inventory:manuals -- --write
 ## 4.2 사운드바
 
 - 등록 제품 없음
+
+## 4.3 신시사이저
+
+- `공개 라이선스 웹 문서` **Mutable Instruments Beads 사용 안내**
+  - 제조사/모델: `Mutable Instruments` / `Beads`. 공식 문서 저장소의 Git `14d04a7` 판본과 CC BY-SA 3.0을 확인했다. 문서 판본의 커밋 일시는 2023-03-13이며 펌웨어 판본 정보는 확인되지 않았다.
+  - 전원 극성·레일과 소비 전류, 녹음·그레인·클록·딜레이, 출력·잡음 및 청력을 보호하는 업데이트 경고를 18개 한국어 구간으로 요약해 실제 개발 DB와 로컬 벡터에 등록했다. [공식 보관 설명서](https://pichenettes.github.io/mutable-instruments-documentation/modules/beads/manual/) · [매니페스트](../../backend/examples/manual-mutable-instruments-beads.json) · [34문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-beads-설명서와-판본-지정-검색)
 
 # 5. 정원/농업 장비
 

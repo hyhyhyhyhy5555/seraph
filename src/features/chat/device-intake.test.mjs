@@ -256,22 +256,38 @@ test("prioritizes ready categories, sums direct and nested counts, and leaves ze
   const app = fixture(t, "android", catalog, { onRequestManual: request });
   await app.start();
   const parent = button(app.view(), /^기기$/);
-  assert.equal(parent.accessibilityHint, "질문 가능 4개");
+  assert.equal(parent.accessibilityLabel, "기기, 질문 가능 4개");
+  assert.equal(parent.accessibilityHint, undefined);
   assert.ok(find(parent.children, (node) => node.type === "Text" && node.props.children === "질문 가능 4개"));
-  assert.equal(button(app.view(), /^측정기$/).accessibilityHint, "질문 가능 3개");
+  assert.equal(button(app.view(), /^측정기$/).accessibilityLabel, "측정기, 질문 가능 3개");
   assert.equal(button(app.view(), /^대기 5$/), undefined);
   button(app.view(), /^전체 보기$/).onPress();
-  assert.equal(button(app.view(), /^기존$/).accessibilityHint, undefined);
+  assert.equal(button(app.view(), /^기존$/).accessibilityLabel, undefined);
   const empty = button(app.view(), /^대기 5$/);
-  assert.equal(empty.accessibilityHint, "질문 가능 0개");
+  assert.equal(empty.accessibilityLabel, "대기 5, 질문 가능 0개");
+  assert.equal(empty.accessibilityHint, undefined);
   empty.onPress();
   app.advance();
+  assert.equal(button(app.view(), /^대기 5, 질문 가능 0개$/).accessibilityState.selected, true);
   assert.equal(app.requests[0].params.categoryId, "empty-5");
   assert.equal(app.requests[0].params.aiReady, true);
   app.requests[0].resolve([]);
   await tick();
   button(app.view(), /^설명서 요청하기$/).onPress();
   assert.deepEqual(request.mock.calls[0].arguments, ["대기 5"]);
+});
+
+test("web category buttons include their count in the accessible name and retain pressed state", async (t) => {
+  const catalog = [{ id: "device", name: "기기", manualCount: 1, aiReadyCount: 1, children: [] }];
+  const app = fixture(t, "web", catalog);
+  await app.start();
+  const category = () => button(app.view(), /^기기, 질문 가능 1개$/);
+  assert.equal(category().accessibilityRole, "button");
+  assert.equal(category()["aria-pressed"], false);
+  category().onPress();
+  app.advance();
+  assert.equal(category()["aria-pressed"], true);
+  assert.equal(category().accessibilityState.selected, true);
 });
 
 test("aborts a category lookup and ignores a late result after switching categories", async (t) => {

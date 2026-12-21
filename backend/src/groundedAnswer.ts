@@ -127,6 +127,48 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
   return !request.won || wonAmount.test(text) || (request.givenAmount && monetaryFormula.test(text));
 }
 
+const warrantyLabel = /보증|\bwarrant(?:y|ies)\b/iu;
+const warrantyPeriod = /보증\s*(?:기간|기한)|\b(?:warranty\s+(?:period|duration|length|term)|how\s+long[^?]{0,45}warranty)\b|보증[^?]{0,20}(?:몇\s*(?:년|개월|달|일)|얼마나)/iu;
+const warrantyDuration = /(?:\d+|한|두|세|일|이|삼|\b(?:one|two|three|five|six|twelve|twenty)\b)\s*[- ]?\s*(?:년|개월|달|일|years?\b|months?\b|days?\b)/iu;
+const serviceLabel = /수리\s*(?:센터|점)|서비스\s*센터|고객\s*(?:센터|지원|서비스)|기술\s*지원|지원\s*(?:센터|팀)|(?:a\s*\/\s*s)|\b(?:technical\s+support|customer\s+(?:support|service)|support|repair\s+cent(?:re|er)|service\s+cent(?:re|er))\b/iu;
+const telephoneLabel = /전화\s*번호|연락처|\b(?:phone(?:\s+number)?|telephone|tel[.:]?)\b/iu;
+const phoneNumber = /(?<!\d)\+?\(?\d{1,4}\)?(?:[ .-]*\(?\d{2,4}\)?){2,4}(?!\d)/gu;
+const calendarYear = /(?<!\d)(20\d{2})(?!\d)/gu;
+
+export function explicitSupportEvidenceRequest(question: string) {
+  const text = question.normalize("NFKC");
+  const warranty = warrantyPeriod.test(text);
+  const telephone = serviceLabel.test(text) && telephoneLabel.test(text);
+  if (!warranty && !telephone) return undefined;
+  const current = telephone && /현재|최신|올해|\b(?:current|latest|today)\b/iu.test(text);
+  const years = telephone ? [...new Set([...text.matchAll(calendarYear)].map(([, year]) => year))] : [];
+  if (current && !years.length) years.push(String(new Date().getUTCFullYear()));
+  return { warranty, telephone, years, current };
+}
+
+function supportEvidenceAspects(request: NonNullable<ReturnType<typeof explicitSupportEvidenceRequest>>, content: string) {
+  const clauses = measurementClauses(content);
+  const warranty = clauses.some((clause) => warrantyLabel.test(clause) && warrantyDuration.test(clause));
+  const telephone = clauses.some((clause) => serviceLabel.test(clause) &&
+    [...clause.matchAll(phoneNumber)].some(([number]) => {
+      const length = number.replace(/\D/g, "").length;
+      const labeled = telephoneLabel.test(clause) || /(?:전화|\bcontact\b|\bcall\b)/iu.test(clause);
+      return length >= 7 && length <= 15 && (labeled || /^\+|\(\d+\)|\d-\d{2,4}-\d/u.test(number));
+    }) && request.years.every((year) => [...clause.matchAll(calendarYear)].some(([, candidate]) => candidate === year)) &&
+    (!request.current || /현재|올해|최신|\b(?:current|today|latest)\b/iu.test(clause)));
+  return { warranty, telephone };
+}
+
+export function matchesSupportEvidence(request: NonNullable<ReturnType<typeof explicitSupportEvidenceRequest>>, content: string) {
+  const match = supportEvidenceAspects(request, content);
+  return (request.warranty && match.warranty) || (request.telephone && match.telephone);
+}
+
+export function coversSupportEvidence(request: NonNullable<ReturnType<typeof explicitSupportEvidenceRequest>>, contents: readonly string[]) {
+  const aspects = contents.map((content) => supportEvidenceAspects(request, content));
+  return (!request.warranty || aspects.some((match) => match.warranty)) && (!request.telephone || aspects.some((match) => match.telephone));
+}
+
 export function hasGroundedDisplayMeasurements(question: string, answer: string, excerpts: readonly string[], selectedModel?: string) {
   if (screenSizeRequest.test(question)) {
     const quotedSpecs = excerpts.flatMap(measurementClauses)

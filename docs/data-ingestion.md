@@ -348,6 +348,10 @@ npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설�
 
 공식 Mini 1.04 다운로드 경로의 PDF 90쪽을 확인했습니다. 2쪽에 Aleph Objects, Inc.의 CC BY-SA 4.0과 문서 판본 `6.0-20161006`이 표시됩니다. 원본을 `.local/manuals/lulzbot-mini/interior_9780989378468.pdf`에 저장하고 [매니페스트](../backend/examples/manual-lulzbot-mini.json)의 해시와 대조합니다. 출처 이름은 `LulzBot Mini 3D 프린터 사용 설명서`입니다. 승인된 PDF 일괄 적재로 로컬 임베딩하고, 안전 조건과 Cura 사용 안내를 물리 쪽별 한국어 요약에 보존합니다. [공식 원본 및 권리 표시](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2)
 
+#### Mutable Instruments Beads 신시사이저
+
+`022`로 신시사이저 분류를 등록합니다. 제작자가 연결한 공식 문서 저장소의 Git `14d04a7` 원문과 저장소 README의 CC BY-SA 3.0을 확인했습니다. [매니페스트](../backend/examples/manual-mutable-instruments-beads.json)의 18개 구간에는 전원 극성·소비 전류·입력 설정·그레인·클록·딜레이·업데이트 신호음의 안전 안내를 한국어로 요약하고 공식 구간 앵커와 고정 원문 위치를 기록했습니다. 출처 이름은 `Mutable Instruments Beads 사용 안내`입니다. 원본은 `.local/manuals/mutable-instruments-beads-14d04a7/`에 보관합니다. 이 Git 커밋은 문서 판본으로 사용하며 펌웨어 버전 정보는 별도 확인이 필요합니다. [공식 설명서](https://pichenettes.github.io/mutable-instruments-documentation/modules/beads/manual/) · [고정 라이선스](https://github.com/pichenettes/mutable-instruments-documentation/blob/14d04a75ad54cd97e5e5f7b8f5a2ec7bb23046d5/README.md#L1-L7)
+
 #### Purism Librem 5 빠른 시작 설명서
 
 공식 `1.3.5` PDF 20쪽의 CC BY-SA 4.0 표기와 문서 리비전 `b25d6cf`를 확인했습니다. 원본을 `.local/manuals/purism/Librem5-Quick-Start-1.3.5.pdf`에 저장합니다. 매니페스트의 SHA-256이 일치해야 적재하며 충전·전원 표시를 설명하는 5·6쪽에 한국어 요약을 추가합니다. [공식 PDF 권리 표시](https://docs.puri.sm/_downloads/5428785492e7ac9479bfc906d8b806b1/Librem5-Quick-Start-1.3.5.pdf#page=20) · [매니페스트](../backend/examples/manual-purism-librem-5.json)

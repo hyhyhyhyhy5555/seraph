@@ -40,10 +40,10 @@ function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
   applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false,
-  expectContentsFilter, expectedAcronyms
+  expectContentsFilter, expectedAcronyms, revisionOnly = false, limit
 }) {
   const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms };
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
@@ -51,7 +51,7 @@ function runRoute({
     const { Pool } = require("pg");
     const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
-      expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms } = ${JSON.stringify(options)};
+      expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
@@ -114,7 +114,6 @@ function runRoute({
         return { rows: recentQuestions.map((content) => ({ content })) };
       }
       if (sql.includes("with matching_models as")) {
-        assert.ok(!scoped || expectedCatalogAlias || route === "/api/chat/ask", "pinned search only checks flagged model qualifiers outside chat");
         catalogLookups++;
         if (expectedCatalogAlias) assert.ok(params[0].includes(expectedCatalogAlias));
         return { rows: (catalogRows ?? []).filter(({ alias }) => params[0].includes(alias)) };
@@ -227,9 +226,9 @@ function runRoute({
     assert.equal(typeof handler, "function");
     const selector = aliasScope
       ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
-      : scoped ? { manualId, ...(manualOnly ? {} : { revisionId }) } : {};
+      : scoped ? { ...(revisionOnly ? {} : { manualId }), ...(manualOnly ? {} : { revisionId }) } : {};
     handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
-      body: { question, ...selector, ...(recentQuestions && { sessionId: manualId }) } },
+      body: { question, ...selector, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (expectedCatalogAlias) assert.ok(catalogLookups > 0);
@@ -1836,5 +1835,145 @@ for (const hybrid of [false, true]) {
     const result = runRoute({ route: "/api/rag/search", rows, hybrid, question: "설정 메뉴에 들어가려면 +++를 보내야 해? 통신 설정은?",
       expectedTerms: [["설정", "메뉴에", "들어가려면", "+++", "를", "보내야", "해", "통신", "설정은"]], expectedAcronyms: [] });
     assert.equal(result.evidence.length, 1);
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} pinned search validates explicit model within selected manual and revision`, () => {
+    const modelName = "LulzBot Mini";
+    const row = { ...evidence, modelName, content: "LulzBot Mini uses 2.85 mm filament." };
+    const other = { alias: "lulzbot taz", product: "lulzbot taz", revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554", versions: [] };
+    const catalogRows = [{ alias: "lulzbot mini", product: "lulzbot mini", revisionId, versions: [] }, other];
+    for (const manualOnly of [true, false]) {
+      const options = { route: "/api/rag/search", rows: [row], hybrid, manualOnly, catalogRows, applicability: [modelName] };
+      for (const question of ["LulzBot Mini 2의 필라멘트는?", "LulzBot TAZ의 필라멘트는?"]) {
+        assert.deepEqual(runRoute({ ...options, question }).evidence, [], question);
+      }
+      for (const question of ["LulzBot Mini의 필라멘트는?", "필라멘트는?"]) {
+        assert.equal(runRoute({ ...options, question }).evidence.length, 1, question);
+      }
+    }
+  });
+
+  test(`${hybrid ? "hybrid" : "lexical"} pinned search preserves only grounded compatibility reference evidence`, () => {
+    const modelName = "emonTH3";
+    const decoder = { ...evidence, modelName, content: "emonTH3용 디코더를 사용합니다. emonTH2와 달리 co2 필드가 추가됩니다." };
+    const distractor = { ...decoder, chunkId: "distractor", content: "emonTH3는 emonTH2와 달리 펄스 계수가 기본으로 꺼져 있습니다." };
+    const options = { route: "/api/rag/search", rows: [decoder, distractor], hybrid, applicability: [modelName], catalogRows: [{ alias: "emonth3", product: "emonth3", revisionId, versions: [] }] };
+    assert.deepEqual(runRoute({ ...options, question: "emonTH3에 emonTH2 디코더를 그대로 써도 돼?" }).evidence.map(({ chunkId }) => chunkId), [decoder.chunkId]);
+    for (const question of ["emonTH2 디코더를 그대로 써도 돼?", "emonTH3에 emonTH9 디코더를 그대로 써도 돼?"]) {
+      assert.deepEqual(runRoute({ ...options, question }).evidence, [], question);
+    }
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} revision-only search rejects other models and partial shared comparison`, () => {
+    const applicability = ["Pico 2", "Pico 2 W"];
+    const catalogRows = [
+      ...applicability.map((model) => ({ alias: model.toLowerCase(), product: "pico 2", revisionId, versions: [] })),
+      ...["pico", "pico w"].map((alias) => ({ alias, product: "pico", revisionId: "033f0465-fe73-4e1a-9ef2-464de758b554", versions: [] }))
+    ];
+    const first = { ...evidence, modelName: "Pico 2", chunkId: "base", content: "Pico 2의 내장 LED는 GP25로 제어합니다." };
+    const second = { ...first, chunkId: "wireless", content: "Pico 2 W의 내장 LED는 WL_GPIO0으로 제어합니다." };
+    const options = { route: "/api/rag/search", hybrid, revisionOnly: true, applicability, catalogRows, rows: [first, second] };
+    for (const question of ["Pico W의 내장 LED는?", "Pico 3 W의 내장 LED는?", "Pico 2와 Pico W의 내장 LED 비교"]) {
+      assert.deepEqual(runRoute({ ...options, question }).evidence, [], question);
+    }
+    const valid = runRoute({ ...options, question: "Pico 2 W의 내장 LED는?" });
+    assert.equal(valid.evidence[0]?.chunkId, second.chunkId);
+    const question = "Pico 2와 Pico 2 W의 내장 LED 제어 핀 차이는?";
+    assert.deepEqual(runRoute({ ...options, question, limit: 1 }).evidence, []);
+    assert.equal(runRoute({ ...options, question, limit: 2 }).evidence.length, 2);
+    const both = { ...first, content: `${first.content} ${second.content}` };
+    assert.equal(runRoute({ ...options, rows: [both], question, limit: 1 }).evidence.length, 1);
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} rejects an unknown single-letter model variant in direct and chat routes`, () => {
+    const applicability = ["Pico 2", "Pico 2 W"];
+    const catalogRows = applicability.map((alias) => ({ alias: alias.toLowerCase(), product: "pico 2", revisionId, versions: [] }));
+    const rows = [{ ...evidence, modelName: "Pico 2", content: "Pico 2의 GPIO는 26개입니다." }];
+    const options = { hybrid, rows, applicability, catalogRows, question: "Pico 2 Z의 GPIO는?", expectedTerms: [] };
+    for (const scoped of [false, true]) {
+      assert.deepEqual(runRoute({ ...options, scoped, route: "/api/rag/search" }).evidence, []);
+      const answer = runRoute({ ...options, scoped, route: "/api/chat/ask" });
+      assert.equal(answer.answerStatus, "insufficient_evidence");
+      assert.deepEqual(answer.citations, []);
+    }
+    const selected = runRoute({ ...options, route: "/api/chat/ask", aliasScope: { value: "Pico 2", revisionId, revisions: [revisionId] } });
+    assert.equal(selected.answerStatus, "insufficient_evidence");
+    assert.deepEqual(selected.citations, []);
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} explicit firmware commit requires independent firmware edition evidence`, () => {
+    const modelName = "Beads";
+    const row = { ...evidence, modelName, versionLabel: "Git 14d04a7", content: "Beads의 펌웨어는 업데이트 화면에서 확인합니다." };
+    const catalogRows = [{ alias: "beads", product: "beads", revisionId, versions: [row.versionLabel] }];
+    const edition = { id: revisionId, versionLabel: row.versionLabel, softwareVersions: [] };
+    const options = { hybrid, rows: [row], applicability: [modelName] };
+    const question = "이 Beads 설명서가 문서 Git 14d04a7이면 펌웨어도 14d04a7인 거죠?";
+    for (const route of ["/api/rag/search", "/api/chat/ask"]) {
+      for (const selector of [{ scoped: false, catalogRows, question }, { scoped: true, question: "문서 Git 14d04a7이면 펌웨어도 14d04a7인 거죠?" }]) {
+        const result = runRoute({ ...options, ...selector, route, editionRows: [edition], expectedTerms: [] });
+        assert.deepEqual(route === "/api/rag/search" ? result.evidence : result.citations, []);
+      }
+    }
+    const blocked = runRoute({ ...options, route: "/api/chat/ask", question, catalogRows, aliasScope: { value: modelName, revisionId, revisions: [revisionId] }, editionRows: [edition], expectedTerms: [] });
+    assert.equal(blocked.answerStatus, "insufficient_evidence");
+    for (const acceptedEdition of [{ ...edition, softwareVersions: ["14d04a7"] }, { ...edition, softwareVersions: ["Git 14d04a7"] }, { ...edition, versionLabel: "문서 Git 14d04a7 · firmware commit 14d04a7" }]) {
+      assert.equal(runRoute({ ...options, route: "/api/rag/search", scoped: false, question, catalogRows, editionRows: [acceptedEdition] }).evidence.length, 1, JSON.stringify(acceptedEdition));
+    }
+    const document = runRoute({ ...options, route: "/api/rag/search", scoped: false, question: "Beads 문서 Git 14d04a7의 업데이트 방법은?", catalogRows, editionRows: [edition] });
+    assert.equal(document.evidence.length, 1);
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} explicit warranty and service phone require every support fact and requested year`, () => {
+    const irrelevant = { ...evidence, content: "Beads feedback knob changes the delay feedback level." };
+    const warranty = { ...evidence, chunkId: "warranty", content: "Your machine comes with a limited one-year warranty and customer support period." };
+    const phone = { ...evidence, chunkId: "phone", content: "Web: www.LulzBot.com/Support Email: Support@LulzBot.com Phone: +1-701-809-0800 ext 2." };
+    const warrantyAndPhone = { ...evidence, chunkId: "combined", content: `${warranty.content} ${phone.content}` };
+    const cases = [
+      { question: "보증기간과 2026년 공식 수리센터 전화번호를 알려줘.", rows: [irrelevant], expected: [] },
+      { question: "보증기간과 2026년 공식 수리센터 전화번호를 알려줘.", rows: [warrantyAndPhone], expected: [] },
+      { question: "현재 공식 수리센터 전화번호를 알려줘.", rows: [{ ...phone, content: `현재 고객지원 전화번호: +1-701-809-0800. ${phone.content}` }], expected: [] },
+      { question: "보증기간과 수리센터 전화번호를 알려줘.", rows: [warranty], expected: [] },
+      { question: "보증기간과 수리센터 전화번호를 알려줘.", rows: [phone], expected: [] },
+      { question: "보증기간과 수리센터 전화번호를 알려줘.", rows: [irrelevant, warranty, phone], expected: ["warranty", "phone"] },
+      { question: "보증기간은 몇 년이야?", rows: [irrelevant, warranty], expected: ["warranty"] },
+      { question: "고객 지원 전화번호는?", rows: [irrelevant, phone], expected: ["phone"] },
+      { question: "2026년 공식 수리센터 전화번호는?", rows: [{ ...phone, content: "2026년 공식 서비스센터 전화번호는 02-1234-5678입니다." }], expected: ["phone"] }
+    ];
+    for (const route of ["/api/rag/search", "/api/chat/ask"]) {
+      for (const { question, rows, expected } of cases) {
+        const result = runRoute({ route, hybrid, question, rows });
+        const cited = route === "/api/rag/search" ? result.evidence : result.citations;
+        assert.deepEqual(cited.map(({ chunkId }) => chunkId), expected, `${route}: ${question}: ${rows.map(({ chunkId }) => chunkId)}`);
+      }
+    }
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} prefers a same-edition excerpt covering every explicit uppercase control`, () => {
+    const modelName = "Beads";
+    const partial = { ...evidence, modelName, title: "Beads manual", chunkId: "delay-clock", content: "SEED 입력의 외부 클록과 DENSITY는 시간 분할을 선택합니다." };
+    const complete = { ...partial, chunkId: "delay-manual", content: "SIZE 노브를 시계방향 끝으로 돌리고 SEED 입력을 비우면 DENSITY 12시는 전체 버퍼 길이입니다." };
+    const separate = { ...partial, chunkId: "size-only", content: "SIZE 위치를 시계방향 끝으로 돌립니다." };
+    const question = "Beads를 딜레이로 바꾸는 SIZE 위치는? SEED를 비운 수동 모드에서 DENSITY 12시는?";
+    const options = { route: "/api/rag/search", hybrid, question };
+    assert.deepEqual(runRoute({ ...options, rows: [partial, complete, separate] }).evidence.map(({ chunkId }) => chunkId), [complete.chunkId, partial.chunkId, separate.chunkId]);
+    assert.deepEqual(runRoute({ ...options, rows: [partial, separate] }).evidence.map(({ chunkId }) => chunkId), [partial.chunkId, separate.chunkId]);
+    assert.deepEqual(runRoute({ ...options, question: `${question} UNKNOWN?`, rows: [partial, complete] }).evidence.map(({ chunkId }) => chunkId), [partial.chunkId, complete.chunkId]);
+    assert.deepEqual(runRoute({ ...options, question: "BEADS SIZE?", rows: [partial, complete] }).evidence.map(({ chunkId }) => chunkId), [partial.chunkId, complete.chunkId]);
+    assert.deepEqual(runRoute({ ...options, scoped: false, rows: [partial, complete] }).evidence.map(({ chunkId }) => chunkId), [partial.chunkId, complete.chunkId]);
+    assert.deepEqual(runRoute({ ...options, rows: [{ ...partial, contentType: "warning" }, complete] }).evidence.map(({ chunkId }) => chunkId), [partial.chunkId, complete.chunkId]);
+    const answer = runRoute({ ...options, route: "/api/chat/ask", rows: [partial, complete] });
+    assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [complete.chunkId]);
   });
 }

@@ -20,7 +20,7 @@ import {
 } from "./embeddings";
 import { env } from "./env";
 import { generateGroundedAnswer, isGenerationConfigured } from "./gemini";
-import { explicitEvidenceRequest, hasGroundedDisplayMeasurements, hasGroundedElectricalUnit, hasGroundedElectricalValues, matchesExplicitEvidenceRequest } from "./groundedAnswer";
+import { coversSupportEvidence, explicitEvidenceRequest, explicitSupportEvidenceRequest, matchesSupportEvidence, hasGroundedDisplayMeasurements, hasGroundedElectricalUnit, hasGroundedElectricalValues, matchesExplicitEvidenceRequest } from "./groundedAnswer";
 import { connectionTargets, filterConnectionEvidence, hasGroundedConnectorLabel } from "./connectionEvidence";
 import { hasGroundedIndicatorConditions } from "./indicatorConditions";
 import { findEvidencePage, maxEvidencePageSpan, maxEvidencePageTextLength } from "./pdfCitationPage";
@@ -758,6 +758,7 @@ async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAl
 
   const foundVersions = new Set<string>();
   const documentVersions = [...versions].filter((version) => version.startsWith("document "));
+  const softwareCommits = [...versions].filter((version) => version.startsWith("release git "));
   const matched = rows.filter(({ versionLabel, softwareVersions }) => {
     const documentLabels = catalogDocumentVersions(versionLabel ?? "", true);
     if (!documentVersions.every((version) => documentLabels.has(version))) return false;
@@ -767,11 +768,28 @@ async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAl
       ...catalogSoftwareVersions(versionLabel ?? ""),
       ...softwareVersions.flatMap((label) => [...catalogSoftwareVersions(label ?? "", true)])
     ];
+    if (!softwareCommits.every((version) => rowVersions.includes(version))) return false;
     const matches = rowVersions.filter((version) => versions.has(version));
     matches.forEach((version) => foundVersions.add(version));
     return matches.length > 0;
   });
   return foundVersions.size === versions.size ? matched.map(({ id }) => id) : [];
+}
+
+function preferCompleteControlEvidence(question: string, evidence: RagEvidence[], modelAlias?: string) {
+  if (evidence.length < 2 || evidence[0].contentType === "warning" || new Set(evidence.map(({ revisionId }) => revisionId)).size !== 1) return evidence;
+  const labels = evidence.flatMap(({ title, modelName, manufacturerName, categoryName, versionLabel, softwareVersion }) =>
+    [title, modelName, manufacturerName, categoryName, versionLabel, softwareVersion]);
+  labels.push(modelAlias ?? null);
+  const catalogWords = new Set(labels.filter(Boolean).flatMap((label) => (label!.match(/[a-z0-9_]+/giu) ?? []).map((word) => word.toLowerCase())));
+  const controls = [...new Set((question.match(/(?<![a-zA-Z0-9_])[A-Z]{3,12}(?![a-zA-Z0-9_])/gu) ?? []).map((word) => word.toLowerCase()))]
+    .filter((word) => !catalogWords.has(word) && !searchStopWords.has(word));
+  if (controls.length < 2) return evidence;
+  const complete = evidence.findIndex(({ content }) => {
+    const words = new Set((content.match(/[a-z0-9_]+/giu) ?? []).map((word) => word.toLowerCase()));
+    return controls.every((control) => words.has(control));
+  });
+  return complete > 0 ? [evidence[complete], ...evidence.slice(0, complete), ...evidence.slice(complete + 1)] : evidence;
 }
 
 async function retrieveRagEvidence(
@@ -792,7 +810,8 @@ async function retrieveRagEvidence(
   const inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
     ? await findCatalogRagScope(question, previousQuestions) : undefined;
   if (inferred?.unmatchedModel || (catalogComparison(question) && inferred?.revisionIds.length === 0)) return { evidence: [] };
-  const catalogScope = pinned ? undefined : inferred;
+  if (pinned && options.revisionId && inferred?.comparisonRevisions?.some((group) => !group.includes(options.revisionId!))) return { evidence: [] };
+  const catalogScope = pinned && !inferred?.comparisonRevisions ? undefined : inferred;
   let sharedAliases = inferred?.sharedModelAliases;
   if (!sharedAliases && options.resolveModelContext && options.revisionId && !options.modelAlias && !inferred?.modelAlias &&
       !catalogComparison(question) && previousQuestions[0] && catalogComparison(previousQuestions[0]) &&
@@ -937,6 +956,7 @@ async function retrieveRagEvidence(
     return { evidence: evidence.slice(0, evidenceLimit), previousQuestion, modelAlias: scope.modelAlias };
   }
   if (evidence.length || !scoped) {
+    if (scoped && !sharedAliases && !catalogComparison(question)) evidence = preferCompleteControlEvidence(question, evidence, scope.modelAlias);
     return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
   }
 
@@ -2412,15 +2432,38 @@ const ragSearchSchema = z.object({
   revisionId: z.string().uuid().optional()
 });
 
+function filterSupportedContacts(request: NonNullable<ReturnType<typeof explicitSupportEvidenceRequest>>, evidence: RagEvidence[]) {
+  const relevant = evidence.filter(({ content }) => matchesSupportEvidence(request, content));
+  const byRevision = new Map<string, RagEvidence[]>();
+  for (const item of relevant) {
+    const group = byRevision.get(item.revisionId) ?? [];
+    group.push(item);
+    byRevision.set(item.revisionId, group);
+  }
+  const covered = new Set([...byRevision].filter(([, items]) => coversSupportEvidence(request, items.map(({ content }) => content))).map(([revisionId]) => revisionId));
+  return relevant.filter(({ revisionId }) => covered.has(revisionId));
+}
+
 app.post(
   ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
-    const { evidence } = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, {
-      manualId: body.manualId,
-      revisionId: body.revisionId
-    });
+    const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
+    const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, body.limit ?? defaultRagEvidenceLimit, scope);
+    let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);
+    const support = !catalogComparison(body.question) ? explicitSupportEvidenceRequest(body.question) : undefined;
+    if (support) evidence = filterSupportedContacts(support, evidence);
+    const limit = body.limit ?? defaultRagEvidenceLimit;
+    if (sharedModelComparison) {
+      const shared = planSharedModelEvidence(catalogComparison(body.question), evidence, await findEvidenceModels(evidence), sharedModelComparison);
+      evidence = shared?.evidence.slice(0, limit) ?? [];
+      if (shared && !shared.coversBothModels(evidence)) evidence = [];
+    } else {
+      evidence = comparisonScope?.aspects && evidence.length > limit ? [] : evidence.slice(0, limit);
+      if (comparisonScope?.revisions.some((group) => !evidence.some(({ revisionId }) => group.includes(revisionId)))) evidence = [];
+    }
 
+    if (support) evidence = filterSupportedContacts(support, evidence);
     response.json({
       data: {
         query: body.question,
@@ -2476,6 +2519,28 @@ async function findEvidenceModels(evidence: readonly { revisionId: string }[], m
   return new Map(rows.map(({ revisionId, applicableModels }) => [revisionId, applicableModels]));
 }
 
+async function filterNumberedModelEvidence(question: string, retrieved: RagEvidence[], scope: RagSearchOptions, modelAlias?: string) {
+  let evidence = retrieved;
+  let compatibilityGrounded = false;
+  const namedModels = [...new Set(retrieved.flatMap(({ modelName }) => modelName ? [modelName] : []))];
+  if (modelAlias) namedModels.push(modelAlias);
+  if (hasUnregisteredNumberedFamilyRequest(question, namedModels)) {
+    const applicable = await findEvidenceModels(retrieved);
+    const registered = [...namedModels, ...[...applicable.values()].flat()];
+    if (hasUnregisteredNumberedFamilyRequest(question, registered)) {
+      const selectedAlias = scope.manualId && scope.revisionId && modelAlias && applicable.get(scope.revisionId)?.some((alias) => modelKey(alias) === modelKey(modelAlias));
+      const reference = selectedAlias && modelAlias ? scopedCompatibilityReference(question, modelAlias, registered) : undefined;
+      const anchors = reference ? extractSearchTerms(reference.topic, stripSearchTermParticle)
+        .map((term) => term.replace(/^([가-힣]{2,})[와과]$/u, "$1"))
+        .filter((term) => term.length > 1 && !/^(?:기본|기존|그대로|써도|되나요|돼요|사용해도|수신돼|수신되나요|함께|같이|호환|가능|가능한가요|값[은는이가을를]?|compatible|compatibility|reuse|work|works|use|still|old|existing|previous|default|also)$/iu.test(term)) : [];
+      evidence = reference && anchors.length ? retrieved.filter((item) => item.revisionId === scope.revisionId &&
+        hasCompatibilityReferenceEvidence(reference, item.content) && anchors.every((term) => modelKey(item.content).includes(term))) : [];
+      compatibilityGrounded = evidence.length > 0;
+    }
+  }
+  return { evidence, compatibilityGrounded };
+}
+
 app.post(
   chatAskPath,
   asyncHandler(async (request, response) => {
@@ -2504,35 +2569,22 @@ app.post(
       modelAlias: body.modelAlias,
       resolveModelContext: true
     }, previousQuestions);
-    let evidence = retrieved;
-    let compatibilityGrounded = false;
-    const namedModels = [...new Set(retrieved.flatMap(({ modelName }) => modelName ? [modelName] : []))];
-    if (modelAlias) namedModels.push(modelAlias);
-    if (hasUnregisteredNumberedFamilyRequest(body.question, namedModels)) {
-      const applicable = await findEvidenceModels(retrieved);
-      const registered = [...namedModels, ...[...applicable.values()].flat()];
-      if (hasUnregisteredNumberedFamilyRequest(body.question, registered)) {
-        const selectedAlias = body.manualId && body.revisionId && modelAlias && applicable.get(body.revisionId)?.some((alias) => modelKey(alias) === modelKey(modelAlias));
-        const reference = selectedAlias && modelAlias ? scopedCompatibilityReference(body.question, modelAlias, registered) : undefined;
-        const anchors = reference ? extractSearchTerms(reference.topic, stripSearchTermParticle)
-          .map((term) => term.replace(/^([가-힣]{2,})[와과]$/u, "$1"))
-          .filter((term) => term.length > 1 && !/^(?:기본|기존|그대로|써도|되나요|돼요|사용해도|수신돼|수신되나요|함께|같이|호환|가능|가능한가요|값[은는이가을를]?|compatible|compatibility|reuse|work|works|use|still|old|existing|previous|default|also)$/iu.test(term)) : [];
-        evidence = reference && anchors.length ? retrieved.filter((item) => item.revisionId === body.revisionId &&
-          hasCompatibilityReferenceEvidence(reference, item.content) && anchors.every((term) => modelKey(item.content).includes(term))) : [];
-        compatibilityGrounded = evidence.length > 0;
-      }
-    }
+    let { evidence, compatibilityGrounded } = await filterNumberedModelEvidence(body.question, retrieved, body, modelAlias);
     const explicitRequest = !comparison && !sharedModelComparison ? explicitEvidenceRequest(body.question) : undefined;
     if (explicitRequest) evidence = evidence.filter((item) => matchesExplicitEvidenceRequest(explicitRequest, item.content));
+    const support = !comparison && !sharedModelComparison ? explicitSupportEvidenceRequest(body.question) : undefined;
+    if (support) evidence = filterSupportedContacts(support, evidence);
     const comparisonRevisions = comparisonScope?.revisions;
     const matchingEvidence = targets.length && !compatibilityGrounded ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias && modelAlias)) : evidence;
     const plan = comparisonRevisions
       ? { evidence, comparisonRevisions }
       : planChatEvidence(comparison, comparison ? matchingEvidence : matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
     const comparedRevisions = plan.comparisonRevisions;
-    const selectedEvidence = comparedRevisions
+    let selectedEvidence = comparedRevisions
       ? comparisonScope?.aspects ? plan.evidence : selectCatalogComparisonEvidence(comparedRevisions, plan.evidence ?? [], defaultRagEvidenceLimit)
       : plan.evidence?.slice(0, defaultRagEvidenceLimit);
+    const coversSupport = support && ((items: RagEvidence[]) => filterSupportedContacts(support, items).length > 0);
+    if (coversSupport && selectedEvidence && !coversSupport(selectedEvidence)) selectedEvidence = [];
     const coversCatalogComparison = comparedRevisions && ((items: RagEvidence[]) => comparedRevisions.every((revisions) =>
       items.some(({ revisionId }) => revisions.includes(revisionId))));
     const sharedComparison = sharedModelComparison || (!coversCatalogComparison && sharedRequest && !selectedEvidence?.length)
@@ -2547,8 +2599,8 @@ app.post(
       answer: copy.choose,
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedModelComparison ? sharedComparison?.evidence ?? [] : sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
-      previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
-      selectFallbackEvidence, verbatimComparison: compatibilityGrounded || Boolean(explicitRequest) || compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
+      previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels ?? coversSupport,
+      selectFallbackEvidence, verbatimComparison: compatibilityGrounded || Boolean(explicitRequest || support) || compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
     });
 
     const citedRevisionId = ragResponse.citations[0]?.revisionId;

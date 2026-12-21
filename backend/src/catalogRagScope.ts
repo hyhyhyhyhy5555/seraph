@@ -56,6 +56,12 @@ function softwareVersionMentions(text: string): Mention[] {
 
 const releaseNumber = String.raw`\d+\.\d+\.\d+(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?(?:\+[a-z0-9]+(?:[.-][a-z0-9]+)*)?`;
 const labeledRelease = new RegExp(String.raw`(?<![\p{L}\p{N}])((?:server|software|firmware|서버|소프트웨어|펌웨어)\s+(?:(?:version|release|버전)\s*:?\s*)?)v?(${releaseNumber})(?![a-z0-9_+]|[./-][a-z0-9])`, "giu");
+const labeledSoftwareHash = /(?<![\p{L}\p{N}])((?:server|software|firmware|서버|소프트웨어|펌웨어)(?:도|은|는|이|가)?\s+(?:(?:version|release|버전)\s*:?\s*)?)(?:(git|commit)\s+)?([a-f0-9]{7,40})(?![a-z0-9_+]|[./-][a-z0-9])/giu;
+
+function isSoftwareHash(marker: string | undefined, hash: string) {
+  return Boolean(marker || /[a-f]/iu.test(hash));
+}
+
 const labeledDocumentVersion = /(?<![\p{L}\p{N}])(?:문서|설명서|매뉴얼|판본|manual|guide|document(?:ation)?)\s*(?:(버전|판본|version|edition|revision)\s*:?\s*)?(?:(?:git|commit)\s+([a-f0-9]{7,40})|(v?\d+(?:\.\d+)*))(?![a-z0-9_+]|[./-][a-z0-9])/giu;
 
 export function catalogDocumentVersions(text: string, storedLabel = false): ReadonlySet<string> {
@@ -83,10 +89,15 @@ export function catalogSoftwareVersions(text: string, storedRelease = false): Re
   const normalized = normalizeModelPunctuation(text);
   const versions = new Set(softwareVersionMentions(normalized).map(({ key }) => key));
   for (const [, , release] of normalized.matchAll(labeledRelease)) versions.add(`release ${release.toLowerCase()}`);
-  // An unlabeled full release is an edition only in a stored software-version field.
+  for (const [, , marker, hash] of normalized.matchAll(labeledSoftwareHash)) {
+    if (isSoftwareHash(marker, hash)) versions.add(`release git ${hash.toLowerCase()}`);
+  }
+  // An unlabeled full release or commit is an edition only in a stored software-version field.
   if (storedRelease) {
     const bare = normalized.trim().match(new RegExp(`^v?(${releaseNumber})$`, "i"));
     if (bare) versions.add(`release ${bare[1].toLowerCase()}`);
+    const commit = normalized.trim().match(/^(?:(git|commit)\s+)?([a-f0-9]{7,40})$/iu);
+    if (commit && isSoftwareHash(commit[1], commit[2])) versions.add(`release git ${commit[2].toLowerCase()}`);
   }
   return versions;
 }
@@ -94,8 +105,8 @@ export function catalogSoftwareVersions(text: string, storedRelease = false): Re
 export function softwareReleaseTopic(text: string) {
   const normalized = normalizeModelPunctuation(text);
   return {
-    withLabel: normalized.replace(labeledRelease, "$1"),
-    withoutMention: normalized.replace(labeledRelease, " ")
+    withLabel: normalized.replace(labeledRelease, "$1").replace(labeledSoftwareHash, (whole, label, marker, hash) => isSoftwareHash(marker, hash) ? label : whole),
+    withoutMention: normalized.replace(labeledRelease, " ").replace(labeledSoftwareHash, (whole, _label, marker, hash) => isSoftwareHash(marker, hash) ? " " : whole)
   };
 }
 
@@ -381,6 +392,15 @@ function hasUnmatchedModelQualifier(text: string, mention: Mention, byAlias: Rea
   if (codePrefix && byAlias.get(mention.key)?.some(({ product }) =>
     product.slice(product.lastIndexOf(":") + 1).startsWith(`${mention.key} ${codePrefix}`)
   )) return true;
+  // A lone suffix with a model-position particle or possessive is a variant, unlike GPIO, HAT or a measurement.
+  const letter = suffix.match(/^\s+([a-z])/iu);
+  if (letter) {
+    const afterLetter = suffix.slice(letter[0].length);
+    const numberedBase = /\d$/u.test(mention.key);
+    const measurementUnit = /^(?:a|v|w|m|k|f|c)$/iu.test(letter[1]) && numberedBase;
+    const specificationTopic = numberedBase && /^\s+(?:GPIO|SRAM|DRAM|RAM|FLASH|LED|SWD|USB)(?![a-z0-9])/iu.test(afterLetter);
+    if (!measurementUnit && (catalogParticle.test(afterLetter) || /^['’]s\b/iu.test(afterLetter) || /^\s*[?!.,]*\s*$/u.test(afterLetter) || specificationTopic)) return true;
+  }
   const label = suffix.match(namedModelQualifier);
   if (!label) return false;
   const afterLabel = suffix.slice(label[0].length);

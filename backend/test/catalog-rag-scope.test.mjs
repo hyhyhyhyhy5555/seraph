@@ -572,3 +572,33 @@ test("strips topic and object particles when the syllables agree, including shor
   assert.deepEqual(["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"].map(stripSearchTermParticle),
     ["우리마을", "전원선는", "단자는", "작동하는", "스피커에서"]);
 });
+
+test("holds an unregistered single-letter model suffix in model position", () => {
+  const models = [...picoRecords, { alias: "pico 2", product: "pico 2", revisionId: "pico2", versions: [] }];
+  for (const question of ["Pico 2 Z의 GPIO는?", "pico 2 z에서는 GPIO는?", "Pico 2 Z’s GPIO", "Pico 2 Z?", "Pico 2 Z GPIO?"]) {
+    assert.ok(catalogLookupKeys(question, []).includes("pico 2"), question);
+    assert.equal(inferCatalogRagScope(question, models)?.unmatchedModel, true, question);
+  }
+  for (const question of ["Pico 2 GPIO?", "Pico 2 HAT", "Pico 2 5 V 전원", "Pico 2의 GPIO", "Pico 2 Z축", "Pico 2 Z axis", "Pico 2 X axis", "Pico 2 W LED"]) {
+    assert.deepEqual(inferCatalogRagScope(question, models)?.revisionIds, ["pico2"], question);
+  }
+});
+
+test("distinguishes labeled software commits from document commits and unlabeled numeric quantities", () => {
+  const question = "이 Beads 설명서가 문서 Git 14d04a7이면 펌웨어도 14d04a7인 거죠?";
+  assert.deepEqual([...catalogDocumentVersions(question)], ["document git 14d04a7"]);
+  assert.deepEqual([...catalogSoftwareVersions(question)], ["release git 14d04a7"]);
+  for (const text of ["firmware Git 14D04A7", "서버는 commit 14d04a7", "소프트웨어 버전 14d04a7"]) {
+    assert.deepEqual([...catalogSoftwareVersions(text)], ["release git 14d04a7"], text);
+  }
+  assert.deepEqual([...catalogSoftwareVersions("server git 1234567")], ["release git 1234567"]);
+  for (const text of ["문서 Git 14d04a7", "git 14d04a7", "14d04a7", "PCB 14d04a7", "firmware 1234567 V", "firmware 14d04a", "firmware 14d04a7.1", "firmware 14d04a7x"]) {
+    assert.deepEqual([...catalogSoftwareVersions(text)], [], text);
+  }
+  for (const text of ["14d04a7", "Git 14d04a7", "commit 14d04a7"]) {
+    assert.deepEqual([...catalogSoftwareVersions(text, true)], ["release git 14d04a7"], text);
+  }
+  assert.deepEqual([...catalogSoftwareVersions("Git 14d04a7")], []);
+  assert.match(softwareReleaseTopic(question).withLabel, /문서 Git 14d04a7이면 펌웨어도 /);
+  assert.doesNotMatch(softwareReleaseTopic(question).withLabel, /펌웨어도 14d04a7/);
+});

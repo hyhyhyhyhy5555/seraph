@@ -265,8 +265,7 @@ function ChoiceChip({ label, detail, readyCount, icon, selected, twoColumns, onP
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={readyDescription ? label : undefined}
-      accessibilityHint={readyDescription}
+      accessibilityLabel={readyDescription ? `${label}, ${readyDescription}` : undefined}
       accessibilityState={selected === undefined ? undefined : { selected }}
       aria-pressed={Platform.OS === "web" ? selected : undefined}
       onPress={onPress}
