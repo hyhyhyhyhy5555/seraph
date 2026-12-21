@@ -129,6 +129,40 @@ const picoRecords = [
   { alias: "pico 2 w", product: "pico 2", revisionId: "pico2", versions: [] }
 ];
 
+test("same-edition comparisons preserve two exact aliases, with no inherited single-model context", () => {
+  const records = [...picoRecords, ...["pico 2", "pico 2 with headers", "pico 2 w with headers"].map((alias) => ({
+    alias, product: "pico 2", revisionId: "pico2", versions: []
+  }))];
+  const question = "Pico 2 W와 Pico 2 W with headers의 SWD 커넥터 차이는?";
+  assert.deepEqual(inferCatalogRagScope(question, records), {
+    revisionIds: ["pico2"], topic: "SWD 커넥터 차이는?", sharedModelAliases: ["pico 2 w", "pico 2 w with headers"]
+  });
+  assert.equal(inferCatalogRagScope("그러면 SWD 위치는요?", records, [question, "Pico 2 질문"]), undefined);
+  assert.deepEqual(inferCatalogRagScope("Pico 2와 Pico 3 W의 LED 차이", records)?.revisionIds, []);
+  assert.deepEqual(inferCatalogRagScope("Pico 2와 Pico 2의 LED 차이", records)?.revisionIds, []);
+  const split = records.map((record) => record.alias === "pico 2 w with headers" ? { ...record, revisionId: "pico-other-edition" } : record);
+  assert.deepEqual(inferCatalogRagScope(question, split)?.comparisonRevisions, [["pico2"], ["pico-other-edition"]]);
+  const unavailable = records.map((record) => record.alias === "pico 2 w with headers" ? { ...record, revisionId: null } : record);
+  assert.deepEqual(inferCatalogRagScope(question, unavailable)?.revisionIds, []);
+});
+
+test("holds an unavailable model in a registered spelled-out numbered family", () => {
+  const record = { alias: "diypresso two", product: "diypresso two", revisionId: "diypresso-two", versions: [] };
+  const records = [record, ...singleNameRecords];
+  for (const question of ["diyPresso Three 물통 용량?", "DIYPRESSO THREE의 물통 용량?", "diyPresso Two와 diyPresso Three 물통 용량 비교"]) {
+    assert.ok(catalogLookupKeys(question, []).includes(record.alias));
+    assert.deepEqual(inferCatalogRagScope(question, records)?.revisionIds, [], question);
+    assert.equal(inferCatalogRagScope(question, records)?.unmatchedModel, true, question);
+  }
+  assert.deepEqual(inferCatalogRagScope("diyPresso Two 물통 용량?", records)?.revisionIds, [record.revisionId]);
+  assert.equal(inferCatalogRagScope("diyPresso 물통 용량?", records), undefined);
+  assert.equal(inferCatalogRagScope("diyPresso three times", records), undefined);
+  assert.equal(inferCatalogRagScope("how many buttons do I press three times?", records), undefined);
+  assert.deepEqual(inferCatalogRagScope("LipSync three times 연결", records)?.revisionIds, ["lipsync-v4"]);
+  const newer = { ...record, alias: "diypresso three", product: "diypresso three", revisionId: "diypresso-three" };
+  assert.deepEqual(inferCatalogRagScope("diyPresso Three 물통 용량?", [...records, newer])?.revisionIds, [newer.revisionId]);
+});
+
 test("resolves separately requested answers for joined catalog models with multiple attributes", () => {
   const question = "Pico H와 Pico 2 W의 SRAM과 내장 플래시는 각각 얼마예요?";
   assert.deepEqual(inferCatalogRagScope(question, picoRecords)?.comparisonRevisions, [["pico1"], ["pico2"]]);

@@ -300,6 +300,10 @@ npm run import:manual-pdf -- --file="$manifest_path" --dry-run
 npm run import:manual-pdf -- --source='Makers Making Change LipSync 4.1 사용 설명서' --file=backend/examples/manual-makers-making-change-lipsync-4-1.json --dry-run
 ```
 
+#### diyPresso Two 에스프레소 머신
+
+공식 Quick Installation & User Guide V1.1(2026-10) PDF 24쪽의 원본 4쪽에서 CC BY-SA 4.0을 확인했습니다. PDF는 `.local/manuals/diypresso/diyPresso-Two-User-guide-1.1.pdf`에 보관하고 [매니페스트](../backend/examples/manual-diypresso-two.json)의 SHA-256과 일치하는지 확인합니다. 출처 이름은 `diyPresso Two V1.1 빠른 설치 및 사용 안내`, `baseUrl`은 공식 안내 페이지입니다. 권리 승인 후 PDF 작업 목록으로 적재하고 로컬 임베딩합니다. 최초 사용 전 세척, 압력 상한, 전원 분리, 추출 후 레버 복귀 등의 안전 조건을 한국어 쪽별 요약에 표시했습니다. [공식 PDF 및 권리 근거](https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf#page=4) · [수집 대장](data/manual-inventory.md#123-에스프레소-머신)
+
 #### 공개 라이선스 파일럿
 
 Arduino UNO R4 WiFi 핀 배치 안내는 원본 1쪽에 CC BY-SA 4.0이 표시돼 있습니다. 확인 범위는 2025-04-23 판본 `ABX00087-full-pinout.pdf`입니다. SHA-256은 `5c4dc5fcee15d3f870eb3a01f0c114993032f39e4d8facc52f84dd75d7ce26cc`입니다. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf#page=1) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

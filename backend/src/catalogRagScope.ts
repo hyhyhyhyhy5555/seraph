@@ -15,6 +15,7 @@ type CatalogRagScope = {
   previousQuestion?: string;
   comparisonRevisions?: string[][];
   comparisonAliases?: string[][];
+  sharedModelAliases?: [string, string];
   unmatchedModel?: true;
 };
 
@@ -180,6 +181,8 @@ function catalogMentions(text: string): Mention[] {
 
 const numberedIdentifier = /\d+[a-z0-9]*(?:[./_-][a-z0-9]+)*\+?/;
 const numberedModelName = new RegExp(`^(\\p{L}[^0-9]*?)(${numberedIdentifier.source})(?=\\s|$)`, "u");
+const wordModelNumbers = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const wordNumberedModel = new RegExp(`^([a-z][a-z0-9-]{3,}) (${wordModelNumbers.join("|")})$`);
 
 function numberedModelParts(label: string) {
   const match = numberedModelName.exec(label);
@@ -237,6 +240,8 @@ export function catalogLookupKeys(question: string, previousQuestions: readonly 
   const mentions = [...[question, ...previousQuestions].flatMap(catalogModelKeys), ...(catalogComparison(question)?.models ?? [])];
   return [...new Set(mentions.flatMap((key) => {
     const match = key.match(/^(.+) (\d+) ?w$/);
+    const wordNumber = key.match(wordNumberedModel);
+    if (wordNumber) return wordModelNumbers.map((number) => `${wordNumber[1]} ${number}`);
     return match ? [key, `${match[1]} ${match[2]} w`, `${match[1]} w`] : [key];
   }))];
 }
@@ -329,6 +334,16 @@ function matchCatalogModels(text: string, byAlias: ReadonlyMap<string, CatalogMo
   });
 }
 
+function hasUnknownWordNumberModel(text: string, models: Mention[], byAlias: ReadonlyMap<string, CatalogModelCandidate[]>) {
+  return catalogMentions(text).some(({ key, start, end }) => {
+    const match = key.match(wordNumberedModel);
+    if (!match || models.some((model) => model.start <= start && model.end >= end)) return false;
+    if (adjacentMeasurement.test(`1${text.slice(end)}`)) return false;
+    // Recognize a distinct named family only if this catalog contains another model with a spelled-out number.
+    return wordModelNumbers.some((number) => byAlias.has(`${match[1]} ${number}`));
+  });
+}
+
 function resolveEditionComparison(
   text: string, models: Mention[], byAlias: ReadonlyMap<string, CatalogModelCandidate[]>, versions: Mention[]
 ): CatalogRagScope | undefined {
@@ -356,7 +371,7 @@ function resolveProductComparison(
   byAlias: ReadonlyMap<string, CatalogModelCandidate[]>,
   models = matchCatalogModels(text, byAlias)
 ): CatalogRagScope | undefined {
-  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias))) return { revisionIds: [], topic: text, unmatchedModel: true };
+  if (hasUnknownWordNumberModel(text, models, byAlias) || models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias))) return { revisionIds: [], topic: text, unmatchedModel: true };
 
   const lastModel = models.at(-1);
   const particle = lastModel && text.slice(lastModel.end).match(catalogParticle)?.[0];
@@ -393,6 +408,21 @@ function resolveProductComparison(
   const comparisonRevisions = groups.map(({ revisions }) => [...revisions]);
   const topic = topicWithoutMentions(text, [...models, ...versions]);
   if (models.length === 1) return { revisionIds: comparisonRevisions.flat(), topic };
+  if (groups.length === 1 && models.length === 2 && joins.length) {
+    const [left, right] = models.map(({ key }) => key);
+    if (left === right || left.endsWith(` ${right}`) || right.endsWith(` ${left}`)) return { revisionIds: [], topic: text };
+    const forModel = (alias: string) => byAlias.get(alias)!.flatMap(({ revisionId, versions: labels }) =>
+      revisionId && (!requestedVersions.size || labels.some((label) => matchesCatalogVersion(label, requestedVersions))) ? [revisionId] : []);
+    const leftRevisions = [...new Set(forModel(left))];
+    const rightRevisions = [...new Set(forModel(right))];
+    if (!leftRevisions.length || !rightRevisions.length) return { revisionIds: [], topic: text };
+    const revisionIds = leftRevisions.filter((id) => rightRevisions.includes(id));
+    if (!revisionIds.length) return {
+      revisionIds: [...leftRevisions, ...rightRevisions], topic,
+      comparisonRevisions: [leftRevisions, rightRevisions], comparisonAliases: [[left], [right]]
+    };
+    return { revisionIds, topic, sharedModelAliases: [left, right] };
+  }
   if (comparisonRevisions.length < 2) return undefined;
   if (comparisonRevisions.some((revisions) => !revisions.length)) return { revisionIds: [], topic: text };
   return { revisionIds: comparisonRevisions.flat(), comparisonRevisions, comparisonAliases: groups.map(({ aliases }) => [...aliases]), topic };
@@ -405,7 +435,7 @@ function resolveScope(
 ): CatalogRagScope | undefined {
   if (comparison.test(text)) return undefined;
   const models = matchCatalogModels(text, byAlias);
-  if (models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias))) return { revisionIds: [], topic: text, unmatchedModel: true };
+  if (hasUnknownWordNumberModel(text, models, byAlias) || models.some((mention) => hasUnmatchedModelQualifier(text, mention, byAlias))) return { revisionIds: [], topic: text, unmatchedModel: true };
   if (separateAnswers.test(text) && [...text.matchAll(new RegExp(comparisonJoin.source, "giu"))].some(({ index, 0: join }) =>
     models.some(({ start, end }) => (end <= index && !text.slice(end, index).trim()) ||
       (index + join.length <= start && !text.slice(index + join.length, start).trim()))
@@ -498,7 +528,7 @@ export function inferCatalogRagScope(
   for (const previous of previousQuestions) {
     const earlier = normalizeModelPunctuation(previous);
     const inherited = resolveScope(earlier, byAlias, followUpVersions);
-    if (inherited?.comparisonRevisions) return undefined;
+    if (inherited?.comparisonRevisions || inherited?.sharedModelAliases) return undefined;
     if (inherited) {
       return {
         revisionIds: inherited.revisionIds,

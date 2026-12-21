@@ -2,7 +2,54 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { catalogComparison } from "../src/catalogRagScope.ts";
-import { compactCatalogComparisonFallback, planChatEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+
+test("shared model comparisons select both exact variants and reject a missing side", () => {
+  const option = { manualId: "pico", revisionId: "pico2", modelName: "Pico 2", title: "Pico 2", versionLabel: null, softwareVersion: null };
+  const base = { ...option, content: "Pico 2 LED is controlled by GP25." };
+  const wireless = { ...option, content: "Pico 2 W LED uses WL_GPIO0." };
+  const sibling = { ...option, content: "Pico 2 W with headers LED is WL_GPIO0." };
+  const nonTopic = { ...option, content: "Pico 2 W supports Wi-Fi." };
+  const aliases = new Map([["pico2", ["Pico 2", "Pico 2 W", "Pico 2 W with headers"]]]);
+  const scoped = { aliases: ["pico 2", "pico 2 w"], topicTerms: ["led", "핀", "차이"] };
+  const plan = planSharedModelEvidence(undefined, [nonTopic, sibling, wireless, base], aliases, scoped);
+  assert.deepEqual(plan.evidence, [wireless, base]);
+  assert.equal(plan.coversBothModels([wireless]), false);
+  assert.equal(plan.coversBothModels([base, sibling]), false);
+  assert.equal(plan.coversBothModels(plan.evidence), true);
+  assert.equal(planSharedModelEvidence(undefined, [base, sibling], aliases, scoped), undefined);
+  assert.equal(planSharedModelEvidence(undefined, [base, nonTopic], aliases, scoped), undefined);
+});
+
+test("shared comparison covers paired topic wording and contextually shortened model labels", () => {
+  const option = { manualId: "farm", revisionId: "farm-v1", modelName: "FarmBot Genesis", title: "FarmBot", versionLabel: null, softwareVersion: null };
+  const common = { ...option, content: "FarmBot Genesis와 Genesis XL의 겨울 보관 준비에서 갠트리 위치를 이동한 뒤 전원을 분리합니다." };
+  const difference = { ...option, content: "FarmBot Genesis와 Genesis XL의 갠트리 분리 방법입니다. Genesis 크기는 중앙을 당깁니다. Genesis XL 크기는 두 사람이 기둥을 당깁니다." };
+  const aliases = new Map([[option.revisionId, ["FarmBot Genesis", "FarmBot Genesis XL"]]]);
+  const plan = planSharedModelEvidence(undefined, [common, difference], aliases, {
+    aliases: ["farmbot genesis", "farmbot genesis xl"], topicTerms: ["겨울", "보관", "갠트리", "분리"]
+  });
+  assert.ok(plan.evidence.includes(difference));
+  assert.equal(plan.coversBothModels([common]), false);
+  assert.equal(plan.coversBothModels(plan.evidence), true);
+  const ambiguous = { ...option, content: "Genesis XL에서 갠트리 분리 방법입니다." };
+  assert.equal(planSharedModelEvidence(undefined, [ambiguous], aliases, {
+    aliases: ["farmbot genesis", "farmbot genesis xl"], topicTerms: ["갠트리", "분리"]
+  }), undefined);
+});
+
+test("shared memory comparison requires edition evidence for projecting a header variant", () => {
+  const option = { manualId: "pico", revisionId: "pico2", modelName: "Pico 2", title: "Pico 2", versionLabel: null, softwareVersion: null };
+  const mapping = { ...option, content: "Pico 2와 Pico 2 with headers는 납땜된 GPIO 헤더 유무로 구분합니다." };
+  const base = { ...option, content: "Pico 2는 SRAM 520 kB와 내장 플래시 4 MB를 제공합니다." };
+  const wireless = { ...option, content: "Pico 2 W는 SRAM 520 kB와 내장 플래시 4 MB를 제공합니다." };
+  const aliases = new Map([[option.revisionId, ["Pico 2", "Pico 2 W", "Pico 2 with headers"]]]);
+  const scoped = { aliases: ["pico 2 with headers", "pico 2 w"], topicTerms: ["sram", "플래시"] };
+  const plan = planSharedModelEvidence(undefined, [base, wireless, mapping], aliases, scoped);
+  assert.deepEqual(plan.evidence, [base, wireless, mapping]);
+  assert.equal(plan.coversBothModels([base, wireless]), false);
+  assert.equal(planSharedModelEvidence(undefined, [base, wireless], aliases, scoped), undefined);
+});
 
 test("prefers the selected specification model and keeps neutral evidence", () => {
   const revisionId = "pico2";

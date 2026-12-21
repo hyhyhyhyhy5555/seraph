@@ -1,0 +1,135 @@
+[
+  {
+    "title": "diyPresso Two V1.1 빠른 설치 및 사용 안내",
+    "categorySlugPath": "appliances/espresso-machine",
+    "manufacturerName": "diyPresso",
+    "modelName": "diyPresso Two",
+    "languageCode": "en",
+    "sourceUrl": "https://www.diypresso.com/quick-installation-and-user-guide/",
+    "pdfUrl": "https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf",
+    "pdfPath": ".local/manuals/diypresso/diyPresso-Two-User-guide-1.1.pdf",
+    "expectedSha256": "110a2bbcd911396ba68e836ea8d5a2ba19e25db607e56bb5d81e9ebbbea2dfa8",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "스팀 완드가 있는 diyPresso Two 에스프레소 머신의 안전 수칙, 최초 사용 전 세척, 추출 압력, 설정 저장, 물통 보정, 절전, 추출 종료와 스팀 조작을 안내합니다.",
+    "revisionKey": "diypresso-two-quick-installation-user-guide-1.1-2026-10",
+    "versionLabel": "V1.1 · 2026-10",
+    "publishedAt": "2026-10-27",
+    "applicableModels": [
+      "diyPresso Two",
+      "다이프레소 투"
+    ],
+    "revisionMetadata": {
+      "sourceRevisionDate": "2026-10",
+      "sourcePageCount": 24,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf#page=4",
+      "rightsReviewedAt": "2026-12-21",
+      "attribution": {
+        "creator": "diyPresso B.V. / Pieter Raat, Bernard Hulshof, Joop van Heekeren",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "diyPresso Two Quick Installation & User Guide V1.1(2026-10)의 원문과 한국어 쪽별 요약을 제공합니다. 원본 PDF 4쪽의 명시적인 CC BY-SA 4.0 이용 조건에 따라 요약도 같은 라이선스로 제공합니다."
+      },
+      "editionNote": "공식 다운로드 페이지는 2026-10-27 공개 안내의 버전을 1.1로 표시합니다. 변경 이력에는 1.1.1로도 표기되어 있어 원본 PDF의 인쇄판 V1.1 October 2026과 원본 SHA-256으로 판본을 식별합니다. 21쪽에 나온 펌웨어 2.0.0-B2는 화면 예시이며 적용 펌웨어 범위로 지정하지 않습니다."
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 6,
+        "contentType": "warning",
+        "content": "diyPresso Two 사용 전 조립 설명서와 빠른 설치·사용 안내서를 읽고 제품의 파손과 구성품 누락 여부를 확인합니다. 손상된 제품은 사용하지 말고 의문이 있으면 제조사 서비스에 문의합니다. 작동 중 뜨거워진 추출부와 스팀부는 만지지 않습니다. 통풍구를 막지 말고 가연성 물질 근처에서 작동하지 않습니다. 온도 보호 기능이 있어도 작동 중 자리를 비우지 않습니다. 과열되거나 이상한 냄새가 나면 즉시 전원을 끄고 플러그를 뽑습니다. 청소·정비 전에도 전원 플러그를 뽑고 어린이와 반려동물의 접근을 막습니다."
+      },
+      {
+        "pageNumber": 7,
+        "contentType": "warning",
+        "content": "diyPresso Two를 청소하기 전 반드시 플러그를 뽑고 부품이 식었는지 확인합니다. 물에 담그거나 독한 화학 세정제를 사용하지 않습니다. 손상과 누수를 정기적으로 점검하고 손상 또는 누수가 있으면 즉시 사용을 중단합니다. 추출 시 고압이 걸리므로 사용 전 부품이 제대로 조립·고정됐는지 확인합니다. 분해·개조 시 조립 설명서를 따르고 전기 부품이나 내부 메커니즘을 임의로 변경하지 않습니다."
+      },
+      {
+        "pageNumber": 7,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two V1.1 설명서의 정격 전원은 AC 230 V, 50 Hz이고 소비 전력은 2300 W입니다. 외형 치수는 390 × 270 × 365 mm, 무게는 18 kg입니다. 물통(물 저장 탱크)의 용량은 1.5 L입니다. 추출 그룹 펌프의 압력 범위는 1~16 bar이지만 제조사가 권장하는 최대 압력은 10 bar입니다. 스팀 완드 펌프 압력은 2.5 bar입니다."
+      },
+      {
+        "pageNumber": 12,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two의 첫 전원 켜기에서는 전원 케이블을 콘센트에 연결하고 E61 추출 그룹 아래에 유리컵을 놓습니다. E61 추출 레버가 아래를 가리키도록 둔 뒤 On/Off 스위치를 켭니다. 화면이 켜지는지 확인하고 화면의 초기 설정 안내를 따라 진행합니다."
+      },
+      {
+        "pageNumber": 12,
+        "contentType": "warning",
+        "content": "diyPresso Two를 처음 사용하기 전에 물통과 스팀부를 각각 세척(플러싱)합니다. 가득 채운 물통의 물을 최소 세 통(3통) 흘려 물통·튜브·보일러·E61 추출 그룹의 내부를 씻습니다. 스팀부도 30초씩 최소 3회 플러싱하여 내부 튜브·조이스틱 밸브·스팀 완드를 헹굽니다. 최초 사용 전 세척 횟수와 시간입니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "warning",
+        "content": "diyPresso Two에서 제조사가 안내하는 일반적인 에스프레소 추출 압력은 9 bar이며 10 bar를 초과하면 안 됩니다. 압력 확인에는 구멍 없는 블라인드 필터를 포터필터에 장착하고 E61 추출 그룹에 고정한 뒤 레버를 올려 압력계가 안정된 값을 읽습니다. 왼쪽 패널의 OPV 나사를 오른쪽으로 돌리면 압력이 올라가고 왼쪽으로 돌리면 내려갑니다. 펌프가 멈추면 레버를 내리고 확인 절차를 반복합니다. 압력 조정에서도 최대 10 bar 제한을 지킵니다."
+      },
+      {
+        "pageNumber": 14,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two의 메인 화면에는 보일러 실제 온도와 목표 온도, 스팀 상태(IDLE, HEAT, RDY, STM)와 온도, 추출 상태, 물통의 현재 무게, 추출 중 추출량, 마지막 샷의 시간, 물 수위 표시가 있습니다. 화면 왼쪽 버튼은 스팀부를 제어하며 길게 누르면 스팀 상태가 IDLE로 돌아갑니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two에서 설정값을 수정하고 저장하려면 화면 오른쪽의 회전·누름 버튼을 눌러 SETTINGS 메뉴로 들어갑니다. 버튼을 돌려 하위 메뉴나 항목을 선택하고 눌러 엽니다. 수정 상태(MODIFY)에서 버튼을 돌려 값을 변경한 뒤 다시 눌러 확인합니다. 하위 메뉴의 < Back으로 상위 메뉴에 돌아가고 < Exit로 설정을 종료합니다. Save changes?가 나타나면 기본 선택 NO에서 YES로 돌린 뒤 눌러야 변경값이 저장·적용됩니다. NO를 선택하거나 저장하지 않은 채 샷을 시작하면 변경 사항이 사라집니다."
+      },
+      {
+        "pageNumber": 16,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two Brew 메뉴의 보일러 추출 목표 온도(Temperature) 기본값은 98.0 °C입니다. 프리인퓨전(Pre-infusion)은 펌프를 작동해 커피 퍽을 적시는 구간이고 기본값은 3.0초입니다. 인퓨전(Infusion)은 펌프를 멈추고 퍽이 안정되도록 두는 구간이고 기본값은 1.0초입니다."
+      },
+      {
+        "pageNumber": 16,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two에서는 하위 메뉴 마지막의 기본값 복원 항목(예: Brew의 Set brew defs)을 선택하고 확인할 수 있습니다. 이때 물통 만수 보정값과 샷 카운터는 변경되지 않으며, 설정 메뉴를 나갈 때 Save changes?에서 YES를 확인해야 기본값 복원이 적용됩니다. 물통 보정과 같은 즉시 실행 작업은 화면 확인에서 YES를 누른 뒤 즉시 저장됩니다."
+      },
+      {
+        "pageNumber": 17,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two Brew 메뉴에서 추출 시간(Extraction 또는 shot time) 기본값은 25.0초입니다. 프리인퓨전과 인퓨전 뒤 펌프가 다시 작동하는 시간입니다. Shot counter는 누적 샷 횟수이며 항목을 눌러 Reset counter?에서 YES를 확인하면 0으로 초기화합니다. Set brew defs를 실행해 Brew의 1~4번 기본값을 복원해도 샷 카운터는 유지됩니다."
+      },
+      {
+        "pageNumber": 17,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two의 물통 저울을 만수 보정하려면 물통 옆면을 확인하면서 넘치지 않게 가득 채웁니다. Reservoir 메뉴에서 Tare (full)을 선택하고 눌러 YES로 확인합니다. 보정 후 물이 모두 소진되면 기기가 자동으로 정지합니다. Weight trim으로 물통 저울 오차를 보정할 수 있으며 기본값은 0.00%입니다. Set reservoir defs는 Weight trim만 0.00%로 돌리고 만수 보정값은 그대로 둡니다."
+      },
+      {
+        "pageNumber": 17,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two Steam 메뉴의 스팀 열교환 블록(thermoblock) 목표 온도 기본값은 165.0 °C이고 스팀 펌프 출력(Pump power) 기본값은 100%입니다. Set steam defs에서 두 설정의 기본값을 복원합니다."
+      },
+      {
+        "pageNumber": 20,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two System 메뉴에는 Status로 추출·보일러·물통 상태와 오류를 보는 기능이 있습니다. WiFi에는 OFF, ON, CONFIG-AP 선택지가 표시되지만 V1.1 설명서에서는 이 설정이 아직 활성화되지 않았다고 안내합니다. Knob dir의 NORMAL 또는 REVERSE를 선택할 수 있고 저장하면 회전 버튼의 좌우 방향이 바뀝니다."
+      },
+      {
+        "pageNumber": 21,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "diyPresso Two는 1시간 동안 조작하지 않으면 자동으로 절전 모드(Sleep Mode)에 들어가 보일러를 계속 가열하지 않습니다. 다시 사용하려면 화면 오른쪽 버튼을 누릅니다. 바로 절전 모드로 전환하려면 같은 오른쪽 버튼을 몇 초 동안 길게 누릅니다."
+      },
+      {
+        "pageNumber": 22,
+        "contentType": "warning",
+        "content": "diyPresso Two의 추출이 끝나면 소프트웨어가 추출을 자동으로 중지하더라도 반드시 추출 레버를 수직 위치로 복귀시킵니다. 수직 위치에서는 추출 밸브가 닫히고 과압이 해소되며 펌프 마이크로스위치가 꺼집니다. 레버를 90도 위치에 남겨 두면 과열될 수 있습니다. 45도 위치는 밸브가 열려 있고 펌프가 작동하지 않으며 90도 위치는 밸브와 펌프가 작동합니다."
+      },
+      {
+        "pageNumber": 23,
+        "contentType": "warning",
+        "content": "diyPresso Two 스팀을 시작하려면 화면 왼쪽 버튼을 눌러 HEAT 상태로 전환한 뒤 목표 온도에 도달해 RDY가 될 때까지 기다립니다. 왼쪽 버튼을 다시 눌러 STM 상태로 전환해 펌프를 작동하고 스팀 조이스틱을 움직여 밸브를 엽니다. 가열 중 스팀 완드에 물이 남으므로 우유를 스팀하기 전 미리 스팀을 분사하고 팁은 항상 우유 표면 아래에 두어 튐을 방지합니다. 종료 시 조이스틱을 중앙으로 되돌리고 버튼을 다시 눌러 펌프를 끕니다. 길게 누르면 IDLE 상태로 돌아갑니다. 최초 사용 전에는 30초씩 최소 3회 스팀 플러싱합니다."
+      }
+    ]
+  }
+]

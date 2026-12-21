@@ -121,35 +121,116 @@ export function compactCatalogComparisonFallback<T extends { revisionId: string;
 }
 
 export function planSharedModelEvidence<T extends ManualOption & { content: string }>(
-  requested: Comparison,
+  requested: Comparison | undefined,
   evidence: T[],
-  applicability: ReadonlyMap<string, string[]>
+  applicability: ReadonlyMap<string, string[]>,
+  scoped?: { aliases: [string, string]; topicTerms: string[] }
 ) {
-  const [left, right] = requested.numberedModelGroups;
-  if (requested.numberedModelGroups.length !== 2 || requested.versions.size > 1) return undefined;
+  const [left, right] = requested?.numberedModelGroups ?? [];
+  const versions = requested?.versions;
+  if ((!scoped && requested?.numberedModelGroups.length !== 2) || (versions && versions.size > 1)) return undefined;
 
   let match: { evidence: T[]; coversBothModels: (excerpts: T[]) => boolean } | undefined;
   for (const [revisionId, names] of applicability) {
     const chunks = evidence.filter((item) => item.revisionId === revisionId);
-    if (!chunks.length || (requested.versions.size && !matchesOptionVersion(chunks[0], requested.versions))) continue;
+    if (!chunks.length || (versions?.size && !matchesOptionVersion(chunks[0], versions))) continue;
 
-    const aliases = [...new Set(names.map(modelKey))];
-    const leftAliases = aliases.filter((name) => left.has(name));
-    const rightAliases = aliases.filter((name) => right.has(name));
-    if (!leftAliases.length || !rightAliases.length || leftAliases.some((name) => rightAliases.includes(name))) continue;
+    const aliases = [...new Set(names.map(modelKey).filter(Boolean))].sort((a, b) => b.length - a.length);
+    const targets = scoped?.aliases ?? [aliases.find((name) => left?.has(name)), aliases.find((name) => right?.has(name))];
+    const sameAlias = (a: string, b: string) => a === b || a.endsWith(` ${b}`) || b.endsWith(` ${a}`);
+    const [a, b] = targets;
+    if (!a || !b || !aliases.includes(a) || !aliases.includes(b) || sameAlias(a, b)) continue;
 
-    const patterns = [leftAliases, rightAliases].map(literalTextPattern);
-    const coversBothModels = (excerpts: T[]) => patterns.every((pattern) =>
-      excerpts.some(({ content }) => pattern.test(modelKey(content)))
-    );
-    const relevant = chunks.filter(({ content }) => patterns.some((pattern) => pattern.test(modelKey(content))));
+    // Match against every registered alias first, so a longer sibling cannot count as its shorter base name.
+    const pattern = new RegExp(literalTextPattern(aliases).source, "g");
+    const terms = sharedComparisonTerms(scoped?.topicTerms ?? []);
+    const shortened = scoped && contextualModelLabels(a, b);
+    const abbreviated = shortened && new RegExp(literalTextPattern([...shortened].sort((x, y) => y.length - x.length)).source, "g");
+    const mentioned = new Map(chunks.map((chunk) => [chunk, modelKey(chunk.content).match(pattern) ?? []]));
+    const modelMaps = [a, b].map((target) => {
+      // A soldered header option can share memory figures with its base board only when this edition explains the option.
+      if (!scoped || !/ with headers$/u.test(target) || !terms.some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))) return undefined;
+      const base = target.replace(/ with headers$/u, "");
+      if (!aliases.includes(base)) return undefined;
+      const proof = chunks.find((chunk) => {
+        const names = mentioned.get(chunk)!;
+        return names.some((name) => sameAlias(name, base)) && names.some((name) => sameAlias(name, target)) &&
+          /(?:납땜|solder)/iu.test(chunk.content) && /(?:헤더|headers)/iu.test(chunk.content);
+      });
+      return proof && { base, proof };
+    });
+    const projected = new Map<T, (T | undefined)[]>();
+    const matches = new Map(chunks.map((chunk) => {
+      const mentions = mentioned.get(chunk)!;
+      const direct = [a, b].map((target) => mentions.some((name) => sameAlias(name, target)));
+      if (abbreviated && shortened && direct.some(Boolean)) {
+        const shortMentions: string[] = modelKey(chunk.content).match(abbreviated) ?? [];
+        shortened.forEach((label, i) => { if (shortMentions.includes(label)) direct[i] = true; });
+      }
+      const proofs = modelMaps.map((mapping, i) => !direct[i] && mapping && mentions.some((name) => sameAlias(name, mapping.base)) &&
+        /\d+(?:\.\d+)?\s*(?:[kmgt]i?b|킬로바이트|메가바이트|기가바이트)/iu.test(chunk.content) ? mapping.proof : undefined);
+      projected.set(chunk, proofs);
+      return [chunk, direct.map((matched, i) => matched || Boolean(proofs[i]))] as const;
+    }));
+    const relevant = chunks.filter((chunk) => matches.get(chunk)!.some(Boolean));
+    const covered = new Map(relevant.map((chunk) => [chunk, terms.filter((term) => literalTextPattern([term]).test(modelKey(chunk.content)))]));
+    const requirements = [0, 1].map((side) => new Set(relevant.filter((chunk) => matches.get(chunk)![side])
+      .flatMap((chunk) => covered.get(chunk)!)));
+    if (terms.length && requirements.some((side) => !side.size)) continue;
+    const coversBothModels = (excerpts: T[]) => [0, 1].every((side) => {
+      const forSide = excerpts.filter((chunk) => {
+        const proof = projected.get(chunk)?.[side];
+        return matches.get(chunk)?.[side] && (!proof || excerpts.includes(proof));
+      });
+      const coverage = new Set(forSide.flatMap((chunk) => covered.get(chunk) ?? []));
+      return forSide.length > 0 && [...requirements[side]].every((term) => coverage.has(term));
+    });
     if (!coversBothModels(relevant)) continue;
     if (match) return undefined;
 
-    const shared = relevant.find((item) => coversBothModels([item]));
-    match = { evidence: shared ? [shared, ...relevant.filter((item) => item !== shared)] : relevant, coversBothModels };
+    if (terms.length) {
+      const selected: T[] = [];
+      const remaining = requirements.map((side) => new Set(side));
+      while (remaining.some((side) => side.size)) {
+        const gain = (chunk: T) => remaining.reduce((sum, side, index) => sum + (matches.get(chunk)![index]
+          ? covered.get(chunk)!.filter((term) => side.has(term)).length : 0), 0);
+        const next = relevant.reduce((best, chunk) => gain(chunk) > gain(best) ? chunk : best);
+        if (!gain(next)) break;
+        selected.push(next);
+        remaining.forEach((side, index) => {
+          if (matches.get(next)![index]) covered.get(next)!.forEach((term) => side.delete(term));
+        });
+      }
+      for (const proof of selected.flatMap((chunk) => projected.get(chunk) ?? [])) {
+        if (proof && !selected.includes(proof)) selected.push(proof);
+      }
+      if (!coversBothModels(selected)) continue;
+      match = { evidence: selected, coversBothModels };
+    } else {
+      const shared = relevant.find((item) => coversBothModels([item]));
+      match = { evidence: shared ? [shared, ...relevant.filter((item) => item !== shared)] : relevant, coversBothModels };
+    }
   }
   return match;
+}
+
+function contextualModelLabels(left: string, right: string): [string, string] | undefined {
+  const words = [left.split(" "), right.split(" ")];
+  const limit = Math.min(...words.map((name) => name.length)) - 1;
+  let prefix = 0;
+  while (prefix < limit && words[0][prefix] === words[1][prefix]) prefix++;
+  if (!prefix) return undefined;
+  const [a, b] = words.map((name) => name.slice(prefix).join(" "));
+  // These labels are usable only alongside an explicit full model name in the same excerpt.
+  return [a, b].every((label) => label.length >= 3 && /\p{L}/u.test(label) && !/^\d+\s*[a-z]*$/iu.test(label)) ? [a, b] : undefined;
+}
+
+function sharedComparisonTerms(terms: string[]) {
+  const topical = [...new Set(terms.map(modelKey).map((term) => term.replace(/^([가-힣]{3,})[와과]$/u, "$1")))].filter((term) => term.length > 1 &&
+    !/^(?:비교|차이|각각|서로|어떤|같은|다른|모델|두개|둘다|vs|versus|compare|comparison|difference|differences|and|both|each|model)s?[은는이가을를]?$/iu.test(term));
+  const focused = topical.filter((term) => !/^(?:내장|제어|핀|위치|커넥터|단자|지원|사용|built-?in|pin|pins|control|connector|connectors|position|location|support)$/iu.test(term));
+  const keywords = focused.length ? focused : topical;
+  return [...keywords, ...keywords.slice(1).map((term, index) => `${keywords[index]} ${term}`)];
 }
 
 export function planChatEvidence<T extends ManualOption>(requested: Comparison | undefined, evidence: T[], manualId?: string) {

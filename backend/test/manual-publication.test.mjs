@@ -505,9 +505,14 @@ for (const hybrid of [false, true]) {
     assert.equal(wrongVariant.resolvedModelAlias, undefined);
 
     const compared = runRoute({ ...options, question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
-    assert.equal(compared.answerStatus, "insufficient_evidence");
+    assert.equal(compared.answerStatus, "answered");
     assert.equal(compared.resolvedModelAlias, undefined);
-    assert.deepEqual(compared.citations, []);
+    assert.deepEqual(compared.citations.map(({ chunkId }) => chunkId).sort(), ["base", "wireless"]);
+    assert.match(compared.answer, /GP25/);
+    assert.match(compared.answer, /WL_GPIO0/);
+    const oneSide = runRoute({ ...options, rows: [wireless], question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
+    assert.equal(oneSide.answerStatus, "insufficient_evidence");
+    assert.deepEqual(oneSide.citations, []);
   });
 
   test(`${hybrid ? "hybrid" : "lexical"} search keeps technical terms after English question wording`, () => {
@@ -744,6 +749,19 @@ test("chat skips retrieval and generation for an unsupported named variant", () 
   assert.equal(answer.answerStatus, "insufficient_evidence");
   assert.deepEqual(answer.citations, []);
   assert.deepEqual(answer.generationRequests, []);
+});
+
+test("chat holds an unknown spelled-out model number when a registered sibling exists", () => {
+  const modelName = "diyPresso Two";
+  const row = { ...evidence, modelName, content: "diyPresso Two 물통의 용량은 1 L입니다." };
+  const options = { route: "/api/chat/ask", rows: [row], applicability: [modelName], generation: "local",
+    catalogRows: [{ alias: modelName.toLowerCase(), product: modelName.toLowerCase(), revisionId, versions: [] }] };
+  for (const scoped of [false, true]) {
+    const blocked = runRoute({ ...options, scoped, question: "diyPresso Three 물통 용량?", expectedTerms: [], expectedCatalogAlias: modelName.toLowerCase() });
+    assert.equal(blocked.answerStatus, "insufficient_evidence");
+    assert.deepEqual(blocked.citations, []);
+    assert.deepEqual(blocked.generationRequests, []);
+  }
 });
 
 test("chat holds an unknown numbered W variant even when its base manual was selected", () => {
