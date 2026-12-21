@@ -42,7 +42,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 ### `GET /api/categories`
 
-`200`의 `data`는 내부 카테고리 트리입니다. 각 노드는 `id`, `parentId`, `depth`, `slug`, `slugPath`, `name`, `description`, `sortOrder`, `manualCount`, `children`을 가집니다. `manualCount`는 해당 노드에 직접 연결된 설명서 수입니다.
+`200`의 `data`는 내부 카테고리 트리입니다. 각 노드는 `id`, `parentId`, `depth`, `slug`, `slugPath`, `name`, `description`, `sortOrder`, `manualCount`, `aiReadyCount`, `children`을 가집니다. `manualCount`는 해당 노드에 직접 연결된 설명서 수입니다. `aiReadyCount`는 그중 현재 실행 환경에서 질문 가능한 설명서 수이며 `GET /api/manuals?aiReady=true`와 같은 권리·판본·청크 조건을 적용합니다. 하위 분류까지 집계하려면 자식 노드들의 직접 수를 더합니다.
 
 ### `GET /api/manufacturers`
 

@@ -47,6 +47,8 @@
 | `5.1 정원 자동화 장비` | OpenSprinkler `v2.x`, `2.0`–`2.3` | 펌웨어 2.1.4 · 2015-05-17 · 영어 PDF, 한국어 쪽별 요약 | [공식 보관 PDF](https://rayshobby.net/docs/os_fw214_manual.pdf) | 15쪽 · 57개 청크 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [원본 15쪽 CC BY-SA 3.0](https://rayshobby.net/docs/os_fw214_manual.pdf#page=15) · 로컬 처리 |
 | `1.43 에너지 모니터` | OpenEnergyMonitor `emonTH3` | Git `83aaea1` · 영어 원문, 한국어 요약 | [공식 저장소 사용자 문서](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/docs/index.rst) | 웹 문서 14개 구간 | [개발 DB 등록](#143-에너지-모니터) · 2026-12-21 [CC BY-SA 4.0](https://github.com/openenergymonitor/emonTH3/blob/83aaea17f602e62477c41418b196d025abee7e7c/LICENSE) · 로컬 처리 |
 | `3.3 입력 장치` | Makers Making Change `Twitch Switch` V3.0 | V3.0 · 2024-03 · 영어 PDF, 한국어 쪽별 요약 | [공식 고정 PDF](https://raw.githubusercontent.com/makersmakingchange/Twitch-Switch/2568bce0ad01b6f720d286bd0e26e99f339be0e4/Documentation/Twitch_Switch_User_Guide.pdf) | 16쪽 · 28개 청크 | [개발 DB 등록](#33-입력-장치) · 2026-12-21 [CC BY-SA 4.0](https://github.com/makersmakingchange/Twitch-Switch/blob/2568bce0ad01b6f720d286bd0e26e99f339be0e4/README.md#license) · 로컬 처리 |
+| `3.6 3D 프린터` | LulzBot `Mini` | `6.0-20161006` · 영어 PDF, 한국어 쪽별 요약 | [공식 PDF](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf) | 90쪽 · 90개 청크 | [개발 DB 등록](#36-3d-프린터) · 2026-12-21 [2쪽 CC BY-SA 4.0](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2) · 로컬 처리 |
+| 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -156,6 +158,7 @@
 | `3.3` | 입력 장치 | `computer/input-device` |
 | `3.4` | 디스플레이 | `computer/display` |
 | `3.5` | 확장 보드 | `computer/expansion-board` |
+| `3.6` | 3D 프린터 | `computer/3d-printer` |
 | `4` | TV/음향 | `tv-audio` |
 | `4.1` | TV | `tv-audio/tv` |
 | `4.2` | 사운드바 | `tv-audio/soundbar` |
@@ -177,21 +180,88 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 13:25:32 KST
+조회 시각 2026-12-21 13:52:36 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 230개 |
-| 등록 판본 | 230개 |
+| 등록 설명서 | 231개 |
+| 등록 판본 | 231개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 223개 |
-| 개발 환경에서 질문 가능한 판본 | 223개 |
-| 공개 환경에서 질문 가능한 설명서 | 45개 |
-| 공개 환경에서 질문 가능한 판본 | 45개 |
-| 전체 청크 | 10,719개 |
+| 개발 환경에서 질문 가능한 설명서 | 224개 |
+| 개발 환경에서 질문 가능한 판본 | 224개 |
+| 공개 환경에서 질문 가능한 설명서 | 46개 |
+| 공개 환경에서 질문 가능한 판본 | 46개 |
+| 전체 청크 | 10,809개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,706개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 223개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,796개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 224개 |
+
+#### 분류별 설명서 집계
+
+각 분류의 직접 등록 및 모든 하위 분류를 포함합니다. 여러 판본이 질문 가능한 설명서도 분류 안에서 한 번만 계산합니다. 상위와 하위 행은 합산하면 중복되므로 전체 수량은 위 표를 사용합니다. 공개 질문 가능이 0개인 분류는 수집 후보를 찾는 데 활용합니다.
+
+| 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
+| --- | --- | ---: | ---: | ---: |
+| 가전 | appliances | 47개 | 41개 | 5개 |
+| 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
+| 공기 청정기 | appliances/air-purifier | 4개 | 4개 | 0개 |
+| 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
+| 제빵기 | appliances/bread-maker | 0개 | 0개 | 0개 |
+| 커피 머신 | appliances/coffee-machine | 0개 | 0개 | 0개 |
+| 쿠커 후드 | appliances/cooker-hood | 0개 | 0개 | 0개 |
+| 튀김기 | appliances/deep-fryer | 0개 | 0개 | 0개 |
+| 제습기 | appliances/dehumidifier | 1개 | 1개 | 0개 |
+| 식기 건조기 | appliances/dish-dryer | 0개 | 0개 | 0개 |
+| 식기 세척기 | appliances/dishwasher | 3개 | 3개 | 0개 |
+| 감염 제거 캐비닛 | appliances/disinfection-cabinet | 0개 | 0개 | 0개 |
+| 의류 건조기 | appliances/dryer | 3개 | 3개 | 0개 |
+| 에너지 모니터 | appliances/energy-monitor | 1개 | 1개 | 1개 |
+| 에스프레소 머신 | appliances/espresso-machine | 1개 | 1개 | 1개 |
+| 선풍기 | appliances/fan | 0개 | 0개 | 0개 |
+| 스탠딩오븐 | appliances/freestanding-oven | 0개 | 0개 | 0개 |
+| 냉동고 | appliances/freezer | 0개 | 0개 | 0개 |
+| 휴대용 진공청소기 | appliances/handheld-vacuum | 0개 | 0개 | 0개 |
+| 히터 | appliances/heater | 0개 | 0개 | 0개 |
+| 가습기 | appliances/humidifier | 1개 | 0개 | 0개 |
+| 다리미 | appliances/iron | 0개 | 0개 | 0개 |
+| 다림질 시스템 | appliances/ironing-system | 0개 | 0개 | 0개 |
+| 주전자 | appliances/kettle | 0개 | 0개 | 0개 |
+| 김치냉장고 | appliances/kimchi-fridge | 2개 | 2개 | 0개 |
+| 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
+| 전자렌지 | appliances/microwave | 3개 | 3개 | 0개 |
+| 오븐 | appliances/oven | 3개 | 3개 | 0개 |
+| 레인지 | appliances/range | 2개 | 2개 | 0개 |
+| 냉장고 | appliances/refrigerator | 0개 | 0개 | 0개 |
+| 양문형 냉장고 | appliances/side-by-side-refrigerator | 0개 | 0개 | 0개 |
+| 소다 제조기 | appliances/soda-maker | 0개 | 0개 | 0개 |
+| 스태킹 키트 | appliances/stacking-kit | 0개 | 0개 | 0개 |
+| 스팀 청소기 | appliances/steam-cleaner | 0개 | 0개 | 0개 |
+| 티 머신 | appliances/tea-machine | 0개 | 0개 | 0개 |
+| 토스터 | appliances/toaster | 0개 | 0개 | 0개 |
+| 진공 청소기 | appliances/vacuum | 3개 | 2개 | 0개 |
+| 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
+| 세탁기 | appliances/washer | 9개 | 7개 | 0개 |
+| 세탁기 겸 건조기 | appliances/washer-dryer | 2개 | 2개 | 0개 |
+| 워터 디스펜서 | appliances/water-dispenser | 0개 | 0개 | 0개 |
+| 정수기 | appliances/water-purifier | 5개 | 4개 | 0개 |
+| 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
+| 와인 캐비닛 | appliances/wine-cabinet | 0개 | 0개 | 0개 |
+| 컴퓨터/주변기기 | computer | 85개 | 85개 | 28개 |
+| 3D 프린터 | computer/3d-printer | 2개 | 2개 | 2개 |
+| 디스플레이 | computer/display | 2개 | 2개 | 2개 |
+| 확장 보드 | computer/expansion-board | 1개 | 1개 | 1개 |
+| 입력 장치 | computer/input-device | 4개 | 4개 | 4개 |
+| 노트북 | computer/laptop | 61개 | 61개 | 4개 |
+| 프린터 | computer/printer | 0개 | 0개 | 0개 |
+| 디지털/모바일 | digital-mobile | 93개 | 92개 | 7개 |
+| 카메라 | digital-mobile/camera | 3개 | 3개 | 3개 |
+| 현미경 | digital-mobile/microscope | 1개 | 1개 | 1개 |
+| 스마트폰 | digital-mobile/smartphone | 52개 | 51개 | 1개 |
+| 태블릿 | digital-mobile/tablet | 35개 | 35개 | 0개 |
+| 정원/농업 장비 | garden-agriculture | 2개 | 2개 | 2개 |
+| 정원 자동화 장비 | garden-agriculture/automated-garden | 2개 | 2개 | 2개 |
+| TV/음향 | tv-audio | 4개 | 4개 | 4개 |
+| TV | tv-audio/tv | 0개 | 0개 | 0개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -726,9 +796,7 @@ npm run inventory:manuals -- --write
 
 ## 3.2 프린터
 
-- `공개 라이선스 PDF` **LulzBot TAZ SideKick 289·747 사용 설명서**
-  - 두 모델이 공용 판본 `v1.2 · 2022-02-09`를 씁니다. 원본 PDF 100쪽 중 83쪽에 검색용 텍스트가 있으며, 추출 청크 55개와 한국어 요약 청크 4개를 로컬에서 임베딩했습니다.
-  - 2026-12-12 개발 DB에서 두 모델 별칭이 같은 판본에 연결되고 SD 인쇄·USB 연결·자동 측정·필라멘트 규격의 근거가 PDF 물리 쪽을 여는 것을 확인했습니다. [공식 PDF의 이용 조건](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4) · [매니페스트](../../backend/examples/manual-lulzbot-taz-sidekick.json)
+- 일반 프린터의 등록·공개 수는 [분류별 설명서 집계](#분류별-설명서-집계)에서 확인한다.
 
 ## 3.3 입력 장치
 
@@ -752,6 +820,16 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 웹 문서` **Raspberry Pi M.2 HAT+ 사용 안내**
   - Git `743d086`의 장착, 전원 주의 사항과 NVMe 부팅 등 6개 구간을 적재하고 로컬 임베딩했습니다. 표준형과 Compact는 같은 판본에 연결하고 사용할 수 있는 SSD 길이를 구분합니다. [매니페스트](../../backend/examples/manual-raspberry-pi-m2-hat-plus.json)
+
+## 3.6 3D 프린터
+
+- `공개 라이선스 PDF` **LulzBot TAZ SideKick 289·747 사용 설명서**
+  - 두 모델이 공용 판본 `v1.2 · 2022-02-09`를 씁니다. 원본 PDF 100쪽 중 83쪽에 검색용 텍스트가 있으며, 추출 청크 55개와 한국어 요약 청크 4개를 로컬에서 임베딩했습니다.
+  - 2026-12-12 개발 DB에서 두 모델 별칭이 같은 판본에 연결되고 SD 인쇄·USB 연결·자동 측정·필라멘트 규격의 근거가 PDF 물리 쪽을 여는 것을 확인했습니다. [공식 PDF의 이용 조건](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4) · [매니페스트](../../backend/examples/manual-lulzbot-taz-sidekick.json)
+  - 2026-12-21 기존 설명서 ID와 59개 청크·로컬 벡터를 유지한 채 `021`로 일반 프린터에서 3D 프린터로 이동했습니다.
+- `공개 라이선스 PDF` **LulzBot Mini 3D 프린터 사용 설명서**
+  - 제조사/모델: `LulzBot` / `LulzBot Mini`. 문서 판본은 `6.0-20161006`이며 Mini 2의 적용 판본은 확인되지 않았습니다.
+  - 공식 PDF 90쪽의 83개 텍스트 쪽을 추출하고 실제 빈 7쪽을 확인했습니다. 한국어 쪽별 요약 53개와 원문을 합쳐 90개 청크·로컬 벡터를 2026-12-21 개발 DB에 적재했습니다. [원본 2쪽의 권리 표시](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2) · [매니페스트](../../backend/examples/manual-lulzbot-mini.json) · [28문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-lulzbot-mini-설명서)
 
 # 4. TV/음향
 

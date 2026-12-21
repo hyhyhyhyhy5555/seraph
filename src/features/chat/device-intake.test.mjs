@@ -242,6 +242,38 @@ test("a product selected from the full list stays visible when the choices colla
   assert.equal(app.requests[0].params.categoryId, "7");
 });
 
+test("prioritizes ready categories, sums direct and nested counts, and leaves zero-ready categories selectable", async (t) => {
+  const catalog = [
+    ...Array.from({ length: 6 }, (_, index) => ({ id: `empty-${index}`, name: `대기 ${index}`, manualCount: 1, aiReadyCount: 0, children: [] })),
+    { id: "parent", name: "기기", manualCount: 2, aiReadyCount: 1, children: [
+      { id: "child", name: "측정기", manualCount: 2, aiReadyCount: 1, children: [
+        { id: "nested", name: "에너지 모니터", manualCount: 3, aiReadyCount: 2, children: [] }
+      ] }
+    ] },
+    { id: "legacy", name: "기존", manualCount: 1, children: [] }
+  ];
+  const request = t.mock.fn();
+  const app = fixture(t, "android", catalog, { onRequestManual: request });
+  await app.start();
+  const parent = button(app.view(), /^기기$/);
+  assert.equal(parent.accessibilityHint, "질문 가능 4개");
+  assert.ok(find(parent.children, (node) => node.type === "Text" && node.props.children === "질문 가능 4개"));
+  assert.equal(button(app.view(), /^측정기$/).accessibilityHint, "질문 가능 3개");
+  assert.equal(button(app.view(), /^대기 5$/), undefined);
+  button(app.view(), /^전체 보기$/).onPress();
+  assert.equal(button(app.view(), /^기존$/).accessibilityHint, undefined);
+  const empty = button(app.view(), /^대기 5$/);
+  assert.equal(empty.accessibilityHint, "질문 가능 0개");
+  empty.onPress();
+  app.advance();
+  assert.equal(app.requests[0].params.categoryId, "empty-5");
+  assert.equal(app.requests[0].params.aiReady, true);
+  app.requests[0].resolve([]);
+  await tick();
+  button(app.view(), /^설명서 요청하기$/).onPress();
+  assert.deepEqual(request.mock.calls[0].arguments, ["대기 5"]);
+});
+
 test("aborts a category lookup and ignores a late result after switching categories", async (t) => {
   const app = fixture(t);
   await app.start();

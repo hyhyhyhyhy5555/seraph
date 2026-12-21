@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { PDF_PARSER_VERSION } from "../src/manualParserVersion.ts";
 import { modelKeySql } from "../src/modelIdentity.ts";
+import { contentsListPattern, contentsNavigationQuestion } from "../src/ragContents.ts";
 
 const id = "f2919534-329a-40be-b182-6880b1704ade";
 const revisionId = "abaea5f0-4b61-4133-b019-c346cbe8fbd8";
@@ -38,10 +39,11 @@ const physicalPdf = {
 function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
-  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false
+  applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false,
+  expectContentsFilter, expectedAcronyms
 }) {
   const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
-    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly };
+    catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
@@ -49,7 +51,7 @@ function runRoute({
     const { Pool } = require("pg");
     const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
-      expectedRevisionIds, editionRows, manualOnly } = ${JSON.stringify(options)};
+      expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
     const manualId = ${JSON.stringify(id)};
     const revisionId = ${JSON.stringify(revisionId)};
@@ -173,6 +175,20 @@ function runRoute({
       assert.match(sql, /when term ~ '\^\[a-z\]\{2\}\$' then manual_chunks.search_vector @@ plainto_tsquery\('simple', term\)/);
       assert.ok(sql.includes("manual_chunks.content ~* ('(^|[^a-z0-9_.,])'"));
       assert.ok(sql.includes("'\\1[[:space:]]*\\2'"));
+      assert.ok(sql.includes("(?:mm|cm)(?:/s)?"));
+      assert.ok(sql.includes("(?![[:space:]]*/)"));
+      assert.ok(sql.includes("'(^|[^a-z0-9_.,])'"));
+      assert.ok(sql.includes("'(^|[^a-z0-9_])'"));
+      assert.ok(sql.includes("manual_chunks.search_vector @@ plainto_tsquery('simple', term) or (case when term ~ '^[a-z]+$' then manual_chunks.content ~*"));
+      assert.ok(sql.includes("term ~ '^[가-힣]{2,}[은는이가을를와과]$' and manual_chunks.content ilike '%' || left(term, -1) || '%'"));
+      assert.ok(sql.includes("then case when length(term) > 3 then 6 else 3 end"));
+      assert.ok(sql.includes("term = '+++' then manual_chunks.content ~ '(^|[^+])[+]{3}([^+]|$)'"));
+      assert.ok(sql.includes("where (term = '+++' or (term ~ '[[:alpha:]]' and length(term) >= 2))"));
+      assert.ok(sql.indexOf("and length(term) >= 3 then 12") < sql.indexOf("and manual_chunks.content ilike '%' || left(term, -1) || '%'"));
+      if (expectedAcronyms) {
+        assert.deepEqual(params.at(-1), expectedAcronyms);
+        assert.ok(sql.includes("term = any($" + (hybridRetrieval ? "13" : "9") + "::text[]) then case when"));
+      }
       assert.match(sql, /"manualRightsStatus"/);
       assert.match(sql, /"revisionRightsStatus"/);
       assert.match(sql, hybridRetrieval ? /eligible\.parser_version as "parserVersion"/ : /manual_revisions\.parser_version as "parserVersion"/);
@@ -194,9 +210,16 @@ function runRoute({
       if (expectedTerms?.length) return { rows: [] };
       const limit = params[hybridRetrieval ? 6 : 5];
       const revisionIds = params[hybridRetrieval ? 10 : 7];
+      const contentsFilter = sql.includes(${JSON.stringify(`and manual_chunks.content !~* '${contentsListPattern}'`)});
+      if (expectContentsFilter !== undefined) {
+        assert.equal(contentsFilter, expectContentsFilter);
+        if (contentsFilter) assert.ok(sql.indexOf("and manual_chunks.content !~*") < sql.indexOf("limit"));
+      }
+      const contentsRegex = new RegExp(${JSON.stringify(contentsListPattern)}, "iu");
       if (expectedLimit) assert.equal(limit, expectedLimit);
       if (expectedRevisionIds) assert.deepEqual(new Set(revisionIds), new Set(expectedRevisionIds));
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
+        (!contentsFilter || !contentsRegex.test(row.content)) &&
         (!revisionIds || revisionIds.includes(row.revisionId))).slice(0, limit) };
     };
 
@@ -1756,3 +1779,62 @@ test("a validated full software release does not compete with procedure terms in
     assert.equal(editionQuestion.citations[0].chunkId, editionChunk.chunkId);
   }
 });
+
+const flatContents = "CONTENTS\n\n2.15 Support · · · 52 3 Maintaining Your 3D Printer · · · 59 3.3 PEI Print Surface · · · 60 4.6 Using 1.75mm filament · · · 66";
+const lineContents = "목차\n안전 수칙 ........ 8\n제품 관리 ........ 45";
+const mixedContents = lineContents + "\n전원을 끄고 1분 동안 기다리세요.";
+
+test("contents list requires an entire heading and multiple complete leader-page entries", () => {
+  const pattern = new RegExp(contentsListPattern, "iu");
+  for (const content of [flatContents, lineContents, "Table of Contents\r\nChapter 1 .... 8\r\nChapter 2 .... 10"]) assert.ok(pattern.test(content), content);
+  for (const content of [mixedContents, "CONTENTS\n3.1 Support · · · 52", "Safety rules\n1. Start · · · 2 2. Stop · · · 3", "차례\n안전 수칙 ........ 8\n먼저 전원을 끄세요.\n제품 관리 ........ 45"]) assert.ok(!pattern.test(content), content);
+  for (const question of ["목차 보여줘", "노즐 교체는 몇 페이지에 있어?", "Which page discusses filament?", "Show the table of contents"]) assert.ok(contentsNavigationQuestion(question), question);
+  for (const question of ["PEI 표면에 아세톤을 써도 돼?", "프린터 청소 순서를 차례대로 알려줘", "What are the package contents?"]) assert.ok(!contentsNavigationQuestion(question), question);
+});
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} excludes only pure contents rows before ranking for factual questions`, () => {
+    const rows = [
+      { ...evidence, chunkId: "flat-contents", content: flatContents },
+      { ...evidence, chunkId: "line-contents", content: lineContents },
+      { ...evidence, chunkId: "mixed-contents", content: mixedContents },
+      { ...evidence, chunkId: "body", content: "PEI Print Surface: disconnect power before cleaning." }
+    ];
+    const factual = runRoute({ route: "/api/rag/search", rows, hybrid, question: "How do I clean the PEI print surface?", expectContentsFilter: true });
+    assert.deepEqual(factual.evidence.map(({ chunkId }) => chunkId), ["mixed-contents", "body"]);
+    const nav = runRoute({ route: "/api/rag/search", rows, hybrid, question: "Show the table of contents", expectContentsFilter: false });
+    assert.ok(nav.evidence.some(({ chunkId }) => chunkId === "flat-contents"));
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} keeps decimal length and speed quantities intact`, () => {
+    const rows = [{ ...evidence, content: "1.75 mm filament and 175 mm/s print speed." }];
+    for (const question of ["1.75mm 필라멘트?", "1.75 mm 필라멘트?"]) {
+      const result = runRoute({ route: "/api/rag/search", rows, hybrid, question, expectedTerms: [["1.75mm", "필라멘트"]], expectedAcronyms: [] });
+      assert.equal(result.evidence.length, 1);
+    }
+    for (const question of ["175mm/s 출력 속도?", "175 mm / s 출력 속도?"]) {
+      const result = runRoute({ route: "/api/rag/search", rows, hybrid, question, expectedTerms: [["175mm/s", "출력", "속도"]], expectedAcronyms: [] });
+      assert.equal(result.evidence.length, 1);
+    }
+  });
+  test(`${hybrid ? "hybrid" : "lexical"} keeps acronym identity and Korean particle-bearing original terms for scoring`, () => {
+    const rows = [{ ...evidence, content: "PLA 권장 온도와 ABS와 APA 재료 설정. 노즐 지름은 0.5 mm, 후퇴 속도는 25 mm/s 미만입니다." }];
+    const material = runRoute({ route: "/api/rag/search", rows, hybrid, question: "PLA와 ABS 및 APA 권장 온도는?",
+      expectedTerms: [["pla", "abs", "및", "apa", "권장", "온도는"]], expectedAcronyms: ["pla", "abs", "apa"] });
+    assert.equal(material.evidence.length, 1);
+    const nozzle = runRoute({ route: "/api/rag/search", rows, hybrid, question: "기본 노즐 지름과 권장 후퇴 속도는?",
+      expectedTerms: [["기본", "노즐", "지름과", "권장", "후퇴", "속도는"]], expectedAcronyms: [] });
+    assert.equal(nozzle.evidence.length, 1);
+  });
+}
+
+for (const hybrid of [false, true]) {
+  test(`${hybrid ? "hybrid" : "lexical"} preserves an explicit three-plus serial command as a technical term`, () => {
+    const rows = [{ ...evidence, content: "설정 모드는 RESET 이후 아무 키나 입력하면 됩니다. +++를 보낼 필요가 없습니다." }];
+    const result = runRoute({ route: "/api/rag/search", rows, hybrid, question: "설정 메뉴에 들어가려면 +++를 보내야 해? 통신 설정은?",
+      expectedTerms: [["설정", "메뉴에", "들어가려면", "+++", "를", "보내야", "해", "통신", "설정은"]], expectedAcronyms: [] });
+    assert.equal(result.evidence.length, 1);
+  });
+}

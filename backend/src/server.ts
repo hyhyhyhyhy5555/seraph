@@ -31,6 +31,7 @@ import { developmentManualRights, pendingManualStatuses, pendingRevisionStatuses
 import { readManualRequestReceipt, updateManualRequestDetails } from "./manualRequestTriageQueries";
 import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentity";
 import { createRequestLimit } from "./requestLimit";
+import { contentsListPattern, contentsNavigationQuestion } from "./ragContents";
 
 type CategoryRow = {
   id: string;
@@ -42,6 +43,7 @@ type CategoryRow = {
   description: string | null;
   sort_order: number;
   manual_count: number;
+  ai_ready_count: number;
 };
 
 type CategoryNode = {
@@ -54,6 +56,7 @@ type CategoryNode = {
   description: string | null;
   sortOrder: number;
   manualCount: number;
+  aiReadyCount: number;
   children: CategoryNode[];
 };
 
@@ -198,6 +201,7 @@ function buildCategoryTree(rows: CategoryRow[]) {
       description: row.description,
       sortOrder: row.sort_order,
       manualCount: row.manual_count,
+      aiReadyCount: row.ai_ready_count,
       children: []
     });
   }
@@ -287,7 +291,7 @@ const releaseQuestionWords = new Set([
 ]);
 
 function extractSearchTerms(question: string, normalizeTerm = stripIdentifierParticle) {
-  const terms = question.match(/(?<![a-zA-Z0-9_.,])\d+(?:[.,]\d+)?(?:\s*(?:[kKmM]?[vV]|[mM][aA]|A)|a)(?![a-zA-Z0-9])|[\p{L}\p{N}]+/gu) ?? [];
+  const terms = question.match(/(?<![a-zA-Z0-9_.,])\d+(?:[.,]\d+)?(?:\s*(?:[kKmM]?[vV]|[mM][aA]|A|[mcMC][mM](?:\s*\/\s*[sS])?)|a)(?![a-zA-Z0-9])|(?<![a-zA-Z0-9+])\+{3}(?![a-zA-Z0-9+])|[\p{L}\p{N}]+/gu) ?? [];
   return [...new Set(terms
     .map((term) => term.toLowerCase().replace(/\s+/g, ""))
     .map(normalizeTerm)
@@ -358,28 +362,66 @@ const maxSemanticDistanceWithKeywordMatch = 0.315;
 const maxLocalSemanticDistance = 0.48;
 const maxLocalSemanticDistanceWithKeywordMatch = 0.52;
 
-// A voltage/current quantity can have either compact or spaced notation, including a Korean suffix.
+// Quantities can have compact or spaced units, including a Korean suffix.
 function searchTermMatch(column: string) {
-  return String.raw`(case when term ~ '^[0-9]+(?:[.,][0-9]+)?(?:kv|mv|v|ma|a)$'
-    then ${column} ~* ('(^|[^a-z0-9_.,])' || replace(regexp_replace(term, '^([0-9]+(?:[.,][0-9]+)?)([a-z]+)$', '\1[[:space:]]*\2'), '.', '[.]') || '([^a-z0-9_]|$)')
+  return String.raw`(case when term = '+++' then ${column} ~ '(^|[^+])[+]{3}([^+]|$)'
+    when term ~ '^[0-9]+(?:[.,][0-9]+)?(?:kv|mv|v|ma|a|(?:mm|cm)(?:/s)?)$'
+    then ${column} ~* ('(^|[^a-z0-9_.,])' || replace(replace(regexp_replace(term, '^([0-9]+(?:[.,][0-9]+)?)([a-z]+(?:/s)?)$', '\1[[:space:]]*\2'), '.', '[.]'), '/', '[[:space:]]*/[[:space:]]*') ||
+      case when term ~ '(mm|cm)$' then '(?![[:space:]]*/)' else '' end || '([^a-z0-9_]|$)')
     else ${column} ilike '%' || term || '%' end)`;
 }
 
 const contentTermMatch = searchTermMatch("manual_chunks.content");
-const topicTermsQuery = `
+function latinWordMatch(column: string) {
+  return `(case when term ~ '^[a-z]+$' then ${column} ~* ('(^|[^a-z0-9_])' || term || '([^a-z0-9_]|$)') else false end)`;
+}
+
+const exactLatinTerm = `(manual_chunks.search_vector @@ plainto_tsquery('simple', term) or ${latinWordMatch("manual_chunks.content")})`;
+
+function questionAcronyms(question: string) {
+  return [...new Set((question.match(/(?<![a-zA-Z0-9_])[A-Z]{2,5}(?![a-zA-Z0-9_])/gu) ?? []).map((term) => term.toLowerCase()))];
+}
+
+function contentTermScore(acronymParam: string) {
+  return `coalesce((
+    select sum(case
+      when term = '+++' and ${contentTermMatch} then 30
+      when term = any(${acronymParam}) then case when ${exactLatinTerm} then 30 else 0 end
+      when ${contentTermMatch} and term ~ '[0-9]' and term ~ '[[:alpha:]]' and length(term) <= 8 then 30
+      when ${contentTermMatch} and term ~ '^[0-9]+$' then 4
+      when term ~ '^[a-z]{2,4}$' and term not in ('and', 'on', 'off', 'not', 'no') and ${exactLatinTerm} then 16
+      when ${contentTermMatch} and length(term) >= 3 then 12
+      when ${contentTermMatch} then 3
+      when term ~ '^[가-힣]{2,}[은는이가을를와과]$' and manual_chunks.content ilike '%' || left(term, -1) || '%'
+        then case when length(term) > 3 then 6 else 3 end
+      else 0 end)
+    from unnest($3::text[]) as term
+  ), 0)`;
+}
+
+const catalogTermText = "concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)";
+
+function topicTermsQuery(acronymParam: string) {
+  return `
   select
     count(*) as term_count,
     coalesce(bool_or(case
+      when term = any(${acronymParam}) then ${exactLatinTerm}
       when term ~ '^[a-z]{2}$' then manual_chunks.search_vector @@ plainto_tsquery('simple', term)
       else ${contentTermMatch}
     end), false) as body_match
   from unnest($3::text[]) as term
-  where term ~ '[[:alpha:]]' and length(term) >= 2
-    and not ${searchTermMatch("concat_ws(' ', manuals.title, manuals.model_name, manufacturers.name, categories.name)")}
+  where (term = '+++' or (term ~ '[[:alpha:]]' and length(term) >= 2))
+    and not (case when term = any(${acronymParam}) then ${latinWordMatch(catalogTermText)} else ${searchTermMatch(catalogTermText)} end)
 `;
+}
 
 function literalSearchPattern(question: string) {
   return `%${question.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
+function excludeContentsList(question: string) {
+  return contentsNavigationQuestion(question) ? "" : `and manual_chunks.content !~* '${contentsListPattern}'`;
 }
 
 type RagEvidenceRow = Omit<RagEvidence, "attribution" | "pdfPageUrl"> & {
@@ -429,29 +471,7 @@ async function retrieveLexicalRagEvidence(
               else 0
             end +
             case when manual_chunks.content ilike $2 then 12 else 0 end +
-            coalesce((
-              select sum(
-                case
-                  when
-                    ${contentTermMatch} and
-                    term ~ '[0-9]' and
-                    term ~ '[[:alpha:]]' and
-                    length(term) <= 8
-                  then 30
-                  when
-                    ${contentTermMatch} and
-                    term ~ '^[0-9]+$'
-                  then 4
-                  when
-                    ${contentTermMatch} and
-                    length(term) >= 3
-                  then 12
-                  when ${contentTermMatch} then 3
-                  else 0
-                end
-              )
-              from unnest($3::text[]) as term
-            ), 0)
+            ${contentTermScore("$9::text[]")}
           )::int as content_score,
           (
             case when manuals.title ilike $2 then 10 else 0 end +
@@ -475,7 +495,7 @@ async function retrieveLexicalRagEvidence(
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
-        cross join lateral (${topicTermsQuery}) as topic
+        cross join lateral (${topicTermsQuery("$9::text[]")}) as topic
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
@@ -483,6 +503,7 @@ async function retrieveLexicalRagEvidence(
           and manuals.rights_status = any($7::text[])
           and manual_revisions.rights_status = any($7::text[])
           and topic.body_match
+          ${excludeContentsList(question)}
       )
       select
         "chunkId",
@@ -523,7 +544,8 @@ async function retrieveLexicalRagEvidence(
       options.revisionId ?? null,
       limit,
       searchableManualRights,
-      options.revisionIds ?? null
+      options.revisionIds ?? null,
+      questionAcronyms(question)
     ]
   );
 
@@ -539,6 +561,7 @@ async function retrieveHybridRagEvidence(
   localProfile?: string
 ) {
   const embeddingColumn = localProfile ? "local_manual_embeddings.embedding" : "manual_chunks.embedding";
+  const acronymParam = localProfile ? "$13::text[]" : "$12::text[]";
   const embeddingJoin = localProfile ? `
         left join local_manual_embeddings on local_manual_embeddings.chunk_id = manual_chunks.id
           and local_manual_embeddings.model_key = $12
@@ -580,23 +603,7 @@ async function retrieveHybridRagEvidence(
               else 0
             end +
             case when manual_chunks.content ilike $2 then 12 else 0 end +
-            coalesce((
-              select sum(
-                case
-                  when ${contentTermMatch}
-                    and term ~ '[0-9]'
-                    and term ~ '[[:alpha:]]'
-                    and length(term) <= 8 then 30
-                  when ${contentTermMatch}
-                    and term ~ '^[0-9]+$' then 4
-                  when ${contentTermMatch}
-                    and length(term) >= 3 then 12
-                  when ${contentTermMatch} then 3
-                  else 0
-                end
-              )
-              from unnest($3::text[]) as term
-            ), 0) +
+            ${contentTermScore(acronymParam)} +
             case when manuals.title ilike $2 then 10 else 0 end +
             case when coalesce(manuals.model_name, '') ilike $2 then 10 else 0 end +
             case when coalesce(manufacturers.name, '') ilike $2 then 8 else 0 end
@@ -610,7 +617,7 @@ async function retrieveHybridRagEvidence(
         join manuals on manuals.id = manual_chunks.manual_id
         join categories on categories.id = manuals.category_id
         left join manufacturers on manufacturers.id = manuals.manufacturer_id
-        cross join lateral (${topicTermsQuery}) as topic
+        cross join lateral (${topicTermsQuery(acronymParam)}) as topic
         where manual_revisions.ingestion_status in ('parsed', 'ready')
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
@@ -618,6 +625,7 @@ async function retrieveHybridRagEvidence(
           and manuals.rights_status = any($8::text[])
           and manual_revisions.rights_status = any($8::text[])
           and topic.term_count > 0
+          ${excludeContentsList(question)}
       ),
       lexical as (
         select
@@ -693,7 +701,8 @@ async function retrieveHybridRagEvidence(
       localProfile ? maxLocalSemanticDistance : maxSemanticDistance,
       localProfile ? maxLocalSemanticDistanceWithKeywordMatch : maxSemanticDistanceWithKeywordMatch,
       options.revisionIds ?? null,
-      ...(localProfile ? [localProfile] : [])
+      ...(localProfile ? [localProfile] : []),
+      questionAcronyms(question)
     ]
   );
 
@@ -1209,12 +1218,16 @@ app.get(
         c.name,
         c.description,
         c.sort_order,
-        count(m.id)::int as manual_count
+        count(m.id)::int as manual_count,
+        count(m.id) filter (where m.rights_status = any($1::text[]) and exists (
+          select 1 from manual_revisions revision
+          where revision.manual_id = m.id and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
+        ))::int as ai_ready_count
       from categories c
       left join manuals m on m.category_id = c.id
       group by c.id
       order by c.depth asc, c.sort_order asc, c.name asc
-    `);
+    `, [searchableManualRights, searchableRevisionStatuses]);
 
     response.json({
       data: buildCategoryTree(result.rows)

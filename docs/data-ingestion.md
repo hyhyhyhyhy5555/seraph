@@ -6,6 +6,8 @@
 
 새로 찾았거나 받은 설명서는 [인벤토리의 새 후보 기록](data/manual-inventory.md#새-후보-기록)에 한 판본당 한 행으로 기록합니다. 제조사·모델과 공식 URL 또는 받은 파일명부터 적고, 같은 행에서 권리와 추출 결과를 갱신합니다. 개발 DB에 적재하면 같은 인벤토리의 해당 카테고리에 판본과 임베딩 상태를 기록하고, `npm run inventory:manuals -- --write`로 [개발 DB 집계](data/manual-inventory.md#개발-db-집계)를 갱신합니다.
 
+[분류별 설명서 집계](data/manual-inventory.md#분류별-설명서-집계)에서 공개 환경의 질문 가능 수가 0개인 분류를 찾아 다음 수집을 계획합니다. 상위 분류는 직계 설명서와 모든 하위 분류를 합산하며, 하나의 설명서에 판본이 여러 개 있어도 한 번만 계산합니다.
+
 ```mermaid
 flowchart TD
     A[외부 소스 등록] --> B[카테고리 메타데이터 수집]
@@ -333,12 +335,18 @@ npm run import:manual-pdf -- --source='Arduino ABX00087 Full Pinout' --file=back
 
 TAZ SideKick 289와 747은 매니페스트 한 건에 적용 모델로 등록합니다. 확인한 PDF는 100쪽의 `v1.2 · 2022-02-09` 판본입니다. 물리 4쪽의 CC BY-SA 4.0 표기와 문서 이용 조건을 확인했습니다. 원본을 `.local/manuals/lulzbot/SK_User_Guide.pdf`에 저장합니다. 적재기는 원본 SHA-256을 매니페스트의 `expectedSha256`과 대조한 뒤 60·61·67쪽의 한국어 요약을 원문 청크와 함께 저장합니다. 인용 링크는 PDF의 물리 쪽에 연결됩니다. [공식 모델 안내](https://lulzbot.com/legacy-printers/sidekick-289) · [PDF 권리 표시](https://download.lulzbot.com/SideKick/Documents/SK_User_Guide.pdf#page=4) · [매니페스트](../backend/examples/manual-lulzbot-taz-sidekick.json)
 
+`020`은 `computer/3d-printer` 분류를 생성하고, `021`은 기존 SideKick 설명서를 원본 해시와 공식 URL로 확인해 해당 분류에 옮깁니다. 판본·청크 ID와 벡터는 유지됩니다.
+
 `LulzBot TAZ SideKick 289·747 사용 설명서`를 소스 이름으로 등록하고 [출처와 권리](#출처와-권리)의 절차를 적용합니다. 적재 후 새 판본만 로컬에서 임베딩합니다.
 
 ```sh
 npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json --dry-run
 npm run import:manual-pdf -- --source='LulzBot TAZ SideKick 289·747 사용 설명서' --file=backend/examples/manual-lulzbot-taz-sidekick.json
 ```
+
+#### LulzBot Mini 3D 프린터
+
+공식 Mini 1.04 다운로드 경로의 PDF 90쪽을 확인했습니다. 2쪽에 Aleph Objects, Inc.의 CC BY-SA 4.0과 문서 판본 `6.0-20161006`이 표시됩니다. 원본을 `.local/manuals/lulzbot-mini/interior_9780989378468.pdf`에 저장하고 [매니페스트](../backend/examples/manual-lulzbot-mini.json)의 해시와 대조합니다. 출처 이름은 `LulzBot Mini 3D 프린터 사용 설명서`입니다. 승인된 PDF 일괄 적재로 로컬 임베딩하고, 안전 조건과 Cura 사용 안내를 물리 쪽별 한국어 요약에 보존합니다. [공식 원본 및 권리 표시](https://download.lulzbot.com/Mini/1.04/documentation/Manual/interior_9780989378468.pdf#page=2)
 
 #### Purism Librem 5 빠른 시작 설명서
 

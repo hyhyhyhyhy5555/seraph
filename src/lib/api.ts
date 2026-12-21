@@ -91,6 +91,7 @@ export type Category = {
   description?: string | null;
   sortOrder?: number;
   manualCount: number;
+  aiReadyCount?: number;
   children: Category[];
 };
 

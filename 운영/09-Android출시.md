@@ -84,6 +84,11 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 최신 프론트엔드 번들을 적용한 테스트 APK를 API 36·16KB·320dp 에뮬레이터에서 시험했다. 채팅의 제품 검색에서 결과가 없는 `QA 센서 요청 Android`를 요청 양식으로 전달하고 제품명만 접수했다. 같은 접수 내역에서 제조사 `OpenEnergyMonitor`와 모델 `emonTH3`를 저장하고 새로고침 후 두 입력값을 확인했다.
 - 격리 DB의 운영자 CLI로 해당 요청만 등록 완료 처리했고, 같은 접수 내역의 **AI에게 질문하기**가 `emonTH3 · 문서 Git 83aaea1` 범위로 이동하는 것을 확인했다. 실제 55초 보고 주기와 60초 피드 답변도 확인했다. [접수·보완 로그](../.local/request-journey-android.QC1LILb5/request-submit.log) · [등록 완료 이후 로그](../.local/request-journey-android.QC1LILb5/request-added.log). 임시 기기·ADB 포트를 정리했으며 충돌 로그는 0바이트였다.
 
+### 2026-12-21 제품 분류별 질문 가능 수 검증
+
+- 최신 앱 번들을 Android API 36·16KB 에뮬레이터에서 실행했다. 실제 개발 DB 복제본의 운영 설정 API와 320dp 화면의 30개 등록 분류를 대조해 질문 가능 분류 15개가 0개인 등록 분류 15개보다 먼저 표시되고, 컴퓨터/주변기기 27개와 디지털/모바일 7개가 하위 분류까지 합산되는 것을 확인했다.
+- 전체 보기에서 질문 가능 0개인 에어컨을 선택해 빈 결과와 설명서 요청 버튼을 확인했다. 320dp의 가로 범위와 400dp 화면의 열 배치도 확인했다. 임시 에뮬레이터를 정리했고 요청은 접수하지 않았다. [맥북 로컬 결과](../.local/category-coverage-android.cBo2ot18/result.json)
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.

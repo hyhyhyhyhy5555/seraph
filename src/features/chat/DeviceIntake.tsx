@@ -35,6 +35,17 @@ function hasManuals(category: Category): boolean {
   return category.manualCount > 0 || category.children.some(hasManuals);
 }
 
+function subtreeReadyCount(category: Category): number | undefined {
+  if (category.aiReadyCount === undefined) return undefined;
+  let count = category.aiReadyCount;
+  for (const child of category.children) {
+    const childCount = subtreeReadyCount(child);
+    if (childCount === undefined) return undefined;
+    count += childCount;
+  }
+  return count;
+}
+
 export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
@@ -55,7 +66,8 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
       .then((items) => {
         if (controller.signal.aborted) return;
         const types = items.flatMap((item) => item.manualCount > 0 ? [item, ...item.children] : item.children);
-        setCategories(types.filter(hasManuals));
+        setCategories(types.filter(hasManuals).sort((a, b) =>
+          Number((subtreeReadyCount(b) ?? 0) > 0) - Number((subtreeReadyCount(a) ?? 0) > 0)));
       })
       .catch(() => { if (!controller.signal.aborted) setCategories(null); });
     return () => controller.abort();
@@ -181,6 +193,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
             <ChoiceChip
               key={category.id}
               label={category.name}
+              readyCount={subtreeReadyCount(category)}
               selected={filter.category?.id === category.id}
               onPress={() => {
                 setExpanded(false);
@@ -245,12 +258,15 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
   );
 }
 
-function ChoiceChip({ label, detail, icon, selected, twoColumns, onPress }: { label: string; detail?: string; icon?: IconName; selected?: boolean; twoColumns?: boolean; onPress: () => void }) {
+function ChoiceChip({ label, detail, readyCount, icon, selected, twoColumns, onPress }: { label: string; detail?: string; readyCount?: number; icon?: IconName; selected?: boolean; twoColumns?: boolean; onPress: () => void }) {
   const styles = useStyles();
+  const readyDescription = readyCount === undefined ? undefined : `질문 가능 ${readyCount}개`;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={readyDescription ? label : undefined}
+      accessibilityHint={readyDescription}
       accessibilityState={selected === undefined ? undefined : { selected }}
       aria-pressed={Platform.OS === "web" ? selected : undefined}
       onPress={onPress}
@@ -260,6 +276,7 @@ function ChoiceChip({ label, detail, icon, selected, twoColumns, onPress }: { la
       <View style={styles.chipCopy}>
         <Text variant="label" color={selected ? "signalInk" : "text"}>{label}</Text>
         {detail ? <Text variant="caption" color="textSecondary">{detail}</Text> : null}
+        {readyDescription ? <Text variant="caption" color={selected ? "signalInk" : "textSecondary"}>{readyDescription}</Text> : null}
       </View>
       {detail !== undefined ? <Icon name="chevron-forward" size="sm" color="textTertiary" /> : null}
     </Pressable>

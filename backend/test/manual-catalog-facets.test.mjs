@@ -10,7 +10,7 @@ test("category facets count the whole subtree and validate the category before q
     const routes = new Map();
     const registerGet = express.application.get;
     express.application.get = function (path, ...handlers) {
-      if (path.startsWith("/api/manuals")) routes.set(path, handlers.at(-1));
+      if (path.startsWith("/api/manuals") || path === "/api/categories") routes.set(path, handlers.at(-1));
       return registerGet.call(this, path, ...handlers);
     };
     let handleError;
@@ -35,6 +35,11 @@ test("category facets count the whole subtree and validate the category before q
     Pool.prototype.query = async (sql, params) => {
       queries.push({ sql, params });
       if (sql.includes('as "aiStatus"')) return { rows: [] };
+      if (sql.includes("as ai_ready_count")) return { rows: [
+        { id: "root", parent_id: null, name: "가전", manual_count: 3, ai_ready_count: 1 },
+        { id: "child", parent_id: "root", name: "세탁기", manual_count: 6, ai_ready_count: 2 },
+        { id: "empty", parent_id: "root", name: "냉장고", manual_count: 0, ai_ready_count: 0 }
+      ] };
       assert.equal(params.length, 1);
       return { rows: [params[0] === categoryId ? data : { total: 0, manufacturers: [] }] };
     };
@@ -83,6 +88,19 @@ test("category facets count the whole subtree and validate the category before q
         assert.deepEqual(result.body.issues[0].path, ["categoryId"]);
       }
       assert.equal(queries.length, 3);
+
+      const categoryResponse = await request("/api/categories", {});
+      assert.equal(categoryResponse.status, 200);
+      const [root] = categoryResponse.body.data;
+      assert.deepEqual([root.manualCount, root.aiReadyCount], [3, 1]);
+      assert.deepEqual(root.children.map(({ manualCount, aiReadyCount }) => [manualCount, aiReadyCount]), [[6, 2], [0, 0]]);
+      assert.deepEqual(queries[3].params, [["allowed", "licensed"], ["parsed", "ready"]]);
+      assert.match(queries[3].sql, /count\(m\.id\)::int as manual_count/);
+      assert.match(queries[3].sql, /count\(m\.id\) filter \(where m\.rights_status = any\(\$1::text\[\]\) and exists/);
+      assert.match(queries[3].sql, /revision\.manual_id = m\.id and revision\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[3].sql, /revision\.ingestion_status = any\(\$2::text\[\]\)/);
+      assert.match(queries[3].sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
+      assert.match(queries[3].sql, /left join manuals m on m\.category_id = c\.id/);
     })().catch((error) => { console.error(error); process.exitCode = 1; });
   `;
   const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {

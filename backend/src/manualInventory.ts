@@ -19,6 +19,13 @@ type InventorySnapshot = {
   geminiChunks: string;
   localChunks: string;
   localRevisions: string;
+  categories: {
+    name: string;
+    slugPath: string;
+    manualCount: string;
+    developmentManuals: string;
+    publicManuals: string;
+  }[];
 };
 
 class InventoryError extends Error {}
@@ -26,7 +33,7 @@ class InventoryError extends Error {}
 async function readSnapshot() {
   try {
     const { rows: [snapshot] } = await query<InventorySnapshot>(`
-      with ready_revisions as (
+      with recursive ready_revisions as (
         select revision.id, revision.manual_id,
           manual.rights_status = any($1::text[]) and
           revision.rights_status = any($1::text[]) as public_ready
@@ -34,6 +41,26 @@ async function readSnapshot() {
         join manuals manual on manual.id = revision.manual_id
         where manual.rights_status = any($2::text[])
           and ${searchableRevisionFilter("$2::text[]", "$3::text[]")}
+      ), ready_manuals as (
+        select manual_id, bool_or(public_ready) as public_ready
+        from ready_revisions
+        group by manual_id
+      ), category_tree as (
+        select id as category_id, id as descendant_id from categories
+        union
+        select tree.category_id, child.id
+        from category_tree tree
+        join categories child on child.parent_id = tree.descendant_id
+      ), category_coverage as (
+        select category.name, category.slug_path,
+          count(manual.id)::text as manual_count,
+          count(ready.manual_id)::text as development_manuals,
+          count(ready.manual_id) filter (where ready.public_ready)::text as public_manuals
+        from categories category
+        join category_tree tree on tree.category_id = category.id
+        left join manuals manual on manual.category_id = tree.descendant_id
+        left join ready_manuals ready on ready.manual_id = manual.id
+        group by category.id
       ), chunk_coverage as (
         select chunk.revision_id, chunk.embedding is not null as has_gemini,
           exists (
@@ -49,14 +76,20 @@ async function readSnapshot() {
         (select count(*) from manuals manual where not exists (
           select 1 from manual_chunks chunk where chunk.manual_id = manual.id
         )) as "manualsWithoutChunks",
-        (select count(distinct manual_id) from ready_revisions) as "developmentManuals",
+        (select count(*) from ready_manuals) as "developmentManuals",
         (select count(*) from ready_revisions) as "developmentRevisions",
-        (select count(distinct manual_id) from ready_revisions where public_ready) as "publicManuals",
+        (select count(*) from ready_manuals where public_ready) as "publicManuals",
         (select count(*) from ready_revisions where public_ready) as "publicRevisions",
         count(*) as "chunkCount",
         count(*) filter (where has_gemini) as "geminiChunks",
         count(*) filter (where has_local) as "localChunks",
-        count(distinct revision_id) filter (where has_local) as "localRevisions"
+        count(distinct revision_id) filter (where has_local) as "localRevisions",
+        (select coalesce(jsonb_agg(jsonb_build_object(
+          'name', name, 'slugPath', slug_path,
+          'manualCount', manual_count,
+          'developmentManuals', development_manuals,
+          'publicManuals', public_manuals
+        ) order by slug_path), '[]'::jsonb) from category_coverage) as categories
       from chunk_coverage
     `, [publishedManualRights, developmentManualRights, searchableRevisionStatuses]);
     return snapshot;
@@ -84,12 +117,23 @@ export function renderInventorySnapshot(snapshot: InventorySnapshot) {
     ["내용 해시가 일치하는 로컬 벡터가 있는 판본", snapshot.localRevisions]
   ];
 
+  const number = (value: string) => BigInt(value).toLocaleString("ko-KR") + "개";
+  const categoryLabel = (value: string) => value.replaceAll("|", "\\|").replace(/\r?\n|\r/g, " ");
+
   return [
     `조회 시각 ${snapshot.observedAt} KST`,
     "",
     "| 구분 | 수량 |",
     "| --- | ---: |",
-    ...rows.map(([label, count]) => `| ${label} | ${BigInt(count).toLocaleString("ko-KR")}개 |`)
+    ...rows.map(([label, count]) => `| ${label} | ${number(count)} |`),
+    "",
+    "#### 분류별 설명서 집계",
+    "",
+    "각 분류의 직접 등록 및 모든 하위 분류를 포함합니다. 여러 판본이 질문 가능한 설명서도 분류 안에서 한 번만 계산합니다. 상위와 하위 행은 합산하면 중복되므로 전체 수량은 위 표를 사용합니다. 공개 질문 가능이 0개인 분류는 수집 후보를 찾는 데 활용합니다.",
+    "",
+    "| 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |",
+    "| --- | --- | ---: | ---: | ---: |",
+    ...snapshot.categories.map((category) => `| ${categoryLabel(category.name)} | ${categoryLabel(category.slugPath)} | ${number(category.manualCount)} | ${number(category.developmentManuals)} | ${number(category.publicManuals)} |`)
   ].join("\n");
 }
 
