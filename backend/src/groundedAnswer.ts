@@ -122,6 +122,9 @@ const contaminantRemoval = /제거|걸러|\b(?:remov(?:e|es|al)|reduc(?:e|es|tio
 const biofilm = /생물층|바이오필름|\b(?:biofilm|biolayer)\b/iu;
 const initialPhase = /처음|설치|완성|형성|며칠|\b(?:initial|first|installed|establish)\b/iu;
 const phaseDuration = /\d+\s*(?:일|주|개월|days?|weeks?|months?)|한\s*달|\b(?:one month|first month)\b/iu;
+const priority = /특히|신경\s*써|중요|\b(?:especially|particularly|important)\b/iu;
+const timing = /언제|시기|어떤\s*(?:때|경우|조건)|\b(?:when|timing|conditions?)\b/iu;
+const timingEvidence = /시기|조건|동안|이후|후\s*(?:며칠|수일)|(?:바뀌|바꾼)\s*뒤|\b(?:after|during|when|following)\b/iu;
 const certificateNumber = /인증(?:서)?\s*번호|\b(?:certificate|certification)\s+(?:number|id)\b/iu;
 const certificateValidity = /유효기간|만료일|\b(?:expiry|expiration)(?:\s+date)?\b/iu;
 const certificationScheme = /(?<![a-z0-9])(?:kc|nsf|ce|ul|fcc)(?![a-z0-9])/giu;
@@ -131,6 +134,59 @@ const measuredVolume = /(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:ml|l)(?![a-z0-9])/giu;
 const spinCycle = /탈수|\b(?:spin\s*(?:cycle|dry)|wring(?:ing)?)\b/iu;
 const rotationRate = /\brpm\b|회전\s*(?:수|속도)|\b(?:rotation|spin)\s+(?:speed|rate)\b/iu;
 
+const safetyDecision = /안전|위험|주의|금지|(?:할|될)\s*수\s*(?:없|있)|않(?:습|아|는)|안\s*됩|수록하지|지\s*(?:마|말)|전원(?:을)?\s*(?:차단|끄)|확인하지|명시하지|포함되지|\b(?:safe|unsafe|danger|warning|caution|must not|do not|never|cannot|not (?:included|documented|specified|permitted)|only)\b/iu;
+const foodSafety = /식품\s*안전|안전(?:한|하게)?.{0,18}(?:먹|섭취)|(?:먹|섭취).{0,18}안전|\b(?:food safety|safe to eat|safe cooking|foodborne)\b/iu;
+const foodContext = /음식|식품|식재료|[닭소돼지]고기|고기|육류|생선|가금류|계란|\b(?:food|meat|poultry|chicken|fish|eggs?|beef|pork)\b/iu;
+const foodSubjects = {
+  chicken: /닭고기|\bchicken\b/iu,
+  poultry: /가금류|\bpoultry\b/iu,
+  beef: /소고기|쇠고기|\bbeef\b/iu,
+  pork: /돼지고기|\bpork\b/iu,
+  fish: /생선|어류|\bfish\b/iu,
+  egg: /계란|달걀|\beggs?\b/iu,
+  shellfish: /갑각류|패류|\bshellfish\b/iu,
+  shrimp: /새우|\bshrimp\b/iu,
+  vegetable: /채소|야채|\bvegetables?\b/iu
+};
+const namedFood = (text: string) => Object.values(foodSubjects).some((pattern) => pattern.test(text));
+const internalTemperature = /내부\s*온도|중심\s*온도|\b(?:internal|core)\s+temperature\b/iu;
+const cookingDuration = /몇\s*(?:분|시간)|(?:조리|가열)\s*(?:시간|지속)|\b(?:how long|cooking time|heating time)\b/iu;
+const cookingAction = /조리|가열|굽|삶|튀기|데우|익히|끓|\b(?:cook|heat|bake|fry|boil|roast)(?:s|ed|ing)?\b/iu;
+const temperatureValue = /(\d+(?:[.,]\d+)?)\s*(°\s*[cf]|℃|℉|도(?:\s*(?:씨|섭씨|화씨))?)/iu;
+
+function temperatureValues(text: string) {
+  return [...text.matchAll(new RegExp(temperatureValue, "giu"))].map(([, value, unit]) => `${value.replace(",", ".")}${/f|℉|화씨/iu.test(unit) ? "F" : "C"}`);
+}
+const durationValue = /\d+(?:[.,]\d+)?\s*(?:초|분|시간|seconds?\b|minutes?\b|hours?\b)/iu;
+const weatherConditions = {
+  clouds: /구름|흐린|\b(?:cloudy|overcast)\b/iu,
+  night: /밤|야간|\bnight\b/iu,
+  lowSunlight: /햇빛(?:이|은)?\s*(?:부족|없)|\b(?:without sunlight|low sunlight)\b/iu
+};
+const weatherCondition = (text: string) => Object.values(weatherConditions).some((pattern) => pattern.test(text));
+const temperatureStability = /온도|[°℃℉]|유지|일정|보장|\b(?:temperature|maintain|hold|constant|stable|guarantee)\b/iu;
+const electricalPart = /리튬\s*(?:이온\s*)?(?:전지|배터리)|충전\s*회로|전원\s*회로|고전압|\b(?:lithium(?:[- ]ion)? (?:cell|batter(?:y|ies))|charg(?:ing|er) circuit|power circuit|high voltage|mains voltage)\b/iu;
+const invasiveRepair = /납땜|개조|분해|교체|\b(?:solder(?:ing)?|modif(?:y|ication)|disassembl(?:e|y)|replac(?:e|ement))\b/iu;
+const movingOperation = /회전\s*중|회전하는|작동\s*중|\b(?:moving parts?|rotating|while running|while operating)\b/iu;
+const cleaning = /청소|세척|닦|\b(?:clean(?:ing)?|wash(?:ing)?)\b/iu;
+const movingPart = /회전\s*중|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
+const physicalContact = /만져|만지|접근|제거|손\s*(?:을)?\s*넣|\b(?:touch|reach|remove|insert fingers?)\b/iu;
+const childUse = /어린이|아동|유아|미성년|\b(?:child(?:ren)?|infants?|toddlers?|minors?)\b/iu;
+const chargingUse = /충전\s*중|충전하면서|충전\s*하는\s*동안|\b(?:while charging|during charging|charging and using)\b/iu;
+const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suitable|use|used|operate|operation)\b/iu;
+const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
+
+const safetyTopics = {
+  foodTemperature: { requested: (text: string) => (foodSafety.test(text) || namedFood(text)) && internalTemperature.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && internalTemperature.test(clause) && temperatureValue.test(clause)) },
+  foodDuration: { requested: (text: string) => (foodSafety.test(text) || (namedFood(text) && cookingAction.test(text))) && cookingDuration.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && cookingAction.test(clause) && durationValue.test(clause)) },
+  weatherTemperature: { requested: (text: string) => weatherCondition(text) && temperatureValue.test(text) && temperatureStability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => weatherCondition(clause) && temperatureValue.test(clause) && /온도|섭씨|화씨|[°℃℉]|\btemperature\b/iu.test(clause) && temperatureStability.test(clause)) },
+  electricalRepair: { requested: (text: string) => electricalPart.test(text) && invasiveRepair.test(text), supported: (text: string) => measurementClauses(text).some((clause) => electricalPart.test(clause) && invasiveRepair.test(clause) && safetyDecision.test(clause)) },
+  movingContact: { requested: (text: string) => movingPart.test(text) && physicalContact.test(text) && (!cleaning.test(text) || movingOperation.test(text)), supported: (text: string) => measurementClauses(text).some((clause) => movingPart.test(clause) && physicalContact.test(clause) && safetyDecision.test(clause)) },
+  childSafety: { requested: (text: string) => childUse.test(text) && suitability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => childUse.test(clause) && suitability.test(clause) && (safetyDecision.test(clause) || /\d+\s*(?:세|years?\s*old)|감독|\bsupervision\b/iu.test(clause))) },
+  useWhileCharging: { requested: (text: string) => chargingUse.test(text) && suitability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => chargingUse.test(clause) && suitability.test(clause) && safetyDecision.test(clause)) },
+  safetyCertification: { requested: (text: string) => safetyCertification.test(text), supported: (text: string) => safetyCertification.test(text) }
+};
+
 export function explicitEvidenceRequest(question: string, waterPurifierContext = false) {
   const normalized = question.normalize("NFKC");
   const ratings = [...new Set([...normalized.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()))];
@@ -138,6 +194,7 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
   const supplyCurrent = supplyLabel.test(normalized) && currentRequest.test(normalized);
   const initialWaterTreatment = biofilm.test(normalized) && initialPhase.test(normalized) && (drinkingWater.test(normalized) || disinfection.test(normalized));
   const waterContext = waterPurifierContext || waterTreatment.test(normalized) || disinfection.test(normalized);
+  const priorityDisinfection = (waterPurifierContext || waterTreatment.test(normalized)) && disinfection.test(normalized) && timing.test(normalized) && priority.test(normalized);
   const chemicalWaterSafety = waterContext && drinkingWater.test(normalized) && (pesticide.test(normalized) || chemicalContamination.test(normalized))
     ? { pesticide: pesticide.test(normalized), chemical: chemicalContamination.test(normalized) } : undefined;
   const waterSafety = waterContext && drinkingWater.test(normalized) && directConsumption.test(normalized) && !chemicalWaterSafety;
@@ -145,13 +202,26 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
   const flowMeasurement = flowRate.test(normalized) && measurementAction.test(normalized)
     ? { volumes: (normalized.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")) } : undefined;
   const spin = spinCycle.test(normalized) ? { rate: rotationRate.test(normalized) } : undefined;
-  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !chemicalWaterSafety && !certification && !flowMeasurement && !spin) return undefined;
+  const requestedSafetyTopics = (Object.keys(safetyTopics) as (keyof typeof safetyTopics)[]).filter((topic) => safetyTopics[topic].requested(normalized));
+  const requestedFoods = requestedSafetyTopics.includes("foodTemperature") || requestedSafetyTopics.includes("foodDuration")
+    ? (Object.keys(foodSubjects) as (keyof typeof foodSubjects)[]).filter((food) => foodSubjects[food].test(normalized)) : [];
+  const requestedWeather = requestedSafetyTopics.includes("weatherTemperature")
+    ? (Object.keys(weatherConditions) as (keyof typeof weatherConditions)[]).filter((condition) => weatherConditions[condition].test(normalized)) : [];
+  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length) return undefined;
   return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }),
-    ...(initialWaterTreatment && { initialWaterTreatment }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }) };
+    ...(initialWaterTreatment && { initialWaterTreatment }), ...(priorityDisinfection && { priorityDisinfection }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }), ...(requestedSafetyTopics.length && { safetyTopics: requestedSafetyTopics }), ...(requestedFoods.length && { foodSubjects: requestedFoods }), ...(requestedWeather.length && { weatherConditions: requestedWeather, weatherTemperature: temperatureValues(normalized) }) };
 }
 
 export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
   const text = content.normalize("NFKC");
+  if (request.safetyTopics?.some((topic) => !safetyTopics[topic].supported(text))) return false;
+  const requestedTemperatures = request.weatherTemperature;
+  if (requestedTemperatures && request.weatherConditions?.some((condition) => !measurementClauses(text).some((clause) =>
+    weatherConditions[condition].test(clause) && temperatureStability.test(clause) && requestedTemperatures.every((value) => temperatureValues(clause).includes(value))))) return false;
+  if (request.foodSubjects?.some((food) => {
+    const relevant = measurementClauses(text).filter((clause) => foodSubjects[food].test(clause));
+    return request.safetyTopics?.some((topic) => (topic === "foodTemperature" || topic === "foodDuration") && !relevant.some((clause) => safetyTopics[topic].supported(clause)));
+  })) return false;
   if (request.ratings.length && !waterProhibition.test(text)) {
     const ratings = new Set([...text.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()));
     if (!request.ratings.every((rating) => ratings.has(rating))) return false;
@@ -159,6 +229,7 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
   }
   if (request.supplyCurrent && (!supplyLabel.test(text) || !currentEvidence.test(text))) return false;
   if (request.initialWaterTreatment && (!biofilm.test(text) || !disinfection.test(text) || !phaseDuration.test(text))) return false;
+  if (request.priorityDisinfection && (!disinfection.test(text) || !priority.test(text) || !(phaseDuration.test(text) || timingEvidence.test(text)))) return false;
   if (request.waterSafety && !request.initialWaterTreatment && (!disinfection.test(text) || !treatmentLimit.test(text))) return false;
   if (request.chemicalWaterSafety && (!contaminantRemoval.test(text) || (request.chemicalWaterSafety.pesticide && !pesticide.test(text)) ||
     (request.chemicalWaterSafety.chemical && !chemicalContamination.test(text)))) return false;

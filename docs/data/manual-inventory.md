@@ -6,6 +6,7 @@
 
 - `실제 PDF`: 사용자 제공 PDF에서 페이지·청크를 생성하고 임베딩까지 완료한 매뉴얼
 - `공개 라이선스 PDF`: 제작자가 공개 라이선스를 표시한 원본에서 페이지·청크를 적재한 매뉴얼
+- `공개 라이선스 PDF 발췌`: 공개 라이선스 원본에서 검토한 일부 물리 쪽을 한국어 텍스트로 각색하고 원본 쪽 링크를 보존한 매뉴얼
 - `공개 라이선스 웹 문서`: 공개 라이선스를 확인한 섹션을 텍스트로 적재한 매뉴얼
 - `사용자 제공 샘플`: 테스트용 텍스트 또는 PDF를 적재한 매뉴얼
 - `샘플`: 제품 UI와 RAG 동작 확인을 위한 짧은 샘플 데이터
@@ -56,8 +57,8 @@
 | `1.4 정수기` | CAWST `Biosand Filter Version 10.0` | 2012-08 · Version 10.0 · 영어 PDF, 한국어 쪽별 요약 | [공식 설명서](https://washresources.cawst.org/en/resources/b6be2637/biosand-filter-construction-manual) | 190쪽 · 127개 청크 | [개발 DB 등록](#14-정수기) · 2026-12-21 [물리 3쪽 CC BY 3.0](https://cdn.sanity.io/files/r8bm187e/production/e84806e136a6ddf9a5eb0cae095c5f10b28350dc.pdf#page=3) · 로컬 처리 |
 | `1.25 오븐` (태양열 조리기 범위 확인) | Field Ready `NU007 Solar Cooker` | 2019-12-10 User Manual ZIP | [제작자 문서 포트폴리오](https://www.appropedia.org/Global_Field_Ready_Portfolio/Solar_cooker) · [설명서 파일 페이지](https://www.appropedia.org/File:NU007_User_Manual.zip) | 원본 획득 대기 | 2026-12-21 파일 페이지의 CC BY 4.0 표기 확인. 원본 ZIP 다운로드 HTTP 403으로 차단. 실제 운용 내용·적용 분류 검토 후 적재 |
 | `1.1 가습기` | FarmHack `Auto-fill High Output Temperature Controlled Humidifier` | 2014-02-18 웹 사용자 안내 · 제작 프로토타입 | [제작자 공식 페이지](https://farmhack.org/node/2368) | 원본 HTML 획득 대기 | 2026-12-21 공개 검색 색인에 사용자 안내와 CC BY 4.0이 표시됨. 원본 접근 HTTP 403으로 차단되어 해시와 라이선스 원문 재확인 대기. 농업·저장 공간용 프로토타입의 적용 범위 확인 필요 |
-| `1.25 오븐` | Association Entropie `Four Solaire` | 2023 V2 · 프랑스어 20쪽 PDF · 한국어 발췌 | [제작자 안내](https://asso-entropie.fr/2024/01/30/fabriquer-un-four-solaire/) · [PDF 2쪽 권리 표시](https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=2) | 원본 해시 검증 · 사용 관련 6개 물리 쪽·20개 청크 | 평가 보류 · 2026-12-21 CC BY-SA 4.0. 원본 PDF 파서 구문 오류 후 검토한 텍스트 각색을 격리 DB에서만 평가함. 조리 안전 및 다른 모델 질문의 근거 선택 보완 필요. [후보 매니페스트](../../backend/examples/manual-entropie-solar-oven-v2.json) |
-| `1.14 선풍기` | Arnov Sharma `DIY Handheld Fan` | 2022-07-17 첫 번째이자 최종판 · 한국어 발췌 | [제작자 작업 안내](https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html) | 원본 HTML 해시 검증 · 7개 구간 | 평가 보류 · 2026-12-21 CC BY-SA 3.0. 제작자가 완성·시험한 모델의 조작 및 표시 중심. 타 상용 모델·안전 인증·배터리 조작 문의의 보류 품질 추가 검증 필요. [후보 매니페스트](../../backend/examples/manual-sharma-handheld-fan.json) |
+| `1.25 오븐` | Association Entropie `Four Solaire` | 2023 V2 · 프랑스어 20쪽 PDF · 한국어 발췌 | [제작자 안내](https://asso-entropie.fr/2024/01/30/fabriquer-un-four-solaire/) · [PDF 2쪽 권리 표시](https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=2) | 원본 해시 검증 · 사용 관련 6개 물리 쪽·20개 청크 | [개발 DB 등록](#125-오븐) · 2026-12-21 CC BY-SA 4.0. 원본 파서 구문 오류 후 검토한 텍스트 각색을 적재했다. 조리 안전·타 모델 범위 보류 검증 완료. [매니페스트](../../backend/examples/manual-entropie-solar-oven-v2.json) |
+| `1.14 선풍기` | Arnov Sharma `DIY Handheld Fan` | 2022-07-17 첫 번째이자 최종판 · 한국어 발췌 | [제작자 작업 안내](https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html) | 원본 HTML 해시 검증 · 7개 구간 | [개발 DB 등록](#114-선풍기) · 2026-12-21 CC BY-SA 3.0. 제작자가 완성·시험한 모델의 조작 및 표시 중심. 타 상용 모델·어린이·전지 개조 질문의 범위 검증 완료. [매니페스트](../../backend/examples/manual-sharma-handheld-fan.json) |
 | `1.5 진공 청소기` (세부 유형 확인 대기) | Tim Krahmer `Tenok` | DIY 진공청소기 제작자 게시글 · 판본 확인 대기 | [제작자 안내](https://www.hackster.io/tim-krahmer/tenok-diy-vacuum-cleaner-made-from-trash-8f1598) | 원본 획득 대기 | 2026-12-21 검색 결과의 CC BY 표시와 실물 작동 기술을 확인했으나 원본 접근 HTTP 403으로 원문 권리·해시 재확인 필요 |
 | `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
@@ -101,6 +102,8 @@
 두 설명서의 등록 이후 등록 문서는 있으나 공개 질문 가능 설명서가 0개인 말단 분류는 13개(등록 38개)로 줄었다. 등록 여부와 관계없이 공개 질문 가능 설명서가 0개인 말단 분류는 41개다. [Librem 11과 FilterBoxBuilder 평가](rag-evaluation-2026-12-05.md#2026-12-21-librem-11과-filterboxbuilder-설명서)
 
 후속 수집에서 dooiy 수동 버킷 세탁기와 CAWST Biosand Filter의 이용 조건을 확인해 각 분류에 등록했다. 공개 질문 가능 설명서가 0개인 등록 말단 분류는 11개(등록 24개), 전체 공개 질문 가능 설명서가 0개인 말단 분류는 39개다. Field Ready NU007와 FarmHack 가습기 원본은 자동 접근이 차단됐으며 사용자가 이후 직접 다운로드할 예정이라고 확인했다. [가전 설명서 평가](rag-evaluation-2026-12-05.md#2026-12-21-수동-버킷-세탁기와-cawst-모래-여과-장치)
+
+Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서를 평가·등록했다. 현재 공개 질문 가능 설명서가 0개인 등록 말단 분류는 에어컨·제습기·식기세척기·의류건조기·가습기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기의 10개(등록 21개)다. 등록이 없는 분류를 포함하면 공개 질문 가능 설명서가 0개인 말단 분류는 37개다. [평가](rag-evaluation-2026-12-05.md#2026-12-21-태양열-오븐과-휴대용-선풍기-검색-개선)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -211,21 +214,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 14:55:24 KST
+조회 시각 2026-12-21 15:27:46 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 236개 |
-| 등록 판본 | 236개 |
+| 등록 설명서 | 238개 |
+| 등록 판본 | 238개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 229개 |
-| 개발 환경에서 질문 가능한 판본 | 229개 |
-| 공개 환경에서 질문 가능한 설명서 | 51개 |
-| 공개 환경에서 질문 가능한 판본 | 51개 |
-| 전체 청크 | 11,004개 |
+| 개발 환경에서 질문 가능한 설명서 | 231개 |
+| 개발 환경에서 질문 가능한 판본 | 231개 |
+| 공개 환경에서 질문 가능한 설명서 | 53개 |
+| 공개 환경에서 질문 가능한 판본 | 53개 |
+| 전체 청크 | 11,031개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,991개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 229개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,018개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 231개 |
 
 #### 분류별 설명서 집계
 
@@ -233,7 +236,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 50개 | 44개 | 8개 |
+| 가전 | appliances | 52개 | 46개 | 10개 |
 | 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -248,7 +251,7 @@ npm run inventory:manuals -- --write
 | 의류 건조기 | appliances/dryer | 3개 | 3개 | 0개 |
 | 에너지 모니터 | appliances/energy-monitor | 1개 | 1개 | 1개 |
 | 에스프레소 머신 | appliances/espresso-machine | 1개 | 1개 | 1개 |
-| 선풍기 | appliances/fan | 0개 | 0개 | 0개 |
+| 선풍기 | appliances/fan | 1개 | 1개 | 1개 |
 | 스탠딩오븐 | appliances/freestanding-oven | 0개 | 0개 | 0개 |
 | 냉동고 | appliances/freezer | 0개 | 0개 | 0개 |
 | 휴대용 진공청소기 | appliances/handheld-vacuum | 0개 | 0개 | 0개 |
@@ -260,7 +263,7 @@ npm run inventory:manuals -- --write
 | 김치냉장고 | appliances/kimchi-fridge | 2개 | 2개 | 0개 |
 | 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
 | 전자렌지 | appliances/microwave | 3개 | 3개 | 0개 |
-| 오븐 | appliances/oven | 3개 | 3개 | 0개 |
+| 오븐 | appliances/oven | 4개 | 4개 | 1개 |
 | 레인지 | appliances/range | 2개 | 2개 | 0개 |
 | 냉장고 | appliances/refrigerator | 0개 | 0개 | 0개 |
 | 양문형 냉장고 | appliances/side-by-side-refrigerator | 0개 | 0개 | 0개 |
@@ -525,7 +528,11 @@ npm run inventory:manuals -- --write
 
 ## 1.14 선풍기
 
-- 등록 제품 없음
+- `공개 라이선스 웹 문서` **Arnov Sharma DIY Handheld Fan 휴대용 선풍기 사용 안내**
+  - 제조사/모델: `Arnov Sharma` / `DIY Handheld Fan`
+  - 판본: `2022-07-17 첫 번째 및 최종판 웹 안내` · CC BY-SA 3.0
+  - 원본: 제작자 HTML 사본, SHA-256 검증 및 한국어 발췌. [매니페스트](../../backend/examples/manual-sharma-handheld-fan.json)
+  - 상태: 실제 개발 DB 등록, 공개 질문 가능, 7개 구간·로컬 벡터. 외부 AI 전송 비활성화
 
 ## 1.15 세탁기 겸 건조기
 
@@ -633,6 +640,11 @@ npm run inventory:manuals -- --write
   - 원본 파일: `CK_KOR_MFL69641709_01_260904_00_OM_WEB.pdf`
   - 상태: 검색·임베딩 완료
   - 페이지/청크: 56페이지 / 80개
+- `공개 라이선스 PDF 발췌` **Entropie Four Solaire V2 태양열 오븐 사용 안내 (한국어 발췌)**
+  - 제조사/모델: `Association Entropie` / `Entropie Four Solaire`
+  - 판본: `2023 · Version 2` · CC BY-SA 4.0
+  - 원본: 공식 PDF 20쪽 중 사용 관련 물리 4·5·6·16·18·19쪽을 검토한 텍스트 각색. [매니페스트](../../backend/examples/manual-entropie-solar-oven-v2.json)
+  - 상태: 실제 개발 DB 등록, 공개 질문 가능, 20개 청크·로컬 벡터. 외부 AI 전송 비활성화
 
 ## 1.26 와인 캐비닛
 

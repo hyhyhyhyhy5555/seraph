@@ -78,6 +78,11 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - 격리 운영 설정 API에서 냉장고의 등록 설명서 수와 질문 가능 수가 모두 0개인 말단 분류임을 확인했다. iPhone SE 3세대(375×667pt)·iOS 27.2에서 최신 테스트 서명 앱을 실행하고 질문 가능 분류 우선 표시와 전체 보기의 `냉장고, 질문 가능 0개` 접근성 이름을 검증했다.
 - 해당 버튼을 눌러 빈 제품 결과를 확인하고 설명서 요청 화면에서 제품명 `냉장고` 자동 입력을 확인했다. 요청은 접수하지 않았다. Maestro 검증이 통과했고 임시 시뮬레이터를 삭제했다. 실제 VoiceOver 음성 출력은 검증 대기 상태다. [결과](../.local/ios-release/empty-category-ax.2EbqSQWL/result.json) · [빈 결과](../.local/ios-release/empty-category-ax.2EbqSQWL/results/screens/screenshots/zero-empty-ax.png) · [요청 화면](../.local/ios-release/empty-category-ax.2EbqSQWL/results/screens/screenshots/request-prefilled-ax.png)
 
+### 2026-12-21 AI 답변 신고 검증
+
+- iPhone SE 3세대 iOS 27.2의 375×667pt 화면에서 저장된 AI 답변의 신고 사유 4종과 `기타` 선택, 취소 후 초기화, 키보드를 연 상태의 상세 설명 입력을 확인했다. 격리 운영 설정 API에 위험한 안내 신고를 제출한 후 실제 접수 표시와 DB의 어시스턴트 메시지에 연결된 신고 한 건을 대조했다.
+- 두 번째 질문의 독립적인 신고 버튼과 이전 답변의 접수 표시가 유지됐다. 임시 시뮬레이터를 삭제하고 존재하지 않음을 확인했다. iOS 다크 모드와 오류·한도 초과 재시도는 후속 검증 대상이다. [실행 결과](../.local/ios-release/answer-report-ios.JqR75Cy3/result.json) · [신고 접수](../.local/ios-release/answer-report-ios.JqR75Cy3/resume4-results/screenshots/10-receipt.png) · [이전 답변 접수 표시](../.local/ios-release/answer-report-ios.JqR75Cy3/resume7-results/screenshots/14-previous-receipt.png)
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.

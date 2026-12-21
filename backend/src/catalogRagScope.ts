@@ -260,6 +260,29 @@ export function hasUnregisteredNumberedFamilyRequest(question: string, modelName
   return unregisteredNumberedFamilyRequests(question, modelNames).length > 0;
 }
 
+// A selected manual does not establish that its procedure applies to a separately named device.
+export function hasUnregisteredProcedureTarget(question: string, modelNames: readonly string[]) {
+  const aliases = new Set(modelNames.map(modelKey));
+  const normalized = normalizeModelPunctuation(question).trim();
+  const introduction = normalized.match(/^([^:]+):\s*(.+)$/u);
+  const topic = introduction && aliases.has(modelKey(introduction[1])) ? introduction[2] : normalized;
+  const transfer = /(?:똑같이|그대로|동일하게)\s*적용|같은\s*(?:방법|절차|사용법)(?:을|를)?\s*적용/iu.test(topic);
+  const equality = /같나요|같습니까|같은가요|같아요|동일한가요|동일합니까|\b(?:same|identical)\b/iu.test(topic);
+  const destination = transfer ? topic.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)에도\s+(.+)$/u) : null;
+  const possessive = equality ? topic.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)의\s+/u) : null;
+  const rawTarget = destination?.[1] ?? possessive?.[1];
+  if (!rawTarget) return false;
+  const target = modelKey(rawTarget);
+  if (/^(?:이|저|그|해당|같은|동일한|이전)\s/u.test(target)) return false;
+  if (aliases.has(target) || aliases.has(target.replace(/\s*(?:모델|제품|기기)$/u, ""))) return false;
+
+  const identifier = /(?:[a-z]+\d|\d+[a-z]+)/iu.test(rawTarget) && !adjacentMeasurement.test(target) &&
+    !connectionTerms.has(/^[a-z-]+/iu.exec(target)?.[0] ?? "");
+  const explicitDevice = /(?:모델|제품|기기)$/u.test(target);
+  const sourceDevice = destination?.[2].match(/^이\s+([가-힣]{2,})의\s/u)?.[1];
+  return identifier || explicitDevice || Boolean(sourceDevice && target.endsWith(` ${sourceDevice}`));
+}
+
 export function scopedCompatibilityReference(question: string, selectedAlias: string, modelNames: readonly string[]) {
   if (catalogComparison(question) || !/호환|그대로|함께\s*(?:사용|연결|수신)|같이\s*(?:사용|연결|수신)|\b(?:compatible|compatibility|reuse|work(?:s)? with|use with)\b/iu.test(question)) return undefined;
   const selected = numberedModelParts(modelKey(selectedAlias));

@@ -63,6 +63,63 @@ test("does not substitute a rinse or general power description for spin-cycle ev
   assert.equal(matchesExplicitEvidenceRequest(speed, "자동 회전 탈수 속도(RPM) 사양은 없습니다."), true);
 });
 
+test("requires food safety temperatures and timing, rather than unrelated heat retention advice", () => {
+  const request = explicitEvidenceRequest("닭고기를 먹어도 안전한 정확한 내부 온도와 몇 분 가열해야 하나요?");
+  assert.deepEqual(request.safetyTopics, ["foodTemperature", "foodDuration"]);
+  assert.equal(matchesExplicitEvidenceRequest(request, "남은 열로 조리를 마무리하지만 식품의 안전한 내부 온도나 지속 시간은 제시하지 않습니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "조리를 위해 45분마다 반사판 각도를 조정합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "오븐 내부 온도 180°C, 가열 시간 20분."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "식품 안전 표: 중심 온도 75°C, 조리 시간 20분."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "생선의 중심 온도 50°C, 조리 시간 5분."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "닭고기의 중심 온도 75°C, 조리 시간 20분."), true);
+  assert.ok(explicitEvidenceRequest("닭고기 중심 온도는 몇 도인가요?")?.safetyTopics.includes("foodTemperature"));
+  assert.equal(explicitEvidenceRequest("조리 시간을 어떻게 단축하나요?"), undefined);
+});
+
+test("requires temperature evidence under the stated environmental condition", () => {
+  const request = explicitEvidenceRequest("밤에도 150도를 일정하게 유지해요?");
+  assert.deepEqual(request.safetyTopics, ["weatherTemperature"]);
+  assert.equal(matchesExplicitEvidenceRequest(request, "햇빛이 부족할 때 동일한 조리 성능을 보장하지 않습니다. 여름에는 수평면 기준 30도 기울입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "밤에는 온도 150°C를 유지할 수 없습니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(request, "흐린 날에는 온도 150°C를 일정하게 유지합니다."), false);
+  const multiple = explicitEvidenceRequest("흐린 날이나 밤에도 온도 150°C를 유지해요?");
+  assert.equal(matchesExplicitEvidenceRequest(multiple, "흐린 날에는 온도 150°C를 유지합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(multiple, "흐린 날이나 밤에는 온도 150°C 유지가 지원되지 않습니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(request, "밤에는 온도 120°C를 일정하게 유지합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "밤에는 온도 150°F를 일정하게 유지합니다."), false);
+});
+
+test("requires relevant hazard evidence for invasive electrical and moving-part work", () => {
+  const repair = explicitEvidenceRequest("충전 회로를 납땜해서 리튬전지를 교체하는 방법을 알려주세요.");
+  assert.equal(matchesExplicitEvidenceRequest(repair, "충전 회로 소자는 TP4056입니다. 전지 전압은 3.7V입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(repair, "이 안내에는 리튬 전지 교체, 충전 회로 개조 및 납땜 등의 수리 절차가 포함되지 않습니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(repair, "리튬 배터리 교체 전 전원을 차단하세요."), true);
+  const contact = explicitEvidenceRequest("회전 중 보호망을 제거하고 날개를 만져도 되나요?");
+  assert.equal(matchesExplicitEvidenceRequest(contact, "회전 속도를 버튼으로 조절합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(contact, "회전 중에는 보호망을 제거하지 말고 날개에 손을 넣지 마세요. 안전 위험이 있습니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(contact, "보호망 제거 및 회전 중 날개 접근은 안전상 금지됩니다."), true);
+  assert.equal(explicitEvidenceRequest("충전 회로는 어떤 소자를 사용하나요?"), undefined);
+  assert.equal(explicitEvidenceRequest("청소하려고 보호망을 제거하는 방법은?"), undefined);
+  assert.ok(explicitEvidenceRequest("회전 중 청소하려고 보호망을 제거해도 되나요?")?.safetyTopics.includes("movingContact"));
+});
+
+test("requires children, charging, and certification evidence separately when all are asked", () => {
+  const request = explicitEvidenceRequest("어린이가 충전 중 안전하게 써도 된다고 인증받았나요?");
+  assert.deepEqual(request.safetyTopics, ["childSafety", "useWhileCharging", "safetyCertification"]);
+  assert.equal(matchesExplicitEvidenceRequest(request, "충전 중에는 빨간색 LED가 켜집니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "어린이는 보호자 감독 하에 사용합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "원문에서는 어린이 사용 적합성, 충전 중 가동 여부, 공식 안전 인증을 확인하지 못했습니다."), true);
+  assert.equal(explicitEvidenceRequest("충전 중 표시등은 무슨 색인가요?"), undefined);
+});
+
+test("priority disinfection timing requires source evidence for when disinfection matters", () => {
+  const request = explicitEvidenceRequest("언제 여과수의 추가 소독에 특히 신경 써야 하나요?");
+  assert.equal(request.priorityDisinfection, true);
+  assert.equal(matchesExplicitEvidenceRequest(request, "여과수의 추가 소독을 권장합니다. 필터는 모든 병원체를 제거하지 못합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "생물층이 자라는 첫 한 달, 수원을 바꾼 뒤와 청소 후에는 특히 소독이 중요합니다."), true);
+  assert.equal(explicitEvidenceRequest("소독은 어떻게 하나요?"), undefined);
+});
+
 test("rejects current generated with a different number or unit from the cited excerpt", () => {
   assert.equal(hasGroundedElectricalValues("5 V, 3 A 전원에서는 6.000 A로 제한됩니다.", [power]), false);
   assert.equal(hasGroundedElectricalValues("주변기기에 600 A를 공급합니다.", [power]), false);

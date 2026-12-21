@@ -77,6 +77,7 @@ export function preferSpecificationModelEvidence<T extends { revisionId: string;
   const compatible = new Set(aliases.filter((alias) => exactVariant
     ? target.endsWith(` ${alias}`) || alias.endsWith(` ${target}`)
     : literalTextPattern([alias]).test(target)));
+  if (exactVariant && aliases.every((alias) => alias === target || compatible.has(alias))) return evidence;
   const ranked = evidence.map((item) => {
     const names = mentions(item.content);
     const priority = names.includes(target) ? 2 : names.some((name) => compatible.has(name)) ? 1 : names.length ? -1 : 0;

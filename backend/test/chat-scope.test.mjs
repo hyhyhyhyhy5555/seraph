@@ -108,6 +108,15 @@ test("keeps shared indicator guidance but excludes the incompatible Pico LED pin
   assert.deepEqual(preferSpecificationModelEvidence([base], aliases, "LED?", "Pico 2 W", true), []);
 });
 
+test("manufacturer-prefixed aliases for a single model do not demote relevant indicator guidance", () => {
+  const revisionId = "fan";
+  const aliases = new Map([[revisionId, ["Fan X", "Maker Fan X"]]]);
+  const indicator = { revisionId, content: "The red LED lights during charging." };
+  const charging = { revisionId, content: "Fan X uses a USB-C charging port." };
+  const evidence = [indicator, charging];
+  assert.deepEqual(preferSpecificationModelEvidence(evidence, aliases, "Maker Fan X LED?", "Maker Fan X", true), evidence);
+});
+
 function planQuestion(question, evidence, manualId) {
   return planChatEvidence(catalogComparison(question), evidence, manualId);
 }

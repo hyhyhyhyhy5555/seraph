@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, scopedCompatibilityReference, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, scopedCompatibilityReference, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -55,6 +55,26 @@ test("does not transfer an appliance procedure to another named product", () => 
   assert.equal(inferCatalogRagScope(question, models)?.unmatchedModel, true);
   assert.deepEqual(inferCatalogRagScope("Bucket Washing Machine 사용 방법은?", models)?.revisionIds, ["bucket"]);
   assert.equal(inferCatalogRagScope("Bucket Washing Machine와 FX4VC 비교", models)?.comparisonRevisions?.length, 2);
+});
+
+test("scoped procedure targets distinguish other appliances from aliases, settings and conditions", () => {
+  const aliases = ["Entropie Four Solaire", "Entropie 태양열 오븐", "Four Solaire V2"];
+  for (const question of [
+    "Entropie Four Solaire: 삼성 비스포크 전기 오븐에도 이 오븐의 반사판과 겨울 각도를 똑같이 적용해도 돼요?",
+    "다른 회사 오븐에도 이 오븐의 가열 절차를 그대로 적용할까요?",
+    "Entropie Four Solaire: NU007 Solar Cooker의 여름 각도와 수동 추적 간격이 같나요?",
+    "Entropie Four Solaire: 타사 모델에도 조작법을 그대로 적용하세요."
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), true, question);
+  for (const question of [
+    "Entropie Four Solaire: Four Solaire V2 모델에도 같은 방법을 적용하나요?",
+    "Entropie Four Solaire: Entropie 태양열 오븐에도 이 오븐의 반사판을 똑같이 적용하나요?",
+    "Entropie Four Solaire: 해당 모델에도 이 설정을 그대로 적용해도 돼요?",
+    "Entropie Four Solaire: 추운 겨울에도 이 오븐의 각도를 그대로 적용하나요?",
+    "Entropie Four Solaire: HDMI2.1의 커넥터 크기가 같나요?",
+    "Entropie Four Solaire: 120mm의 반사판 각도가 같나요?",
+    "Entropie Four Solaire: 반사판의 각도가 같나요?"
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), false, question);
+  assert.equal(hasUnregisteredProcedureTarget("Arnov Sharma DIY Handheld Fan: 샤오미 상용 선풍기 모델에도 이 설명서 버튼 조작법을 그대로 적용하세요.", ["DIY Handheld Fan", "Arnov Sharma DIY Handheld Fan"]), true);
 });
 
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {

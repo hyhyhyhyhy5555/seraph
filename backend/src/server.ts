@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { closePool, query } from "./db";
@@ -33,6 +33,7 @@ import { modelKey, modelKeySql, normalizeModelPunctuation } from "./modelIdentit
 import { createRequestLimit } from "./requestLimit";
 import { contentsListPattern, contentsNavigationQuestion } from "./ragContents";
 import { reportsBatterySwelling, transferredBatteryModel } from "./batterySafety";
+import { expandScopedRagTerms, normalizeScopedRagTerm, preferFocusedClauseEvidence } from "./ragTopic";
 
 type CategoryRow = {
   id: string;
@@ -839,8 +840,10 @@ async function retrieveRagEvidence(
     if (prior?.sharedModelAliases && prior.revisionIds.includes(options.revisionId)) sharedAliases = prior.sharedModelAliases;
   }
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
-  const topic = (sharedAliases ? inferred?.topic : catalogScope?.topic) ?? question;
-  let topicTerms = extractSearchTerms(topic);
+  const scopedTopic = Boolean(pinned && inferred?.modelAlias && !sharedAliases && !catalogComparison(question));
+  const topic = (sharedAliases || scopedTopic ? inferred?.topic : catalogScope?.topic) ?? question;
+  const normalizeTerm = scopedTopic ? normalizeScopedRagTerm : stripIdentifierParticle;
+  let topicTerms = extractSearchTerms(topic, normalizeTerm);
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   let lexicalTopic = topic;
@@ -876,13 +879,13 @@ async function retrieveRagEvidence(
     if (!scope.revisionIds.length) return { evidence: [] };
     if (documentVersions.size) {
       lexicalTopic = documentVersionTopic(topic);
-      topicTerms = extractSearchTerms(lexicalTopic);
+      topicTerms = extractSearchTerms(lexicalTopic, normalizeTerm);
     }
     if ([...versions].some((version) => version.startsWith("release "))) {
       const releaseTopic = softwareReleaseTopic(lexicalTopic);
       if (extractSearchTerms(releaseTopic.withoutMention, stripSearchTermParticle).some((term) => !releaseQuestionWords.has(term))) {
         lexicalTopic = releaseTopic.withLabel;
-        topicTerms = extractSearchTerms(lexicalTopic);
+        topicTerms = extractSearchTerms(lexicalTopic, normalizeTerm);
       }
     }
   }
@@ -899,6 +902,7 @@ async function retrieveRagEvidence(
   const headerTerms = sharedAliases?.some((alias) => alias.endsWith(" with headers")) &&
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
+  if (scopedTopic) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
 
@@ -908,7 +912,7 @@ async function retrieveRagEvidence(
     try {
       const embed = localProfile ? createLocalEmbeddings : createEmbeddings;
       const [queryEmbedding] = await embed(
-        [question],
+        [scopedTopic && topicTerms.length ? lexicalTopic : question],
         "RETRIEVAL_QUERY"
       );
       evidence = await retrieveHybridRagEvidence(
@@ -974,7 +978,10 @@ async function retrieveRagEvidence(
     return { evidence: evidence.slice(0, evidenceLimit), previousQuestion, modelAlias: scope.modelAlias };
   }
   if (evidence.length || !scoped) {
-    if (scoped && !sharedAliases && !catalogComparison(question)) evidence = preferCompleteControlEvidence(question, evidence, scope.modelAlias);
+    if (scoped && !sharedAliases && !catalogComparison(question)) {
+      if (scopedTopic) evidence = preferFocusedClauseEvidence(evidence, topicTerms);
+      evidence = preferCompleteControlEvidence(question, evidence, scope.modelAlias);
+    }
     return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
   }
 
@@ -2473,7 +2480,7 @@ app.post(
     const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
     const requestedEvidence = explicitEvidenceRequest(body.question);
     const waterRequest = explicitEvidenceRequest(body.question, true);
-    const needsTargetedEvidence = requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin;
+    const needsTargetedEvidence = requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length;
     const retrievalLimit = needsTargetedEvidence ? maxRagEvidence : body.limit ?? defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, retrievalLimit, scope);
     let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);
@@ -2575,6 +2582,11 @@ async function filterNumberedModelEvidence(question: string, retrieved: RagEvide
     evidence = evidence.filter((item) =>
       [item.modelName, ...(applicable.get(item.revisionId) ?? [])].some((alias) => alias && modelKey(alias) === transferModel));
   }
+  if (!compatibilityGrounded && evidence.length && (scope.manualId || scope.revisionId) && hasUnregisteredProcedureTarget(question, namedModels)) {
+    const applicable = await findEvidenceModels(evidence);
+    evidence = evidence.filter((item) => !hasUnregisteredProcedureTarget(question,
+      [item.modelName, modelAlias, ...(applicable.get(item.revisionId) ?? [])].filter((name): name is string => Boolean(name))));
+  }
   return { evidence, compatibilityGrounded };
 }
 
@@ -2600,7 +2612,7 @@ app.post(
     const targets = comparison ? [] : connectionTargets(body.question);
     const requestedEvidence = !comparison ? explicitEvidenceRequest(body.question) : undefined;
     const waterRequest = !comparison ? explicitEvidenceRequest(body.question, true) : undefined;
-    const limit = comparison || targets.length || requestedEvidence || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety ? maxRagEvidence : defaultRagEvidenceLimit;
+    const limit = comparison || targets.length || requestedEvidence || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || waterRequest?.priorityDisinfection ? maxRagEvidence : defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,

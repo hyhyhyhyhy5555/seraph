@@ -1,0 +1,62 @@
+import { stripSearchTermParticle } from "./catalogRagScope";
+
+const topicScaffolding = new Set(["어떤", "어느", "몇", "어떤지", "무슨", "따르면", "때", "건가요", "것인가요"]);
+
+export function normalizeScopedRagTerm(term: string) {
+  if (topicScaffolding.has(term)) return "";
+  const time = term.match(/^(\d+시)일$/u);
+  if (time) return time[1];
+  const action = term.match(/^([가-힣]{2,})(?:했(?:을|는|나요|습니다)|하(?:는|면|려면|고|기|나요|는지|십시오|세요)|해(?:요|도|서|야|주세요))$/u);
+  if (action) return action[1];
+
+  const particle = term.match(/^([가-힣]{2,}?)(인데|에서(?:는|도)?|에게(?:는|도)?|으로(?:는|도)?|의|만|이|가|을|를|은|는|과|와)$/u);
+  if (!particle || term.endsWith("하는")) return stripSearchTermParticle(term);
+  const [, stem, suffix] = particle;
+  if (["의", "만"].includes(suffix) || suffix.length > 1) return stem;
+  const hasFinalConsonant = (stem.charCodeAt(stem.length - 1) - 0xac00) % 28 !== 0;
+  const requiresFinalConsonant = /[이을은과]/u.test(suffix);
+  return hasFinalConsonant === requiresFinalConsonant ? stem : term;
+}
+
+export function expandScopedRagTerms(topic: string, terms: string[]) {
+  const expanded = new Set(terms);
+  if (terms.includes("냄비")) expanded.add("용기");
+  if (/해가\s*(?:안|못)\s*뜨|해가\s*없/u.test(topic)) {
+    expanded.add("햇빛");
+    expanded.add("부족");
+    expanded.add("의존");
+  } else if (/햇살|일광|태양광/u.test(topic)) expanded.add("햇빛");
+  if (terms.includes("온기") || /따뜻하게\s*유지/u.test(topic)) expanded.add("보온");
+  if (terms.includes("주변") || terms.includes("주변에")) expanded.add("주위");
+  return [...expanded];
+}
+
+export function preferFocusedClauseEvidence<T extends { revisionId: string; content: string; quoteVerbatim: boolean; contentType?: string; pageStart?: number | null; sectionTitle?: string | null }>(evidence: T[], terms: string[]) {
+  if (evidence.length < 2 || !evidence[0].quoteVerbatim || evidence[0].contentType === "warning" || new Set(evidence.map(({ revisionId }) => revisionId)).size !== 1) return evidence;
+  const anchors = [...new Set(terms.filter((term) => term.length >= 2))].map((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return /^[a-z\d]/iu.test(term) ? new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "iu") : new RegExp(escaped, "iu");
+  });
+  const count = (text: string) => anchors.filter((anchor) => anchor.test(text)).length;
+  const titlePrefix = (title: string) => {
+    let remaining = title;
+    let matched = 0;
+    for (const anchor of anchors) {
+      const match = anchor.exec(remaining);
+      if (!match) break;
+      matched++;
+      remaining = remaining.slice(match.index + match[0].length);
+    }
+    return matched;
+  };
+  const ranked = evidence.map((item) => ({ item, coverage: count(item.content),
+    clause: Math.max(0, ...item.content.split(/(?<=[.!?])\s+|[\r\n]+/u).map(count)), titlePrefix: titlePrefix(item.sectionTitle ?? "") }));
+  const first = ranked[0];
+  const best = ranked.filter(({ item, coverage, clause, titlePrefix }) => {
+    const sameLocation = (item.pageStart != null && item.pageStart === first.item.pageStart) ||
+      (item.sectionTitle && item.sectionTitle === first.item.sectionTitle);
+    return item.quoteVerbatim && clause >= 2 && (coverage > first.coverage ||
+      (coverage === first.coverage && ((sameLocation && clause > first.clause) || (titlePrefix >= 3 && titlePrefix > first.titlePrefix))));
+  }).sort((left, right) => right.coverage - left.coverage || right.titlePrefix - left.titlePrefix || right.clause - left.clause)[0];
+  return best ? [best.item, ...evidence.filter((item) => item !== best.item)] : evidence;
+}
