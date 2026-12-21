@@ -1,0 +1,171 @@
+[
+  {
+    "title": "OpenSprinkler v2.x 펌웨어 2.1.4 사용 설명서",
+    "categorySlugPath": "garden-agriculture/automated-garden",
+    "manufacturerName": "OpenSprinkler",
+    "modelName": "OpenSprinkler v2.x",
+    "languageCode": "en",
+    "sourceUrl": "https://rayshobby.net/wordpress/opensprinkler/svc-use/",
+    "pdfUrl": "https://rayshobby.net/docs/os_fw214_manual.pdf",
+    "pdfPath": ".local/manuals/opensprinkler/os_fw214_manual.pdf",
+    "expectedSha256": "c57951bfef98b26b67684d0cfad29db00ad07a8c4afda69f75317b33f82f5b5d",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "OpenSprinkler v2.x의 AC 관수 제어기 펌웨어 2.1.4에서 전원 및 실외 설치 주의사항, 버튼·웹 설정, 관수 지연, 수동 관수, 프로그램, 로그 및 설정 백업을 안내하는 공식 보관판입니다.",
+    "revisionKey": "opensprinkler-v2-user-manual-fw214-2015-05-17",
+    "versionLabel": "v2.x · Firmware 2.1.4 · 2015-05-17",
+    "softwareVersion": "2.1.4",
+    "publishedAt": "2015-05-17",
+    "applicableModels": [
+      "OpenSprinkler v2.x",
+      "OpenSprinkler 2.x",
+      "OpenSprinkler 2.0",
+      "OpenSprinkler 2.1",
+      "OpenSprinkler 2.2",
+      "OpenSprinkler 2.3",
+      "OpenSprinkler v2.0",
+      "OpenSprinkler v2.1",
+      "OpenSprinkler v2.2",
+      "OpenSprinkler v2.3"
+    ],
+    "revisionMetadata": {
+      "sourceRevisionDate": "2015-05-17",
+      "sourcePageCount": 15,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://rayshobby.net/docs/os_fw214_manual.pdf#page=15",
+      "rightsReviewedAt": "2026-12-21",
+      "publisherLicensePage": "https://rayshobby.net/wordpress/opensprinkler/svc-use/",
+      "applicabilityEvidenceUrl": "https://opensprinkler.com/forums/topic/announcing-opensprinkler-unified-firmware-2-1-4/",
+      "attribution": {
+        "creator": "OpenSprinkler / RAYSHOBBY.NET (Ray Wang 및 프로젝트 기여자)",
+        "licenseName": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "notice": "OpenSprinkler v2.x User Manual (Firmware 2.1.4, 2015-05-17)의 원문과 한국어 쪽별 요약을 제공합니다. 원본 PDF 15쪽의 이용 조건에 따라 한국어 요약도 CC BY-SA 3.0으로 제공합니다."
+      },
+      "editionNote": "이 문서는 제조사가 보관하는 2015년 AC 제어기 v2.x 펌웨어 2.1.4 설명서입니다. 제품 최신 하드웨어, 앱, 기상 서비스나 현행 펌웨어의 동작을 이 문서로 추정하지 않습니다. 펌웨어 공지는 OS 2.0/2.1/2.2/2.3 대상 업그레이드 범위를 명시하지만 OSPi·OSBo의 물리 인터페이스는 이 문서의 적용 모델로 등록하지 않습니다."
+    },
+    "pageNotes": [
+      {
+        "pageNumber": 3,
+        "contentType": "warning",
+        "content": "OpenSprinkler v2.x 본체는 방수 장비가 아닙니다. 실외에 설치할 때는 방수 외함에 넣어야 합니다. 전원 공급에는 사용하는 국가의 전원 전압 규격에 맞는 24 V AC 변압기를 사용합니다. 맞지 않는 전원 규격을 사용하면 관수 제어기와 스프링클러 밸브가 손상될 수 있습니다."
+      },
+      {
+        "pageNumber": 3,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x에 구역 확장 보드(Zone Expander)를 연결할 때는 기본 제어기의 Expander 커넥터와 확장 보드의 IN 커넥터를 전용 확장 케이블로 연결합니다. 방향이 정해진 커넥터는 한 방향으로만 연결됩니다. 여러 확장 보드를 사용할 때는 앞 보드의 OUT에서 다음 보드의 IN으로 차례대로 연결합니다."
+      },
+      {
+        "pageNumber": 4,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x의 전원이 들어온 상태에서 B1 버튼을 짧게 누르면 LCD에 IP 주소가 표시되고, 길게 누르면 모든 관수 구역이 즉시 정지합니다. B2를 짧게 누르면 MAC 주소를 확인하고 길게 누르면 제어기를 재시작합니다. B3를 짧게 누르면 본체(MC)와 확장 보드(E1, E2 등) 표시가 전환되며 길게 누르면 기존 프로그램 또는 테스트 프로그램을 수동 시작할 수 있습니다."
+      },
+      {
+        "pageNumber": 4,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x LCD에서 M은 첫 번째 마스터 구역, N은 두 번째 마스터 구역입니다. 관수 중인 구역은 움직이는 기호로 표시됩니다. 비 아이콘은 외부 비 센서가 비를 감지했거나 수동 관수 지연 시간이 적용 중일 때 나타납니다. microSD 카드 아이콘은 제어기가 카드를 인식했다는 뜻입니다."
+      },
+      {
+        "pageNumber": 5,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4에 연결하려면 제어기 전원을 켜고 네트워크 연결 후 B1 버튼을 누릅니다. LCD에서 IP 주소와 HTTP 포트를 확인하고 같은 로컬 네트워크의 브라우저에서 http://에 이어 표시된 IP 주소를 입력합니다. 기본 HTTP 포트는 80이며 이를 변경했다면 주소 뒤에 콜론과 포트 번호도 넣습니다. 문서에 표시된 초기 기기 비밀번호는 보안을 위해 최초 사용 시 변경해야 합니다."
+      },
+      {
+        "pageNumber": 6,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x에서 관수 프로그램과 설정을 백업하거나 복원하려면 웹 메뉴 왼쪽 위의 사이드바 버튼을 열고 Export/Import Configuration을 선택합니다. 프로그램·설정을 내보내거나 가져올 수 있습니다. About에서는 앱과 펌웨어 버전을 확인합니다. 장기간 사용하지 않을 때는 Disable Operation으로 구역 동작을 비활성화할 수 있습니다."
+      },
+      {
+        "pageNumber": 6,
+        "contentType": "procedure",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x에 비가 올 때 관수를 수동으로 미루려면 웹 화면 오른쪽 아래 메뉴에서 Change Rain Delay를 선택해 지연 시간을 시간 단위로 입력합니다. 지연 시간이 끝날 때까지 관수를 중지하며 값 0으로 수동 관수 지연을 취소합니다. 각 구역의 톱니바퀴 설정에서 Ignore Rain이 켜져 있으면 그 구역은 비 센서와 비 지연 설정의 영향을 받지 않습니다. Ignore Rain 기본값은 꺼짐입니다."
+      },
+      {
+        "pageNumber": 7,
+        "contentType": "warning",
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4에서 관수를 즉시 전부 멈추려면 웹 메뉴의 Stop All Stations를 선택합니다. 현재 동작 중인 구역과 대기열에 있는 구역이 모두 중지됩니다. 개별 관수 구역만 정지하거나 대기열에서 빼려면 홈 화면에서 해당 구역 카드를 누르고 Yes로 정지를 확인합니다."
+      },
+      {
+        "pageNumber": 7,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4의 Configure Master에서는 독립적인 마스터 구역(펌프 구역)을 최대 2개 설정할 수 있습니다. Master On Delay의 범위는 0~60초이며 기본값은 0입니다. Master Off Delay는 -60~60초이며 기본값은 0입니다. 예를 들어 Off Delay가 -15초이면 일반 구역이 닫히기 15초 전에 마스터 구역이 꺼집니다."
+      },
+      {
+        "pageNumber": 8,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x의 Edit Options에서 Use Rain Sensor를 설정하면 비가 감지될 때 관수 구역을 정지합니다. 단, Ignore Rain이 적용된 구역은 예외입니다. 센서 종류는 평상시 열림(normally open) 또는 평상시 닫힘(normally closed) 중 실제 센서와 일치하도록 선택합니다. 일반적인 평상시 닫힘 센서는 비를 감지하면 접점이 열리고, 평상시 열림 센서는 반대로 동작합니다."
+      },
+      {
+        "pageNumber": 8,
+        "contentType": "warning",
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4에서 한 번만 관수하는 Run-Once Program은 수동 우선 실행 기능입니다. 홈 메뉴에서 Run-Once Program을 열고 기존 프로그램의 시간을 불러오거나 구역별 물 주기 시간을 직접 입력합니다. 테스트 프로그램은 구역당 1분이고 시간이 0인 구역은 실행하지 않습니다. 기존 프로그램이 동작 중이라면 중지 확인을 거칩니다. 이 기능은 Rain Delay(비 지연), Rain Sensor(비 센서), % Watering(기상 관수 비율)을 무시하므로 비가 올 때도 물을 줄 수 있습니다. 마스터 구역, 순차 실행 등 구역 속성과 제어기 설정은 적용됩니다."
+      },
+      {
+        "pageNumber": 9,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4의 Edit Programs에서 관수 프로그램은 최대 14개 만들 수 있고 프로그램 이름은 최대 12자입니다. Weekday는 선택한 요일에 실행합니다. Interval Day는 2~128일 간격으로 실행하며 시작일까지의 일수도 지정합니다. 첫 시작 시간 외에 Fixed 방식으로 최대 3개의 추가 시작 시간을 설정하거나 Repeating 방식으로 일정 간격 반복할 수 있습니다. 반복 시작 시간이 다음 날로 넘어가면 실행하지 않습니다."
+      },
+      {
+        "pageNumber": 9,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4의 구역별 최대 관수 시간(Station Water Times)은 16시간입니다. 각 구역의 관수 지속 시간은 0~59초를 1초 단위, 1~179분을 1분 단위, 3~16시간을 1시간 단위로 지정합니다. 0인 구역은 동작하지 않습니다. 일출부터 일몰까지 또는 일몰부터 일출까지의 지속 시간도 지원합니다."
+      },
+      {
+        "pageNumber": 10,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4의 Preview Programs 화면은 관수 프로그램을 날짜별로 미리 봅니다. 순차 실행, 구역 간 지연 시간, 마스터 구역의 동작 시간을 계산에 반영하지만 예측할 수 없는 비 지연(Rain Delay)과 비 센서(Rain Sensor)는 반영하지 않습니다. 따라서 미리 보기에서 관수가 표시되어도 실제 비 상태에 따라 실행 여부가 달라질 수 있습니다."
+      },
+      {
+        "pageNumber": 10,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x의 관수 구역 속성 Sequential을 켜면 Sequential이 켜진 구역들은 한 번에 한 구역씩 순서대로 동작합니다. 예정 시간이 겹치면 다음 구역의 실행이 앞 구역의 종료 뒤로 미뤄집니다. Sequential을 끈 구역은 설정된 시점에 실행되어 다른 구역과 동시 관수가 가능해집니다. 프로그램 미리 보기는 이 순차 실행 속성을 반영합니다."
+      },
+      {
+        "pageNumber": 11,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x는 microSD 카드에 관수 동작, 비 지연과 비 센서 상태를 기록합니다. View Logs에서 그래프로 볼 수 있고 Options에서 시작일과 종료일을 설정합니다. 기본 조회 기간은 지난 7일입니다. Table을 선택하면 표로 볼 수 있습니다."
+      },
+      {
+        "pageNumber": 11,
+        "contentType": "warning",
+        "content": "OpenSprinkler v2.x의 펌웨어를 업데이트하면 기존 관수 프로그램과 설정이 모두 삭제되어 유실됩니다. 프로그램과 설정을 잃지 않으려면 업데이트 전에 웹 인터페이스의 Export Configuration에서 설정 백업을 내보냈다가 업데이트 후 다시 가져옵니다. 이 2.1.4 보관판은 USB 케이블과 해당 펌웨어 업데이터 프로그램으로 업데이트하는 방식을 안내합니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4의 관수 제어 구역은 기본 본체가 8개이고 각 확장 보드가 16개를 추가합니다. 이 펌웨어에서 지원하는 최대 구역 수는 48개입니다. 기본 네트워크 인터페이스는 유선 Ethernet이며 무선 연결을 원하면 전력선 Ethernet 어댑터 또는 Wi-Fi 어댑터가 필요하다고 문서에서 안내합니다."
+      },
+      {
+        "pageNumber": 13,
+        "contentType": "warning",
+        "content": "OpenSprinkler v2.x의 이 AC 제어기 판본은 일반적인 24 V AC 스프링클러 밸브와 호환됩니다. 설명서에서는 표준 밸브의 두 선 사이 저항을 22~50 Ω으로 안내하고, 3~10 Ω처럼 매우 낮다면 비호환 DC 래칭형일 가능성이 있다고 설명합니다. 다른 유형의 밸브를 임의로 연결하지 말고 확신이 없으면 조경 전문가에게 문의합니다."
+      },
+      {
+        "pageNumber": 14,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x는 인터넷 연결이 끊기거나 정전되었을 때도 관수 프로그램과 설정값을 비휘발성 메모리에 보존합니다. 관수 프로그램을 설정한 뒤에는 네트워크나 인터넷 연결 없이 오프라인으로 실행할 수 있습니다. 내장 실시간 시계와 백업 배터리로 시간을 유지하며 B3 버튼을 길게 누르고 LCD의 Start a Program 안내를 따라 수동 프로그램을 실행할 수 있습니다."
+      },
+      {
+        "pageNumber": 15,
+        "contentType": "reference",
+        "quoteVerbatim": true,
+        "content": "OpenSprinkler v2.x 펌웨어 2.1.4 설명서의 정격 입력 전압과 소비전력(소비 전력)은 각각 AC 22~28 V와 1~1.5 W입니다. 외부 USB 기기 전원 출력은 5 V에서 450 mA입니다. 각 구역의 AC 출력 정격은 24 V AC에서 연속 800 mA이며 돌입 전류는 8 A입니다. 제품 크기는 135 × 100 × 32 mm이고 무게는 200 g입니다."
+      }
+    ]
+  }
+]

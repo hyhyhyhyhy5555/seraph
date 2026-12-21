@@ -44,6 +44,7 @@
 | `2.4 현미경` | OpenFlexure `OpenFlexure Microscope` | HW `v7.0.0-beta5` · 서버 `v3.0.0-beta1` · Git `3c1b7b4` · 영어 원문, 한국어 요약 | [공식 handbook](https://openflexure.gitlab.io/microscope-handbook/) · [고정 판본](https://gitlab.com/openflexure/microscope-handbook/-/blob/3c1b7b40686b612c49631b9029537a81d401d45a/data.json) | 웹 본문 요약 12개 구간 | [개발 DB 등록](#24-현미경) · 2026-12-20 [CC BY-SA 4.0](https://gitlab.com/openflexure/microscope-handbook/-/blob/3c1b7b40686b612c49631b9029537a81d401d45a/LICENSE) · 로컬 처리 |
 | `5.1 정원 자동화 장비` | FarmBot `Genesis`, `Genesis XL` | 문서 v1.8 · Git `44e0fa2` · 영어 원문, 한국어 요약 | [공식 v1.8 설명서](https://genesis.farm.bot/v1.8/) · [고정 원문](https://github.com/FarmBot-Docs/farmbot-genesis/tree/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/v1.8) | 웹 본문 요약 13개 구간 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [기능 문서 CC0 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation)과 [저장소 MIT 라이선스](https://github.com/FarmBot-Docs/farmbot-genesis/blob/44e0fa24d4a538dfa1255a4e89308ccabf3abaeb/LICENSE) 대조 · 로컬 처리 |
 | `1.23 에스프레소 머신` | diyPresso `Two` | V1.1 · 2026-10 · 영어 PDF, 한국어 쪽별 요약 | [공식 PDF](https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf) | 24쪽 · 29개 청크 | [개발 DB 등록](#123-에스프레소-머신) · 2026-12-21 [원본 4쪽 CC BY-SA 4.0](https://www.diypresso.com/wp-content/uploads/2026/10/diyPresso-Two-User-guide-1.1.pdf#page=4) · 로컬 처리 |
+| `5.1 정원 자동화 장비` | OpenSprinkler `v2.x`, `2.0`–`2.3` | 펌웨어 2.1.4 · 2015-05-17 · 영어 PDF, 한국어 쪽별 요약 | [공식 보관 PDF](https://rayshobby.net/docs/os_fw214_manual.pdf) | 15쪽 · 57개 청크 | [개발 DB 등록](#51-정원-자동화-장비) · 2026-12-21 [원본 15쪽 CC BY-SA 3.0](https://rayshobby.net/docs/os_fw214_manual.pdf#page=15) · 로컬 처리 |
 
 | 상태 | 다음 단계로 넘기는 기준 |
 | --- | --- |
@@ -173,21 +174,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 12:43:10 KST
+조회 시각 2026-12-21 12:58:16 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 227개 |
-| 등록 판본 | 227개 |
+| 등록 설명서 | 228개 |
+| 등록 판본 | 228개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 220개 |
-| 개발 환경에서 질문 가능한 판본 | 220개 |
-| 공개 환경에서 질문 가능한 설명서 | 42개 |
-| 공개 환경에서 질문 가능한 판본 | 42개 |
-| 전체 청크 | 10,620개 |
+| 개발 환경에서 질문 가능한 설명서 | 221개 |
+| 개발 환경에서 질문 가능한 판본 | 221개 |
+| 공개 환경에서 질문 가능한 설명서 | 43개 |
+| 공개 환경에서 질문 가능한 판본 | 43개 |
+| 전체 청크 | 10,677개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,607개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 220개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 10,664개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 221개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -768,6 +769,8 @@ npm run inventory:manuals -- --write
 
 - `공개 라이선스 웹 문서` **FarmBot Genesis와 Genesis XL v1.8 사용 안내**
   - Git `44e0fa2` 고정 원문의 안전·정비·겨울 보관 등 13개 구간을 한국어로 요약하여 2026-12-21 개발 DB와 로컬 벡터에 적재했습니다. [매니페스트](../../backend/examples/manual-farmbot-genesis-v18.json) · [공식 문서 정책](https://meta.farm.bot/v2026/farmbot/intro/licensing.html#documentation) · [17문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-farmbot-설명서와-모델별-후속-질문)
+- `공개 라이선스 PDF` **OpenSprinkler v2.x 펌웨어 2.1.4 사용 설명서**
+  - 2015-05-17판 원본 15쪽의 이용 조건을 확인하고, 한국어 요약 21개를 포함한 57개 청크와 로컬 벡터를 2026-12-21 개발 DB에 적재했습니다. AC 관수 제어기 2.0–2.3의 해당 펌웨어 문서이며 최신 모델·펌웨어의 적용 범위는 별도로 확인합니다. [매니페스트](../../backend/examples/manual-opensprinkler-v2-fw214.json) · [공식 판본 보관소](https://rayshobby.net/wordpress/opensprinkler/svc-use/) · [22문항 평가](rag-evaluation-2026-12-05.md#2026-12-21-opensprinkler-설명서)
 
 # PDF 매니페스트 등록 제품
 

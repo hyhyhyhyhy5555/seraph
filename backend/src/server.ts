@@ -9,8 +9,8 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, inferCatalogRagScope, mayRequestNumberedWattModel, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
-import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
+import { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, mayRequestNumberedWattModel, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { closePool, query } from "./db";
 import {
@@ -290,6 +290,15 @@ function extractSearchTerms(question: string, normalizeTerm = stripIdentifierPar
     .map((term) => term.toLowerCase().replace(/\s+/g, ""))
     .map(normalizeTerm)
     .filter((term) => term && !searchStopWords.has(term)))].slice(0, 12);
+}
+
+function explicitComparisonAspects(topic: string) {
+  const parts = topic.split(/(?<=(?:[\p{L}\p{N}]{2}|[핀값색수폭점빛층칸축면열선키]))[와과](?=\s)|\b(?:and|as well as)\b|(?<![\p{L}\p{N}])(?:및|그리고)(?![\p{L}\p{N}])|,(?=\s)/iu);
+  if (parts.length < 2) return undefined;
+  const aspects = parts.map((part) => part.replace(/비교(?:해)?|차이[은는이가을를]?|각각|\b(?:compare|comparison|difference|differences|vs|versus|each)\b/giu, " ").trim())
+    .map((topic) => ({ topic, terms: extractSearchTerms(topic, stripSearchTermParticle) }))
+    .filter(({ terms }) => terms.length > 0);
+  return aspects.length > 1 ? aspects : undefined;
 }
 
 type RagSearchOptions = {
@@ -759,8 +768,8 @@ async function retrieveRagEvidence(
   evidence: RagEvidence[];
   modelAlias?: string;
   previousQuestion?: string;
-  comparisonScope?: { revisions: string[][]; aliases?: string[][]; topicTerms: string[] };
-  sharedModelComparison?: { aliases: [string, string]; topicTerms: string[] };
+  comparisonScope?: { revisions: string[][]; aliases?: string[][]; topicTerms: string[]; aspects?: { topic: string; terms: string[] }[] };
+  sharedModelComparison?: { aliases: [string, string]; topicTerms: string[]; aspects?: { topic: string; terms: string[] }[] };
 }> {
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0) return { evidence: [] };
 
@@ -769,7 +778,14 @@ async function retrieveRagEvidence(
     ? await findCatalogRagScope(question, previousQuestions) : undefined;
   if (inferred?.unmatchedModel || (catalogComparison(question) && inferred?.revisionIds.length === 0)) return { evidence: [] };
   const catalogScope = pinned ? undefined : inferred;
-  const sharedAliases = inferred?.sharedModelAliases;
+  let sharedAliases = inferred?.sharedModelAliases;
+  if (!sharedAliases && options.resolveModelContext && options.revisionId && !options.modelAlias && !inferred?.modelAlias &&
+      !catalogComparison(question) && previousQuestions[0] && catalogComparison(previousQuestions[0]) &&
+      (/\b(?:LED|SWD)\b|표시등|지시등/iu.test(question) || getSpecificationIntent(question))) {
+    const prior = await findCatalogRagScope(previousQuestions[0], []);
+    // A citation can pin a shared revision, but it does not select either previously compared model.
+    if (prior?.sharedModelAliases && prior.revisionIds.includes(options.revisionId)) sharedAliases = prior.sharedModelAliases;
+  }
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
   const topic = (sharedAliases ? inferred?.topic : catalogScope?.topic) ?? question;
   let topicTerms = extractSearchTerms(topic);
@@ -817,11 +833,12 @@ async function retrieveRagEvidence(
   const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length);
   if (scoped && /^\s*(?:용량[은이를가]?|capacity)[\s?!]*$/iu.test((inferred?.topic ?? topic).normalize("NFKC"))) return { evidence: [] };
   const specification = scoped && !sharedAliases && !catalogComparison(question) ? getSpecificationIntent(topic) : undefined;
-  const comparisonSpecification = sharedAliases || catalogScope?.comparisonAliases
+  const catalogAspects = catalogScope?.comparisonAliases ? explicitComparisonAspects(lexicalTopic) : undefined;
+  const comparisonSpecification = !catalogAspects && (sharedAliases || catalogScope?.comparisonAliases)
     ? getSpecificationIntent(lexicalTopic.replace(/비교(?:해)?|차이[은는이가을를]?|각각|\b(?:compare|comparison|difference|differences|vs|versus|each)\b/giu, " ")) : undefined;
   const indicator = options.resolveModelContext && scoped && scope.modelAlias && !sharedAliases && !catalogComparison(question) &&
     /\bLED\b|표시등|지시등/iu.test(topic);
-  const specificationTerms = specification?.terms ?? comparisonSpecification?.terms;
+  const specificationTerms = specification?.terms ?? comparisonSpecification?.terms ?? catalogAspects?.flatMap(({ topic }) => getSpecificationIntent(topic)?.terms ?? []);
   const headerTerms = sharedAliases?.some((alias) => alias.endsWith(" with headers")) &&
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
@@ -860,9 +877,16 @@ async function retrieveRagEvidence(
   const comparisonScope = comparisonRevisions && {
     revisions: comparisonRevisions,
     aliases: comparisonAliases,
-    topicTerms: comparisonTopicTerms
+    topicTerms: comparisonTopicTerms,
+    aspects: catalogAspects
   };
-  const sharedModelComparison = sharedAliases && { aliases: sharedAliases, topicTerms: comparisonTopicTerms };
+  const sharedModelComparison = sharedAliases && { aliases: sharedAliases, topicTerms: comparisonTopicTerms, aspects: explicitComparisonAspects(lexicalTopic) };
+  if (catalogAspects && comparisonRevisions && comparisonAliases) {
+    const plan = async (items: RagEvidence[]) => planCatalogAspectEvidence(comparisonRevisions, comparisonAliases, items, await findEvidenceModels(items), catalogAspects);
+    evidence = await plan(evidence);
+    if (!evidence.length && usedHybrid) evidence = await plan(await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope));
+    return { evidence, comparisonScope, previousQuestion };
+  }
   if (comparisonSpecification && comparisonRevisions && comparisonAliases) {
     const rankComparison = async (items: RagEvidence[]) => {
       const relevant = items.filter(({ content }) => matchesSpecificationEvidence(comparisonSpecification, content));
@@ -2412,13 +2436,20 @@ app.post(
     const sharedRequest = comparison?.numberedModelGroups.length === 2 && comparison.versions.size <= 1 ? comparison : undefined;
     const targets = comparison ? [] : connectionTargets(body.question);
     const limit = comparison || targets.length ? maxRagEvidence : defaultRagEvidenceLimit;
-    const { evidence, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
+    const { evidence: retrieved, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds,
       modelAlias: body.modelAlias,
       resolveModelContext: true
     }, previousQuestions);
+    let evidence = retrieved;
+    const namedModels = [...new Set(retrieved.flatMap(({ modelName }) => modelName ? [modelName] : []))];
+    if (modelAlias) namedModels.push(modelAlias);
+    if (hasUnregisteredNumberedFamilyRequest(body.question, namedModels)) {
+      const applicable = await findEvidenceModels(retrieved);
+      if (hasUnregisteredNumberedFamilyRequest(body.question, [...namedModels, ...[...applicable.values()].flat()])) evidence = [];
+    }
     const comparisonRevisions = comparisonScope?.revisions;
     const matchingEvidence = targets.length ? filterConnectionEvidence(targets, evidence, await findEvidenceModels(evidence, body.modelAlias && modelAlias)) : evidence;
     const plan = comparisonRevisions
@@ -2426,7 +2457,7 @@ app.post(
       : planChatEvidence(comparison, comparison ? matchingEvidence : matchingEvidence.slice(0, defaultRagEvidenceLimit), body.manualId);
     const comparedRevisions = plan.comparisonRevisions;
     const selectedEvidence = comparedRevisions
-      ? selectCatalogComparisonEvidence(comparedRevisions, plan.evidence ?? [], defaultRagEvidenceLimit)
+      ? comparisonScope?.aspects ? plan.evidence : selectCatalogComparisonEvidence(comparedRevisions, plan.evidence ?? [], defaultRagEvidenceLimit)
       : plan.evidence?.slice(0, defaultRagEvidenceLimit);
     const coversCatalogComparison = comparedRevisions && ((items: RagEvidence[]) => comparedRevisions.every((revisions) =>
       items.some(({ revisionId }) => revisions.includes(revisionId))));
@@ -2434,7 +2465,7 @@ app.post(
       ? planSharedModelEvidence(comparison, evidence, await findEvidenceModels(evidence), sharedModelComparison) : undefined;
     const copy = getChatAnswerCopy(body.question);
     const compareEditions = Boolean(comparedRevisions && comparison && comparison.versions.size > 1);
-    const selectFallbackEvidence = comparisonScope && (comparisonScope.aliases || compareEditions)
+    const selectFallbackEvidence = comparisonScope && !comparisonScope.aspects && (comparisonScope.aliases || compareEditions)
       ? (excerpts: RagEvidence[]) => compactCatalogComparisonFallback(excerpts, comparisonScope.revisions, comparisonScope.aliases, comparisonScope.topicTerms)
       : undefined;
     const ragResponse = plan.clarification && !sharedComparison && !sharedModelComparison ? {
@@ -2443,7 +2474,7 @@ app.post(
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedModelComparison ? sharedComparison?.evidence ?? [] : sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
       previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels,
-      selectFallbackEvidence, verbatimComparison: compareEditions || Boolean(sharedModelComparison)
+      selectFallbackEvidence, verbatimComparison: compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
     });
 
     const citedRevisionId = ragResponse.citations[0]?.revisionId;

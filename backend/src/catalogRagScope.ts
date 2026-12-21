@@ -191,13 +191,29 @@ function numberedModelParts(label: string) {
   return /\p{L}.*\p{L}/u.test(family) ? { family, identifier: match[2] } : undefined;
 }
 
-function identifiersInFamily(text: string, family: string) {
+function identifiersInFamily(text: string, family: string, requestedModel = false) {
   const literal = family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${literal}\\s*(${numberedIdentifier.source})(?![a-z0-9+]|[./_-][a-z0-9])`, "gu");
+  const versionPrefix = requestedModel ? "(?:v\\s*)?" : "";
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${literal}\\s*${versionPrefix}(${numberedIdentifier.source})(?![a-z0-9+]|[./_-][a-z0-9])`, "gu");
   return [...text.matchAll(pattern)].filter((match) => {
     const suffix = text.slice(match.index + match[0].length);
+    if (requestedModel && adjacentMeasurement.test(match[1] + suffix)) return false;
     return !/^\p{L}/u.test(suffix) || koreanParticle.test(suffix);
   }).map((match) => match[1]);
+}
+
+export function hasUnregisteredNumberedFamilyRequest(question: string, modelNames: readonly string[]) {
+  const models = new Map<string, Set<string>>();
+  for (const name of modelNames) {
+    const model = numberedModelParts(modelKey(name));
+    if (!model) continue;
+    const family = model.family.replace(/\s+v$/u, "");
+    const identifiers = models.get(family) ?? new Set<string>();
+    identifiers.add(model.identifier);
+    models.set(family, identifiers);
+  }
+  const text = modelKey(question);
+  return [...models].some(([family, allowed]) => identifiersInFamily(text, family, true).some((identifier) => !allowed.has(identifier)));
 }
 
 export function hasGroundedModelIdentifiers(

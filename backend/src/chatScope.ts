@@ -1,5 +1,7 @@
 import { catalogComparison, matchesCatalogVersion } from "./catalogRagScope";
+import { matchesDisplayMeasurementEvidence } from "./groundedAnswer";
 import { modelKey } from "./modelIdentity";
+import { getSpecificationIntent, matchesSpecificationEvidence } from "./specificationSearch";
 
 type ManualOption = {
   manualId: string;
@@ -11,6 +13,7 @@ type ManualOption = {
 };
 
 type Comparison = NonNullable<ReturnType<typeof catalogComparison>>;
+type ComparisonAspect = { topic: string; terms: string[] };
 
 function comparisonOptions(requested: Comparison, options: ManualOption[], manualId?: string) {
   const optionModel = (option: ManualOption) => modelKey(option.modelName ?? "");
@@ -120,11 +123,75 @@ export function compactCatalogComparisonFallback<T extends { revisionId: string;
   });
 }
 
+export function planCatalogAspectEvidence<T extends ManualOption & { content: string; sectionTitle?: string | null }>(
+  groups: readonly (readonly string[])[],
+  requestedAliases: readonly (readonly string[])[],
+  evidence: T[],
+  applicability: ReadonlyMap<string, string[]>,
+  aspects: ComparisonAspect[]
+): T[] {
+  const selected: T[] = [];
+  for (const [index, revisions] of groups.entries()) {
+    const [target, ...otherAliases] = requestedAliases[index];
+    if (!target || otherAliases.length) return [];
+    const complete: T[][] = [];
+    for (const revisionId of revisions) {
+      const chunks = preferSpecificationModelEvidence(evidence.filter((item) => item.revisionId === revisionId), applicability, "", target, true);
+      const aliases = [...new Set([target, ...(applicability.get(revisionId) ?? [])].map(modelKey))].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(literalTextPattern(aliases).source, "g");
+      const normalizedTarget = modelKey(target);
+      const isTarget = (name: string) => name === normalizedTarget || name.endsWith(` ${normalizedTarget}`) || normalizedTarget.endsWith(` ${name}`);
+      const hasSibling = aliases.some((alias) => !isTarget(alias));
+      const coverage = new Map(chunks.map((chunk) => {
+        const covered = new Set<number>();
+        const chunkNames = modelKey(chunk.content).match(pattern) ?? [];
+        let active = chunkNames.length ? chunkNames.every(isTarget) : !hasSibling;
+        for (const clause of chunk.content.split(/[.!?](?=\s|$)|[;\n]+/u)) {
+          const names = modelKey(clause).match(pattern) ?? [];
+          const sentenceActive = names.length ? names.some(isTarget) : active;
+          const statements = splitModelStatements(clause, pattern).map((statement) => {
+            const names = modelKey(statement).match(pattern) ?? [];
+            if (names.length) active = names.some(isTarget);
+            return { statement, active };
+          });
+          aspects.forEach(({ topic, terms }, aspectIndex) => {
+            const specification = getSpecificationIntent(topic);
+            const keywords = sharedComparisonKeywords(terms);
+            const measurement = Boolean(specification || matchesDisplayMeasurementEvidence(topic, "") !== undefined);
+            const candidates = measurement ? statements : [{ statement: clause, active: sentenceActive }];
+            if (candidates.some(({ statement, active }) => active && (
+              matchesComparisonAspect(topic, keywords, specification, statement) ||
+              (!measurement && chunk.sectionTitle && keywords.length > 1 &&
+                matchesComparisonAspect(topic, keywords.slice(0, 1), undefined, statement) &&
+                matchesComparisonAspect(topic, keywords, undefined, `${statement}\n${chunk.sectionTitle}`))
+            ))) covered.add(aspectIndex);
+          });
+        }
+        return [chunk, covered] as const;
+      }));
+      const remaining = new Set(aspects.map((_, i) => i));
+      const chosen: T[] = [];
+      while (remaining.size && chunks.length) {
+        const gain = (chunk: T) => [...coverage.get(chunk)!].filter((aspect) => remaining.has(aspect)).length;
+        const next = chunks.reduce((best, chunk) => gain(chunk) > gain(best) ? chunk : best);
+        if (!gain(next)) break;
+        chosen.push(next);
+        coverage.get(next)!.forEach((aspect) => remaining.delete(aspect));
+      }
+      if (!remaining.size) complete.push(chosen);
+    }
+    // Do not combine partial coverage across different editions of one compared model.
+    if (complete.length !== 1) return [];
+    selected.push(...complete[0]);
+  }
+  return selected;
+}
+
 export function planSharedModelEvidence<T extends ManualOption & { content: string }>(
   requested: Comparison | undefined,
   evidence: T[],
   applicability: ReadonlyMap<string, string[]>,
-  scoped?: { aliases: [string, string]; topicTerms: string[] }
+  scoped?: { aliases: [string, string]; topicTerms: string[]; aspects?: ComparisonAspect[] }
 ) {
   const [left, right] = requested?.numberedModelGroups ?? [];
   const versions = requested?.versions;
@@ -173,16 +240,59 @@ export function planSharedModelEvidence<T extends ManualOption & { content: stri
       return [chunk, direct.map((matched, i) => matched || Boolean(proofs[i]))] as const;
     }));
     const relevant = chunks.filter((chunk) => matches.get(chunk)!.some(Boolean));
-    const covered = new Map(relevant.map((chunk) => [chunk, terms.filter((term) => literalTextPattern([term]).test(modelKey(chunk.content)))]));
+    const aspects = scoped?.aspects ?? [];
+    const aspectMatches = aspects.map(({ topic, terms }) => {
+      const specification = getSpecificationIntent(topic);
+      const keywords = sharedComparisonKeywords(terms);
+      const measurement = Boolean(specification || matchesDisplayMeasurementEvidence(topic, "") !== undefined);
+      return { specification, topic, keywords, measurement };
+    });
+    const covered = new Map(relevant.map((chunk) => {
+      const keywords = terms.filter((term) => literalTextPattern([term]).test(modelKey(chunk.content)));
+      const bySide = [new Set<number>(), new Set<number>()];
+      if (aspects.length) {
+        const mayAbbreviate = abbreviated && shortened && mentioned.get(chunk)!.some((name) => [a, b].some((target) => sameAlias(name, target)));
+        const eligible = matches.get(chunk)!;
+        let active = eligible.filter(Boolean).length === 1 ? eligible : [false, false];
+        const modelSides = (clause: string) => {
+          const text = modelKey(clause);
+          const names = text.match(pattern) ?? [];
+          const shortNames: string[] = mayAbbreviate ? text.match(abbreviated) ?? [] : [];
+          if (!names.length && !shortNames.length) return undefined;
+          return [a, b].map((target, side) => names.some((name) => sameAlias(name, target)) ||
+            Boolean(shortened && shortNames.includes(shortened[side])) ||
+            Boolean(projected.get(chunk)?.[side] && names.some((name) => sameAlias(name, modelMaps[side]!.base))));
+        };
+        for (const clause of chunk.content.split(/[.!?](?=\s|$)|[;\n]+/u)) {
+          const sentenceSides = modelSides(clause) ?? active;
+          const quantities = splitModelStatements(clause, pattern, mayAbbreviate ? abbreviated : undefined).map((statement) => {
+            active = modelSides(statement) ?? active;
+            return { statement, sides: active };
+          });
+          aspectMatches.forEach(({ specification, topic, keywords, measurement }, index) => {
+            const statements = measurement ? quantities : [{ statement: clause, sides: sentenceSides }];
+            for (const { statement, sides } of statements) {
+              if (!matchesComparisonAspect(topic, keywords, specification, statement)) continue;
+              sides.forEach((isActive, side) => {
+                const projectedMemory = projected.get(chunk)?.[side];
+                if (isActive && (!projectedMemory || specification?.kind === "memory" || specification?.kind === "flash" ||
+                    keywords.every((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term)))) bySide[side].add(index);
+              });
+            }
+          });
+        }
+      }
+      return [chunk, bySide.map((indices, side) => matches.get(chunk)![side] ? [...keywords, ...indices] : [])] as const;
+    }));
     const requirements = [0, 1].map((side) => new Set(relevant.filter((chunk) => matches.get(chunk)![side])
-      .flatMap((chunk) => covered.get(chunk)!)));
+      .flatMap((chunk) => covered.get(chunk)![side]).concat(aspects.map((_, index) => index))));
     if (terms.length && requirements.some((side) => !side.size)) continue;
     const coversBothModels = (excerpts: T[]) => [0, 1].every((side) => {
       const forSide = excerpts.filter((chunk) => {
         const proof = projected.get(chunk)?.[side];
         return matches.get(chunk)?.[side] && (!proof || excerpts.includes(proof));
       });
-      const coverage = new Set(forSide.flatMap((chunk) => covered.get(chunk) ?? []));
+      const coverage = new Set(forSide.flatMap((chunk) => covered.get(chunk)?.[side] ?? []));
       return forSide.length > 0 && [...requirements[side]].every((term) => coverage.has(term));
     });
     if (!coversBothModels(relevant)) continue;
@@ -193,12 +303,12 @@ export function planSharedModelEvidence<T extends ManualOption & { content: stri
       const remaining = requirements.map((side) => new Set(side));
       while (remaining.some((side) => side.size)) {
         const gain = (chunk: T) => remaining.reduce((sum, side, index) => sum + (matches.get(chunk)![index]
-          ? covered.get(chunk)!.filter((term) => side.has(term)).length : 0), 0);
+          ? covered.get(chunk)![index].filter((term) => side.has(term)).length : 0), 0);
         const next = relevant.reduce((best, chunk) => gain(chunk) > gain(best) ? chunk : best);
         if (!gain(next)) break;
         selected.push(next);
         remaining.forEach((side, index) => {
-          if (matches.get(next)![index]) covered.get(next)!.forEach((term) => side.delete(term));
+          if (matches.get(next)![index]) covered.get(next)![index].forEach((term) => side.delete(term));
         });
       }
       for (const proof of selected.flatMap((chunk) => projected.get(chunk) ?? [])) {
@@ -225,12 +335,60 @@ function contextualModelLabels(left: string, right: string): [string, string] | 
   return [a, b].every((label) => label.length >= 3 && /\p{L}/u.test(label) && !/^\d+\s*[a-z]*$/iu.test(label)) ? [a, b] : undefined;
 }
 
-function sharedComparisonTerms(terms: string[]) {
+function sharedComparisonKeywords(terms: string[]) {
   const topical = [...new Set(terms.map(modelKey).map((term) => term.replace(/^([가-힣]{3,})[와과]$/u, "$1")))].filter((term) => term.length > 1 &&
     !/^(?:비교|차이|각각|서로|어떤|같은|다른|모델|두개|둘다|vs|versus|compare|comparison|difference|differences|and|both|each|model)s?[은는이가을를]?$/iu.test(term));
   const focused = topical.filter((term) => !/^(?:내장|제어|핀|위치|커넥터|단자|지원|사용|built-?in|pin|pins|control|connector|connectors|position|location|support)$/iu.test(term));
-  const keywords = focused.length ? focused : topical;
+  return focused.length ? focused : topical;
+}
+
+function sharedComparisonTerms(terms: string[]) {
+  const keywords = sharedComparisonKeywords(terms);
   return [...keywords, ...keywords.slice(1).map((term, index) => `${keywords[index]} ${term}`)];
+}
+
+function matchesComparisonAspect(topic: string, keywords: string[], specification: ReturnType<typeof getSpecificationIntent>, content: string) {
+  if (specification) return matchesSpecificationEvidence(specification, content);
+  const display = matchesDisplayMeasurementEvidence(topic, content);
+  if (display !== undefined) return display;
+  // A statement that a model has no wireless capabilities also answers Wi-Fi and Bluetooth support questions.
+  const radio = /\b(?:wi[ -]?fi|bluetooth)\b|블루투스|와이파이/iu;
+  const wirelessCapability = /무선\s*기능|\bwireless\s+(?:capabilities|capability|support)\b/iu.test(topic);
+  const absent = /무선\s*기능(?:이|은|을)?\s*(?:없|지원하지)|\b(?:no|without)\s+wireless\b/iu.test(content);
+  if ((wirelessCapability || radio.test(topic)) && absent) return true;
+  if (wirelessCapability) {
+    const explicitSupport = /무선\s*기능(?:이|은|을)?\s*(?:있|지원|제공)|\b(?:supports?|has|provides?)\s+wireless\b/iu.test(content);
+    const radioState = radio.test(content) && /지원|동작|제공|사용할 수|없|\b(?:supports?|operates?|provides?|has|uses?|available|without|no)\b/iu.test(content);
+    return explicitSupport || radioState;
+  }
+  const text = modelKey(content);
+  return keywords.length > 0 && keywords.every((keyword) => {
+    if (/^(?:단축키|shortcuts?)$/iu.test(keyword) && /\b(?:fn|ctrl|alt|shift|cmd|command|control|meta)\s*\+/iu.test(content)) return true;
+    if (/^(?:전환|toggle)$/iu.test(keyword) && /켜거나\s*(?:끄|끕)|\b(?:toggle|turn\s+on\s+or\s+off)\b/iu.test(content)) return true;
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(text);
+  });
+}
+
+function splitModelStatements(sentence: string, names: RegExp, shortened?: RegExp) {
+  const statements: string[] = [];
+  const parts = sentence.split(/(,\s+|\band\s+)/iu);
+  let previous = "";
+  for (let index = 0; index < parts.length; index += 2) {
+    const part = parts[index];
+    const text = modelKey(part);
+    const startsWithModel = [names, shortened].some((pattern) => pattern && [...text.matchAll(pattern)].some((match) => match.index === 0));
+    let previousTopic = modelKey(previous).replace(names, "");
+    if (shortened) previousTopic = previousTopic.replace(shortened, "");
+    if (previous && startsWithModel && previousTopic.replace(/(?:와|과|and)|[,\s]/giu, "")) {
+      statements.push(previous);
+      previous = part;
+    } else {
+      previous = previous ? `${previous}${parts[index - 1]}${part}` : part;
+    }
+  }
+  if (previous) statements.push(previous);
+  return statements;
 }
 
 export function planChatEvidence<T extends ManualOption>(requested: Comparison | undefined, evidence: T[], manualId?: string) {

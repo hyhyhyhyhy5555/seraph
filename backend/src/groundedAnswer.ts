@@ -93,6 +93,14 @@ function readDisplayMeasurements(clauses: readonly string[], requireResolutionLa
   return { resolutions: new Set(resolutions), touches: new Set(touches) };
 }
 
+export function matchesDisplayMeasurementEvidence(question: string, content: string): boolean | undefined {
+  const resolution = resolutionLabel.test(question);
+  const touchCount = touchLabel.test(question) && countRequest.test(question);
+  if (!resolution && !touchCount) return undefined;
+  const { resolutions, touches } = readDisplayMeasurements(measurementClauses(content), true);
+  return (!resolution || resolutions.size > 0) && (!touchCount || touches.size > 0);
+}
+
 export function hasGroundedDisplayMeasurements(question: string, answer: string, excerpts: readonly string[], selectedModel?: string) {
   if (screenSizeRequest.test(question)) {
     const quotedSpecs = excerpts.flatMap(measurementClauses)

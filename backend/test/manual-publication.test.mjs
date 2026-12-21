@@ -513,6 +513,17 @@ for (const hybrid of [false, true]) {
     const oneSide = runRoute({ ...options, rows: [wireless], question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
     assert.equal(oneSide.answerStatus, "insufficient_evidence");
     assert.deepEqual(oneSide.citations, []);
+
+    const priorComparison = ["Pico 2와 Pico 2 W 내장 LED 차이?"];
+    const afterComparison = runRoute({ ...options, question: "내장 LED 제어 핀은?", recentQuestions: priorComparison });
+    assert.equal(afterComparison.answerStatus, "answered");
+    assert.equal(afterComparison.resolvedModelAlias, undefined);
+    assert.deepEqual(afterComparison.citations.map(({ chunkId }) => chunkId).sort(), ["base", "wireless"]);
+    assert.match(afterComparison.answer, /GP25/);
+    assert.match(afterComparison.answer, /WL_GPIO0/);
+    const afterComparisonNamed = runRoute({ ...options, question: "Pico 2 W 내장 LED는요?", recentQuestions: priorComparison });
+    assert.equal(afterComparisonNamed.resolvedModelAlias, "Pico 2 W");
+    assert.deepEqual(afterComparisonNamed.citations.map(({ chunkId }) => chunkId), ["wireless"]);
   });
 
   test(`${hybrid ? "hybrid" : "lexical"} search keeps technical terms after English question wording`, () => {
@@ -764,6 +775,26 @@ test("chat holds an unknown spelled-out model number when a registered sibling e
   }
 });
 
+test("chat rejects an unknown numbered family after retrieval and verifies registered applicability before answering", () => {
+  const modelName = "OpenSprinkler v2.x";
+  const row = { ...evidence, modelName, content: "OpenSprinkler 2.1의 기본 구역은 8개입니다." };
+  const applicability = [modelName, "OpenSprinkler 2.1", "OpenSprinkler v2.3"];
+  const options = { route: "/api/chat/ask", rows: [row], applicability, generation: "local" };
+  for (const scoped of [false, true]) {
+    const blocked = runRoute({ ...options, scoped, question: "OpenSprinkler 9.0의 구역 수는?", hybrid: scoped });
+    assert.equal(blocked.answerStatus, "insufficient_evidence");
+    assert.deepEqual(blocked.citations, []);
+    assert.deepEqual(blocked.generationRequests, []);
+    const available = runRoute({ ...options, scoped, question: "OpenSprinkler 2.1의 구역 수는?", generation: undefined });
+    assert.equal(available.answerStatus, "answered");
+    assert.match(available.answer, /8개/);
+    assert.deepEqual(available.citations.map(({ chunkId }) => chunkId), [row.chunkId]);
+  }
+  const aliasPinned = runRoute({ ...options, question: "OpenSprinkler 9.0의 구역 수는?", aliasScope: { value: "OpenSprinkler 2.1", revisionId, revisions: [revisionId] } });
+  assert.equal(aliasPinned.answerStatus, "insufficient_evidence");
+  assert.deepEqual(aliasPinned.generationRequests, []);
+});
+
 test("chat holds an unknown numbered W variant even when its base manual was selected", () => {
   const answer = runRoute({
     ...lipSyncRequest, scoped: true, question: "Pico 3 W에서 내장 플래시 용량은 얼마예요?",
@@ -854,6 +885,44 @@ test("chat keeps a broad comparison prompt but shows only complete matching fall
   assert.deepEqual(answer.citations.map(({ chunkId }) => chunkId), [left.chunkId, right.chunkId]);
   assert.ok(answer.answer.includes(left.content) && answer.answer.includes(right.content));
   assert.ok(!answer.answer.includes(supplemental.content));
+});
+
+test("cross-revision multi-aspect comparisons preserve exact variants and require all requested aspects", () => {
+  const secondRevisionId = "033f0465-fe73-4e1a-9ef2-464de758b554";
+  const first = { ...evidence, modelName: "Pico", chunkId: "pico-h-memory", content: "Pico, Pico H, Pico W, Pico WH는 모두 SRAM 264 kB와 플래시 2 MB를 제공합니다." };
+  const second = { ...first, chunkId: "pico2-w-memory", revisionId: secondRevisionId, modelName: "Pico 2", content: "Pico 2 W의 SRAM은 520 kB이고 내장 플래시는 4 MB입니다. 무선 기능이 추가되어도 최대 클록은 150 MHz입니다." };
+  const firstLed = { ...first, chunkId: "pico-h-led", content: "Pico H의 내장 LED는 GP25로 제어합니다." };
+  const secondLed = { ...second, chunkId: "pico2-w-led", content: "Pico 2 W의 내장 LED는 WL_GPIO0으로 제어합니다." };
+  const wrongFirst = { ...first, chunkId: "pico-wh-led", content: "Pico WH의 내장 LED는 WL_GPIO0으로 제어합니다." };
+  const wrongSecond = { ...second, chunkId: "pico2-base-led", content: "Pico 2의 내장 LED는 GP25로 제어합니다." };
+  const wrongMemory = { ...second, chunkId: "pico2-base-memory", content: "Pico 2의 SRAM은 520 kB이고 내장 플래시는 4 MB입니다." };
+  const firstWireless = { ...first, chunkId: "pico-h-wireless", content: "Pico H에는 무선 기능은 없습니다." };
+  const secondWireless = { ...second, chunkId: "pico2-w-wireless", content: "Pico 2 W는 Wi-Fi와 Bluetooth를 지원합니다." };
+  const rows = [wrongFirst, wrongSecond, wrongMemory, firstLed, first, second, secondLed];
+  const catalogRows = [
+    { alias: "pico h", product: "pico-family", revisionId, versions: [] },
+    { alias: "pico 2 w", product: "pico2-family", revisionId: secondRevisionId, versions: [] }
+  ];
+  const options = { route: "/api/chat/ask", scoped: false, rows, catalogRows, generation: "local", applicability: ["Pico", "Pico H", "Pico W", "Pico WH", "Pico 2", "Pico 2 W"], expectedRevisionIds: [revisionId, secondRevisionId] };
+  for (const hybrid of [false, true]) {
+    const question = "Pico H와 Pico 2 W의 SRAM과 내장 LED 제어 핀 비교";
+    const complete = runRoute({ ...options, question, hybrid });
+    assert.equal(complete.answerStatus, "answered");
+    assert.deepEqual(complete.citations.map(({ chunkId }) => chunkId).sort(), [first.chunkId, firstLed.chunkId, second.chunkId, secondLed.chunkId].sort());
+    assert.deepEqual(complete.generationRequests, []);
+    const missing = runRoute({ ...options, hybrid, question: "Pico H와 Pico 2 W의 SRAM과 내장 스피커 출력 비교" });
+    assert.equal(missing.answerStatus, "insufficient_evidence");
+    assert.deepEqual(missing.citations, []);
+    const unavailableVariant = runRoute({ ...options, hybrid, rows: rows.filter((row) => row !== secondLed), question });
+    assert.equal(unavailableVariant.answerStatus, "insufficient_evidence");
+    const memory = runRoute({ ...options, hybrid, question: "Pico H와 Pico 2 W의 SRAM과 내장 플래시 용량 비교" });
+    assert.equal(memory.answerStatus, "answered");
+    assert.deepEqual(memory.citations.map(({ chunkId }) => chunkId).sort(), [first.chunkId, second.chunkId].sort());
+    const wireless = runRoute({ ...options, hybrid, rows: [...rows, firstWireless, secondWireless], question: "Pico H와 Pico 2 W의 무선 기능과 내장 LED 제어 핀 비교" });
+    assert.equal(wireless.answerStatus, "answered");
+    assert.deepEqual(wireless.citations.map(({ chunkId }) => chunkId).sort(), [firstWireless.chunkId, firstLed.chunkId, secondWireless.chunkId, secondLed.chunkId].sort());
+    assert.match(wireless.answer, /Wi-Fi와 Bluetooth를 지원/);
+  }
 });
 
 test("an iPad edition comparison keeps both matching excerpts and qualifies their shared title", () => {
@@ -1226,6 +1295,52 @@ test("chat requires registered model coverage in shared-edition evidence and cit
     assert.equal(result.answerStatus, "insufficient_evidence");
     assert.deepEqual(result.citations, []);
   }
+});
+
+test("shared-edition multi-aspect comparison requires every requested aspect for each model", () => {
+  const applicability = ["Pico 2", "Pico 2 W"];
+  const catalogRows = applicability.map((model) => ({ alias: model.toLowerCase(), product: "pico 2", revisionId, versions: [] }));
+  const first = { ...evidence, modelName: "Pico 2", chunkId: "base", content: "Pico 2의 LED는 GP25로 제어합니다." };
+  const second = { ...first, chunkId: "wireless", content: "Pico 2 W의 LED는 WL_GPIO0으로 제어합니다." };
+  const baseBattery = { ...first, chunkId: "base-battery", content: "Pico 2의 배터리는 500 mAh입니다." };
+  const wirelessBattery = { ...first, chunkId: "wireless-battery", content: "Pico 2 W의 배터리는 800 mAh입니다." };
+  const options = { route: "/api/chat/ask", scoped: false, applicability, catalogRows, generation: "local" };
+  const questions = ["Pico 2와 Pico 2 W의 LED 제어 핀과 배터리 용량 비교", "Pico 2와 Pico 2 W의 LED 제어 핀, 배터리 용량 비교"];
+  for (const question of questions) {
+    const missing = runRoute({ ...options, question, rows: [first, second] });
+    assert.equal(missing.answerStatus, "insufficient_evidence");
+    assert.deepEqual(missing.citations, []);
+    assert.deepEqual(missing.generationRequests, []);
+  }
+  const question = questions[0];
+  const oneBattery = runRoute({ ...options, question, rows: [first, second, wirelessBattery], hybrid: true });
+  assert.equal(oneBattery.answerStatus, "insufficient_evidence");
+  const sameChunkMissing = { ...first, content: `${first.content} ${second.content} ${wirelessBattery.content}` };
+  const incomplete = runRoute({ ...options, question, rows: [sameChunkMissing] });
+  assert.equal(incomplete.answerStatus, "insufficient_evidence");
+  const sameSentenceMissing = { ...first, content: "Pico 2의 LED는 GP25, Pico 2 W의 LED는 WL_GPIO0이고 배터리는 800 mAh입니다." };
+  const incompleteSentence = runRoute({ ...options, question, rows: [sameSentenceMissing] });
+  assert.equal(incompleteSentence.answerStatus, "insufficient_evidence");
+  const complete = runRoute({ ...options, question, rows: [first, second, baseBattery, wirelessBattery], hybrid: true });
+  assert.equal(complete.answerStatus, "answered");
+  assert.equal(complete.resolvedModelAlias, undefined);
+  assert.deepEqual(complete.citations.map(({ chunkId }) => chunkId).sort(), ["base", "base-battery", "wireless", "wireless-battery"]);
+  assert.match(complete.answer, /500 mAh/);
+  assert.match(complete.answer, /800 mAh/);
+  assert.deepEqual(complete.generationRequests, []);
+});
+
+test("shared display comparison requires each aspect and preserves separately stated touch counts", () => {
+  const applicability = ["Touch Display 2 5인치", "Touch Display 2 10인치"];
+  const catalogRows = applicability.map((model) => ({ alias: model.toLowerCase(), product: "touch display 2", revisionId, versions: [] }));
+  const row = { ...evidence, modelName: "Touch Display 2", content: "Touch Display 2 5인치는 해상도 720 × 1280이며 최대 5점 동시 터치를 지원합니다. 10인치는 해상도 1200 × 1920이며 최대 10점 동시 터치를 지원합니다." };
+  const options = { route: "/api/chat/ask", scoped: false, applicability, catalogRows, rows: [row] };
+  const missing = runRoute({ ...options, question: "Touch Display 2 5인치와 Touch Display 2 10인치의 해상도와 내장 스피커 출력 비교" });
+  assert.equal(missing.answerStatus, "insufficient_evidence");
+  assert.deepEqual(missing.citations, []);
+  const complete = runRoute({ ...options, question: "Touch Display 2 5인치와 Touch Display 2 10인치의 해상도와 동시 터치 지점 수 비교" });
+  assert.equal(complete.answerStatus, "answered");
+  assert.match(complete.answer, /720 × 1280.*5점.*1200 × 1920.*10점/);
 });
 
 test("chat rejects an unsupported electrical value after a focused retry", () => {

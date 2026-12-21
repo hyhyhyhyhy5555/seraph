@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, inferCatalogRagScope, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
+const { catalogComparison, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, inferCatalogRagScope, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
@@ -161,6 +161,16 @@ test("holds an unavailable model in a registered spelled-out numbered family", (
   assert.deepEqual(inferCatalogRagScope("LipSync three times 연결", records)?.revisionIds, ["lipsync-v4"]);
   const newer = { ...record, alias: "diypresso three", product: "diypresso three", revisionId: "diypresso-three" };
   assert.deepEqual(inferCatalogRagScope("diyPresso Three 물통 용량?", [...records, newer])?.revisionIds, [newer.revisionId]);
+});
+
+test("retrieved numbered model families reject an unregistered identifier while allowing registered aliases and measurements", () => {
+  const models = ["OpenSprinkler v2.x", "OpenSprinkler 2.1", "OpenSprinkler v2.3"];
+  for (const question of ["OpenSprinkler 9.0의 구역 수는?", "OpenSprinkler v2.10 port count?", "OPENSPRINKLER 2.1과 OpenSprinkler 9.0 비교"]) {
+    assert.equal(hasUnregisteredNumberedFamilyRequest(question, models), true, question);
+  }
+  for (const question of ["OpenSprinkler 2.1에서 구역 수는?", "OpenSprinkler v2.3의 구역 수", "OpenSprinkler 2.x 구역 수", "OpenSprinkler 12 V 어댑터를 연결하나요?", "OpenSprinkler 5개 구역 설정", "OpenSprinkler의 9.0 버전 펌웨어", "OtherProduct 9.0 사양"]) {
+    assert.equal(hasUnregisteredNumberedFamilyRequest(question, models), false, question);
+  }
 });
 
 test("resolves separately requested answers for joined catalog models with multiple attributes", () => {

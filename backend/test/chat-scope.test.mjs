@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { catalogComparison } from "../src/catalogRagScope.ts";
-import { compactCatalogComparisonFallback, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
+import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "../src/chatScope.ts";
 
 test("shared model comparisons select both exact variants and reject a missing side", () => {
   const option = { manualId: "pico", revisionId: "pico2", modelName: "Pico 2", title: "Pico 2", versionLabel: null, softwareVersion: null };
@@ -49,6 +49,22 @@ test("shared memory comparison requires edition evidence for projecting a header
   assert.deepEqual(plan.evidence, [base, wireless, mapping]);
   assert.equal(plan.coversBothModels([base, wireless]), false);
   assert.equal(planSharedModelEvidence(undefined, [base, wireless], aliases, scoped), undefined);
+});
+
+test("cross-revision aspect evidence does not combine incomplete editions and requires the requested feature", () => {
+  const first = { manualId: "uno", revisionId: "uno1", modelName: "UNO R4 Minima", title: "UNO R4 Minima", versionLabel: null, softwareVersion: null };
+  const second = { ...first, manualId: "nano", revisionId: "nano1", modelName: "Nano ESP32", title: "Nano ESP32" };
+  const unoUart = { ...first, content: "UNO R4 Minima의 UART는 Serial1입니다." };
+  const unoI2c = { ...first, content: "UNO R4 Minima의 I2C 데이터선 SDA와 클록선 SCL은 A4와 A5입니다.", sectionTitle: "기본 I2C 핀" };
+  const nanoUart = { ...second, content: "Nano ESP32의 UART는 Serial0입니다." };
+  const nanoI2c = { ...second, content: "Nano ESP32 기본 I2C SDA는 A4, SCL은 A5입니다." };
+  const groups = [["uno1", "uno2"], ["nano1"]];
+  const targets = [["uno r4 minima"], ["nano esp32"]];
+  const aliases = new Map([["uno1", ["UNO R4 Minima"]], ["uno2", ["UNO R4 Minima"]], ["nano1", ["Nano ESP32"]]]);
+  const aspects = [{ topic: "UART", terms: ["uart"] }, { topic: "I2C 기본 핀", terms: ["i2c", "기본", "핀"] }];
+  assert.deepEqual(planCatalogAspectEvidence(groups, targets, [unoUart, unoI2c, nanoUart, nanoI2c], aliases, aspects), [unoUart, unoI2c, nanoUart, nanoI2c]);
+  assert.deepEqual(planCatalogAspectEvidence(groups, targets, [unoUart, { ...unoI2c, revisionId: "uno2" }, nanoUart, nanoI2c], aliases, aspects), []);
+  assert.deepEqual(planCatalogAspectEvidence(groups, targets, [unoUart, unoI2c, nanoUart, nanoI2c], aliases, [{ topic: "UART", terms: ["uart"] }, { topic: "내장 스피커 출력", terms: ["내장", "스피커", "출력"] }]), []);
 });
 
 test("prefers the selected specification model and keeps neutral evidence", () => {
