@@ -1138,6 +1138,10 @@ test("starts a request from the device lookup with only its safe editable search
   const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");
   picker.onRequestManual("  MODEL\n42  ");
   assert.deepEqual(routes, [{ pathname: "/manual-request", params: { returnTo: "chat", productName: "MODEL 42" } }]);
+  picker.onRequestManual("MW-407X", "전자렌지");
+  assert.deepEqual(routes[1], {
+    pathname: "/manual-request", params: { returnTo: "chat", productName: "전자렌지", modelName: "MW-407X" }
+  });
   assert.deepEqual(questions, []);
 });
 

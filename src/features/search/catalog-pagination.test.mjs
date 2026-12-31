@@ -48,7 +48,7 @@ test("typed searches offer a prefilled request even when the returned products d
 test("category facets keep full counts and apply a late-page manufacturer from offset zero", async (t) => {
   const child = { id: "child", name: "노트북", slugPath: "computer/laptop", manualCount: 135, children: [] };
   const major = { id: "major", name: "컴퓨터", slugPath: "computer", manualCount: 0, children: [child] };
-  const { screen, mount, requests, facetRequests } = fixture(t, {}, [major]);
+  const { screen, mount, requests, facetRequests, routes } = fixture(t, {}, [major]);
   screen();
   await tick();
   find(screen(), "CategoryGrid", "전체 제품").props.onPress(major);
@@ -80,6 +80,10 @@ test("category facets keep full counts and apply a late-page manufacturer from o
   mount(matches)();
   assert.deepEqual(requests[1].params, { q: "X1", categoryId: "child", manufacturerId: "late", offset: 0, limit: 21 });
   assert.equal(facetRequests.length, 1);
+  matches.props.emptyAction.props.onPress();
+  assert.deepEqual(routes[0], {
+    pathname: "/manual-request", params: { productName: "노트북", manufacturerName: "다른 제조사", modelName: "X1" }
+  });
 
   find(screen(), "Button", "제품 분류").props.onPress();
   find(screen(), "CategoryGrid", "컴퓨터 제품군").props.onPress(child);

@@ -55,10 +55,24 @@ function readManualTarget(value: unknown): ManualRequestStatus["manual"] {
   return { manualId, revisionId, ...(modelAlias ? { modelAlias } : {}) };
 }
 
-export function getManualRequestPrefill(value?: string | string[]) {
+export function getManualRequestPrefill(value?: string | string[], maxLength = manualRequestLimits.productName) {
   if (typeof value !== "string") return "";
-  return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, manualRequestLimits.productName)
+  return value.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, maxLength)
     .replace(/[\ud800-\udfff]$/u, "");
+}
+
+export function manualRequestParams(query?: string, category?: string, manufacturer?: string) {
+  const search = getManualRequestPrefill(query);
+  const product = getManualRequestPrefill(category);
+  const manufacturerName = getManualRequestPrefill(manufacturer, manualRequestLimits.manufacturerName);
+  const modelName = search.length <= manualRequestLimits.modelName &&
+    /^[a-z0-9][a-z0-9._+-]*$/iu.test(search) && /\d/u.test(search) && /[a-z+]/iu.test(search) ? search : undefined;
+  const productName = modelName && product ? product : search || product;
+  return {
+    ...(productName && { productName }),
+    ...(manufacturerName && { manufacturerName }),
+    ...(modelName && { modelName })
+  };
 }
 
 export async function submitManualRequest({ productName, manufacturerName, modelName }: {

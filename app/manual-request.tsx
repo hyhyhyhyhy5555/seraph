@@ -14,10 +14,15 @@ type RequestState = { status: "idle" | "sending" }
 
 export default function ManualRequestScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ productName?: string | string[]; returnTo?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    productName?: string | string[];
+    manufacturerName?: string | string[];
+    modelName?: string | string[];
+    returnTo?: string | string[];
+  }>();
   const [productName, setProductName] = useState(() => getManualRequestPrefill(params.productName));
-  const [manufacturerName, setManufacturerName] = useState("");
-  const [modelName, setModelName] = useState("");
+  const [manufacturerName, setManufacturerName] = useState(() => getManualRequestPrefill(params.manufacturerName, manualRequestLimits.manufacturerName));
+  const [modelName, setModelName] = useState(() => getManualRequestPrefill(params.modelName, manualRequestLimits.modelName));
   const [state, setState] = useState<RequestState>({ status: "idle" });
   const submitted = useRef(false);
   if (!useHydrated()) return null;

@@ -3,7 +3,7 @@ import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, saveManualRequestReceipt, submitManualRequest, updateManualRequestDetails } from "../../lib/manualRequests.ts";
+import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, manualRequestParams, saveManualRequestReceipt, submitManualRequest, updateManualRequestDetails } from "../../lib/manualRequests.ts";
 
 const require = createRequire(import.meta.url);
 const screenPath = require.resolve("../../../app/manual-request.tsx");
@@ -31,6 +31,29 @@ test("request transport sends only trimmed product fields and omits empty option
   assert.equal(new URL(url).search, "");
   assert.equal(request.method, "POST");
   assert.deepEqual(JSON.parse(request.body), { productName: "X1" });
+});
+
+test("retains an explicit category and manufacturer for a single model identifier", (t) => {
+  const params = manualRequestParams("  500+ ", "컴퓨터", "  제조사 ");
+  assert.deepEqual(params, { productName: "컴퓨터", manufacturerName: "제조사", modelName: "500+" });
+  assert.deepEqual(manualRequestParams("어떤 제품 42"), { productName: "어떤 제품 42" });
+  assert.deepEqual(manualRequestParams("12345"), { productName: "12345" });
+  assert.deepEqual(manualRequestParams("모델 X1"), { productName: "모델 X1" });
+  assert.deepEqual(manualRequestParams("X".repeat(120) + "1"), { productName: "X".repeat(120) + "1" });
+  const { render } = fixture(t, params);
+  const screen = render();
+  assert.equal(find(screen, "TextField", "제품명 (필수)").value, "컴퓨터");
+  assert.equal(find(screen, "TextField", "제조사 (선택)").value, "제조사");
+  assert.equal(find(screen, "TextField", "모델명 (선택)").value, "500+");
+  find(screen, "TextField", "모델명 (선택)").onChangeText("500");
+  assert.equal(find(render(), "TextField", "모델명 (선택)").value, "500");
+});
+
+test("rejects repeated prefill parameters and bounds optional fields", (t) => {
+  const { render } = fixture(t, { manufacturerName: ["A", "B"], modelName: "X\u202e" + "Z".repeat(120) });
+  const screen = render();
+  assert.equal(find(screen, "TextField", "제조사 (선택)").value, "");
+  assert.equal(find(screen, "TextField", "모델명 (선택)").value, "X " + "Z".repeat(118));
 });
 
 test("keeps receipt access scoped to this device and sends the token only in the status header", async (t) => {

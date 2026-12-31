@@ -13,7 +13,7 @@ import {
   type ManualManufacturerFacets,
   type ManualSummary
 } from "@/lib/api";
-import { getManualRequestPrefill } from "@/lib/manualRequests";
+import { manualRequestParams } from "@/lib/manualRequests";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { spacing } from "@/theme/tokens";
@@ -309,7 +309,7 @@ function SearchResults({ initialQuery, initialProduct }: { initialQuery: string;
             emptyAction={(
               <Button label="설명서 요청하기" leadingIcon="add-outline" onPress={() => router.navigate({
                 pathname: "/manual-request",
-                params: { productName: getManualRequestPrefill(searchQuery ?? selectedSub?.name) }
+                params: manualRequestParams(searchQuery, selectedSub?.name, selectedManufacturer?.name)
               })} />
             )}
           />

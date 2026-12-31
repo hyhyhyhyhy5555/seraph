@@ -2312,19 +2312,19 @@ app.post(
   })
 );
 
+const requestDetailField = z.string().trim().max(120)
+  .refine((value) => !/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(value));
 const manualRequestSchema = z.object({
   productName: z.string().trim().min(1).max(160),
-  manufacturerName: z.string().max(120).optional(),
-  modelName: z.string().max(120).optional(),
+  manufacturerName: requestDetailField.optional(),
+  modelName: requestDetailField.optional(),
   requesterEmail: z.string().email().optional(),
   note: z.string().max(2000).optional()
 });
 
-const requestDetailField = z.string().trim().min(1).max(120)
-  .refine((value) => !/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(value));
 const manualRequestDetailsSchema = z.strictObject({
-  manufacturerName: requestDetailField.optional(),
-  modelName: requestDetailField.optional()
+  manufacturerName: requestDetailField.min(1).optional(),
+  modelName: requestDetailField.min(1).optional()
 }).refine(({ manufacturerName, modelName }) => manufacturerName !== undefined || modelName !== undefined);
 
 app.post(
@@ -2356,8 +2356,8 @@ app.post(
       `,
       [
         body.productName,
-        body.manufacturerName ?? null,
-        body.modelName ?? null,
+        body.manufacturerName || null,
+        body.modelName || null,
         body.requesterEmail ?? null,
         body.note ?? null,
         hashOwnerToken(requestToken)

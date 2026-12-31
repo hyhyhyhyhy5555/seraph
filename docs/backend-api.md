@@ -188,7 +188,7 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 ### `POST /api/manual-requests`
 
-`productName`은 필수이며 앞뒤 공백을 제외해 1~160자입니다. `manufacturerName`과 `modelName`은 선택이며 각각 최대 120자입니다. `requesterEmail`은 선택 이메일, `note`는 선택 메모이며 최대 2,000자입니다.
+`productName`은 필수이며 앞뒤 공백을 제외해 1~160자입니다. `manufacturerName`과 `modelName`은 선택이며 앞뒤 공백을 제거한 뒤 각각 최대 120자입니다. 빈 값은 `null`로 저장합니다. 두 항목에 제어 문자나 글자 방향을 바꾸는 문자가 남아 있으면 요청을 거부합니다. `requesterEmail`은 선택 이메일, `note`는 선택 메모이며 최대 2,000자입니다.
 
 ```json
 {"productName":"세탁기","manufacturerName":"샘플전자","modelName":"SW-2000","note":"한국어 설명서를 요청합니다."}

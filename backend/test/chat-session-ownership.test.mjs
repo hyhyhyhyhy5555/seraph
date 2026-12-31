@@ -234,7 +234,12 @@ test("manual request receipts expose only the owned status and current public ma
     return { rows: [{ ...summary, id: params[2], status: currentStatus, ownerTokenHash: params[2] === legacyId ? null : digest, ...matched }] };
   });
 
-  const created = await runRoute(requestPath, { body: { ...product, ...privateFields }, headers: {} });
+  for (const invalid of [{ manufacturerName: "A\u202eB" }, { modelName: "X\u0000Y" }]) {
+    await assert.rejects(runRoute(requestPath, { body: { ...product, ...invalid }, headers: {} }), { name: "ZodError" });
+  }
+  const created = await runRoute(requestPath, {
+    body: { ...product, ...privateFields, manufacturerName: "  테스트 제조사  ", modelName: " 500+ " }, headers: {}
+  });
   assert.equal(created.status, 201);
   assert.equal(created.headers["Cache-Control"], "no-store");
   const token = created.body.data.requestToken;

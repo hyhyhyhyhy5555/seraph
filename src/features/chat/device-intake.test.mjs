@@ -154,7 +154,7 @@ test("offers a request for settled model results or empty categories, but not du
   app.requests[0].resolve([manual("MODEL 43")]);
   await tick();
   action().onPress();
-  assert.deepEqual(request.mock.calls[0].arguments, ["MODEL 42"]);
+  assert.deepEqual(request.mock.calls[0].arguments, ["MODEL 42", undefined]);
 
   searchField(app.view()).onChangeText("MODEL 99");
   app.advance();
@@ -167,7 +167,7 @@ test("offers a request for settled model results or empty categories, but not du
   app.requests[2].resolve([]);
   await tick();
   action().onPress();
-  assert.deepEqual(request.mock.calls[1].arguments, ["MODEL 99"]);
+  assert.deepEqual(request.mock.calls[1].arguments, ["MODEL 99", undefined]);
 
   searchField(app.view()).onChangeText("");
   button(app.view(), /^세탁기$/).onPress();
@@ -175,7 +175,13 @@ test("offers a request for settled model results or empty categories, but not du
   app.requests[3].resolve([]);
   await tick();
   action().onPress();
-  assert.deepEqual(request.mock.calls[2].arguments, ["세탁기"]);
+  assert.deepEqual(request.mock.calls[2].arguments, ["", "세탁기"]);
+  searchField(app.view()).onChangeText("  MW-407X  ");
+  app.advance();
+  app.requests[4].resolve([]);
+  await tick();
+  action().onPress();
+  assert.deepEqual(request.mock.calls[3].arguments, ["MW-407X", "세탁기"]);
 });
 
 test("recent manuals preserve exact scope and reflow without truncating labels", async (t) => {
@@ -295,7 +301,7 @@ test("prioritizes ready categories, sums direct and nested counts, and leaves ze
   app.requests[0].resolve([]);
   await tick();
   button(app.view(), /^설명서 요청하기$/).onPress();
-  assert.deepEqual(request.mock.calls[0].arguments, ["대기 5"]);
+  assert.deepEqual(request.mock.calls[0].arguments, ["", "대기 5"]);
 });
 
 test("includes unregistered leaf categories in the full list and lets users request their manuals", async (t) => {
@@ -324,7 +330,7 @@ test("includes unregistered leaf categories in the full list and lets users requ
   app.requests[0].resolve([]);
   await tick();
   button(app.view(), /^설명서 요청하기$/).onPress();
-  assert.deepEqual(request.mock.calls[0].arguments, ["히터"]);
+  assert.deepEqual(request.mock.calls[0].arguments, ["", "히터"]);
 });
 
 test("web category buttons include their count in the accessible name and retain pressed state", async (t) => {

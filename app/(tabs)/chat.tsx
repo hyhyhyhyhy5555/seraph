@@ -6,7 +6,7 @@ import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
-import { getManualRequestPrefill } from "@/lib/manualRequests";
+import { manualRequestParams } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
 import { useHydrated } from "@/theme/responsive";
@@ -384,9 +384,8 @@ export default function ChatScreen() {
   const canRequestManual = !hasLink && !displayedRevision && !isSending && !retryTurn &&
     latestMessage?.answerStatus === "insufficient_evidence";
 
-  function openManualRequest(productName?: string) {
-    const prefill = getManualRequestPrefill(productName);
-    router.push({ pathname: "/manual-request", params: { returnTo: "chat", ...(prefill && { productName: prefill }) } });
+  function openManualRequest(query?: string, category?: string) {
+    router.push({ pathname: "/manual-request", params: { returnTo: "chat", ...manualRequestParams(query, category) } });
   }
 
   const scrollControls = short || (scopeLabel?.length ?? 0) > 48;

@@ -11,7 +11,7 @@ import { radii, sizes, spacing } from "@/theme/tokens";
 type DeviceIntakeProps = {
   onIssueSelect: (issue: string) => void;
   onManualSelect: (manual?: ManualSummary) => void;
-  onRequestManual?: (productName: string) => void;
+  onRequestManual?: (query: string, category?: string) => void;
   selectedManual?: ManualSummary;
   questionTopics?: readonly string[];
   onTopicSelect?: (topic: string) => void;
@@ -246,7 +246,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
             <View style={styles.section}>
               {manuals.length > 0 ? <Text color="textSecondary" variant="caption">찾는 제품이 없나요?</Text> : null}
               <Button label="설명서 요청하기" leadingIcon="add-outline" size="sm" variant="secondary"
-                onPress={() => onRequestManual(filter.query.trim() || filter.category?.name || "")} />
+                onPress={() => onRequestManual(filter.query.trim(), filter.category?.name)} />
             </View>
           ) : null}
         </View>
