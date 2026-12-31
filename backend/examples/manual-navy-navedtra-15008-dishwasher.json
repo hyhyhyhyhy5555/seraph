@@ -1,0 +1,594 @@
+[
+  {
+    "title": "미 해군 NAVEDTRA 15008 업소용 식기세척기 운전과 점검 (한국어 발췌)",
+    "categorySlugPath": "appliances/dishwasher",
+    "manufacturerName": "U.S. Navy Center for Service Support",
+    "modelName": "NAVEDTRA 15008 식기세척기",
+    "languageCode": "ko",
+    "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf",
+    "pdfUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf",
+    "sourceType": "partner",
+    "rightsStatus": "licensed",
+    "summary": "2010년 미 해군 급식 담당자 교육서의 업소용 식기세척기 운전·적재·건조·점검 지침입니다. 기종별 운전은 제조사 지침이 우선이며, 가정용 모델의 조작법은 다루지 않습니다.",
+    "revisionKey": "navedtra-15008-dec-2010-ch5",
+    "versionLabel": "NAVEDTRA 15008 · DEC 2010 · Ch. 5",
+    "applicableModels": [
+      "NAVEDTRA 15008 식기세척기",
+      "NAVEDTRA 15008",
+      "미 해군 업소용 식기세척기"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 298,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=3",
+      "rightsReviewedAt": "2026-12-31",
+      "sourceRevisionYear": 2010,
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf",
+          "localSnapshot": ".local/data-30-dishwasher.pcCz75ij/naved.pdf",
+          "sha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        103,
+        104,
+        105,
+        106,
+        107
+      ],
+      "attribution": {
+        "creator": "U.S. Navy, Center for Service Support, Newport, RI",
+        "licenseName": "U.S. government work (17 USC §§ 101, 105)",
+        "licenseUrl": "https://uscode.house.gov/us/usc/t17/s105/",
+        "notice": "Culinary Specialist (CS) Training Manual, NAVEDTRA 15008, December 2010, Chapter 5, pp. 5-17~5-21. 미 해군 교육서의 공개 배포 문구와 집필 기관을 확인했습니다. 본문과 표 중 기계식 세척 관련 부분만 한국어로 발췌·요약했습니다. 원문은 Navy Tribe 보관본입니다."
+      },
+      "editionNote": "미 해군 급식 담당자용 2010년 교육서의 기계식 세척 절차입니다. 가정용 제품이나 현행 식품 위생 기준에 일반화하지 않습니다. 표 5-2의 수치는 지정된 형식에 한정합니다."
+    },
+    "pageCount": 298,
+    "pages": [
+      {
+        "pageNumber": 103,
+        "printedPageLabel": "5-17",
+        "textContent": "미 해군의 2010년 급식 교육서는 업소용 식기세척기 온도계를 정상 상태로 유지하도록 합니다. 예방 정비 담당자는 정기 정비 때와 오작동이 의심될 때 정확도를 확인하며, 적어도 매월 한 번 확인합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=103",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 104,
+        "printedPageLabel": "5-18",
+        "textContent": "최종 헹굼 온도계의 감지부는 분사 팔 또는 분배관에서 물의 온도를 나타내는 위치에 둡니다. 각 온도계에 필요한 온도 범위를 명확히 표시합니다.\n물이 적정 온도에 도달하지 못하면 저온 차단 스위치가 기계 작동을 막습니다. 기계를 돌리기 위해 이 스위치를 우회하면 안 됩니다.\n업소용 식기세척기는 탱크 수에 따라 단일 탱크와 복수 탱크로, 식기 이동 방식에 따라 고정 랙과 컨베이어 방식으로 구분합니다. 식기에 묻은 오염물을 제거하고 온수 또는 승인된 약제로 소독합니다.\n식기와 조리 도구는 음식물을 긁어내고 미리 헹굽니다. 자동 예비 헹굼 기능이 있는 기계도 넣기 전에 손으로 음식물을 긁어내야 합니다.\n세척수와 헹굼수의 양과 속도는 오염 제거에 영향을 줍니다. 물이 식기 표면에 닿도록 분사 팔과 노즐이 막히지 않게 관리합니다.\n식기세척기 세제는 물에 녹지 않는 오염물 제거를 돕습니다. 세제가 효과를 내려면 경수나 연수 등 세척수의 성질에 맞아야 합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 105,
+        "printedPageLabel": "5-19",
+        "textContent": "식기는 크기와 모양에 따라 분류합니다. 컵, 접시, 그릇, 유리잔은 종류별로 다른 랙에 담습니다. 물이 모든 면에 닿고 완전히 빠지도록 배치하고 과밀 적재를 피합니다.\n수저와 포크 등 식사용 도구는 미리 불린 뒤 하나씩 솔로 문질러 남은 음식물을 제거합니다. 종류마다 별도 원통형 용기에 담고 음식이 닿는 부분을 위로 향하게 합니다.\n2010년 교육서 표 5-2에서 단일 탱크 고정 랙 16 × 16의 일반형 세척 시간은 최소 40초이고 세척수 온도는 화씨 150~160도입니다. 최종 헹굼은 20 psi 기준 최소 10초입니다. 단일 온도형과 구분합니다.\n2010년 교육서 표 5-2의 단일 탱크 고정 랙 16 × 16 단일 온도형은 세척 시간 최소 40초, 세척수 온도 화씨 165도입니다. 최종 헹굼은 20 psi 기준 최소 30초이며 온도는 화씨 171도입니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=105",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 106,
+        "printedPageLabel": "5-20",
+        "textContent": "식기세척기는 제조사 지침에 따라 운전합니다. 적합한 세제와 헹굼 첨가제의 양, 분사 노즐의 막힘 여부, 지정된 수온과 수압 유지, 최종 헹굼 장치의 작동을 확인합니다.\n식기는 랙에서 꺼내기 전에 충분히 자연 건조합니다. 랙을 흔들어 고인 물을 제거하고 완전히 마르도록 합니다. 수건으로 식기나 조리 도구를 닦아 말리면 안 됩니다.\n건조하면서 식기가 깨끗한지, 세제나 기름 막이 남았는지 확인합니다. 충분히 세척되지 않았거나 막이 남은 식기는 다시 세척하고 원인을 조사합니다.\n깨끗이 세척하고 소독한 식기의 음식 접촉면을 손으로 만지지 않습니다. 식기와 조리 도구는 바닥에서 띄워 먼지, 물 튐, 공기 중 입자와 접촉에 의한 오염을 막아 보관합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=106",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 107,
+        "printedPageLabel": "5-21",
+        "textContent": "식사 시간이 끝날 때마다 운전 설명서에 따라 식기세척기를 철저히 청소합니다. 사용 후 분사 팔을 분리하고 찌꺼기 받이와 분사 커튼을 제거해 기계 안팎을 청소합니다.\n식기 작업대와 컨베이어는 세제와 솔로 닦고 깨끗한 물로 헹굽니다. 이후 소독액으로 닦습니다.\n선반, 다리, 바닥 배수구, 바닥과 격벽은 기름때, 점액, 음식물 찌꺼기가 쌓이지 않도록 매일 청소합니다. 담당자가 자리를 떠나기 전에 모든 장비를 깨끗하게 정리하고 다음 작업에 대비합니다.\n세척 성능 점검 때는 식기가 눈으로 보기에 깨끗한지, 담당자가 교육받은 대로 음식물 제거, 예비 헹굼, 랙 적재와 분류를 하는지 확인합니다. 세제와 건조제의 사용법 및 재고도 확인합니다.\n세척수와 해당하는 경우 동력 헹굼수의 온도는 각 탱크에 교정된 온도계를 담가 확인합니다. 기계 온도계가 교정된 온도계와 화씨 3도 이내로 일치하지 않으면 교정하거나 교체합니다. 수리 전에는 두 온도계의 차이를 기계 온도계 또는 그 근처에 표시합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "thermometer",
+        "level": 1,
+        "ordinal": 0,
+        "title": "온도계 정확도 확인",
+        "pageStart": 103,
+        "pageEnd": 103,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=103",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "level": 1,
+        "ordinal": 1,
+        "title": "최종 헹굼 온도계 위치",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "interlock",
+        "level": 1,
+        "ordinal": 2,
+        "title": "저온 차단 스위치",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "types",
+        "level": 1,
+        "ordinal": 3,
+        "title": "세척기 종류와 소독 방식",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "scrape",
+        "level": 1,
+        "ordinal": 4,
+        "title": "자동 예비 헹굼과 음식물 제거",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "spray",
+        "level": 1,
+        "ordinal": 5,
+        "title": "분사 팔과 노즐 점검",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "agent",
+        "level": 1,
+        "ordinal": 6,
+        "title": "세제와 물의 성질",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=104",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "rack",
+        "level": 1,
+        "ordinal": 7,
+        "title": "식기 분류와 랙 적재",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=105",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "flatware",
+        "level": 1,
+        "ordinal": 8,
+        "title": "수저와 포크의 사전 세척",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=105",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "fixed",
+        "level": 1,
+        "ordinal": 9,
+        "title": "단일 탱크 고정 랙 16 × 16 운전표",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=105",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "single",
+        "level": 1,
+        "ordinal": 10,
+        "title": "단일 온도형 고정 랙 16 × 16 운전표",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=105",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "operation",
+        "level": 1,
+        "ordinal": 11,
+        "title": "운전 중 확인할 항목",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=106",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "dry",
+        "level": 1,
+        "ordinal": 12,
+        "title": "식기 자연 건조",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=106",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "rewash",
+        "level": 1,
+        "ordinal": 13,
+        "title": "세제와 기름 잔류 확인",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=106",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "storage",
+        "level": 1,
+        "ordinal": 14,
+        "title": "세척 후 보관과 오염 방지",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=106",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "cleaning",
+        "level": 1,
+        "ordinal": 15,
+        "title": "식사 시간 종료 후 기계 청소",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "conveyor",
+        "level": 1,
+        "ordinal": 16,
+        "title": "식기 작업대와 컨베이어 관리",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "daily",
+        "level": 1,
+        "ordinal": 17,
+        "title": "매일 청소하는 구역",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "inspection",
+        "level": 1,
+        "ordinal": 18,
+        "title": "세척 성능 점검",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      },
+      {
+        "sectionKey": "gauge",
+        "level": 1,
+        "ordinal": 19,
+        "title": "세척수 온도계 오차 점검",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "metadata": {
+          "sourceUrl": "https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=107",
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "thermometer",
+        "pageStart": 103,
+        "pageEnd": 103,
+        "content": "미 해군의 2010년 급식 교육서는 업소용 식기세척기 온도계를 정상 상태로 유지하도록 합니다. 예방 정비 담당자는 정기 정비 때와 오작동이 의심될 때 정확도를 확인하며, 적어도 매월 한 번 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "최종 헹굼 온도계의 감지부는 분사 팔 또는 분배관에서 물의 온도를 나타내는 위치에 둡니다. 각 온도계에 필요한 온도 범위를 명확히 표시합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "interlock",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "물이 적정 온도에 도달하지 못하면 저온 차단 스위치가 기계 작동을 막습니다. 기계를 돌리기 위해 이 스위치를 우회하면 안 됩니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "types",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "업소용 식기세척기는 탱크 수에 따라 단일 탱크와 복수 탱크로, 식기 이동 방식에 따라 고정 랙과 컨베이어 방식으로 구분합니다. 식기에 묻은 오염물을 제거하고 온수 또는 승인된 약제로 소독합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "scrape",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "식기와 조리 도구는 음식물을 긁어내고 미리 헹굽니다. 자동 예비 헹굼 기능이 있는 기계도 넣기 전에 손으로 음식물을 긁어내야 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "spray",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "세척수와 헹굼수의 양과 속도는 오염 제거에 영향을 줍니다. 물이 식기 표면에 닿도록 분사 팔과 노즐이 막히지 않게 관리합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "agent",
+        "pageStart": 104,
+        "pageEnd": 104,
+        "content": "식기세척기 세제는 물에 녹지 않는 오염물 제거를 돕습니다. 세제가 효과를 내려면 경수나 연수 등 세척수의 성질에 맞아야 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "rack",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "content": "식기는 크기와 모양에 따라 분류합니다. 컵, 접시, 그릇, 유리잔은 종류별로 다른 랙에 담습니다. 물이 모든 면에 닿고 완전히 빠지도록 배치하고 과밀 적재를 피합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "flatware",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "content": "수저와 포크 등 식사용 도구는 미리 불린 뒤 하나씩 솔로 문질러 남은 음식물을 제거합니다. 종류마다 별도 원통형 용기에 담고 음식이 닿는 부분을 위로 향하게 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "fixed",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "content": "2010년 교육서 표 5-2에서 단일 탱크 고정 랙 16 × 16의 일반형 세척 시간은 최소 40초이고 세척수 온도는 화씨 150~160도입니다. 최종 헹굼은 20 psi 기준 최소 10초입니다. 단일 온도형과 구분합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "single",
+        "pageStart": 105,
+        "pageEnd": 105,
+        "content": "2010년 교육서 표 5-2의 단일 탱크 고정 랙 16 × 16 단일 온도형은 세척 시간 최소 40초, 세척수 온도 화씨 165도입니다. 최종 헹굼은 20 psi 기준 최소 30초이며 온도는 화씨 171도입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "operation",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "content": "식기세척기는 제조사 지침에 따라 운전합니다. 적합한 세제와 헹굼 첨가제의 양, 분사 노즐의 막힘 여부, 지정된 수온과 수압 유지, 최종 헹굼 장치의 작동을 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "dry",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "content": "식기는 랙에서 꺼내기 전에 충분히 자연 건조합니다. 랙을 흔들어 고인 물을 제거하고 완전히 마르도록 합니다. 수건으로 식기나 조리 도구를 닦아 말리면 안 됩니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "rewash",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "content": "건조하면서 식기가 깨끗한지, 세제나 기름 막이 남았는지 확인합니다. 충분히 세척되지 않았거나 막이 남은 식기는 다시 세척하고 원인을 조사합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "storage",
+        "pageStart": 106,
+        "pageEnd": 106,
+        "content": "깨끗이 세척하고 소독한 식기의 음식 접촉면을 손으로 만지지 않습니다. 식기와 조리 도구는 바닥에서 띄워 먼지, 물 튐, 공기 중 입자와 접촉에 의한 오염을 막아 보관합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "cleaning",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "content": "식사 시간이 끝날 때마다 운전 설명서에 따라 식기세척기를 철저히 청소합니다. 사용 후 분사 팔을 분리하고 찌꺼기 받이와 분사 커튼을 제거해 기계 안팎을 청소합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "conveyor",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "content": "식기 작업대와 컨베이어는 세제와 솔로 닦고 깨끗한 물로 헹굽니다. 이후 소독액으로 닦습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "daily",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "content": "선반, 다리, 바닥 배수구, 바닥과 격벽은 기름때, 점액, 음식물 찌꺼기가 쌓이지 않도록 매일 청소합니다. 담당자가 자리를 떠나기 전에 모든 장비를 깨끗하게 정리하고 다음 작업에 대비합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "inspection",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "content": "세척 성능 점검 때는 식기가 눈으로 보기에 깨끗한지, 담당자가 교육받은 대로 음식물 제거, 예비 헹굼, 랙 적재와 분류를 하는지 확인합니다. 세제와 건조제의 사용법 및 재고도 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "gauge",
+        "pageStart": 107,
+        "pageEnd": 107,
+        "content": "세척수와 해당하는 경우 동력 헹굼수의 온도는 각 탱크에 교정된 온도계를 담가 확인합니다. 기계 온도계가 교정된 온도계와 화씨 3도 이내로 일치하지 않으면 교정하거나 교체합니다. 수리 전에는 두 온도계의 차이를 기계 온도계 또는 그 근처에 표시합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "4a00877451b73f80aa27fa04632ef0a45a94605e5d997d0ba4608b22a813d15c",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

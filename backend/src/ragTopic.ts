@@ -30,6 +30,16 @@ export function expandScopedRagTerms(topic: string, terms: string[]) {
   if (terms.includes("주변") || terms.includes("주변에")) expanded.add("주위");
   if (terms.includes("구성") && terms.includes("요소")) expanded.add("부분");
   if (terms.includes("목적") && /만든|제작|개발/u.test(topic)) expanded.add("제작");
+  if (/개발했(?:나요|는지|습니까)/u.test(topic)) expanded.add("개발");
+  if (/이유/u.test(topic) && /사용|쓰는/u.test(topic)) {
+    expanded.add("목적");
+    expanded.add("사용");
+  }
+  if (/재는\s+(?:언제|어떻게)\s*제거/u.test(topic)) expanded.add("재를");
+  if (terms.includes("문의") && /도움|지원/u.test(topic)) {
+    expanded.add("요청");
+    expanded.add("지원");
+  }
   if (/팬(?:은|이|의|을|에|\s)/u.test(topic) && /식히|냉각|역할/u.test(topic)) expanded.add("팬의");
   if (/계절/u.test(topic)) {
     for (const season of ["봄", "여름", "가을", "겨울"]) expanded.add(season);

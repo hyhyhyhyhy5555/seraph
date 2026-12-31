@@ -701,7 +701,9 @@ async function retrieveHybridRagEvidence(
         fused.score
       from fused
       join eligible on eligible.chunk_id = fused.chunk_id
-      order by fused.score desc, eligible.page_start asc nulls last
+      order by fused.score desc,
+        case when $5::uuid is not null or $6::uuid is not null then eligible.lexical_score end desc,
+        eligible.page_start asc nulls last
       limit $7
     `,
     [
@@ -906,7 +908,7 @@ async function retrieveRagEvidence(
   const headerTerms = sharedAliases?.some((alias) => alias.endsWith(" with headers")) &&
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
-  if (scopedTopic) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
+  if ((pinned || inferred?.modelAlias) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
 
@@ -991,7 +993,7 @@ async function retrieveRagEvidence(
   }
   if (evidence.length || !scoped) {
     if (scoped && !sharedAliases && !catalogComparison(question)) {
-      if (scopedTopic) evidence = preferFocusedClauseEvidence(evidence, topicTerms);
+      if (scopedTopic || (usedHybrid && inferred?.modelAlias)) evidence = preferFocusedClauseEvidence(evidence, topicTerms);
       evidence = preferCompleteControlEvidence(question, evidence, scope.modelAlias);
     }
     return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
@@ -2510,7 +2512,7 @@ app.post(
     const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
     const requestedEvidence = explicitEvidenceRequest(body.question);
     const waterRequest = explicitEvidenceRequest(body.question, true);
-    const needsTargetedEvidence = requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
+    const needsTargetedEvidence = requestedEvidence?.errorCodes || requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
     const retrievalLimit = needsTargetedEvidence ? maxRagEvidence : body.limit ?? defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, retrievalLimit, scope);
     let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);
@@ -2612,7 +2614,7 @@ async function filterNumberedModelEvidence(question: string, retrieved: RagEvide
     evidence = evidence.filter((item) =>
       [item.modelName, ...(applicable.get(item.revisionId) ?? [])].some((alias) => alias && modelKey(alias) === transferModel));
   }
-  if (!compatibilityGrounded && evidence.length && (scope.manualId || scope.revisionId) && hasUnregisteredProcedureTarget(question, namedModels)) {
+  if (!compatibilityGrounded && evidence.length && (scope.manualId || scope.revisionId || modelAlias) && hasUnregisteredProcedureTarget(question, namedModels)) {
     const applicable = await findEvidenceModels(evidence);
     evidence = evidence.filter((item) => !hasUnregisteredProcedureTarget(question,
       [item.modelName, modelAlias, ...(applicable.get(item.revisionId) ?? [])].filter((name): name is string => Boolean(name))));

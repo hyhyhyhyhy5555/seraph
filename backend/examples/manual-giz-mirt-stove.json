@@ -1,0 +1,691 @@
+[
+  {
+    "title": "Mirt 장작 조리용 스토브 제품 식별·사용·관리 안내 (한국어 발췌)",
+    "categorySlugPath": "appliances/range",
+    "manufacturerName": "Ethiopian Rural Energy Development and Promotion Centre",
+    "modelName": "Mirt Stove",
+    "languageCode": "ko",
+    "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf",
+    "pdfUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf",
+    "sourceType": "partner",
+    "rightsStatus": "licensed",
+    "summary": "에티오피아의 Mirt 인제라 조리용 바이오매스 스토브를 다루는 과거 설명서의 발췌입니다. 전기·가스·인덕션 레인지나 현대 한국 가정용 제품의 사용법이 아닙니다. 최신 안전 인증, 밀폐 실내 사용, 연료 전환 또는 개조 방법은 이 발췌로 판단할 수 없습니다.",
+    "revisionKey": "mirt-stove-energypedia-20131020",
+    "versionLabel": "Energypedia 2013-10-20 등록본 · 문서 발행일 미상 · 물리 15·22·23쪽 발췌",
+    "applicableModels": [
+      "Mirt Stove",
+      "Mirt Injera baking stove"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 23,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://energypedia.info/index.php?title=File:Cookstove_-_Mirt_Stove_User_Manual.pdf&oldid=97732",
+      "rightsReviewedAt": "2026-12-31",
+      "sourceVersionKind": "licensed-mirror-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf",
+          "localSnapshot": ".local/data-30-mirt.V0CtLj/source.pdf",
+          "sha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "bytes": 964968
+        },
+        {
+          "sourceUrl": "https://energypedia.info/index.php?title=File:Cookstove_-_Mirt_Stove_User_Manual.pdf&oldid=97732",
+          "localSnapshot": ".local/data-30-mirt.V0CtLj/rights-evidence.html",
+          "sha256": "a93792c6eb5fc0f3d761977cd4e9d74ece227d391755d0562eccae99b04cf463",
+          "bytes": 44916
+        },
+        {
+          "sourceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "localSnapshot": ".local/data-30-mirt.V0CtLj/license.html",
+          "sha256": "1b7557a5b879a803d4a0f8596783159667ff12b213fd6a6b5e92c88d303a07d3",
+          "bytes": 36231
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        15,
+        16,
+        17,
+        21,
+        22,
+        23
+      ],
+      "sourcePhysicalPagesVisuallyReviewed": [
+        15,
+        22,
+        23
+      ],
+      "sourcePhysicalPagesAdapted": [
+        15,
+        22,
+        23
+      ],
+      "printedPageMapping": {
+        "15": "16",
+        "22": "23",
+        "23": "24"
+      },
+      "sourceCreatorPage": "https://energypedia.info/wiki/File:Cookstove_-_Mirt_Stove_User_Manual.pdf",
+      "sourceHostRole": "Energypedia third-party repository; GIZ author identified on file page; GTZ project heading in PDF",
+      "documentPublicationDate": null,
+      "sourceUploadDate": "2013-10-20",
+      "attribution": {
+        "creator": "GIZ Energy Coordination Office; PDF heading names GTZ-Sustainable Utilization of Natural Resources for Improved Food Security: Energy",
+        "licenseName": "CC BY-SA 3.0 Unported",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "notice": "Cookstove - Mirt Stove User Manual, GIZ Energy Coordination Office (원문 내부 표기: GTZ-Sustainable Utilization of Natural Resources for Improved Food Security: Energy). Energypedia 파일별 CC BY-SA 3.0 Unported 표시에 근거합니다. 원문 물리 15·22·23쪽의 제품 식별·사용·관리 내용을 한국어로 번역·요약하고 적용 범위 주석을 추가했습니다. 도면·사진·제작 및 개조 절차는 재배포하지 않습니다. 이 한국어 발췌문에도 CC BY-SA 3.0 Unported를 적용합니다. 원저자가 세라프를 보증한다는 뜻은 아닙니다."
+      },
+      "adaptationLicense": "CC BY-SA 3.0 Unported",
+      "editionNote": "23쪽 PDF 중 물리 15·22·23쪽(인쇄 16·23·24쪽)을 적응했다. 16·17·21쪽은 문맥 확인만 수행했다. 발행일은 확인되지 않았으며 2013-10-20은 저장소 등록일이다. 수치·치수는 원문의 특정 Mirt 형상을 설명하며 현대 제품의 성능 보장이나 제작 지침이 아니다."
+    },
+    "pages": [
+      {
+        "pageNumber": 15,
+        "printedPageLabel": "16",
+        "textContent": "설명서에 따르면 Mirt 인제라 조리용 스토브는 Ethiopian Rural Energy Development and Promotion Centre가 1990년대 초에 개발했고 아디스아바바 시장에 처음 소개했습니다. 이는 과거 개발 이력입니다.\n설명서는 Mirt가 전통적인 개방 화덕과 비교해 연료를 50% 절감한다고 서술합니다. 이 수치는 해당 설명서의 비교 주장으로, 현재의 모든 제품과 사용 환경에서 같은 절감률을 보장한다는 뜻은 아닙니다.\n설명서는 Mirt 스토브가 서로 다른 6개 부품으로 구성된다고 설명합니다. 제조용 금형 세트의 구성 수와 스토브 자체의 부품 수는 구분해야 합니다.\nMirt 본체의 재료는 시멘트와 강모래입니다. 스코리아라는 붉은 화산재가 있으면 강모래보다 선호한다고 설명서는 적고 있습니다. 이 설명은 원본의 제작 재료를 식별하기 위한 정보입니다.\n설명서는 모래나 스코리아에 먼지와 이물질이 없어야 한다고 설명합니다. 불순물은 스토브의 강도와 효율을 떨어뜨릴 수 있다고 서술합니다.\n원본 도면에 기재된 연료 투입구의 바닥 너비는 24 cm, 중앙 높이는 11 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값이며 다른 모델의 규격이 아닙니다.\n원본 도면에 기재된 벽의 바깥쪽 높이는 24 cm, 지름은 62 cm, 두께는 6 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값입니다.\n원본 도면에 기재된 연기 배출구의 너비는 19 cm, 높이는 7 cm입니다. 이 설명은 기존 형상을 식별하는 정보이며 배출구 개조 지침이 아닙니다.\n원본 도면에 기재된 냄비 받침의 높이는 14 cm, 받침 구멍의 지름은 18 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값입니다.\n설명서는 기대하는 효율과 연료 절감을 얻으려면 재료와 제작 절차뿐 아니라 정해진 치수를 유지하는 것이 중요하다고 설명합니다. 이것은 임의 개조를 허용하는 내용이 아닙니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 22,
+        "printedPageLabel": "23",
+        "textContent": "설명서는 인제라를 굽는 조리판을 mitad라고 부릅니다. 조리판과 냄비 받침은 별도의 부품으로 설명되어 있습니다.\nMirt 사용법 절에서는 마른 장작을 사용하라고 명시합니다. 이 발췌는 다른 연료로 전환하는 방법을 안내하지 않습니다.\n사용법 절은 연료를 과도하게 가득 채우지 말고 소량씩 나누어 넣도록 설명합니다. 정량의 무게나 투입 간격은 이 발췌에 제시되어 있지 않습니다.\n설명서는 냄비 받침에 조리하거나 끓이는 냄비 등을 놓는 것이 연료를 효율적으로 사용하고 배출되는 연기의 속도를 조절하여 스토브 내부 열 분포를 고르게 하는 데 도움이 된다고 설명합니다. 이 과거 설명을 임의의 물건을 올려놓으라는 안전 지침으로 확대해서는 안 됩니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 23,
+        "printedPageLabel": "24",
+        "textContent": "냄비 받침 사용에 관한 문장은 물리 22쪽에서 시작하여 이 쪽으로 이어집니다. 냄비 받침은 연료 이용과 연기 배출 속도, 내부 열 분포에 관한 설명입니다.\n설명서는 불을 다시 살리려고 스토브 안으로 입김을 불어 넣지 말라고 경고합니다. 불꽃이 되튀어 얼굴을 다칠 수 있기 때문입니다.\n설명서는 작동 중이나 사용 후에 물 또는 비슷한 액체가 스토브에 닿는 것을 피하라고 설명합니다. 이는 본체 관리에 관한 원문의 경고이며 화재 진압 절차를 제공하는 내용은 아닙니다.\n설명서는 매번 사용한 뒤 재를 제거해야 한다고 설명합니다. 재를 제거하는 것이 적절한 연소와 연료 절감에 중요하다고 서술합니다. 뜨거운 재를 다루는 방법은 이 발췌에서 제공하지 않습니다.\n설명서는 본체의 개구부가 연료·공기 유입구와 연기 배출구여야 한다고 설명하며, 필요할 때 이음부를 보수하라고 적고 있습니다. 이 발췌는 임의로 구멍을 추가하는 절차를 제공하지 않습니다.\n설명서는 손상된 부품은 교체할 수 있고 교체가 필요하다고 설명합니다. 필요한 경우 스토브 제작자나 인근 에너지·농업 담당 기관의 기술 직원에게 도움을 요청할 수 있다고 안내합니다.\n사용자는 필요할 때 스토브 제작자 또는 인근 에너지·농업 담당 기관의 기술 직원에게 도움을 요청할 수 있다고 설명서는 안내합니다. 현재의 국내 수리망이나 연락처를 뜻하지 않습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "history",
+        "level": 1,
+        "ordinal": 0,
+        "title": "개발 시기와 개발 기관",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "historical-saving",
+        "level": 1,
+        "ordinal": 1,
+        "title": "과거 연료 절감 비교의 범위",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "components",
+        "level": 1,
+        "ordinal": 2,
+        "title": "스토브를 구성하는 부품 수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "materials",
+        "level": 1,
+        "ordinal": 3,
+        "title": "본체 재료",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "material-quality",
+        "level": 1,
+        "ordinal": 4,
+        "title": "재료의 불순물과 품질",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "inlet-size",
+        "level": 1,
+        "ordinal": 5,
+        "title": "연료 투입구의 치수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "wall-size",
+        "level": 1,
+        "ordinal": 6,
+        "title": "본체 벽의 치수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "outlet-size",
+        "level": 1,
+        "ordinal": 7,
+        "title": "연기 배출구의 치수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "pot-size",
+        "level": 1,
+        "ordinal": 8,
+        "title": "냄비 받침의 치수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "baking-pan",
+        "level": 1,
+        "ordinal": 9,
+        "title": "인제라 조리판의 이름",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "dry-wood",
+        "level": 1,
+        "ordinal": 10,
+        "title": "사용법에서 지정한 장작 상태",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "fuel-quantity",
+        "level": 1,
+        "ordinal": 11,
+        "title": "연료를 과다하게 채우지 않기",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "pot-purpose",
+        "level": 1,
+        "ordinal": 12,
+        "title": "냄비 받침 사용의 목적",
+        "pageStart": 22,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "sourceUrls": [
+            "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+            "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23"
+          ]
+        }
+      },
+      {
+        "sectionKey": "face-warning",
+        "level": 1,
+        "ordinal": 13,
+        "title": "입으로 불어 재점화하지 않기",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "liquid-warning",
+        "level": 1,
+        "ordinal": 14,
+        "title": "작동 중과 사용 후 액체 접촉",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "ash",
+        "level": 1,
+        "ordinal": 15,
+        "title": "사용 후 재 관리",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "dimension-quality",
+        "level": 1,
+        "ordinal": 16,
+        "title": "치수와 제작 품질의 관계",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "openings",
+        "level": 1,
+        "ordinal": 17,
+        "title": "본체의 정해진 개구부",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "failed-parts",
+        "level": 1,
+        "ordinal": 18,
+        "title": "손상 부품과 도움 요청",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      },
+      {
+        "sectionKey": "assistance",
+        "level": 1,
+        "ordinal": 19,
+        "title": "문의 가능한 기술 지원 주체",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "history",
+        "content": "설명서에 따르면 Mirt 인제라 조리용 스토브는 Ethiopian Rural Energy Development and Promotion Centre가 1990년대 초에 개발했고 아디스아바바 시장에 처음 소개했습니다. 이는 과거 개발 이력입니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "historical-saving",
+        "content": "설명서는 Mirt가 전통적인 개방 화덕과 비교해 연료를 50% 절감한다고 서술합니다. 이 수치는 해당 설명서의 비교 주장으로, 현재의 모든 제품과 사용 환경에서 같은 절감률을 보장한다는 뜻은 아닙니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "components",
+        "content": "설명서는 Mirt 스토브가 서로 다른 6개 부품으로 구성된다고 설명합니다. 제조용 금형 세트의 구성 수와 스토브 자체의 부품 수는 구분해야 합니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "materials",
+        "content": "Mirt 본체의 재료는 시멘트와 강모래입니다. 스코리아라는 붉은 화산재가 있으면 강모래보다 선호한다고 설명서는 적고 있습니다. 이 설명은 원본의 제작 재료를 식별하기 위한 정보입니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "material-quality",
+        "content": "설명서는 모래나 스코리아에 먼지와 이물질이 없어야 한다고 설명합니다. 불순물은 스토브의 강도와 효율을 떨어뜨릴 수 있다고 서술합니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "inlet-size",
+        "content": "원본 도면에 기재된 연료 투입구의 바닥 너비는 24 cm, 중앙 높이는 11 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값이며 다른 모델의 규격이 아닙니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "wall-size",
+        "content": "원본 도면에 기재된 벽의 바깥쪽 높이는 24 cm, 지름은 62 cm, 두께는 6 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값입니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "outlet-size",
+        "content": "원본 도면에 기재된 연기 배출구의 너비는 19 cm, 높이는 7 cm입니다. 이 설명은 기존 형상을 식별하는 정보이며 배출구 개조 지침이 아닙니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "pot-size",
+        "content": "원본 도면에 기재된 냄비 받침의 높이는 14 cm, 받침 구멍의 지름은 18 cm입니다. 이 값은 이 설명서의 Mirt 형상에 관한 값입니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "baking-pan",
+        "content": "설명서는 인제라를 굽는 조리판을 mitad라고 부릅니다. 조리판과 냄비 받침은 별도의 부품으로 설명되어 있습니다.",
+        "contentType": "reference",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "dry-wood",
+        "content": "Mirt 사용법 절에서는 마른 장작을 사용하라고 명시합니다. 이 발췌는 다른 연료로 전환하는 방법을 안내하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "fuel-quantity",
+        "content": "사용법 절은 연료를 과도하게 가득 채우지 말고 소량씩 나누어 넣도록 설명합니다. 정량의 무게나 투입 간격은 이 발췌에 제시되어 있지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "pot-purpose",
+        "content": "설명서는 냄비 받침에 조리하거나 끓이는 냄비 등을 놓는 것이 연료를 효율적으로 사용하고 배출되는 연기의 속도를 조절하여 스토브 내부 열 분포를 고르게 하는 데 도움이 된다고 설명합니다. 이 과거 설명을 임의의 물건을 올려놓으라는 안전 지침으로 확대해서는 안 됩니다.",
+        "contentType": "reference",
+        "pageStart": 22,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "sourceUrls": [
+            "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=22",
+            "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23"
+          ],
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "face-warning",
+        "content": "설명서는 불을 다시 살리려고 스토브 안으로 입김을 불어 넣지 말라고 경고합니다. 불꽃이 되튀어 얼굴을 다칠 수 있기 때문입니다.",
+        "contentType": "warning",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "liquid-warning",
+        "content": "설명서는 작동 중이나 사용 후에 물 또는 비슷한 액체가 스토브에 닿는 것을 피하라고 설명합니다. 이는 본체 관리에 관한 원문의 경고이며 화재 진압 절차를 제공하는 내용은 아닙니다.",
+        "contentType": "warning",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "ash",
+        "content": "설명서는 매번 사용한 뒤 재를 제거해야 한다고 설명합니다. 재를 제거하는 것이 적절한 연소와 연료 절감에 중요하다고 서술합니다. 뜨거운 재를 다루는 방법은 이 발췌에서 제공하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "dimension-quality",
+        "content": "설명서는 기대하는 효율과 연료 절감을 얻으려면 재료와 제작 절차뿐 아니라 정해진 치수를 유지하는 것이 중요하다고 설명합니다. 이것은 임의 개조를 허용하는 내용이 아닙니다.",
+        "contentType": "reference",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=15",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "openings",
+        "content": "설명서는 본체의 개구부가 연료·공기 유입구와 연기 배출구여야 한다고 설명하며, 필요할 때 이음부를 보수하라고 적고 있습니다. 이 발췌는 임의로 구멍을 추가하는 절차를 제공하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "failed-parts",
+        "content": "설명서는 손상된 부품은 교체할 수 있고 교체가 필요하다고 설명합니다. 필요한 경우 스토브 제작자나 인근 에너지·농업 담당 기관의 기술 직원에게 도움을 요청할 수 있다고 안내합니다.",
+        "contentType": "reference",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      },
+      {
+        "sectionKey": "assistance",
+        "content": "사용자는 필요할 때 스토브 제작자 또는 인근 에너지·농업 담당 기관의 기술 직원에게 도움을 요청할 수 있다고 설명서는 안내합니다. 현재의 국내 수리망이나 연락처를 뜻하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf#page=23",
+          "sourceDocumentSha256": "2321876beeed59f993a7591d4055b718e35cb7217ff2719e2a06db88004014ab",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceTextVerbatim": false,
+          "licenseName": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      }
+    ]
+  }
+]

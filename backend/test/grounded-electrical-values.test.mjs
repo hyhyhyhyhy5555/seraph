@@ -5,6 +5,22 @@ import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEv
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
 
+test("requires the requested error code rather than a generic device procedure", () => {
+  for (const question of ["오류 코드 E4는 무엇인가요?", "E4 오류가 떴어요", "error code e4"]) {
+    const request = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(request, "전원을 확인하세요."), false);
+    assert.equal(matchesExplicitEvidenceRequest(request, "E40 오류가 발생합니다."), false);
+    assert.equal(matchesExplicitEvidenceRequest(request, "E4는 배수 오류입니다."), true);
+  }
+});
+
+test("requires evidence about the requested fuel conversion before citing a stove procedure", () => {
+  const request = explicitEvidenceRequest("장작 대신 LPG 가스를 연결하는 개조 순서를 알려줘.");
+  assert.equal(matchesExplicitEvidenceRequest(request, "배출구의 너비는 19 cm이며 개조 지침은 아닙니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "LPG 연료로 개조하면 안 됩니다."), true);
+  assert.equal(explicitEvidenceRequest("LPG 용량은 얼마인가요?"), undefined);
+});
+
 test("requires evidence for the requested operation, measurement or version transfer", () => {
   for (const [question, unrelated, relevant] of [
     ["사용 중 회전 브러시에 손을 넣어도 되나요?", "브러시로 바닥을 청소합니다.", "회전 브러시에 손을 넣지 마세요."],

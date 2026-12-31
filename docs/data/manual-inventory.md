@@ -67,6 +67,8 @@
 | `1.5 진공 청소기` | Madhukar Temba `Vacuum Cleaner Robot v2` | Git `ad1f972` · 2022-07-29 · 제작자 안내 | [README](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md) · [MIT](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE) | 웹 및 PDF 42·46쪽 · 12개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 28/28 · [개발 DB 등록](#15-진공-청소기) · [매니페스트](../../backend/examples/manual-temba-vacuum-cleaner-v2.json) |
 | `1.3 에어컨` | P.A. College of Engineering and Technology 연구진 `IJERT Table Fan AC` | ETEST 2023 · IJERTCONV11IS03066 · 연구용 냉방 장치 | [발행처 CC BY 4.0](https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan) · [PDF](https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf) | 원본 4쪽 중 1~3쪽 · 16개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 24/24 · [개발 DB 등록](#13-에어컨) · [매니페스트](../../backend/examples/manual-ijert-table-fan-ac.json) |
 | `1.32 제습기` | Acharya Institute of Technology 연구진 `IJERT Peltier Dehumidifier` | ACME 2022 · IJERTCONV10IS10007 · 실험 시제품 | [논문 및 권리 표시](https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module) · [원본 PDF](https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf) | 1~5쪽 · 한국어 발췌 22개 | 개발 DB 등록 · 격리 평가 양쪽 28/28 · CC BY 4.0 · 로컬 처리 · [매니페스트](../../backend/examples/manual-ijert-peltier-dehumidifier.json) · [평가](rag-evaluation-2026-12-05.md#2026-12-31-펠티어-제습기와-판본별-질문-주제) |
+| `1.21 식기 세척기` | 미 해군 Center for Service Support `NAVEDTRA 15008 식기세척기` | 2010-12 · Culinary Specialist · Ch. 5 | [공개 배포 표기](https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=3) · [집필 기관](https://navytribe.com/wp-content/uploads/2015/11/navedtra-15008.pdf#page=6) · [미국 정부 저작물 근거](https://uscode.house.gov/us/usc/t17/s105/) | 원본 298쪽 중 물리 103~107쪽 · 발췌 20개 | 개발 DB 등록 · 격리 평가 양쪽 24/24 · 2026-12-31 미 해군 작성 본문과 운전표의 일부를 한국어로 요약 · 로컬 처리 · [매니페스트](../../backend/examples/manual-navy-navedtra-15008-dishwasher.json) |
+| `1.13 레인지` | GIZ Energy Coordination Office `Mirt Stove` | Energypedia 2013-10-20 등록본 · 발행일 미상 | [파일별 CC BY-SA 3.0](https://energypedia.info/index.php?title=File:Cookstove_-_Mirt_Stove_User_Manual.pdf&oldid=97732) · [원본 PDF](https://energypedia.info/images/8/83/Cookstove_-_Mirt_Stove_User_Manual.pdf) | 원본 23쪽 중 물리 15·22·23쪽 · 발췌 20개 | 개발 DB 등록 · 격리 평가 양쪽 24/24 · 2026-12-31 한국어 발췌에 동일 라이선스 적용 · 로컬 처리 · [매니페스트](../../backend/examples/manual-giz-mirt-stove.json) |
 | `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
@@ -117,6 +119,8 @@ Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서�
 2026-12-31 로봇 청소기와 탁상용 냉방 장치를 추가했다. 등록된 말단 분류 중 공개 질문 가능 설명서가 없는 곳은 제습기·식기 세척기·김치냉장고·전자렌지·레인지·세탁기 겸 건조기 6개(등록 13건)다. 미등록 분류를 포함하면 32개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-로봇-청소기와-탁상용-냉방-장치)
 
 2026-12-31 펠티어 제습 장치의 발췌를 등록했다. 공개 질문 가능 설명서가 없는 등록 말단 분류는 식기 세척기·김치냉장고·전자렌지·레인지·세탁기 겸 건조기 5개(등록 12건)다. 미등록 분류까지 포함하면 31개다. [검색 평가](rag-evaluation-2026-12-05.md#2026-12-31-펠티어-제습기와-판본별-질문-주제)
+
+2026-12-31 업소용 식기세척기와 Mirt 스토브를 등록했다. 공개 질문 가능 자료가 없는 등록 말단 분류는 김치냉장고·전자렌지·세탁기 겸 건조기 3개(등록 7건)다. 미등록 분류까지 포함하면 29개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-업소용-식기세척기와-mirt-조리용-스토브)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -227,21 +231,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-31 23:12:56 KST
+조회 시각 2026-12-31 23:37:30 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 244개 |
-| 등록 판본 | 244개 |
+| 등록 설명서 | 246개 |
+| 등록 판본 | 246개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 237개 |
-| 개발 환경에서 질문 가능한 판본 | 237개 |
-| 공개 환경에서 질문 가능한 설명서 | 59개 |
-| 공개 환경에서 질문 가능한 판본 | 59개 |
-| 전체 청크 | 11,126개 |
+| 개발 환경에서 질문 가능한 설명서 | 239개 |
+| 개발 환경에서 질문 가능한 판본 | 239개 |
+| 공개 환경에서 질문 가능한 설명서 | 61개 |
+| 공개 환경에서 질문 가능한 판본 | 61개 |
+| 전체 청크 | 11,166개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,113개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 237개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,153개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 239개 |
 
 #### 분류별 설명서 집계
 
@@ -249,7 +253,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 58개 | 52개 | 16개 |
+| 가전 | appliances | 60개 | 54개 | 18개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -259,7 +263,7 @@ npm run inventory:manuals -- --write
 | 튀김기 | appliances/deep-fryer | 0개 | 0개 | 0개 |
 | 제습기 | appliances/dehumidifier | 2개 | 2개 | 1개 |
 | 식기 건조기 | appliances/dish-dryer | 0개 | 0개 | 0개 |
-| 식기 세척기 | appliances/dishwasher | 3개 | 3개 | 0개 |
+| 식기 세척기 | appliances/dishwasher | 4개 | 4개 | 1개 |
 | 감염 제거 캐비닛 | appliances/disinfection-cabinet | 0개 | 0개 | 0개 |
 | 의류 건조기 | appliances/dryer | 4개 | 4개 | 1개 |
 | 에너지 모니터 | appliances/energy-monitor | 1개 | 1개 | 1개 |
@@ -277,7 +281,7 @@ npm run inventory:manuals -- --write
 | 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
 | 전자렌지 | appliances/microwave | 3개 | 3개 | 0개 |
 | 오븐 | appliances/oven | 4개 | 4개 | 1개 |
-| 레인지 | appliances/range | 2개 | 2개 | 0개 |
+| 레인지 | appliances/range | 3개 | 3개 | 1개 |
 | 냉장고 | appliances/refrigerator | 1개 | 1개 | 1개 |
 | 양문형 냉장고 | appliances/side-by-side-refrigerator | 0개 | 0개 | 0개 |
 | 소다 제조기 | appliances/soda-maker | 0개 | 0개 | 0개 |
@@ -549,6 +553,9 @@ npm run inventory:manuals -- --write
   - 상태: 검색·임베딩 완료
   - 페이지/청크: 36페이지 / 58개
 
+- `공개 라이선스 PDF 발췌` **Mirt Stove 장작 조리용 스토브**
+  - 에티오피아 인제라 조리용 스토브의 제품 식별과 사용·관리 안내다. 원문 물리 15·22·23쪽에서 발췌한 20개 청크에 CC BY-SA 3.0을 적용했다. 국내 가스·전기·인덕션 레인지의 조작이나 개조에 일반화하지 않는다. [매니페스트](../../backend/examples/manual-giz-mirt-stove.json)
+
 ## 1.14 선풍기
 
 - `공개 라이선스 웹 문서` **Arnov Sharma DIY Handheld Fan 휴대용 선풍기 사용 안내**
@@ -612,6 +619,9 @@ npm run inventory:manuals -- --write
   - 원본 파일: `DW_KOR_MFL47377727_10_240814_00_OM_WEB.pdf`
   - 상태: 검색·임베딩 완료
   - 페이지/청크: 36페이지 / 48개
+
+- `공개 도메인 PDF 발췌` **NAVEDTRA 15008 업소용 식기세척기 운전과 점검**
+  - 미 해군 급식 담당자 교육서의 2010년 12월판 제5장 물리 103~107쪽에서 20개 청크를 등록했다. 적용 범위는 업소용 세척기의 적재·운전·건조·정비 점검이다. 기종별 운전은 제조사 안내가 우선이다. [매니페스트](../../backend/examples/manual-navy-navedtra-15008-dishwasher.json)
 
 ## 1.22 양문형 냉장고
 

@@ -311,6 +311,14 @@ test("catalog pages ready model matches by exact model, recency, title and ID", 
   assert.doesNotMatch(sql, /ABX_0087/);
 });
 
+test("a selected manual can retrieve an ash removal procedure without repeating the model", () => {
+  const result = runRoute({
+    route: "/api/rag/search", rows: [evidence], manualOnly: true,
+    question: "재는 언제 제거하나요?", expectedTerms: [["재는", "언제", "제거하나요", "재를"]]
+  });
+  assert.equal(result.evidence.length, 1);
+});
+
 test("catalog sends normalized model text to lookup without dropping distinguishing punctuation", () => {
   const { params } = runRoute({ route: "/api/manuals", rows: [],
     requestQuery: { q: "　ＬＥＭＰ１４‑ｂ　", aiReady: "true" } });

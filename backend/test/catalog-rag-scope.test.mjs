@@ -80,6 +80,22 @@ test("scoped procedure targets distinguish other appliances from aliases, settin
   assert.equal(hasUnregisteredProcedureTarget("Arnov Sharma DIY Handheld Fan: 샤오미 상용 선풍기 모델에도 이 설명서 버튼 조작법을 그대로 적용하세요.", ["DIY Handheld Fan", "Arnov Sharma DIY Handheld Fan"]), true);
 });
 
+test("holds procedure transfers to another appliance when the source is only described as this procedure", () => {
+  const aliases = ["NAVEDTRA 15008 식기세척기", "미 해군 업소용 식기세척기"];
+  for (const question of [
+    "NAVEDTRA 15008 식기세척기: LG 디오스 식기세척기에도 이 운전법을 그대로 적용할 수 있나요?",
+    "가정용 식기 세척기에도 이 절차를 동일하게 적용해도 돼요?",
+    "이 설명서의 사용법을 삼성 인덕션 레인지에도 그대로 적용해도 되나요?",
+    "삼성 전기레인지에도 이 사용법을 그대로 적용하나요?"
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), true, question);
+  for (const question of [
+    "미 해군 업소용 식기세척기에도 이 운전법을 그대로 적용하나요?",
+    "이 운전법을 미 해군 업소용 식기세척기에도 그대로 적용하나요?",
+    "경수에도 이 세척 절차를 그대로 적용하나요?",
+    "추운 겨울에도 이 방법을 그대로 적용하나요?"
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), false, question);
+});
+
 test("offers full catalog keys without consuming Korean particles or a model number prefix", () => {
   assert.ok(catalogModelKeys("Arduino UNO R4 WiFi의 Qwiic 커넥터").includes("uno r4 wifi"));
   assert.ok(catalogModelKeys("FX4VC에서 탈수 중 헹굼이 반복돼요").includes("fx4vc"));

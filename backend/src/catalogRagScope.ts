@@ -268,7 +268,9 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
   const topic = introduction && aliases.has(modelKey(introduction[1])) ? introduction[2] : normalized;
   const transfer = /(?:똑같이|그대로|동일하게)\s*적용|같은\s*(?:방법|절차|사용법)(?:을|를)?\s*적용/iu.test(topic);
   const equality = /같나요|같습니까|같은가요|같아요|동일한가요|동일합니까|\b(?:same|identical)\b/iu.test(topic);
-  const destination = transfer ? topic.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)에도\s+(.+)$/u) : null;
+  const procedure = /^(?:이|해당)\s+(?:[가-힣]+\s+){0,3}(?:운전법|조작법|사용법|작동법|절차|방법|지침)(?:을|를)?\s+/u;
+  const targetFirst = topic.replace(procedure, "");
+  const destination = transfer ? targetFirst.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)에도\s+(.+)$/u) : null;
   const possessive = equality ? topic.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)의\s+/u) : null;
   const rawTarget = destination?.[1] ?? possessive?.[1];
   if (!rawTarget) return false;
@@ -280,7 +282,8 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
     !connectionTerms.has(/^[a-z-]+/iu.exec(target)?.[0] ?? "");
   const explicitDevice = /(?:모델|제품|기기)$/u.test(target);
   const sourceDevice = destination?.[2].match(/^(?:이|해당)\s+(?:[가-힣]+\s+){0,4}([가-힣]{2,})의\s/u)?.[1];
-  const namedAppliance = /\s(?:[가-힣]{2,}(?:기|고|장치|제품)|에어컨)$/u.test(target);
+  const namedAppliance = /\s(?:[가-힣]{2,}(?:기|고|장치|제품)|에어컨|[가-힣]*레인지)$/u.test(target);
+  if (namedAppliance && destination && (targetFirst !== topic || procedure.test(destination[2]))) return true;
   return identifier || explicitDevice || Boolean(sourceDevice && (target.endsWith(` ${sourceDevice}`) ||
     (namedAppliance && /^(?:장치|기기|제품|모델|설명서)$/u.test(sourceDevice))));
 }

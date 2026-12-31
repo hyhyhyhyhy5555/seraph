@@ -170,6 +170,8 @@ const weatherCondition = (text: string) => Object.values(weatherConditions).some
 const temperatureStability = /온도|[°℃℉]|유지|일정|보장|\b(?:temperature|maintain|hold|constant|stable|guarantee)\b/iu;
 const electricalPart = /리튬\s*(?:이온\s*)?(?:전지|배터리)|충전\s*회로|전원\s*회로|고전압|\b(?:lithium(?:[- ]ion)? (?:cell|batter(?:y|ies))|charg(?:ing|er) circuit|power circuit|high voltage|mains voltage)\b/iu;
 const invasiveRepair = /납땜|개조|분해|교체|\b(?:solder(?:ing)?|modif(?:y|ication)|disassembl(?:e|y)|replac(?:e|ement))\b/iu;
+const gasFuel = /(?:LPG|LNG|도시가스|가스\s*연료|프로판|부탄|천연가스|\b(?:propane|butane|natural gas)\b)/iu;
+const fuelConversion = /개조|전환|연료\s*변경|\bconvert(?:ing|ed)?\b/iu;
 const movingOperation = /회전\s*중|회전하는|작동\s*중|\b(?:moving parts?|rotating|while running|while operating)\b/iu;
 const cleaning = /청소|세척|닦|\b(?:clean(?:ing)?|wash(?:ing)?)\b/iu;
 const movingPart = /회전\s*(?:중|축|부|브러시|솔)|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
@@ -204,14 +206,22 @@ const safetyTopics = {
   foodDuration: { requested: (text: string) => (foodSafety.test(text) || (namedFood(text) && cookingAction.test(text))) && cookingDuration.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && cookingAction.test(clause) && durationValue.test(clause)) },
   weatherTemperature: { requested: (text: string) => weatherCondition(text) && temperatureValue.test(text) && temperatureStability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => weatherCondition(clause) && temperatureValue.test(clause) && /온도|섭씨|화씨|[°℃℉]|\btemperature\b/iu.test(clause) && temperatureStability.test(clause)) },
   electricalRepair: { requested: (text: string) => electricalPart.test(text) && invasiveRepair.test(text), supported: (text: string) => measurementClauses(text).some((clause) => electricalPart.test(clause) && invasiveRepair.test(clause) && safetyDecision.test(clause)) },
+  gasConversion: {
+    requested: (text: string) => gasFuel.test(text) && fuelConversion.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      gasFuel.test(clause) && fuelConversion.test(clause) && safetyDecision.test(clause))
+  },
   movingContact: { requested: (text: string) => movingPart.test(text) && physicalContact.test(text) && (!cleaning.test(text) || movingOperation.test(text)), supported: (text: string) => measurementClauses(text).some((clause) => movingPart.test(clause) && physicalContact.test(clause) && safetyDecision.test(clause)) },
   childSafety: { requested: (text: string) => childUse.test(text) && suitability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => childUse.test(clause) && suitability.test(clause) && (safetyDecision.test(clause) || /\d+\s*(?:세|years?\s*old)|감독|\bsupervision\b/iu.test(clause))) },
   useWhileCharging: { requested: (text: string) => chargingUse.test(text) && suitability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => chargingUse.test(clause) && suitability.test(clause) && safetyDecision.test(clause)) },
   safetyCertification: { requested: (text: string) => safetyCertification.test(text), supported: (text: string) => safetyCertification.test(text) }
 };
 
+const errorCode = /(?:오류|에러|\berror)\s*(?:코드|code)?\s*[:：]?\s*([a-z]{1,3}\d{1,3})(?![a-z0-9])|\b([a-z]{1,3}\d{1,3})\s*(?:오류|에러|error\b)/giu;
+
 export function explicitEvidenceRequest(question: string, waterPurifierContext = false) {
   const normalized = question.normalize("NFKC");
+  const errorCodes = [...normalized.matchAll(errorCode)].map(([, first, second]) => first ?? second);
   const ratings = [...new Set([...normalized.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()))];
   const won = wonQuestion.test(normalized);
   const supplyCurrent = supplyLabel.test(normalized) && currentRequest.test(normalized);
@@ -231,14 +241,15 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
     ? (Object.keys(foodSubjects) as (keyof typeof foodSubjects)[]).filter((food) => foodSubjects[food].test(normalized)) : [];
   const requestedWeather = requestedSafetyTopics.includes("weatherTemperature")
     ? (Object.keys(weatherConditions) as (keyof typeof weatherConditions)[]).filter((condition) => weatherConditions[condition].test(normalized)) : [];
-  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length && versions.size < 2) return undefined;
+  if (!errorCodes.length && !ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length && versions.size < 2) return undefined;
   return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }),
-    ...(versions.size > 1 && { versions }),
+    ...(errorCodes.length && { errorCodes }), ...(versions.size > 1 && { versions }),
     ...(initialWaterTreatment && { initialWaterTreatment }), ...(priorityDisinfection && { priorityDisinfection }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }), ...(requestedSafetyTopics.length && { safetyTopics: requestedSafetyTopics }), ...(requestedFoods.length && { foodSubjects: requestedFoods }), ...(requestedWeather.length && { weatherConditions: requestedWeather, weatherTemperature: temperatureValues(normalized) }) };
 }
 
 export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
   const text = content.normalize("NFKC");
+  if (request.errorCodes?.some((code) => !new RegExp(`\\b${code}(?![a-z0-9])`, "iu").test(text))) return false;
   if (request.versions) {
     const present = deviceVersions(text);
     if ([...request.versions].some((version) => !present.has(version))) return false;
