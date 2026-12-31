@@ -66,7 +66,7 @@
 | `1.10 냉장고` | USDA `Plan 7102` 농장 워크인 냉장고 | 1954-06 · 역사적 설계·운전 안내 | [원본 및 권리 표시](https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001) | 원본 36쪽, 검토한 5개 물리 쪽·16개 청크 | [개발 DB 등록](#110-냉장고) · 2026-12-31 격리 평가 양쪽 23/23 · 미국 연방 정부 문서 공개 도메인 · 로컬 처리 · [매니페스트](../../backend/examples/manual-usda-plan-7102-walk-in-refrigerator.json) |
 | `1.5 진공 청소기` | Madhukar Temba `Vacuum Cleaner Robot v2` | Git `ad1f972` · 2022-07-29 · 제작자 안내 | [README](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md) · [MIT](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE) | 웹 및 PDF 42·46쪽 · 12개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 28/28 · [개발 DB 등록](#15-진공-청소기) · [매니페스트](../../backend/examples/manual-temba-vacuum-cleaner-v2.json) |
 | `1.3 에어컨` | P.A. College of Engineering and Technology 연구진 `IJERT Table Fan AC` | ETEST 2023 · IJERTCONV11IS03066 · 연구용 냉방 장치 | [발행처 CC BY 4.0](https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan) · [PDF](https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf) | 원본 4쪽 중 1~3쪽 · 16개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 24/24 · [개발 DB 등록](#13-에어컨) · [매니페스트](../../backend/examples/manual-ijert-table-fan-ac.json) |
-| `1.32 제습기` | Acharya Institute of Technology 연구진 `IJERT Peltier Dehumidifier` | ACME 2022 · IJERTCONV10IS10007 · 실험 시제품 | [논문 및 권리 표시](https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module) · [원본 PDF](https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf) | 1~5쪽 · 한국어 발췌 22개 | 격리 평가 통과 · 개발 DB 등록 대기 · CC BY 4.0 · [매니페스트](../../backend/examples/manual-ijert-peltier-dehumidifier.json) · [평가](rag-evaluation-2026-12-05.md#2026-12-31-펠티어-제습기와-판본별-질문-주제) |
+| `1.32 제습기` | Acharya Institute of Technology 연구진 `IJERT Peltier Dehumidifier` | ACME 2022 · IJERTCONV10IS10007 · 실험 시제품 | [논문 및 권리 표시](https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module) · [원본 PDF](https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf) | 1~5쪽 · 한국어 발췌 22개 | 개발 DB 등록 · 격리 평가 양쪽 28/28 · CC BY 4.0 · 로컬 처리 · [매니페스트](../../backend/examples/manual-ijert-peltier-dehumidifier.json) · [평가](rag-evaluation-2026-12-05.md#2026-12-31-펠티어-제습기와-판본별-질문-주제) |
 | `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
@@ -116,7 +116,7 @@ Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서�
 
 2026-12-31 로봇 청소기와 탁상용 냉방 장치를 추가했다. 등록된 말단 분류 중 공개 질문 가능 설명서가 없는 곳은 제습기·식기 세척기·김치냉장고·전자렌지·레인지·세탁기 겸 건조기 6개(등록 13건)다. 미등록 분류를 포함하면 32개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-로봇-청소기와-탁상용-냉방-장치)
 
-펠티어 제습 장치의 발췌는 격리 DB에서만 확인했다. 개발 DB의 등록 243건, 공개 질문 가능 58건과 미충족 분류 6개는 그대로다. 실험 조건과 수집량을 다루며 음용 안전이나 상용 제습기 조작은 다루지 않는다.
+2026-12-31 펠티어 제습 장치의 발췌를 등록했다. 공개 질문 가능 설명서가 없는 등록 말단 분류는 식기 세척기·김치냉장고·전자렌지·레인지·세탁기 겸 건조기 5개(등록 12건)다. 미등록 분류까지 포함하면 31개다. [검색 평가](rag-evaluation-2026-12-05.md#2026-12-31-펠티어-제습기와-판본별-질문-주제)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -227,21 +227,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-31 21:55:32 KST
+조회 시각 2026-12-31 23:12:56 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 243개 |
-| 등록 판본 | 243개 |
+| 등록 설명서 | 244개 |
+| 등록 판본 | 244개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 236개 |
-| 개발 환경에서 질문 가능한 판본 | 236개 |
-| 공개 환경에서 질문 가능한 설명서 | 58개 |
-| 공개 환경에서 질문 가능한 판본 | 58개 |
-| 전체 청크 | 11,104개 |
+| 개발 환경에서 질문 가능한 설명서 | 237개 |
+| 개발 환경에서 질문 가능한 판본 | 237개 |
+| 공개 환경에서 질문 가능한 설명서 | 59개 |
+| 공개 환경에서 질문 가능한 판본 | 59개 |
+| 전체 청크 | 11,126개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,091개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 236개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,113개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 237개 |
 
 #### 분류별 설명서 집계
 
@@ -249,7 +249,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 57개 | 51개 | 15개 |
+| 가전 | appliances | 58개 | 52개 | 16개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -257,7 +257,7 @@ npm run inventory:manuals -- --write
 | 커피 머신 | appliances/coffee-machine | 0개 | 0개 | 0개 |
 | 쿠커 후드 | appliances/cooker-hood | 0개 | 0개 | 0개 |
 | 튀김기 | appliances/deep-fryer | 0개 | 0개 | 0개 |
-| 제습기 | appliances/dehumidifier | 1개 | 1개 | 0개 |
+| 제습기 | appliances/dehumidifier | 2개 | 2개 | 1개 |
 | 식기 건조기 | appliances/dish-dryer | 0개 | 0개 | 0개 |
 | 식기 세척기 | appliances/dishwasher | 3개 | 3개 | 0개 |
 | 감염 제거 캐비닛 | appliances/disinfection-cabinet | 0개 | 0개 | 0개 |
@@ -714,6 +714,9 @@ npm run inventory:manuals -- --write
 - 등록 제품 없음
 
 ## 1.32 제습기
+
+- `공개 라이선스 PDF 발췌` **IJERT Peltier Dehumidifier 펠티어 제습 장치**
+  - Acharya Institute of Technology 연구진의 ACME 2022 논문에서 물리 1~5쪽의 작동 원리와 시험 조건을 발췌했다. 개발 DB에 22개 청크와 로컬 벡터를 등록했다. 상용 제습기 조작과 응축수 음용 안전은 다루지 않는다. [매니페스트](../../backend/examples/manual-ijert-peltier-dehumidifier.json)
 
 - `실제 PDF` **휘센 오브제컬렉션 제습기 대용량 20~21L 사용 설명서**
   - 제조사/모델: `LG` / `DQ214MWGA`

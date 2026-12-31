@@ -123,12 +123,19 @@ function searchField(tree) {
 test("uses edition topics for a selected manual and falls back to general issue choices", async (t) => {
   const onTopicSelect = t.mock.fn();
   const app = fixture(t, "android", categories, {
-    selectedManual: manual("MODEL"), questionTopics: ["먼지통 분리", "필터 교체"], onTopicSelect
+    selectedManual: manual("MODEL"), questionTopics: ["먼지통 분리", "필터 교체", "충전 시간", "브러시 청소"], onTopicSelect
   });
   await app.start();
   app.resize(320);
-  button(app.view(), /^필터 교체$/).onPress();
-  assert.deepEqual(onTopicSelect.mock.calls[0].arguments, ["필터 교체"]);
+  const topics = app.view();
+  assert.equal(find(topics, ({ type }) => type === "Cloud"), undefined);
+  assert.equal(topics.props.children[1].props.style[1].flexDirection, "column");
+  for (const topic of ["먼지통 분리", "필터 교체", "충전 시간", "브러시 청소"]) {
+    button(topics, new RegExp(topic)).onPress();
+    assert.deepEqual(onTopicSelect.mock.calls.at(-1).arguments, [topic]);
+  }
+  app.resize(768);
+  assert.equal(button(app.view(), /^브러시 청소$/).style({ pressed: false })[2].flexBasis, "49%");
   assert.equal(button(app.view(), /^사용 방법$/), undefined);
   app.updateProps({ questionTopics: undefined });
   assert.ok(button(app.view(), /^사용 방법$/));

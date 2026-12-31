@@ -108,10 +108,10 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
 
   const issueChoices = (
     <View style={styles.section}>
-      <Text variant="heading">질문 주제</Text>
-      <View style={styles.choiceGrid}>
+      <Text variant="heading" accessibilityRole="header">질문 주제</Text>
+      <View style={[styles.choiceGrid, hasSelectedManual && !twoColumns && styles.choiceGridCompact]}>
         {selectedManual && questionTopics?.length && onTopicSelect ? questionTopics.map((topic) => (
-          <ChoiceChip key={topic} label={topic} icon="book-outline" onPress={() => onTopicSelect(topic)} />
+          <ChoiceChip key={topic} label={topic} icon="book-outline" twoColumns={twoColumns} onPress={() => onTopicSelect(topic)} />
         )) : issues.map(({ label, icon }) => (
           <ChoiceChip key={label} label={label} icon={icon} onPress={() => onIssueSelect(label)} />
         ))}
@@ -119,15 +119,17 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
     </View>
   );
 
-  const greeting = (
-    <View style={[styles.greeting, (isCompact || short) && styles.greetingCompact, short && styles.greetingShort]}>
-      <View style={styles.welcome}>
-        <Text variant="display" color="signalInk" style={[styles.headline, isCompact && styles.headlineCompact, (narrow || short) && styles.headlineSmall]}>
-          {hasSelectedManual ? "어떤 점이\n궁금하세요?" : "어떤 제품을\n사용하시나요?"}
-        </Text>
-        <Cloud style={[styles.cloud, narrow && styles.cloudNarrow, short && styles.cloudShort]} />
-      </View>
-      {!hasSelectedManual ? (
+  if (hasSelectedManual) return issueChoices;
+
+  return (
+    <View style={styles.panel}>
+      <View style={[styles.greeting, (isCompact || short) && styles.greetingCompact, short && styles.greetingShort]}>
+        <View style={styles.welcome}>
+          <Text variant="display" color="signalInk" style={[styles.headline, isCompact && styles.headlineCompact, (narrow || short) && styles.headlineSmall]}>
+            {"어떤 제품을\n사용하시나요?"}
+          </Text>
+          <Cloud style={[styles.cloud, narrow && styles.cloudNarrow, short && styles.cloudShort]} />
+        </View>
         <TextField
           accessibilityLabel="채팅에서 모델명 또는 제조사 검색"
           autoCapitalize="none"
@@ -140,17 +142,7 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
           returnKeyType="search"
           value={filter.query}
         />
-      ) : null}
-    </View>
-  );
-
-  if (hasSelectedManual) {
-    return <View style={styles.panel}>{greeting}{issueChoices}</View>;
-  }
-
-  return (
-    <View style={styles.panel}>
-      {greeting}
+      </View>
       {!filter.category && !filter.query.trim() && onOpenSavedManuals ? (
         <Button label="저장한 설명서" leadingIcon="bookmark-outline" variant="secondary" onPress={onOpenSavedManuals} />
       ) : null}
