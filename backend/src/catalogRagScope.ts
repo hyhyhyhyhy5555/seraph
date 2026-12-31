@@ -280,7 +280,7 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
     !connectionTerms.has(/^[a-z-]+/iu.exec(target)?.[0] ?? "");
   const explicitDevice = /(?:모델|제품|기기)$/u.test(target);
   const sourceDevice = destination?.[2].match(/^(?:이|해당)\s+(?:[가-힣]+\s+){0,4}([가-힣]{2,})의\s/u)?.[1];
-  const namedAppliance = /\s[가-힣]{2,}(?:기|고|장치|제품)$/u.test(target);
+  const namedAppliance = /\s(?:[가-힣]{2,}(?:기|고|장치|제품)|에어컨)$/u.test(target);
   return identifier || explicitDevice || Boolean(sourceDevice && (target.endsWith(` ${sourceDevice}`) ||
     (namedAppliance && /^(?:장치|기기|제품|모델|설명서)$/u.test(sourceDevice))));
 }

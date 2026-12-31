@@ -64,6 +64,8 @@
 | `1.1 가습기` | Thilo Reich `Shroomifier` | Git `6bed73e` · 2025-08-04 · 버섯 재배 텐트용 DIY 가습기 | [원문](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md) · [MIT 라이선스](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE) | 원문 해시 검증 · 14개 청크 | [개발 DB 등록](#11-가습기) · 2026-12-31 격리 평가 양쪽 31/31 · MIT · 로컬 처리 · [매니페스트](../../backend/examples/manual-shroomifier.json) |
 | `1.24 의류 건조기` | SJB Institute of Technology 연구진 `Quick Portable Cloth Drying Machine` | IJERT Vol.8 Issue 6 · 2019-06 · 실험 장치 | [논문](https://www.ijert.org/quick-portable-cloth-drying-machine) · [원본 PDF](https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf) | 원본 3쪽 · 15개 청크 | [개발 DB 등록](#124-의류-건조기) · 2026-12-31 격리 평가 양쪽 26/26 · CC BY 4.0 · 로컬 처리 · [매니페스트](../../backend/examples/manual-sjbit-quick-portable-dryer.json) |
 | `1.10 냉장고` | USDA `Plan 7102` 농장 워크인 냉장고 | 1954-06 · 역사적 설계·운전 안내 | [원본 및 권리 표시](https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001) | 원본 36쪽, 검토한 5개 물리 쪽·16개 청크 | [개발 DB 등록](#110-냉장고) · 2026-12-31 격리 평가 양쪽 23/23 · 미국 연방 정부 문서 공개 도메인 · 로컬 처리 · [매니페스트](../../backend/examples/manual-usda-plan-7102-walk-in-refrigerator.json) |
+| `1.5 진공 청소기` | Madhukar Temba `Vacuum Cleaner Robot v2` | Git `ad1f972` · 2022-07-29 · 제작자 안내 | [README](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md) · [MIT](https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE) | 웹 및 PDF 42·46쪽 · 12개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 28/28 · [개발 DB 등록](#15-진공-청소기) · [매니페스트](../../backend/examples/manual-temba-vacuum-cleaner-v2.json) |
+| `1.3 에어컨` | P.A. College of Engineering and Technology 연구진 `IJERT Table Fan AC` | ETEST 2023 · IJERTCONV11IS03066 · 연구용 냉방 장치 | [발행처 CC BY 4.0](https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan) · [PDF](https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf) | 원본 4쪽 중 1~3쪽 · 16개 구간 | 2026-12-31 본문 저장·검색과 공개 인용 검토 완료 · 외부 AI 전송 비활성화 · 격리 평가 양쪽 24/24 · [개발 DB 등록](#13-에어컨) · [매니페스트](../../backend/examples/manual-ijert-table-fan-ac.json) |
 | `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
@@ -110,6 +112,8 @@
 Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서를 평가·등록했다. 당시 공개 질문 가능 설명서가 0개인 등록 말단 분류는 에어컨·제습기·식기세척기·의류건조기·가습기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기의 10개(등록 21개)다. 등록이 없는 분류를 포함하면 공개 질문 가능 설명서가 0개인 말단 분류는 37개다. [평가](rag-evaluation-2026-12-05.md#2026-12-21-태양열-오븐과-휴대용-선풍기-검색-개선)
 
 2026-12-31 Shroomifier·SJBIT·USDA Plan 7102 등록 후 공개 질문 가능 설명서가 없는 등록 말단 분류는 에어컨·제습기·식기 세척기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기 8개(등록 17개)다. 미등록 분류까지 포함하면 34개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-가전-후보-재평가)
+
+2026-12-31 로봇 청소기와 탁상용 냉방 장치를 추가했다. 등록된 말단 분류 중 공개 질문 가능 설명서가 없는 곳은 제습기·식기 세척기·김치냉장고·전자렌지·레인지·세탁기 겸 건조기 6개(등록 13건)다. 미등록 분류를 포함하면 32개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-로봇-청소기와-탁상용-냉방-장치)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -220,21 +224,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-31 21:38:32 KST
+조회 시각 2026-12-31 21:55:32 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 241개 |
-| 등록 판본 | 241개 |
+| 등록 설명서 | 243개 |
+| 등록 판본 | 243개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 234개 |
-| 개발 환경에서 질문 가능한 판본 | 234개 |
-| 공개 환경에서 질문 가능한 설명서 | 56개 |
-| 공개 환경에서 질문 가능한 판본 | 56개 |
-| 전체 청크 | 11,076개 |
+| 개발 환경에서 질문 가능한 설명서 | 236개 |
+| 개발 환경에서 질문 가능한 판본 | 236개 |
+| 공개 환경에서 질문 가능한 설명서 | 58개 |
+| 공개 환경에서 질문 가능한 판본 | 58개 |
+| 전체 청크 | 11,104개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,063개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 234개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,091개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 236개 |
 
 #### 분류별 설명서 집계
 
@@ -242,8 +246,8 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 55개 | 49개 | 13개 |
-| 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
+| 가전 | appliances | 57개 | 51개 | 15개 |
+| 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
 | 제빵기 | appliances/bread-maker | 0개 | 0개 | 0개 |
@@ -278,7 +282,7 @@ npm run inventory:manuals -- --write
 | 스팀 청소기 | appliances/steam-cleaner | 0개 | 0개 | 0개 |
 | 티 머신 | appliances/tea-machine | 0개 | 0개 | 0개 |
 | 토스터 | appliances/toaster | 0개 | 0개 | 0개 |
-| 진공 청소기 | appliances/vacuum | 3개 | 2개 | 0개 |
+| 진공 청소기 | appliances/vacuum | 4개 | 3개 | 1개 |
 | 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
 | 세탁기 | appliances/washer | 10개 | 8개 | 1개 |
 | 세탁기 겸 건조기 | appliances/washer-dryer | 2개 | 2개 | 0개 |
@@ -400,6 +404,9 @@ npm run inventory:manuals -- --write
   - 상태: 검색·임베딩 완료
   - 청크: 2개
 
+- `공개 라이선스 PDF 발췌` **IJERT Table Fan AC 탁상용 냉방 장치**
+  - 제작 연구진의 ETEST 2023 논문에서 물리 1~3쪽의 설계와 작동 설명을 발췌했다. 16개 청크와 로컬 벡터를 등록했다. 상용 에어컨의 조작법으로 적용하지 않는다. [매니페스트](../../backend/examples/manual-ijert-table-fan-ac.json)
+
 ## 1.4 정수기
 
 - `공개 라이선스 PDF` **CAWST Biosand Filter Version 10.0 사용 및 설치 설명서**
@@ -454,6 +461,9 @@ npm run inventory:manuals -- --write
   - 모델: `V Series`
   - 상태: 검색·임베딩 완료
   - 청크: 2개
+
+- `공개 라이선스 웹 문서` **Madhukar Temba Vacuum Cleaner Robot v2**
+  - 제작자 Git `ad1f972`의 README와 PDF 42·46쪽에서 공통 기능과 v2 조작부를 확인했다. 12개 청크와 로컬 벡터를 등록했다. [매니페스트](../../backend/examples/manual-temba-vacuum-cleaner-v2.json)
 
 ## 1.6 감염 제거 캐비닛
 

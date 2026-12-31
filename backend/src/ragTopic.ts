@@ -28,6 +28,7 @@ export function expandScopedRagTerms(topic: string, terms: string[]) {
   } else if (/햇살|일광|태양광/u.test(topic)) expanded.add("햇빛");
   if (terms.includes("온기") || /따뜻하게\s*유지/u.test(topic)) expanded.add("보온");
   if (terms.includes("주변") || terms.includes("주변에")) expanded.add("주위");
+  if (terms.includes("구성") && terms.includes("요소")) expanded.add("부분");
   if (/계절/u.test(topic)) {
     for (const season of ["봄", "여름", "가을", "겨울"]) expanded.add(season);
   }

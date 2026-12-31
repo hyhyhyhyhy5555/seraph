@@ -5,6 +5,20 @@ import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEv
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
 
+test("requires evidence for the requested operation, measurement or version transfer", () => {
+  for (const [question, unrelated, relevant] of [
+    ["사용 중 회전 브러시에 손을 넣어도 되나요?", "브러시로 바닥을 청소합니다.", "회전 브러시에 손을 넣지 마세요."],
+    ["충전 시간은 몇 분인가요?", "충전할 때 도크로 이동합니다. 30분 동안 작동합니다.", "충전 시간은 90분입니다."],
+    ["물을 몇 리터 채워야 하나요?", "용기 용량은 2 L입니다.", "물은 1 L를 채웁니다."],
+    ["버전 1의 버튼 조작이 버전 2와 같은가요?", "버전 2와 버전 3의 버튼이 같습니다.", "버전 1과 버전 2의 버튼 조작은 같습니다."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.ok(request, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, unrelated), false, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, relevant), true, question);
+  }
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);

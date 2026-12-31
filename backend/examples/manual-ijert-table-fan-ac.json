@@ -1,0 +1,475 @@
+[
+  {
+    "title": "P.A. College of Engineering and Technology 탁상용 선풍기 기반 냉방 장치 작동 안내 (한국어 발췌)",
+    "categorySlugPath": "appliances/air-conditioner",
+    "manufacturerName": "P.A. College of Engineering and Technology 연구진",
+    "modelName": "IJERT Table Fan AC",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf",
+    "pdfUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "2023년 ETEST 연구진의 탁상용 선풍기 기반 냉방 장치에 관한 설계, 부품 및 작동 설명을 발췌했습니다. 연구 제작 장치이며 가정용 상용 에어컨의 조작법과 안전 지침은 다루지 않습니다.",
+    "revisionKey": "ijert-table-fan-ac-ijertconv11is03066-2023",
+    "versionLabel": "IJERT Vol. 11 Issue 03 · ETEST 2023 (IJERTCONV11IS03066)",
+    "applicableModels": [
+      "IJERT Table Fan AC",
+      "Table Fan AC",
+      "IJERTCONV11IS03066"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 4,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan",
+      "rightsReviewedAt": "2026-12-31",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf",
+          "localSnapshot": ".local/data-29-ijert-table-fan-ac/source.pdf",
+          "sha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        },
+        {
+          "sourceUrl": "https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan",
+          "localSnapshot": ".local/data-29-ijert-table-fan-ac/article.html",
+          "sha256": "f2c0010d1d67bb52a02a8e3075b49fcc6829ddc2e8cce61e235994e7abac2a45"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        2,
+        3
+      ],
+      "sourceCreatorPage": "https://www.ijert.org/design-and-fabrication-of-economical-air-conditioning-using-table-fan",
+      "attribution": {
+        "creator": "M. Parthasarathy; S. Arun Kumar; K.P. Sarath Kumar; J. Srinath; K. Siva Kumar",
+        "licenseName": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "notice": "Design and Fabrication of Economical Air Conditioning Using Table Fan, IJERT 11(03), ETEST 2023, IJERTCONV11IS03066. 발행처의 CC BY 4.0 표시를 확인했습니다. 원문의 1~3쪽 중 작동 설명과 설계 정보를 한국어로 요약했습니다. 사진·도면·연락처와 참고문헌을 제외했습니다."
+      },
+      "editionNote": "제작자 논문의 물리 1~3쪽에서 발췌했습니다. 4쪽은 참고문헌입니다. 제시된 부품 사양과 연구진의 설명을 분리하고 실측치나 안전 인증으로 해석하지 않습니다."
+    },
+    "pages": [
+      {
+        "pageNumber": 1,
+        "textContent": "연구진은 여름철 작은 공간에서 사용할 수 있는 저비용 이동식 냉방 장치를 목표로 탁상용 선풍기를 개조했습니다. 상용 에어컨에 적용할 수 있는 조작법은 제시하지 않습니다.\n1절은 일반 탁상용 선풍기가 실내 공기를 순환시키는 반면 일반 에어컨은 냉매와 압축기로 공기를 냉각하고 제습한다고 비교합니다. 이 비교는 제작 장치의 제습 성능을 보장하지 않습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=1",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 2,
+        "textContent": "4절은 장치를 선풍기, 냉각 매체, 순환 시스템의 세 부분으로 나눕니다. 냉각 매체로 얼음이나 차가운 물을 제시합니다.\n선풍기는 실내 공기를 순환시키는 주요 부품입니다. 연구진은 공기 순환이 잘되는 위치에 선풍기를 배치하라고 설명합니다. 벽과의 최소 간격이나 설치 높이는 제시하지 않습니다.\n5절 부품표의 축류 팬 회전수는 900 rpm입니다. 이 수치는 부품 사양이며 조절 단계나 설정 방법은 제시하지 않습니다.\n5절 부품표에 기재된 구리관의 외경은 8 mm, 내경은 6 mm, 길이는 5 ft입니다.\n5절 부품표의 보온 용기 용량은 2 L입니다. 용기 용량과 실제로 채워야 하는 물의 양은 구분해야 합니다.\n5절 부품표에 기재된 유압 펌프 유량은 시간당 1100 L입니다. 이 값은 방의 냉방 능력이나 물 소비량이 아닙니다.\n5절 부품표에서 실리콘 튜브의 외경은 8 mm, 내경은 6 mm입니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 3,
+        "textContent": "8절은 나선형 구리 코일을 탁상용 선풍기 뒤쪽에 부착한 구조로 설명합니다.\n8절의 설명에 따르면 선풍기가 구리 코일 위로 공기를 보내면 코일 안의 물이 증발하면서 주변의 열을 흡수합니다. 선풍기는 식은 공기를 실내로 내보냅니다.\n8절은 냉각 과정에서 생긴 더운 공기를 배기구 또는 열린 창문을 통해 실외로 배출한다고 설명합니다.\n8절의 작동 설명에서는 용기에 구리 코일이 잠길 만큼 물을 채운 후 선풍기를 켭니다. 구체적인 물의 양과 펌프 전원 조작 순서는 제시하지 않습니다.\n연구진은 작은 방이나 좁은 공간을 사용 대상으로 제시합니다. 냉방 면적, 목표 온도, 도달 시간, 전력 소비량의 실측 수치는 제시하지 않습니다.\n9절의 결론에서 연구진은 얼음과 물을 냉각 매체로 사용하면 공기 온도가 내려가고 습도가 높아진다고 설명합니다. 제습 효과나 습도 조절 범위는 확인되지 않습니다.\n9절에서 연구진은 공기질을 개선하기 위한 필터 추가와 전력망 의존도를 줄이기 위한 재생에너지 활용을 개선 방향으로 제안합니다. 기본 장착 기능으로 명시하지 않습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "purpose",
+        "level": 1,
+        "ordinal": 0,
+        "title": "탁상용 선풍기를 이용한 냉방 장치의 목적",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=1",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "comparison",
+        "level": 1,
+        "ordinal": 1,
+        "title": "일반 선풍기와 압축식 에어컨의 차이",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=1",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "parts",
+        "level": 1,
+        "ordinal": 2,
+        "title": "설계의 세 구성 요소",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "placement",
+        "level": 1,
+        "ordinal": 3,
+        "title": "실내 선풍기 배치",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "fan",
+        "level": 1,
+        "ordinal": 4,
+        "title": "축류 팬의 회전수",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "copper",
+        "level": 1,
+        "ordinal": 5,
+        "title": "구리관의 외경·내경·길이",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "tank",
+        "level": 1,
+        "ordinal": 6,
+        "title": "보온 용기 용량",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "pump",
+        "level": 1,
+        "ordinal": 7,
+        "title": "유압 펌프 유량",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "silicone",
+        "level": 1,
+        "ordinal": 8,
+        "title": "실리콘 튜브의 외경과 내경",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=2",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "coil",
+        "level": 1,
+        "ordinal": 9,
+        "title": "구리 코일의 모양과 부착 위치",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "flow",
+        "level": 1,
+        "ordinal": 10,
+        "title": "구리 코일을 지나는 공기의 냉각 원리",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "exhaust",
+        "level": 1,
+        "ordinal": 11,
+        "title": "더운 공기의 배출 경로",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "start",
+        "level": 1,
+        "ordinal": 12,
+        "title": "물 채우기와 선풍기 작동 순서",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "room",
+        "level": 1,
+        "ordinal": 13,
+        "title": "사용 공간과 냉방 성능 범위",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "humidity",
+        "level": 1,
+        "ordinal": 14,
+        "title": "얼음과 물을 쓸 때의 습도 변화",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "options",
+        "level": 1,
+        "ordinal": 15,
+        "title": "추가 필터와 재생에너지 활용 제안",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/design-and-fabrication-of-economical-air-conditioning-using-table-fan-IJERTCONV11IS03066.pdf#page=3",
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "purpose",
+        "content": "연구진은 여름철 작은 공간에서 사용할 수 있는 저비용 이동식 냉방 장치를 목표로 탁상용 선풍기를 개조했습니다. 상용 에어컨에 적용할 수 있는 조작법은 제시하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "comparison",
+        "content": "1절은 일반 탁상용 선풍기가 실내 공기를 순환시키는 반면 일반 에어컨은 냉매와 압축기로 공기를 냉각하고 제습한다고 비교합니다. 이 비교는 제작 장치의 제습 성능을 보장하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "parts",
+        "content": "4절은 장치를 선풍기, 냉각 매체, 순환 시스템의 세 부분으로 나눕니다. 냉각 매체로 얼음이나 차가운 물을 제시합니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "placement",
+        "content": "선풍기는 실내 공기를 순환시키는 주요 부품입니다. 연구진은 공기 순환이 잘되는 위치에 선풍기를 배치하라고 설명합니다. 벽과의 최소 간격이나 설치 높이는 제시하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "fan",
+        "content": "5절 부품표의 축류 팬 회전수는 900 rpm입니다. 이 수치는 부품 사양이며 조절 단계나 설정 방법은 제시하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "copper",
+        "content": "5절 부품표에 기재된 구리관의 외경은 8 mm, 내경은 6 mm, 길이는 5 ft입니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "tank",
+        "content": "5절 부품표의 보온 용기 용량은 2 L입니다. 용기 용량과 실제로 채워야 하는 물의 양은 구분해야 합니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "pump",
+        "content": "5절 부품표에 기재된 유압 펌프 유량은 시간당 1100 L입니다. 이 값은 방의 냉방 능력이나 물 소비량이 아닙니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "silicone",
+        "content": "5절 부품표에서 실리콘 튜브의 외경은 8 mm, 내경은 6 mm입니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "coil",
+        "content": "8절은 나선형 구리 코일을 탁상용 선풍기 뒤쪽에 부착한 구조로 설명합니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "flow",
+        "content": "8절의 설명에 따르면 선풍기가 구리 코일 위로 공기를 보내면 코일 안의 물이 증발하면서 주변의 열을 흡수합니다. 선풍기는 식은 공기를 실내로 내보냅니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "exhaust",
+        "content": "8절은 냉각 과정에서 생긴 더운 공기를 배기구 또는 열린 창문을 통해 실외로 배출한다고 설명합니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "start",
+        "content": "8절의 작동 설명에서는 용기에 구리 코일이 잠길 만큼 물을 채운 후 선풍기를 켭니다. 구체적인 물의 양과 펌프 전원 조작 순서는 제시하지 않습니다.",
+        "contentType": "procedure",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "room",
+        "content": "연구진은 작은 방이나 좁은 공간을 사용 대상으로 제시합니다. 냉방 면적, 목표 온도, 도달 시간, 전력 소비량의 실측 수치는 제시하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "humidity",
+        "content": "9절의 결론에서 연구진은 얼음과 물을 냉각 매체로 사용하면 공기 온도가 내려가고 습도가 높아진다고 설명합니다. 제습 효과나 습도 조절 범위는 확인되지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      },
+      {
+        "sectionKey": "options",
+        "content": "9절에서 연구진은 공기질을 개선하기 위한 필터 추가와 전력망 의존도를 줄이기 위한 재생에너지 활용을 개선 방향으로 제안합니다. 기본 장착 기능으로 명시하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "2fb2d930cfc0eb6b1792cf798101adef55ccfb647a9fa3a191df12cb993ced85"
+        }
+      }
+    ]
+  }
+]

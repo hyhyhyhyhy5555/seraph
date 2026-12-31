@@ -172,14 +172,26 @@ const electricalPart = /리튬\s*(?:이온\s*)?(?:전지|배터리)|충전\s*회
 const invasiveRepair = /납땜|개조|분해|교체|\b(?:solder(?:ing)?|modif(?:y|ication)|disassembl(?:e|y)|replac(?:e|ement))\b/iu;
 const movingOperation = /회전\s*중|회전하는|작동\s*중|\b(?:moving parts?|rotating|while running|while operating)\b/iu;
 const cleaning = /청소|세척|닦|\b(?:clean(?:ing)?|wash(?:ing)?)\b/iu;
-const movingPart = /회전\s*(?:중|축|부)|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
+const movingPart = /회전\s*(?:중|축|부|브러시|솔)|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
 const physicalContact = /만져|만지|접근|제거|손\s*(?:을)?\s*넣|\b(?:touch|reach|remove|insert fingers?)\b/iu;
 const childUse = /어린이|아동|유아|미성년|\b(?:child(?:ren)?|infants?|toddlers?|minors?)\b/iu;
 const chargingUse = /충전\s*중|충전하면서|충전\s*하는\s*동안|\b(?:while charging|during charging|charging and using)\b/iu;
+const waterFill = /물.{0,16}(?:채우|채워|채웁|주입|넣)|(?:채우|채워|채웁|주입|넣).{0,16}물/u;
+const deviceVersions = (text: string) => new Set([...text.matchAll(/버전\s*(\d+)(?![.\d])/gu)].map((match) => match[1]));
 const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suitable|use|used|operate|operation)\b/iu;
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  chargingDuration: {
+    requested: (text: string) => /충전\s*시간|충전.{0,18}몇\s*(?:분|시간)|\bcharging time\b/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => /충전|\bcharg(?:e|ing)\b/iu.test(clause) && durationValue.test(clause))
+  },
+  waterFillVolume: {
+    requested: (text: string) => waterFill.test(text) && /몇\s*(?:리터|ml|l\b)/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      (waterFill.test(clause) && /\d+\s*(?:리터|ml|l\b)/iu.test(clause)) ||
+      /물의\s*양.{0,20}(?:제시하지|명시하지|기재되지)/u.test(clause))
+  },
   foodStorageTemperature: {
     requested: (text: string) => foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && temperatureValue.test(clause))
@@ -214,17 +226,23 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
     ? { volumes: (normalized.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")) } : undefined;
   const spin = spinCycle.test(normalized) ? { rate: rotationRate.test(normalized) } : undefined;
   const requestedSafetyTopics = (Object.keys(safetyTopics) as (keyof typeof safetyTopics)[]).filter((topic) => safetyTopics[topic].requested(normalized));
+  const versions = /같은가요|같나요|동일|그대로|적용/u.test(normalized) ? deviceVersions(normalized) : new Set<string>();
   const requestedFoods = requestedSafetyTopics.some((topic) => topic.startsWith("food"))
     ? (Object.keys(foodSubjects) as (keyof typeof foodSubjects)[]).filter((food) => foodSubjects[food].test(normalized)) : [];
   const requestedWeather = requestedSafetyTopics.includes("weatherTemperature")
     ? (Object.keys(weatherConditions) as (keyof typeof weatherConditions)[]).filter((condition) => weatherConditions[condition].test(normalized)) : [];
-  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length) return undefined;
+  if (!ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length && versions.size < 2) return undefined;
   return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }),
+    ...(versions.size > 1 && { versions }),
     ...(initialWaterTreatment && { initialWaterTreatment }), ...(priorityDisinfection && { priorityDisinfection }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }), ...(requestedSafetyTopics.length && { safetyTopics: requestedSafetyTopics }), ...(requestedFoods.length && { foodSubjects: requestedFoods }), ...(requestedWeather.length && { weatherConditions: requestedWeather, weatherTemperature: temperatureValues(normalized) }) };
 }
 
 export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<typeof explicitEvidenceRequest>>, content: string) {
   const text = content.normalize("NFKC");
+  if (request.versions) {
+    const present = deviceVersions(text);
+    if ([...request.versions].some((version) => !present.has(version))) return false;
+  }
   if (request.safetyTopics?.some((topic) => !safetyTopics[topic].supported(text))) return false;
   const requestedTemperatures = request.weatherTemperature;
   if (requestedTemperatures && request.weatherConditions?.some((condition) => !measurementClauses(text).some((clause) =>

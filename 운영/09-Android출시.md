@@ -99,6 +99,12 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - 격리 운영 설정 API와 Android API 36·16KB·320dp 화면에서 저장된 AI 답변의 신고 사유 선택·추가 설명·취소·제출·접수 표시, 두 번째 질문 뒤 이전 접수 표시가 보존되는 동작을 확인했다. 격리 DB에서 앱이 제출한 위험한 안내 신고 한 건이 실제 어시스턴트 메시지에 연결됐음을 대조했다. [실행 결과](../.local/answer-report-android.ioMvYPji/result.json) · [접수 화면](../.local/answer-report-android.ioMvYPji/04-receipt.png)
 - 좁은 화면에서 `기타` 글자 일부가 잘리는 현상을 확인해 신고 사유의 최소 글자 폭과 라디오 접근성 상태를 보완했다. 수정 APK에서 4개 사유 표시 및 선택 상태를 실제 화면과 UI 계층으로 재확인했다. [수정 화면](../.local/answer-report-android.ioMvYPji/11-fixed-text-selected.png)
 
+### 2026-12-31 AI 답변 신고 재시도
+
+- Android API 36·16KB·320dp에서 신고 사유 4개의 라디오 버튼 이름, 선택 가능 상태와 단일 선택을 확인했다. 라이트→다크→라이트로 전환한 뒤에도 선택한 기타 사유가 유지됐다.
+- API 중단 시 선택 사유와 추가 설명, 재시도 버튼을 확인했다. 복구 후 접수됐다. 분당 한도 1건에서 두 답변을 약 7초 간격으로 신고하자 두 번째 신고에 약 53초 대기 안내가 표시됐다. [한도 화면](../.local/android-report-qa.Vy1XAbPx/11-rate.png) · [연결 오류 복구](../.local/android-report-qa.Vy1XAbPx/07-receipt.png)
+- 대기 후 재시도해 접수했다. 화면이 이동해 첫 화면 캡처에는 접수 문구가 없었고 스크롤한 뒤 확인했다. 임시 에뮬레이터와 ADB를 종료했다. [접수 표시](../.local/android-report-qa.Vy1XAbPx/13-after-retry.png)
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.

@@ -1,0 +1,309 @@
+[
+  {
+    "title": "Madhukar Temba Vacuum Cleaner Robot v2 로봇 진공 청소기 사용 안내",
+    "categorySlugPath": "appliances/vacuum",
+    "manufacturerName": "Madhukar Temba",
+    "modelName": "Vacuum Cleaner Robot v2",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "제작자가 공개한 3D 프린팅 로봇 진공 청소기 v2의 청소 방식, 먼지통 관리, 충전 도크와 조작부를 설명합니다. 제작자 프로젝트의 기록이며 상용 기기의 사용 안내는 아닙니다.",
+    "revisionKey": "madhukartemba-vacuum-cleaner-robot-v2-ad1f972",
+    "versionLabel": "v2 · 문서 Git ad1f972 · 2022-07-29",
+    "applicableModels": [
+      "Vacuum Cleaner Robot v2",
+      "Madhukar Temba Vacuum Cleaner Robot v2"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "ad1f972849acfd3158037e7b29200fa663f9c87c",
+      "sourceCommitDate": "2022-07-29T17:43:50Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "rightsEvidenceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE",
+      "rightsReviewedAt": "2026-12-31",
+      "allowExternalProcessing": false,
+      "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md",
+          "localSnapshot": ".local/data-29-vacuum.qYTT7X2D/README.md",
+          "sha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        },
+        {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE",
+          "localSnapshot": ".local/data-29-vacuum.qYTT7X2D/LICENSE",
+          "sha256": "ee1509b1e2b74b3e0c6bfa85c041724568f9476c96f75d498c8271f3a22a9ddd"
+        },
+        {
+          "sourceUrl": "https://raw.githubusercontent.com/madhukartemba/vacuum_cleaner_robot/ad1f972849acfd3158037e7b29200fa663f9c87c/Vacuum%20Cleaner%20Information.pdf",
+          "localSnapshot": ".local/data-29-vacuum.qYTT7X2D/info.pdf",
+          "sha256": "9313b16b535e8669bccc87909dedeb0333437a4b9af316d180f057717fd0e221"
+        }
+      ],
+      "documentationLicenseText": "MIT License\n\nCopyright (c) 2022 madhukartemba\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+      "attribution": {
+        "creator": "Madhukar Temba",
+        "licenseName": "MIT License",
+        "licenseUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/LICENSE",
+        "notice": "Copyright (c) 2022 madhukartemba. Based on the project README and Automatic Floor Cleaner Navigation Algorithm at Git ad1f972 under the MIT License. 제작자 설명과 v2 관련 부분을 한국어로 요약했습니다. MIT 허가·면책 전문은 LICENSE 링크와 판본 메타데이터에 보존했습니다. 사진·영상·제3자 라이브러리 본문은 제외했습니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "operation",
+        "level": 1,
+        "ordinal": 0,
+        "title": "방 지도 작성과 모바일 앱 제어",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L11",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "dock",
+        "level": 1,
+        "ordinal": 1,
+        "title": "충전 도크 자동 복귀와 적외선 정렬",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L11",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "suction",
+        "level": 1,
+        "ordinal": 2,
+        "title": "흡입 모터와 임펠러",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L13",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "filter",
+        "level": 1,
+        "ordinal": 3,
+        "title": "HEPA 필터와 배기 방향",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L13-L19",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "dust",
+        "level": 1,
+        "ordinal": 4,
+        "title": "먼지통 분리와 필터 교체",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L23",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "brush",
+        "level": 1,
+        "ordinal": 5,
+        "title": "회전 브러시의 위치와 역할",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L27",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "wheel",
+        "level": 1,
+        "ordinal": 6,
+        "title": "바퀴 구동과 바닥 높이 변화",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L31",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "bumper",
+        "level": 1,
+        "ordinal": 7,
+        "title": "전면 범퍼와 충돌 감지",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L42",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "obstacle",
+        "level": 1,
+        "ordinal": 8,
+        "title": "전면 적외선 센서와 장애물 감지",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L42",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "battery",
+        "level": 1,
+        "ordinal": 9,
+        "title": "배터리 구성과 관리 시스템",
+        "metadata": {
+          "sourceUrl": "https://github.com/madhukartemba/vacuum_cleaner_robot/blob/ad1f972849acfd3158037e7b29200fa663f9c87c/README.md#L79-L81",
+          "sourceDocumentSha256": "df270ed6ceca7a7463adc868adb946d272cc1703ab62c4ca0e743c2ff3c9e063"
+        }
+      },
+      {
+        "sectionKey": "touch",
+        "level": 1,
+        "ordinal": 10,
+        "title": "상단 터치 스위치와 오작동 방지",
+        "metadata": {
+          "sourceUrl": "https://raw.githubusercontent.com/madhukartemba/vacuum_cleaner_robot/ad1f972849acfd3158037e7b29200fa663f9c87c/Vacuum%20Cleaner%20Information.pdf#page=42",
+          "sourceDocumentSha256": "9313b16b535e8669bccc87909dedeb0333437a4b9af316d180f057717fd0e221"
+        }
+      },
+      {
+        "sectionKey": "indicator",
+        "level": 1,
+        "ordinal": 11,
+        "title": "버전 2의 LED와 소리 출력",
+        "metadata": {
+          "sourceUrl": "https://raw.githubusercontent.com/madhukartemba/vacuum_cleaner_robot/ad1f972849acfd3158037e7b29200fa663f9c87c/Vacuum%20Cleaner%20Information.pdf#page=46",
+          "sourceDocumentSha256": "9313b16b535e8669bccc87909dedeb0333437a4b9af316d180f057717fd0e221"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "operation",
+        "contentType": "overview",
+        "content": "이 로봇 진공 청소기는 3D 프린팅으로 제작했습니다. 방의 지도를 작성하며 인터넷 연결과 모바일 앱으로 제어할 수 있습니다. 앱 이름과 설치·연결 절차는 이 안내에 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "dock",
+        "contentType": "reference",
+        "content": "충전이 필요할 때 로봇은 충전 도크로 자동 복귀합니다. 충전 도크는 자체 적외선(IR) 코드로 로봇이 도크에 맞춰 정렬되도록 안내합니다. 충전 시간과 자동 복귀를 시작하는 배터리 잔량은 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "suction",
+        "contentType": "reference",
+        "content": "흡입력은 BLDC 모터와 3D 프린팅한 임펠러로 만듭니다. 흡입력의 수치나 모터 정격은 이 구간에 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "filter",
+        "contentType": "reference",
+        "content": "흡입한 공기는 HEPA 필터를 통과하면서 먼지가 걸러집니다. 필터를 지난 공기는 모터와 다른 부품을 식히며 뒤쪽으로 배출됩니다. 필터 등급과 포집 효율 수치는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "dust",
+        "contentType": "procedure",
+        "content": "먼지통을 청소하거나 HEPA 필터를 교체할 때 로봇 본체에서 먼지통을 분리할 수 있습니다. 분리 순서, 물세척 가능 여부와 교체 주기는 이 안내에 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "brush",
+        "contentType": "reference",
+        "content": "로봇 아래쪽의 회전 브러시는 바닥을 문질러 먼지를 제거합니다. 브러시 분해나 작동 중 접근 절차는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "wheel",
+        "contentType": "reference",
+        "content": "바퀴는 스테퍼 모터로 구동합니다. 스프링이 달린 바퀴는 바닥 높이 변화에 맞춰 움직이며 바닥과의 접촉을 유지합니다. 통과할 수 있는 단차 높이는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "bumper",
+        "contentType": "reference",
+        "content": "전면 범퍼에는 충돌을 감지하는 전용 스위치가 있습니다. 제작자는 작은 충돌에도 민감하게 반응하도록 구성했다고 설명합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "obstacle",
+        "contentType": "reference",
+        "content": "전면 적외선 센서 5개는 떨어져 있는 장애물을 감지하고 충전 도크를 찾거나 도크에 맞춰 정렬하는 데도 쓰입니다. 감지 거리 수치는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "battery",
+        "contentType": "reference",
+        "content": "버전 2의 부품 목록에는 18650 리튬 이온 배터리 3개와 3S 배터리 관리 시스템이 있습니다. 배터리 용량, 사용 시간과 교체 절차는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "touch",
+        "contentType": "reference",
+        "content": "버전 2의 상단 스위치는 정전식 터치 스위치입니다. 잘못된 작동을 막기 위해 핀의 측정값이 갑자기 변할 때만 반응합니다. 버전 2에는 초음파 센서가 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      },
+      {
+        "sectionKey": "indicator",
+        "contentType": "reference",
+        "content": "버전 2는 WS2812B LED를 사용하며 제어에는 전용 라이브러리가 필요합니다. DAC와 증폭기로 WAV 파일을 재생합니다. 표시등 색상에 따른 상태는 이 구간에 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자 문서의 기능 설명과 버전 2 구간에 한정한 한국어 발췌입니다."
+        }
+      }
+    ]
+  }
+]

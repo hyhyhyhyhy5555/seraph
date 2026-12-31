@@ -81,7 +81,13 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 ### 2026-12-21 AI 답변 신고 검증
 
 - iPhone SE 3세대 iOS 27.2의 375×667pt 화면에서 저장된 AI 답변의 신고 사유 4종과 `기타` 선택, 취소 후 초기화, 키보드를 연 상태의 상세 설명 입력을 확인했다. 격리 운영 설정 API에 위험한 안내 신고를 제출한 후 실제 접수 표시와 DB의 어시스턴트 메시지에 연결된 신고 한 건을 대조했다.
-- 두 번째 질문의 독립적인 신고 버튼과 이전 답변의 접수 표시가 유지됐다. 임시 시뮬레이터를 삭제하고 존재하지 않음을 확인했다. iOS 다크 모드와 오류·한도 초과 재시도는 후속 검증 대상이다. [실행 결과](../.local/ios-release/answer-report-ios.JqR75Cy3/result.json) · [신고 접수](../.local/ios-release/answer-report-ios.JqR75Cy3/resume4-results/screenshots/10-receipt.png) · [이전 답변 접수 표시](../.local/ios-release/answer-report-ios.JqR75Cy3/resume7-results/screenshots/14-previous-receipt.png)
+- 두 번째 질문의 독립적인 신고 버튼과 이전 답변의 접수 표시가 유지됐다. 임시 시뮬레이터를 삭제하고 존재하지 않음을 확인했다. 당시 iOS 다크 모드와 오류·한도 초과 재시도는 후속 검증 대상으로 남겼다. [실행 결과](../.local/ios-release/answer-report-ios.JqR75Cy3/result.json) · [신고 접수](../.local/ios-release/answer-report-ios.JqR75Cy3/resume4-results/screenshots/10-receipt.png) · [이전 답변 접수 표시](../.local/ios-release/answer-report-ios.JqR75Cy3/resume7-results/screenshots/14-previous-receipt.png)
+
+### 2026-12-31 AI 답변 신고 재시도
+
+- iPhone SE 3세대·iOS 27.2·375pt 시뮬레이터에서 라이트→다크→라이트를 전환했다. 접근성 계층에서 기타 사유의 선택과 나머지 세 사유의 미선택 상태를 확인했다.
+- API를 중단해 실패 안내와 재시도 버튼을 확인하고 복구 뒤 접수했다. 후속 질문의 서버 오류를 수정한 뒤 새 대화에서 두 질문에 답변을 받았다. 분당 1건 설정에서 두 번째 신고는 약 43초 대기 안내를 표시했고, 대기 후 재시도에서 접수됐다. 임시 기기를 삭제했다. [실행 결과](../.local/ios-release/report-retry.zJOfZzP4/result.json)
+- VoiceOver 음성 낭독은 별도 실기기 검증으로 남겼다.
 
 ## 2. Mac 개발 환경
 
