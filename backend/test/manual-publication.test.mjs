@@ -528,22 +528,28 @@ for (const hybrid of [false, true]) {
 
     const compared = runRoute({ ...options, question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
     assert.equal(compared.answerStatus, "answered");
+    assert.equal(compared.isComparison, true);
     assert.equal(compared.resolvedModelAlias, undefined);
     assert.deepEqual(compared.citations.map(({ chunkId }) => chunkId).sort(), ["base", "wireless"]);
     assert.match(compared.answer, /GP25/);
     assert.match(compared.answer, /WL_GPIO0/);
     const oneSide = runRoute({ ...options, rows: [wireless], question: "Pico 2와 Pico 2 W 내장 LED 차이?", aliasScope });
     assert.equal(oneSide.answerStatus, "insufficient_evidence");
+    assert.equal(oneSide.isComparison, undefined);
     assert.deepEqual(oneSide.citations, []);
 
     const priorComparison = ["Pico 2와 Pico 2 W 내장 LED 차이?"];
-    const afterComparison = runRoute({ ...options, question: "내장 LED 제어 핀은?", recentQuestions: priorComparison });
-    assert.equal(afterComparison.answerStatus, "answered");
-    assert.equal(afterComparison.resolvedModelAlias, undefined);
-    assert.deepEqual(afterComparison.citations.map(({ chunkId }) => chunkId).sort(), ["base", "wireless"]);
-    assert.match(afterComparison.answer, /GP25/);
-    assert.match(afterComparison.answer, /WL_GPIO0/);
+    for (const scoped of [true, false]) {
+      const afterComparison = runRoute({ ...options, scoped, question: "내장 LED 제어 핀은?", recentQuestions: priorComparison });
+      assert.equal(afterComparison.answerStatus, "answered");
+      assert.equal(afterComparison.isComparison, true);
+      assert.equal(afterComparison.resolvedModelAlias, undefined);
+      assert.deepEqual(afterComparison.citations.map(({ chunkId }) => chunkId).sort(), ["base", "wireless"]);
+      assert.match(afterComparison.answer, /GP25/);
+      assert.match(afterComparison.answer, /WL_GPIO0/);
+    }
     const afterComparisonNamed = runRoute({ ...options, question: "Pico 2 W 내장 LED는요?", recentQuestions: priorComparison });
+    assert.equal(afterComparisonNamed.isComparison, undefined);
     assert.equal(afterComparisonNamed.resolvedModelAlias, "Pico 2 W");
     assert.deepEqual(afterComparisonNamed.citations.map(({ chunkId }) => chunkId), ["wireless"]);
   });

@@ -53,6 +53,7 @@ type AskResponse = {
     answer: string;
     answerStatus?: ChatAnswerStatus;
     citations: RagCitation[];
+    isComparison?: true;
     resolvedModelAlias?: string;
     clarification?: ChatClarification;
   };
@@ -152,6 +153,7 @@ export type ManualOverviewRevision = {
   sourceUrl: string | null;
   pdfUrl: string | null;
   attribution?: ManualAttribution | null;
+  questionTopics?: string[];
   aiStatus: ManualAiStatus;
 };
 

@@ -32,11 +32,20 @@ test("prioritizes co-occurring topic terms in an exact excerpt without mixing ed
 });
 
 test("common usage wording finds equivalent manual terminology", () => {
+  assert.ok(expandScopedRagTerms("만든 목적은?", ["만든", "목적"]).includes("제작"));
+  assert.ok(expandScopedRagTerms("팬은 무엇을 식히나요?", ["팬은", "식히나요"]).includes("팬의"));
   assert.deepEqual(expandScopedRagTerms("냄비 색을 골라요", ["냄비", "색"]), ["냄비", "색", "용기"]);
   assert.deepEqual(expandScopedRagTerms("해가 안 뜨는 날에도 작동하나요?", ["작동"]), ["작동", "햇빛", "부족", "의존"]);
   assert.deepEqual(expandScopedRagTerms("온기를 유지하나요?", ["온기", "유지"]), ["온기", "유지", "보온"]);
   assert.deepEqual(expandScopedRagTerms("구멍 주변에 남아요", ["구멍", "주변에"]), ["구멍", "주변에", "주위"]);
   assert.deepEqual(expandScopedRagTerms("냉장고의 문을 열어요", ["냉장고", "문"]), ["냉장고", "문"]);
+});
+
+test("keeps small and smallest parts distinct when both measurements appear", () => {
+  const smallest = { revisionId: "1", content: "가장 작은 부품의 길이는 5 mm입니다.", quoteVerbatim: true };
+  const small = { ...smallest, content: "작은 부품의 길이는 10 mm입니다." };
+  assert.equal(preferFocusedClauseEvidence([smallest, small], ["작은", "부품", "길이"])[0], small);
+  assert.equal(preferFocusedClauseEvidence([smallest, small], ["가장", "작은", "부품", "길이"])[0], smallest);
 });
 
 test("prefers the requested operating detail over related procedures or planned changes", () => {

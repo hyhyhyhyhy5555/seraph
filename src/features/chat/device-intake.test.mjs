@@ -120,6 +120,20 @@ function searchField(tree) {
   return find(tree, (node) => node.type === "TextField");
 }
 
+test("uses edition topics for a selected manual and falls back to general issue choices", async (t) => {
+  const onTopicSelect = t.mock.fn();
+  const app = fixture(t, "android", categories, {
+    selectedManual: manual("MODEL"), questionTopics: ["먼지통 분리", "필터 교체"], onTopicSelect
+  });
+  await app.start();
+  app.resize(320);
+  button(app.view(), /^필터 교체$/).onPress();
+  assert.deepEqual(onTopicSelect.mock.calls[0].arguments, ["필터 교체"]);
+  assert.equal(button(app.view(), /^사용 방법$/), undefined);
+  app.updateProps({ questionTopics: undefined });
+  assert.ok(button(app.view(), /^사용 방법$/));
+});
+
 test("offers a request for settled model results or empty categories, but not during lookup or errors", async (t) => {
   const request = t.mock.fn();
   const app = fixture(t, "android", categories, { onRequestManual: request });

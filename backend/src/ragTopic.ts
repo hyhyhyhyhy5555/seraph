@@ -29,6 +29,8 @@ export function expandScopedRagTerms(topic: string, terms: string[]) {
   if (terms.includes("온기") || /따뜻하게\s*유지/u.test(topic)) expanded.add("보온");
   if (terms.includes("주변") || terms.includes("주변에")) expanded.add("주위");
   if (terms.includes("구성") && terms.includes("요소")) expanded.add("부분");
+  if (terms.includes("목적") && /만든|제작|개발/u.test(topic)) expanded.add("제작");
+  if (/팬(?:은|이|의|을|에|\s)/u.test(topic) && /식히|냉각|역할/u.test(topic)) expanded.add("팬의");
   if (/계절/u.test(topic)) {
     for (const season of ["봄", "여름", "가을", "겨울"]) expanded.add(season);
   }
@@ -63,9 +65,15 @@ export function preferFocusedClauseEvidence<T extends { revisionId: string; cont
     }
     return matched;
   };
+  const smallerPart = terms.includes("작은") && !terms.includes("가장");
   const ranked = evidence.map((item) => ({ item, coverage: count(item.content),
     clause: Math.max(0, ...item.content.split(/(?<=[.!?])\s+|[\r\n]+/u).map(count)), titlePrefix: titlePrefix(item.sectionTitle ?? "") }));
   const first = ranked[0];
+  if (smallerPart && /가장\s*작은/u.test(first.item.content)) {
+    const exact = ranked.find(({ item, coverage }) => item.quoteVerbatim && coverage >= first.coverage &&
+      /작은/u.test(item.content) && !/가장\s*작은/u.test(item.content));
+    if (exact) return [exact.item, ...evidence.filter((item) => item !== exact.item)];
+  }
   const best = ranked.filter(({ item, coverage, clause, titlePrefix }) => {
     const sameLocation = (item.pageStart != null && item.pageStart === first.item.pageStart) ||
       (item.sectionTitle && item.sectionTitle === first.item.sectionTitle);

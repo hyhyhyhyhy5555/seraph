@@ -448,7 +448,8 @@ async function retrieveLexicalRagEvidence(
   question: string,
   terms: string[],
   limit = 5,
-  options: RagSearchOptions = {}
+  options: RagSearchOptions = {},
+  sectionTitle?: string
 ) {
   const result = await query<RagEvidenceRow>(
     `
@@ -515,7 +516,7 @@ async function retrieveLexicalRagEvidence(
           and ($8::uuid[] is null or manual_revisions.id = any($8))
           and manuals.rights_status = any($7::text[])
           and manual_revisions.rights_status = any($7::text[])
-          and topic.body_match
+          and ${sectionTitle ? `btrim(manual_sections.title) = $10 and manual_chunks.metadata -> 'quoteVerbatim' = 'true'::jsonb` : "topic.body_match"}
           ${excludeContentsList(question)}
       )
       select
@@ -558,7 +559,8 @@ async function retrieveLexicalRagEvidence(
       limit,
       searchableManualRights,
       options.revisionIds ?? null,
-      questionAcronyms(question)
+      questionAcronyms(question),
+      ...(sectionTitle ? [sectionTitle] : [])
     ]
   );
 
@@ -826,19 +828,21 @@ async function retrieveRagEvidence(
   if (liveCommerceQuestion.test(question) || options.revisionIds?.length === 0 || reportsBatterySwelling(question)) return { evidence: [] };
 
   const pinned = Boolean(options.manualId || options.revisionId);
-  const inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
+  let inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
     ? await findCatalogRagScope(question, previousQuestions) : undefined;
   if (inferred?.unmatchedModel || (catalogComparison(question) && inferred?.revisionIds.length === 0)) return { evidence: [] };
   if (pinned && options.revisionId && inferred?.comparisonRevisions?.some((group) => !group.includes(options.revisionId!))) return { evidence: [] };
-  const catalogScope = pinned && !inferred?.comparisonRevisions ? undefined : inferred;
-  let sharedAliases = inferred?.sharedModelAliases;
-  if (!sharedAliases && options.resolveModelContext && options.revisionId && !options.modelAlias && !inferred?.modelAlias &&
+  if (!inferred?.sharedModelAliases && options.resolveModelContext && (!pinned || options.revisionId) && !options.modelAlias && !inferred?.modelAlias &&
       !catalogComparison(question) && previousQuestions[0] && catalogComparison(previousQuestions[0]) &&
       (/\b(?:LED|SWD)\b|표시등|지시등/iu.test(question) || getSpecificationIntent(question))) {
     const prior = await findCatalogRagScope(previousQuestions[0], []);
-    // A citation can pin a shared revision, but it does not select either previously compared model.
-    if (prior?.sharedModelAliases && prior.revisionIds.includes(options.revisionId)) sharedAliases = prior.sharedModelAliases;
+    // A shared revision does not select either of the two previously compared models.
+    if (prior?.sharedModelAliases && (!options.revisionId || prior.revisionIds.includes(options.revisionId))) {
+      inferred = { revisionIds: prior.revisionIds, sharedModelAliases: prior.sharedModelAliases, topic: question };
+    }
   }
+  const catalogScope = pinned && !inferred?.comparisonRevisions ? undefined : inferred;
+  const sharedAliases = inferred?.sharedModelAliases;
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
   const scopedTopic = Boolean(pinned && inferred?.modelAlias && !sharedAliases && !catalogComparison(question));
   const topic = (sharedAliases || scopedTopic ? inferred?.topic : catalogScope?.topic) ?? question;
@@ -905,6 +909,14 @@ async function retrieveRagEvidence(
   if (scopedTopic) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
+
+  // A suggested topic can be present only in the heading, not in the paragraph it names.
+  const heading = options.manualId && !sharedAliases && !catalogComparison(question)
+    ? question.trim().match(/^(.{2,52})에 대해 알려주세요\.$/u)?.[1] : undefined;
+  if (heading) {
+    const exact = await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope, heading);
+    if (exact.length) return { evidence: exact, modelAlias: scope.modelAlias };
+  }
 
   let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();
@@ -1959,6 +1971,7 @@ type ManualOverviewRevision = {
   rightsStatus: string;
   ingestionStatus: string;
   hasChunks: boolean;
+  questionTopics: string[];
 };
 
 async function findManualMetadata(id: string) {
@@ -2079,7 +2092,22 @@ app.get(
           exists (
             select 1 from manual_chunks
             where manual_chunks.manual_id = $1 and manual_chunks.revision_id = manual_revisions.id
-          ) as "hasChunks"
+          ) as "hasChunks",
+          array(
+            select distinct_title.title from (
+              select btrim(s.title) as title, min(s.ordinal) as position
+              from manual_sections s
+              join manual_chunks c on c.section_id = s.id and c.revision_id = s.revision_id
+              where s.revision_id = manual_revisions.id and c.manual_id = $1
+                and c.metadata -> 'quoteVerbatim' = 'true'::jsonb
+                and c.content_type in ('overview', 'reference', 'procedure')
+                and char_length(btrim(s.title)) between 2 and 52
+                and s.title !~ '[[:cntrl:]]|비교|차이'
+              group by btrim(s.title)
+            ) distinct_title
+            order by distinct_title.position, distinct_title.title
+            limit 4
+          ) as "questionTopics"
         from manual_revisions
         left join lateral (
           select min(applicable.model_name collate "C") as model_name
@@ -2127,6 +2155,8 @@ app.get(
         sourceUrl: publishedManualUrl(revision.sourceUrl, rights),
         pdfUrl: publishedManualUrl(revision.pdfUrl, rights),
         attribution: publishedManualRights.includes(rights) ? readManualAttribution(revision.attribution) : null,
+        ...(aiStatus === "ready" && publishedManualRights.includes(rights) && revision.questionTopics?.length
+          ? { questionTopics: revision.questionTopics } : {}),
         aiStatus
       };
     });
@@ -2658,7 +2688,8 @@ app.post(
     });
 
     const citedRevisionId = ragResponse.citations[0]?.revisionId;
-    const resolvedModelAlias = !comparison && modelAlias && citedRevisionId && ragResponse.answerStatus === "answered" &&
+    const isComparison = ragResponse.answerStatus === "answered" && Boolean(comparison || comparisonRevisions || sharedComparison);
+    const resolvedModelAlias = !isComparison && modelAlias && citedRevisionId && ragResponse.answerStatus === "answered" &&
       ragResponse.citations.every(({ revisionId }) => revisionId === citedRevisionId) &&
       (await findEvidenceModels(ragResponse.citations)).get(citedRevisionId)?.find((alias) => modelKey(alias) === modelKey(modelAlias));
 
@@ -2683,6 +2714,7 @@ app.post(
         ...(sessionToken && { sessionToken }),
         assistantMessageId: assistantMessage.id,
         ...ragResponse,
+        ...(isComparison && { isComparison }),
         ...(resolvedModelAlias && { resolvedModelAlias }),
         messages: [userMessage, assistantMessage]
       }

@@ -13,6 +13,8 @@ type DeviceIntakeProps = {
   onManualSelect: (manual?: ManualSummary) => void;
   onRequestManual?: (productName: string) => void;
   selectedManual?: ManualSummary;
+  questionTopics?: readonly string[];
+  onTopicSelect?: (topic: string) => void;
   short: boolean;
   recentManuals?: readonly RecentManual[];
   recentManualError?: string;
@@ -53,7 +55,7 @@ function categoryPriority(category: Category) {
   return category.manualCount > 0 ? 1 : 0;
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals, onOpenSavedManuals }: DeviceIntakeProps) {
+export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, questionTopics, onTopicSelect, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals, onOpenSavedManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
@@ -108,7 +110,9 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
     <View style={styles.section}>
       <Text variant="heading">질문 주제</Text>
       <View style={styles.choiceGrid}>
-        {issues.map(({ label, icon }) => (
+        {selectedManual && questionTopics?.length && onTopicSelect ? questionTopics.map((topic) => (
+          <ChoiceChip key={topic} label={topic} icon="book-outline" onPress={() => onTopicSelect(topic)} />
+        )) : issues.map(({ label, icon }) => (
           <ChoiceChip key={label} label={label} icon={icon} onPress={() => onIssueSelect(label)} />
         ))}
       </View>

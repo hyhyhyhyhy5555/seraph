@@ -428,6 +428,32 @@ const citedEdition = {
 const citedAnswer = {
   sessionId: "session", sessionToken, answer: "답변", answerStatus: "answered", citations: [citedEdition]
 };
+
+test("a shared-edition comparison never creates single-model history or a continue action", async (t) => {
+  const excerpts = [citedEdition, { ...citedEdition, sectionTitle: "두 번째 근거" }];
+  for (const pinned of [false, true]) {
+    const params = pinned ? { manualId: citedEdition.manualId, modelAlias: "Pico 2 W" } : {};
+    const { view, lookups, questions, rememberedManuals } = fixture(t, params, (_request, number) => ({
+      ...citedAnswer, citations: excerpts, ...(number === 1 ? { isComparison: true } : { resolvedModelAlias: "Pico 2 W" })
+    }));
+    view();
+    if (pinned) {
+      lookups[0].resolve({ ...overview(citedEdition.manualId, "공용 설명서"), matchedModelName: "Pico 2 W" });
+      await tick();
+    }
+    compose(view, "Pico 2와 Pico 2 W의 LED 차이는?");
+    await tick();
+    assert.equal(find(view(), "ChatMessageList").editionAction, undefined);
+    assert.deepEqual(rememberedManuals, []);
+    compose(view, "Pico 2 W의 LED와 버튼은?");
+    await tick();
+    assert.equal(questions[1].sessionId, "session");
+    assert.equal(questions[1].modelAlias, params.modelAlias);
+    assert.equal(rememberedManuals.length, 1);
+    assert.equal(rememberedManuals[0].modelAlias, "Pico 2 W");
+    assert.ok(find(view(), "ChatMessageList").editionAction);
+  }
+});
 const citedOverview = {
   ...overview(citedEdition.manualId, citedEdition.title, [{
     id: citedEdition.revisionId, aiStatus: "ready", versionLabel: "Rev. 2", languageCode: "en", pageCount: 16
@@ -687,6 +713,33 @@ const readyEditions = [
   { id: "korean", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "ko", pageCount: 12 },
   { id: "english", aiStatus: "ready", versionLabel: "Rev. 2", softwareVersion: "iOS 7.1", languageCode: "en", pageCount: 16 }
 ];
+
+test("offers only the selected edition's topics and drafts without sending", async (t) => {
+  const { view, lookups, questions } = fixture(t, { manualId: "a" });
+  const header = () => find(view(), "ChatMessageList").header;
+  const picker = () => find(header(), "DeviceIntake");
+  view();
+  lookups[0].resolve(overview("a", "공용 설명서", [
+    { ...readyEditions[0], questionTopics: ["필터 교체"] },
+    { ...readyEditions[1], questionTopics: ["전원 연결"] }
+  ]));
+  await tick();
+  assert.equal(picker().questionTopics, undefined);
+  find(view(), "Button", (props) => props.label === "판본 선택").onPress();
+  find(header(), "Chip", (props) => props.label.includes("한국어")).onPress();
+  assert.deepEqual(picker().questionTopics, ["필터 교체"]);
+  picker().onTopicSelect("필터 교체");
+  assert.equal(find(view(), "ChatComposer").value, "필터 교체에 대해 알려주세요.");
+  assert.deepEqual(questions, []);
+  find(header(), "Chip", (props) => props.label === "전체 판본").onPress();
+  assert.equal(picker().questionTopics, undefined);
+  assert.equal(find(view(), "ChatComposer").value, "");
+  find(header(), "Chip", (props) => props.label.includes("영어")).onPress();
+  picker().onTopicSelect("전원 연결");
+  find(view(), "ChatComposer").onChangeText("전원 연결 순서는요?");
+  find(header(), "Chip", (props) => props.label.includes("한국어")).onPress();
+  assert.equal(find(view(), "ChatComposer").value, "전원 연결 순서는요?");
+});
 
 test("recent labels distinguish different language editions of a selected manual", async (t) => {
   const manualId = "11111111-1111-1111-1111-111111111111";

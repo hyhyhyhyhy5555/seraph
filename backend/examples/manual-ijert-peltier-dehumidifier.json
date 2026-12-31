@@ -1,0 +1,641 @@
+[
+  {
+    "title": "Acharya Institute of Technology 펠티어 제습 장치 작동과 시험 안내 (한국어 발췌)",
+    "categorySlugPath": "appliances/dehumidifier",
+    "manufacturerName": "Acharya Institute of Technology 연구진",
+    "modelName": "IJERT Peltier Dehumidifier",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf",
+    "pdfUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "2022년 ACME 연구진의 펠티어 제습·응축수 수집 시제품을 다룹니다. 실험 조건별 수집량과 개선 제안을 구분합니다. 식수 처리와 음용 안전, 상용 제습기 조작은 다루지 않습니다.",
+    "revisionKey": "ijert-peltier-dehumidifier-ijertconv10is10007-2022",
+    "versionLabel": "IJERT Vol. 10 Issue 10 · ACME 2022 (IJERTCONV10IS10007)",
+    "applicableModels": [
+      "IJERT Peltier Dehumidifier",
+      "IJERTCONV10IS10007",
+      "Water Extractor and Dehumidifier using Peltier Module"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 5,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module",
+      "rightsReviewedAt": "2026-12-31",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf",
+          "localSnapshot": ".local/data-29-dehumidifier.S4ztng6F/source.pdf",
+          "sha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        },
+        {
+          "sourceUrl": "https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module",
+          "localSnapshot": ".local/data-29-dehumidifier.S4ztng6F/article.html",
+          "sha256": "50d33b8816e850f6991a592aa8527867d5abff84851a68847d28916ce7ffd8eb"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sourceCreatorPage": "https://www.ijert.org/water-extractor-and-dehumidifier-using-peltier-module",
+      "attribution": {
+        "creator": "Attel Manjunath; Shadakshari R; Animesh Kumar Singh; Himanshu Sahu; K Pawan Kalyan; Rahul Rai",
+        "licenseName": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "notice": "Water Extractor and Dehumidifier using Peltier Module, IJERT 10(10), ACME 2022, IJERTCONV10IS10007. 발행처의 CC BY 4.0 표시를 확인했습니다. 작동 원리와 시험 조건을 한국어로 요약했습니다. 사진·도면·연락처·참고문헌은 제외했습니다."
+      },
+      "editionNote": "연구 시제품의 물리 1~5쪽 발췌입니다. 최초 시험과 개선 후 시험을 구분하고 음용 안전이나 전기 배선 지침으로 해석하지 않습니다."
+    },
+    "pages": [
+      {
+        "pageNumber": 1,
+        "textContent": "연구진은 공기 중 수증기를 응축해 물을 모으는 휴대용 제습 장치를 제작했습니다. 이 발췌는 제습 작동과 응축수 수집 시험을 다루며 음용 안전성을 입증하지 않습니다.\n펠티어 모듈에 전류가 흐르면 한쪽 면은 열을 흡수하고 반대쪽 면은 열을 방출합니다. 전류 방향에 따라 뜨거운 면과 차가운 면이 바뀝니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=1",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 2,
+        "textContent": "팬의 역할은 큰 방열판을 식히는 것입니다. 팬의 회전수와 풍량 조절 단계는 제시되지 않습니다.\n방열판은 총 3개입니다. 뜨거운 쪽에 큰 방열판 1개, 차가운 쪽에 작은 방열판 2개를 둡니다.\n열전도 페이스트는 접촉면에서 단열 작용을 하는 공기 틈을 없애 열 전달을 돕습니다. 자체적으로 기계적 고정력을 더하지 않으므로 나사 같은 고정 수단이 필요합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=2",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 3,
+        "textContent": "연구진은 아크릴 판을 이어 두 면이 열린 직사각형 상자를 만들었습니다. 팬 지름에 맞춰 아크릴 판에 구멍을 냈습니다.\n응축수 수집 용기는 차가운 방열판 아래에 둡니다. 연구진은 물을 받을 용기가 들어가도록 아래쪽에 간격을 남겼습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=3",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 4,
+        "textContent": "시제품 전체 길이는 242 mm, 너비는 225 mm, 높이는 345 mm입니다.\n큰 방열판의 길이는 200 mm, 너비는 180 mm, 두께는 18 mm이며 핀은 25개입니다.\n작은 방열판의 길이는 140 mm, 너비는 40 mm, 두께는 23 mm이며 핀은 14개입니다.\n가장 작은 방열판의 길이는 100 mm, 너비는 40 mm, 두께는 5 mm이며 핀은 26개입니다.\n최초 시험은 2021년 12월 16일 오후 3시경 실내 24 °C에서 진행했습니다. 최초 시제품을 30분 작동해 약 5 mL를 수집했습니다.\n최초 시험 결과가 만족스럽지 않아 연구진은 펠티어 모듈 수를 늘리고 큰 방열판의 표면적을 넓혔습니다.\n개선 후 연구진은 서로 다른 온도와 습도에서 1시간씩 총 5회 시험했습니다. 수집량은 각 시험 장소와 조건에 따라 달랐습니다.\nAcharya College의 1시간 시험에서 온도 25 °C, 습도 79%일 때 응축수 17 mL를 수집했습니다.\nCottage의 1시간 시험에서 온도 21 °C, 습도 92%일 때 응축수 23 mL를 수집했습니다.\nAcharya hostel의 1시간 시험에서 온도 24 °C, 습도 86%일 때 응축수 21 mL를 수집했습니다.\nSapthgiri의 1시간 시험에서 온도 19 °C, 습도 78%일 때 응축수 19 mL를 수집했습니다.\nChikkabanavara의 1시간 시험에서 온도 27 °C, 습도 64%일 때 응축수 15 mL를 수집했습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 5,
+        "textContent": "연구진은 방갈로르 시험에서 수집량이 충분하지 않았다고 보고했습니다. 이 시제품의 원활한 작동에는 습도 50% 초과 조건이 필요하다고 설명했습니다.\n차가운 면에 물방울이 쌓이면 열전달이 감소해 응축이 느려진다고 연구진은 설명했습니다. 수집량을 높이기 위해 물방울을 닦는 장치를 개선안으로 제시했습니다.\n연구진은 교류 전원 대신 태양광 전원으로 작동하도록 설계를 바꾸는 방안을 제안했습니다. 태양광 구동을 시험한 결과는 제시하지 않았습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=5",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "purpose",
+        "level": 1,
+        "ordinal": 0,
+        "title": "펠티어 제습 장치의 목적",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=1",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "module",
+        "level": 1,
+        "ordinal": 1,
+        "title": "펠티어 모듈의 열 이동 원리",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=1",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "fan",
+        "level": 1,
+        "ordinal": 2,
+        "title": "팬의 냉각 대상",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=2",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "sinks",
+        "level": 1,
+        "ordinal": 3,
+        "title": "방열판 수량과 배치",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=2",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "paste",
+        "level": 1,
+        "ordinal": 4,
+        "title": "열전도 페이스트의 역할",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=2",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "case",
+        "level": 1,
+        "ordinal": 5,
+        "title": "아크릴 외함의 구조",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=3",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "collector",
+        "level": 1,
+        "ordinal": 6,
+        "title": "응축수 수집 용기의 위치",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=3",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "size",
+        "level": 1,
+        "ordinal": 7,
+        "title": "시제품의 전체 치수",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "large",
+        "level": 1,
+        "ordinal": 8,
+        "title": "큰 방열판의 치수와 핀",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "small",
+        "level": 1,
+        "ordinal": 9,
+        "title": "작은 방열판의 치수와 핀",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "smallest",
+        "level": 1,
+        "ordinal": 10,
+        "title": "가장 작은 방열판의 치수와 핀",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "first",
+        "level": 1,
+        "ordinal": 11,
+        "title": "최초 실내 시험 조건과 수집량",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "revision",
+        "level": 1,
+        "ordinal": 12,
+        "title": "최초 시험 뒤 시제품 변경 사항",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "tests",
+        "level": 1,
+        "ordinal": 13,
+        "title": "개선 후 장소별 시험 시간",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "college",
+        "level": 1,
+        "ordinal": 14,
+        "title": "Acharya College 시험 결과",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "cottage",
+        "level": 1,
+        "ordinal": 15,
+        "title": "Cottage 시험 결과",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "hostel",
+        "level": 1,
+        "ordinal": 16,
+        "title": "Acharya hostel 시험 결과",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "sapthgiri",
+        "level": 1,
+        "ordinal": 17,
+        "title": "Sapthgiri 시험 결과",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "chikkabanavara",
+        "level": 1,
+        "ordinal": 18,
+        "title": "Chikkabanavara 시험 결과",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=4",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "humidity",
+        "level": 1,
+        "ordinal": 19,
+        "title": "작동에 필요한 습도와 시험 한계",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=5",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "droplets",
+        "level": 1,
+        "ordinal": 20,
+        "title": "물방울이 응축에 미치는 영향",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=5",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "solar",
+        "level": 1,
+        "ordinal": 21,
+        "title": "태양광 전원 개선 제안",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/water-extractor-and-dehumidifier-using-peltier-module-IJERTCONV10IS10007.pdf#page=5",
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "purpose",
+        "content": "연구진은 공기 중 수증기를 응축해 물을 모으는 휴대용 제습 장치를 제작했습니다. 이 발췌는 제습 작동과 응축수 수집 시험을 다루며 음용 안전성을 입증하지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "module",
+        "content": "펠티어 모듈에 전류가 흐르면 한쪽 면은 열을 흡수하고 반대쪽 면은 열을 방출합니다. 전류 방향에 따라 뜨거운 면과 차가운 면이 바뀝니다.",
+        "contentType": "reference",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "fan",
+        "content": "팬의 역할은 큰 방열판을 식히는 것입니다. 팬의 회전수와 풍량 조절 단계는 제시되지 않습니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "sinks",
+        "content": "방열판은 총 3개입니다. 뜨거운 쪽에 큰 방열판 1개, 차가운 쪽에 작은 방열판 2개를 둡니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "paste",
+        "content": "열전도 페이스트는 접촉면에서 단열 작용을 하는 공기 틈을 없애 열 전달을 돕습니다. 자체적으로 기계적 고정력을 더하지 않으므로 나사 같은 고정 수단이 필요합니다.",
+        "contentType": "reference",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "case",
+        "content": "연구진은 아크릴 판을 이어 두 면이 열린 직사각형 상자를 만들었습니다. 팬 지름에 맞춰 아크릴 판에 구멍을 냈습니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "collector",
+        "content": "응축수 수집 용기는 차가운 방열판 아래에 둡니다. 연구진은 물을 받을 용기가 들어가도록 아래쪽에 간격을 남겼습니다.",
+        "contentType": "reference",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "size",
+        "content": "시제품 전체 길이는 242 mm, 너비는 225 mm, 높이는 345 mm입니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "large",
+        "content": "큰 방열판의 길이는 200 mm, 너비는 180 mm, 두께는 18 mm이며 핀은 25개입니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "small",
+        "content": "작은 방열판의 길이는 140 mm, 너비는 40 mm, 두께는 23 mm이며 핀은 14개입니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "smallest",
+        "content": "가장 작은 방열판의 길이는 100 mm, 너비는 40 mm, 두께는 5 mm이며 핀은 26개입니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "first",
+        "content": "최초 시험은 2021년 12월 16일 오후 3시경 실내 24 °C에서 진행했습니다. 최초 시제품을 30분 작동해 약 5 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "revision",
+        "content": "최초 시험 결과가 만족스럽지 않아 연구진은 펠티어 모듈 수를 늘리고 큰 방열판의 표면적을 넓혔습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "tests",
+        "content": "개선 후 연구진은 서로 다른 온도와 습도에서 1시간씩 총 5회 시험했습니다. 수집량은 각 시험 장소와 조건에 따라 달랐습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "college",
+        "content": "Acharya College의 1시간 시험에서 온도 25 °C, 습도 79%일 때 응축수 17 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "cottage",
+        "content": "Cottage의 1시간 시험에서 온도 21 °C, 습도 92%일 때 응축수 23 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "hostel",
+        "content": "Acharya hostel의 1시간 시험에서 온도 24 °C, 습도 86%일 때 응축수 21 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "sapthgiri",
+        "content": "Sapthgiri의 1시간 시험에서 온도 19 °C, 습도 78%일 때 응축수 19 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "chikkabanavara",
+        "content": "Chikkabanavara의 1시간 시험에서 온도 27 °C, 습도 64%일 때 응축수 15 mL를 수집했습니다.",
+        "contentType": "reference",
+        "pageStart": 4,
+        "pageEnd": 4,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "humidity",
+        "content": "연구진은 방갈로르 시험에서 수집량이 충분하지 않았다고 보고했습니다. 이 시제품의 원활한 작동에는 습도 50% 초과 조건이 필요하다고 설명했습니다.",
+        "contentType": "reference",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "droplets",
+        "content": "차가운 면에 물방울이 쌓이면 열전달이 감소해 응축이 느려진다고 연구진은 설명했습니다. 수집량을 높이기 위해 물방울을 닦는 장치를 개선안으로 제시했습니다.",
+        "contentType": "reference",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      },
+      {
+        "sectionKey": "solar",
+        "content": "연구진은 교류 전원 대신 태양광 전원으로 작동하도록 설계를 바꾸는 방안을 제안했습니다. 태양광 구동을 시험한 결과는 제시하지 않았습니다.",
+        "contentType": "reference",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true,
+          "sourceDocumentSha256": "88ef6ff20fd12dfe807d6076de00d659b484d063b291e704a6dc7d8d7af97576"
+        }
+      }
+    ]
+  }
+]

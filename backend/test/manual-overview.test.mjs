@@ -23,7 +23,8 @@ const revision = {
   attribution,
   rightsStatus: "licensed",
   ingestionStatus: "parsed",
-  hasChunks: true
+  hasChunks: true,
+  questionTopics: ["필터 청소", "전원 연결"]
 };
 
 function requestOverview(nodeEnv, fixtureManual, fixtureRevisions, requestQuery = {}, currentParentRights = fixtureManual.rightsStatus) {
@@ -147,6 +148,8 @@ test("overview reports each revision's query eligibility and propagates the high
   assert.equal(data.sourceUrl, null);
   assert.equal(data.revisions[0].sourceUrl, revision.sourceUrl);
   assert.deepEqual(data.revisions[0].attribution, attribution);
+  assert.deepEqual(data.revisions[0].questionTopics, revision.questionTopics);
+  assert.ok(data.revisions.slice(1).every((item) => item.questionTopics === undefined));
   assert.equal(data.revisions[2].sourceUrl, null);
   assert.equal(data.revisions[2].attribution, null);
   assert.equal(getOverview("production", manual, [pending, empty]).aiStatus, "pending");
@@ -163,6 +166,7 @@ test("developer-only manuals can use chat while their links stay private", () =>
     assert.equal(data.revisions[0].sourceUrl, null);
     assert.equal(data.revisions[0].pdfUrl, null);
     assert.equal(data.revisions[0].attribution, null);
+    assert.equal(data.revisions[0].questionTopics, undefined);
   }
 });
 

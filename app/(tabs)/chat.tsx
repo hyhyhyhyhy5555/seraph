@@ -16,6 +16,7 @@ const initialMessages: ChatMessage[] = [];
 type Conversation = {
   linkKey?: string;
   edition?: ChatManualOption;
+  topicDraft?: string;
   revision?: ChatManualOption;
   session?: { id: string; token?: string };
   sessionUnavailable?: boolean;
@@ -220,7 +221,7 @@ export default function ChatScreen() {
       }
 
       const [citation] = result.citations;
-      if (result.answerStatus === "answered" && !clarification && citation?.revisionId &&
+      if (result.answerStatus === "answered" && !result.isComparison && !clarification && citation?.revisionId &&
         (!requestedManualId || citation.manualId === requestedManualId) &&
         (!revision || citation.revisionId === revision.revisionId) &&
         result.citations.every((item) => item.manualId === citation.manualId && item.revisionId === citation.revisionId)) {
@@ -342,6 +343,9 @@ export default function ChatScreen() {
   const activeAlias = activeConversation.current.modelAlias ?? selectedAlias;
   const selectedModel = activeAlias || selectedManual?.modelName || selectedManual?.title;
   const readyEditions = selectedManual?.revisions.filter((revision) => revision.aiStatus === "ready") ?? [];
+  const topicEdition = displayedRevision
+    ? readyEditions.find((revision) => revision.id === displayedRevision.revisionId)
+    : readyEditions.length === 1 ? readyEditions[0] : undefined;
   const labels = readyEditions.map(editionLabel);
   const editionChoices = readyEditions.map((revision, index) => ({
     revision,
@@ -361,6 +365,10 @@ export default function ChatScreen() {
     const conversation = activeConversation.current;
     if (!canChooseEdition || !selectedManual || conversation.linkKey !== linkKey || conversation.hasQuestion) return;
     const edition = revision && manualOption(selectedManual, revision);
+    if (edition?.revisionId !== conversation.edition?.revisionId && conversation.topicDraft === input) {
+      setInput("");
+      conversation.topicDraft = undefined;
+    }
     conversation.edition = edition;
     setSelectedRevision(edition);
   }
@@ -491,6 +499,12 @@ export default function ChatScreen() {
                   <DeviceIntake
                     short={short}
                     selectedManual={selectedManual}
+                    questionTopics={(selectedManual?.modelOptions?.length ?? 0) < 2 ? topicEdition?.questionTopics : undefined}
+                    onTopicSelect={(topic) => {
+                      const draft = `${topic}에 대해 알려주세요.`;
+                      activeConversation.current.topicDraft = draft;
+                      setInput(draft);
+                    }}
                     recentManuals={recentManuals}
                     recentManualError={recentManualError}
                     onRecentManualSelect={openRecentManual}
@@ -523,7 +537,10 @@ export default function ChatScreen() {
               value={input}
               disabled={isSending || editionCheck === "checking"}
               busyLabel={editionCheck === "checking" ? "판본 확인 중" : undefined}
-              onChangeText={setInput}
+              onChangeText={(value) => {
+                activeConversation.current.topicDraft = undefined;
+                setInput(value);
+              }}
               onSend={() => void requestAnswer(input.trim())}
             />
           ) : null}
