@@ -9,6 +9,7 @@ test("scoped retrieval keeps the topic while reducing common Korean particles an
     ["제작자의", "제작자"], ["시험에서는", "시험"], ["연결했을", "연결"],
     ["조절해요", "조절"], ["납땜해서", "납땜"], ["구동하려면", "구동"], ["led가", "led"], ["어떤", ""],
     ["모드인데", "모드"], ["12시일", "12시"], ["하나만", "하나"], ["주변에", "주변에"], ["설치할", "설치할"],
+    ["배치돼요", "배치"], ["방향이고", "방향"], ["작동되나요", "작동"],
     ["소음", "소음"], ["온도", "온도"], ["버튼", "버튼"], ["usb", "usb"], ["3.7v", "3.7v"]
   ]) assert.equal(normalizeScopedRagTerm(word), expected, word);
 });
@@ -36,4 +37,21 @@ test("common usage wording finds equivalent manual terminology", () => {
   assert.deepEqual(expandScopedRagTerms("온기를 유지하나요?", ["온기", "유지"]), ["온기", "유지", "보온"]);
   assert.deepEqual(expandScopedRagTerms("구멍 주변에 남아요", ["구멍", "주변에"]), ["구멍", "주변에", "주위"]);
   assert.deepEqual(expandScopedRagTerms("냉장고의 문을 열어요", ["냉장고", "문"]), ["냉장고", "문"]);
+});
+
+test("prefers the requested operating detail over related procedures or planned changes", () => {
+  const excerpt = (content) => ({ content, revisionId: "v1", quoteVerbatim: true });
+  for (const [topic, terms, unrelated, relevant] of [
+    ["정기 점검은 어느 계절에 하나요?", ["정기", "점검", "계절에"],
+      "정기 점검 때는 전원을 끕니다.", "정기 점검은 초여름에 합니다."],
+    ["두 칸의 배치 순서는?", ["상단", "하단", "배치", "순서"],
+      "상단과 하단의 폭은 같습니다.", "상단 뒤쪽에 하단 수납함이 있습니다."],
+    ["회전축의 방향과 회전 속도는 어떤가요?", ["회전축", "방향", "회전", "속도"],
+      "향후 회전축 속도 조절기를 추가할 계획입니다.", "수평으로 놓인 축이 빠르게 회전하는 구조입니다."]
+  ]) {
+    const items = [excerpt(unrelated), excerpt(relevant)];
+    assert.equal(preferFocusedClauseEvidence(items, expandScopedRagTerms(topic, terms))[0], items[1]);
+  }
+  const controls = ["회전축", "속도", "조절"];
+  assert.deepEqual(expandScopedRagTerms("회전축 속도 조절 방법", controls), controls);
 });

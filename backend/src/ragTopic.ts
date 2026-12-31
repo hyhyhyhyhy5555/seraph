@@ -6,7 +6,7 @@ export function normalizeScopedRagTerm(term: string) {
   if (topicScaffolding.has(term)) return "";
   const time = term.match(/^(\d+시)일$/u);
   if (time) return time[1];
-  const action = term.match(/^([가-힣]{2,})(?:했(?:을|는|나요|습니다)|하(?:는|면|려면|고|기|나요|는지|십시오|세요)|해(?:요|도|서|야|주세요))$/u);
+  const action = term.match(/^([가-힣]{2,})(?:했(?:을|는|나요|습니다)|하(?:는|면|려면|고|기|나요|는지|십시오|세요)|해(?:요|도|서|야|주세요)|돼요|되(?:는|고|나요)|이고)$/u);
   if (action) return action[1];
 
   const particle = term.match(/^([가-힣]{2,}?)(인데|에서(?:는|도)?|에게(?:는|도)?|으로(?:는|도)?|의|만|이|가|을|를|은|는|과|와)$/u);
@@ -28,6 +28,19 @@ export function expandScopedRagTerms(topic: string, terms: string[]) {
   } else if (/햇살|일광|태양광/u.test(topic)) expanded.add("햇빛");
   if (terms.includes("온기") || /따뜻하게\s*유지/u.test(topic)) expanded.add("보온");
   if (terms.includes("주변") || terms.includes("주변에")) expanded.add("주위");
+  if (/계절/u.test(topic)) {
+    for (const season of ["봄", "여름", "가을", "겨울"]) expanded.add(season);
+  }
+  if (terms.includes("방향")) {
+    for (const orientation of ["수직", "수평", "세로", "가로"]) expanded.add(orientation);
+  }
+  if (terms.includes("배치") && /순서|위치/u.test(topic)) {
+    for (const position of ["앞쪽", "뒤쪽", "위쪽", "아래쪽"]) expanded.add(position);
+  }
+  if (terms.includes("속도") && /어떻게|묘사|어떤|빠르|느리/u.test(topic)) {
+    for (const speed of ["천천히", "빠르게", "느리게"]) expanded.add(speed);
+    if (terms.includes("회전")) expanded.add("회전하는");
+  }
   return [...expanded];
 }
 

@@ -7,6 +7,7 @@
 - `실제 PDF`: 사용자 제공 PDF에서 페이지·청크를 생성하고 임베딩까지 완료한 매뉴얼
 - `공개 라이선스 PDF`: 제작자가 공개 라이선스를 표시한 원본에서 페이지·청크를 적재한 매뉴얼
 - `공개 라이선스 PDF 발췌`: 공개 라이선스 원본에서 검토한 일부 물리 쪽을 한국어 텍스트로 각색하고 원본 쪽 링크를 보존한 매뉴얼
+- `공개 도메인 PDF 발췌`: 공개 도메인 근거를 확인하고 검토한 물리 쪽을 한국어로 각색해 원본 쪽 링크를 보존한 매뉴얼
 - `공개 라이선스 웹 문서`: 공개 라이선스를 확인한 섹션을 텍스트로 적재한 매뉴얼
 - `사용자 제공 샘플`: 테스트용 텍스트 또는 PDF를 적재한 매뉴얼
 - `샘플`: 제품 UI와 RAG 동작 확인을 위한 짧은 샘플 데이터
@@ -60,9 +61,9 @@
 | `1.25 오븐` | Association Entropie `Four Solaire` | 2023 V2 · 프랑스어 20쪽 PDF · 한국어 발췌 | [제작자 안내](https://asso-entropie.fr/2024/01/30/fabriquer-un-four-solaire/) · [PDF 2쪽 권리 표시](https://asso-entropie.fr/wp-content/uploads/2024/01/Four-Solaire_MANUEL-ATELIER_v2.pdf#page=2) | 원본 해시 검증 · 사용 관련 6개 물리 쪽·20개 청크 | [개발 DB 등록](#125-오븐) · 2026-12-21 CC BY-SA 4.0. 원본 파서 구문 오류 후 검토한 텍스트 각색을 적재했다. 조리 안전·타 모델 범위 보류 검증 완료. [매니페스트](../../backend/examples/manual-entropie-solar-oven-v2.json) |
 | `1.14 선풍기` | Arnov Sharma `DIY Handheld Fan` | 2022-07-17 첫 번째이자 최종판 · 한국어 발췌 | [제작자 작업 안내](https://www.pcbway.com/project/shareproject/DIY_Handheld_Fan_07251391.html) | 원본 HTML 해시 검증 · 7개 구간 | [개발 DB 등록](#114-선풍기) · 2026-12-21 CC BY-SA 3.0. 제작자가 완성·시험한 모델의 조작 및 표시 중심. 타 상용 모델·어린이·전지 개조 질문의 범위 검증 완료. [매니페스트](../../backend/examples/manual-sharma-handheld-fan.json) |
 | `1.5 진공 청소기` (세부 유형 확인 대기) | Tim Krahmer `Tenok` | DIY 진공청소기 제작자 게시글 · 판본 확인 대기 | [제작자 안내](https://www.hackster.io/tim-krahmer/tenok-diy-vacuum-cleaner-made-from-trash-8f1598) | 원본 획득 대기 | 2026-12-21 검색 결과의 CC BY 표시와 실물 작동 기술을 확인했으나 원본 접근 HTTP 403으로 원문 권리·해시 재확인 필요 |
-| `1.1 가습기` | Thilo Reich `Shroomifier` | Git `6bed73e` · 2025-08-04 · 버섯 재배 텐트용 DIY 가습기 | [원문](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md) · [MIT 라이선스](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE) | 원문 해시 검증 · 14개 청크 | 개발 DB 등록 보류 · 2026-12-31 격리 재평가 양쪽 31/31 · [후보](../../backend/examples/manual-shroomifier.json) |
-| `1.24 의류 건조기` | SJB Institute of Technology 연구진 `Quick Portable Cloth Drying Machine` | IJERT Vol.8 Issue 6 · 2019-06 · 실험 장치 | [논문](https://www.ijert.org/quick-portable-cloth-drying-machine) · [원본 PDF](https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf) | 원본 3쪽 · 15개 청크 | 개발 DB 등록 보류 · 2026-12-31 격리 재평가 양쪽 25/26 · 회전축 방향과 속도 확인 필요 · [후보](../../backend/examples/manual-sjbit-quick-portable-dryer.json) |
-| `1.10 냉장고` | USDA `Plan 7102` 농장 워크인 냉장고 | 1954-06 · 역사적 설계·운전 안내 | [원본 및 권리 표시](https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001) | 원본 36쪽, 검토한 5개 물리 쪽·16개 청크 | 개발 DB 등록 보류 · 2026-12-31 격리 재평가 양쪽 22/23 · 키워드 점검 시기와 하이브리드 실 배치 확인 필요 · [후보](../../backend/examples/manual-usda-plan-7102-walk-in-refrigerator.json) |
+| `1.1 가습기` | Thilo Reich `Shroomifier` | Git `6bed73e` · 2025-08-04 · 버섯 재배 텐트용 DIY 가습기 | [원문](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md) · [MIT 라이선스](https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE) | 원문 해시 검증 · 14개 청크 | [개발 DB 등록](#11-가습기) · 2026-12-31 격리 평가 양쪽 31/31 · MIT · 로컬 처리 · [매니페스트](../../backend/examples/manual-shroomifier.json) |
+| `1.24 의류 건조기` | SJB Institute of Technology 연구진 `Quick Portable Cloth Drying Machine` | IJERT Vol.8 Issue 6 · 2019-06 · 실험 장치 | [논문](https://www.ijert.org/quick-portable-cloth-drying-machine) · [원본 PDF](https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf) | 원본 3쪽 · 15개 청크 | [개발 DB 등록](#124-의류-건조기) · 2026-12-31 격리 평가 양쪽 26/26 · CC BY 4.0 · 로컬 처리 · [매니페스트](../../backend/examples/manual-sjbit-quick-portable-dryer.json) |
+| `1.10 냉장고` | USDA `Plan 7102` 농장 워크인 냉장고 | 1954-06 · 역사적 설계·운전 안내 | [원본 및 권리 표시](https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001) | 원본 36쪽, 검토한 5개 물리 쪽·16개 청크 | [개발 DB 등록](#110-냉장고) · 2026-12-31 격리 평가 양쪽 23/23 · 미국 연방 정부 문서 공개 도메인 · 로컬 처리 · [매니페스트](../../backend/examples/manual-usda-plan-7102-walk-in-refrigerator.json) |
 | `1.10 냉장고` | El Domo `Powerless Fridge` | 2021 개념 설계 · 영어 PDF | [제작자 프로젝트](https://hackaday.io/project/202067-el-domo-powerless-fridge) | 31쪽 · 원문 해시 확인 | 수집 보류 · 2026-12-21 PDF 1쪽 CC BY 4.0 표기와 20·24쪽 개념 검증 범위를 확인했다. 완성 장치의 실제 사용 설명서를 확인할 때 검토 |
 | 3D 스캐너 분류 대기 | OpenScan `Mini` | Git `c483301` · 영어 웹 문서 | [공식 고정 하드웨어 안내](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/docs/hardware/OpenScanMini.md) | 웹 본문 확인 | 권리 확인 대기 · 2026-12-21 [README의 GPL-3.0 선언](https://github.com/OpenScan-org/OpenScan-Doc/blob/c48330109869e0af1cfd5f75ea47a138604624d6/README.md#L16)은 확인했으나 참조한 LICENSE 파일이 해당 트리에 없어 라이선스 전문과 원문 제공 방식을 확인해야 함 |
 
@@ -106,7 +107,9 @@
 
 후속 수집에서 dooiy 수동 버킷 세탁기와 CAWST Biosand Filter의 이용 조건을 확인해 각 분류에 등록했다. 공개 질문 가능 설명서가 0개인 등록 말단 분류는 11개(등록 24개), 전체 공개 질문 가능 설명서가 0개인 말단 분류는 39개다. Field Ready NU007와 FarmHack 가습기 원본은 자동 접근이 차단됐으며 사용자가 이후 직접 다운로드할 예정이라고 확인했다. [가전 설명서 평가](rag-evaluation-2026-12-05.md#2026-12-21-수동-버킷-세탁기와-cawst-모래-여과-장치)
 
-Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서를 평가·등록했다. 현재 공개 질문 가능 설명서가 0개인 등록 말단 분류는 에어컨·제습기·식기세척기·의류건조기·가습기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기의 10개(등록 21개)다. 등록이 없는 분류를 포함하면 공개 질문 가능 설명서가 0개인 말단 분류는 37개다. [평가](rag-evaluation-2026-12-05.md#2026-12-21-태양열-오븐과-휴대용-선풍기-검색-개선)
+Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서를 평가·등록했다. 당시 공개 질문 가능 설명서가 0개인 등록 말단 분류는 에어컨·제습기·식기세척기·의류건조기·가습기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기의 10개(등록 21개)다. 등록이 없는 분류를 포함하면 공개 질문 가능 설명서가 0개인 말단 분류는 37개다. [평가](rag-evaluation-2026-12-05.md#2026-12-21-태양열-오븐과-휴대용-선풍기-검색-개선)
+
+2026-12-31 Shroomifier·SJBIT·USDA Plan 7102 등록 후 공개 질문 가능 설명서가 없는 등록 말단 분류는 에어컨·제습기·식기 세척기·김치냉장고·전자렌지·레인지·진공 청소기·세탁기 겸 건조기 8개(등록 17개)다. 미등록 분류까지 포함하면 34개다. [평가](rag-evaluation-2026-12-05.md#2026-12-31-가전-후보-재평가)
 
 ### 2026-12-12 카메라와 Purism
 
@@ -217,21 +220,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-21 15:27:46 KST
+조회 시각 2026-12-31 21:38:32 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 238개 |
-| 등록 판본 | 238개 |
+| 등록 설명서 | 241개 |
+| 등록 판본 | 241개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 231개 |
-| 개발 환경에서 질문 가능한 판본 | 231개 |
-| 공개 환경에서 질문 가능한 설명서 | 53개 |
-| 공개 환경에서 질문 가능한 판본 | 53개 |
-| 전체 청크 | 11,031개 |
+| 개발 환경에서 질문 가능한 설명서 | 234개 |
+| 개발 환경에서 질문 가능한 판본 | 234개 |
+| 공개 환경에서 질문 가능한 설명서 | 56개 |
+| 공개 환경에서 질문 가능한 판본 | 56개 |
+| 전체 청크 | 11,076개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,018개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 231개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,063개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 234개 |
 
 #### 분류별 설명서 집계
 
@@ -239,7 +242,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 52개 | 46개 | 10개 |
+| 가전 | appliances | 55개 | 49개 | 13개 |
 | 에어컨 | appliances/air-conditioner | 1개 | 0개 | 0개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -251,7 +254,7 @@ npm run inventory:manuals -- --write
 | 식기 건조기 | appliances/dish-dryer | 0개 | 0개 | 0개 |
 | 식기 세척기 | appliances/dishwasher | 3개 | 3개 | 0개 |
 | 감염 제거 캐비닛 | appliances/disinfection-cabinet | 0개 | 0개 | 0개 |
-| 의류 건조기 | appliances/dryer | 3개 | 3개 | 0개 |
+| 의류 건조기 | appliances/dryer | 4개 | 4개 | 1개 |
 | 에너지 모니터 | appliances/energy-monitor | 1개 | 1개 | 1개 |
 | 에스프레소 머신 | appliances/espresso-machine | 1개 | 1개 | 1개 |
 | 선풍기 | appliances/fan | 1개 | 1개 | 1개 |
@@ -259,7 +262,7 @@ npm run inventory:manuals -- --write
 | 냉동고 | appliances/freezer | 0개 | 0개 | 0개 |
 | 휴대용 진공청소기 | appliances/handheld-vacuum | 0개 | 0개 | 0개 |
 | 히터 | appliances/heater | 0개 | 0개 | 0개 |
-| 가습기 | appliances/humidifier | 1개 | 0개 | 0개 |
+| 가습기 | appliances/humidifier | 2개 | 1개 | 1개 |
 | 다리미 | appliances/iron | 0개 | 0개 | 0개 |
 | 다림질 시스템 | appliances/ironing-system | 0개 | 0개 | 0개 |
 | 주전자 | appliances/kettle | 0개 | 0개 | 0개 |
@@ -268,7 +271,7 @@ npm run inventory:manuals -- --write
 | 전자렌지 | appliances/microwave | 3개 | 3개 | 0개 |
 | 오븐 | appliances/oven | 4개 | 4개 | 1개 |
 | 레인지 | appliances/range | 2개 | 2개 | 0개 |
-| 냉장고 | appliances/refrigerator | 0개 | 0개 | 0개 |
+| 냉장고 | appliances/refrigerator | 1개 | 1개 | 1개 |
 | 양문형 냉장고 | appliances/side-by-side-refrigerator | 0개 | 0개 | 0개 |
 | 소다 제조기 | appliances/soda-maker | 0개 | 0개 | 0개 |
 | 스태킹 키트 | appliances/stacking-kit | 0개 | 0개 | 0개 |
@@ -331,6 +334,9 @@ npm run inventory:manuals -- --write
   - 모델: `U350`
   - 상태: 검색·임베딩 완료
   - 청크: 2개
+
+- `공개 라이선스 웹 문서` **Thilo Reich Shroomifier**
+  - Git `6bed73e`의 README와 설정·제어 코드에서 버섯 재배 텐트용 가습기 사용 범위를 확인했다. MIT 고지와 원문 행 링크를 보존한 14개 구간의 한국어 요약에 로컬 벡터를 생성했다. [매니페스트](../../backend/examples/manual-shroomifier.json)
 
 ## 1.2 세탁기
 
@@ -504,7 +510,8 @@ npm run inventory:manuals -- --write
 
 ## 1.10 냉장고
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **USDA Plan 7102 농장 워크인 냉장고**
+  - 1954년판 36쪽 중 물리 5·6·7·22·23쪽을 검토해 운전과 점검을 다룬 한국어 발췌 16개 청크에 로컬 벡터를 생성했다. [매니페스트](../../backend/examples/manual-usda-plan-7102-walk-in-refrigerator.json)
 
 ## 1.11 다리미
 
@@ -622,6 +629,9 @@ npm run inventory:manuals -- --write
   - 원본 파일: `DR_KOR_MFL71831442_04_260826_00_OM_WEB.pdf`
   - 상태: 검색·임베딩 완료
   - 페이지/청크: 60페이지 / 91개
+
+- `공개 라이선스 PDF 발췌` **SJBIT Quick Portable Cloth Drying Machine**
+  - IJERT 2019년 6월 연구용 시제품 논문 3쪽을 검토했다. CC BY 4.0 출처와 물리 쪽 링크를 보존한 한국어 발췌 15개 청크에 로컬 벡터를 생성했다. [매니페스트](../../backend/examples/manual-sjbit-quick-portable-dryer.json)
 
 ## 1.25 오븐
 
