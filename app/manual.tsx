@@ -4,6 +4,7 @@ import { Linking, StyleSheet, View } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Chip, EmptyState, Icon, Screen, Text } from "@/components/ui";
+import { ManualSaveButton } from "@/features/search/ManualSaveButton";
 import { ApiError, getManualOverview, modelIdentity, parseManualModelAlias, type ManualOverview } from "@/lib/api";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
@@ -163,6 +164,7 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
             {manual.aiStatus === "pending" ? "AI 질문을 준비하고 있어요." : "이 설명서는 AI 질문을 지원하지 않아요."}
           </Text>
         )}
+        <ManualSaveButton key={JSON.stringify([manual.id, modelAlias])} manual={{ manualId: manual.id, modelAlias, label: title }} style={styles.action} />
       </View>
       <View style={styles.revisions}>
         <Text accessibilityRole="header" variant="title">사용설명서</Text>

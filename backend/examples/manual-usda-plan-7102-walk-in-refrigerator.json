@@ -1,0 +1,502 @@
+[
+  {
+    "title": "USDA Plan 7102 농장 워크인 냉장고 운영 및 점검 안내 (1954년 한국어 발췌)",
+    "categorySlugPath": "appliances/refrigerator",
+    "manufacturerName": "USDA Agricultural Research Service",
+    "modelName": "USDA Plan 7102 농장 워크인 냉장고",
+    "languageCode": "ko",
+    "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf",
+    "pdfUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "1954년 미국 농무부 농업연구청의 Plan 7102 농장용 두 온도 워크인 냉장고 운영 안내입니다. 실제 냉장실·냉동실 배치와 용량, 설치 장소, 두 공간의 역사적 운전 모드 및 연간 점검 절차를 원본 PDF 물리 5·6·7·22·23쪽에서 한국어로 발췌했습니다. 현대 가정용 냉장고나 김치냉장고 안전 기준·전기/냉매 수리·식품 안전 온도를 제공하지 않습니다.",
+    "revisionKey": "usda-plan-7102-1954",
+    "versionLabel": "1954 · June · USDA Plan No. 7102",
+    "applicableModels": [
+      "USDA Plan 7102 농장 워크인 냉장고",
+      "USDA Plan 7102",
+      "USDA 7102",
+      "Plan No. 7102"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 36,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001",
+      "rightsReviewedAt": "2026-12-21",
+      "sourceRevisionYear": 1954,
+      "attribution": {
+        "creator": "United States Department of Agriculture, Agricultural Research Service, Home Economics Research Branch; Agricultural Engineering Research Branch",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "Instructions for Building and Operating a Two-Temperature Walk-in Farm Refrigerator, U.S.D.A. Plan No. 7102, June 1954. 미국 연방정부 공무 저작물로 제공 기관의 공개 도메인 확인과 Wikimedia Commons의 Public Domain Mark 1.0을 확인했습니다. 해당 1954년판 일부 사용 내용을 한국어로 발췌·요약했으며 사진·그림 및 냉매·전기 수리 지침은 수록하지 않았습니다."
+      },
+      "editionNote": "36쪽의 스캔 원본에서 물리 5·6·7·22·23쪽(인쇄 1·2·3·18·19쪽)을 발췌했습니다. 1954년 당시 USDA 연구 설계로 제작된 실제 농장용 워크인 냉장고이며 현대 가정용 모델과 구분합니다. 원본 물리 6쪽 그림 2에 차고 설치 예가 있습니다.",
+      "safetyScopeNote": "1954년 역사적 운전 자료입니다. 현대 식품 보관 안전 온도, 시간, 냉매 R-12 충전·배출, 전기 배선 및 수리 절차는 현재 안전 기준과 적합성을 확인하지 않아 발췌하지 않았습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://commons.wikimedia.org/w/index.php?title=File:Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_(IA_CAT10507917).pdf&oldid=912631001",
+      "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf",
+          "localSnapshot": ".local/data-28-usda-walk-in-refrigerator/original.pdf",
+          "sha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        5,
+        6,
+        7,
+        22,
+        23
+      ],
+      "sourceExtractionNote": "PDF MCP 물리 5·6·7·22·23쪽의 OCR 텍스트 층을 확인하고 운영/검사 관련 내용만 발췌했습니다. 원본 물리 24쪽 등은 텍스트 층이 없는 스캔으로 표시되어 전체 파싱 성공을 주장하지 않습니다."
+    },
+    "pageCount": 36,
+    "pages": [
+      {
+        "pageNumber": 5,
+        "printedPageLabel": "1",
+        "textContent": "USDA Plan 7102(1954)는 농장용 두 온도 워크인 냉장고로, 냉장실(chillroom) 뒤쪽에 냉동실(freezer)이 있습니다. 냉장실 용량은 약 250입방피트, 냉동실 용량은 약 100입방피트입니다.\n전체 바깥 치수는 높이 8피트, 너비 8.5피트, 앞뒤 길이 10.5피트입니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=5",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 6,
+        "printedPageLabel": "2",
+        "textContent": "냉장실 내부 높이 7피트, 너비 6.5피트, 앞뒤 길이 5.5피트입니다. 냉동실 내부 높이 6.5피트, 너비 6.5피트, 앞뒤 길이 2.5피트입니다.\n건조하고 통풍이 잘되는 곳에 설치하도록 설명합니다. 습기가 많은 지하실은 일반적으로 적합하지 않습니다. 지하실을 선택하는 경우 문서에서는 환기를 위해 지하실 벽과 냉장고 사이를 최소 6인치 띄우도록 설명합니다. 새 기초를 만들면 배수가 좋은 장소인지 확인합니다.\n가정에서 먹을 식품 보관이 주목적이라면 주방 가까이가 편리합니다. 판매용 식품 보관이 주목적이라면 식품을 준비하는 곳 가까이가 더 편리할 수 있습니다. 그림 2는 차고에 실제 설치한 예를 보여 줍니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=6",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 7,
+        "printedPageLabel": "3",
+        "textContent": "문서에는 냉동 장비를 구입하고 설치할 때 냉동 서비스 기술자가 필요하다고 명시되어 있습니다. 이 한국어 발췌에서는 냉매 배관, 냉매 배출·충전, 배선과 전기 수리 절차를 수록하지 않습니다.\n천장·벽·바닥에 방습층을 올바르게 설치해야 벽 내부에 물이 축적되는 것을 막습니다. 벽 안에 물이 쌓이면 단열 효과가 낮아집니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=7",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 22,
+        "printedPageLabel": "18",
+        "textContent": "초기 작동 상태 확인 시 냉장실과 냉동실 벽 각각에 바닥에서 약 5피트 높이로 온도계를 부착하고, 완성된 장치들을 자동 제어로 하룻밤 작동시킨다고 문서는 설명합니다. 1954년판의 기록이며 현대 식품 안전 온도나 냉매 작동 기준은 이 발췌에 수록하지 않습니다.\n1954년 Plan 7102 설명서에서는 전체 공간을 냉장실로 사용할 때 냉동실 장치를 끄고 냉동실 문을 열어 둔다고 설명합니다. 해당 설계의 운전 설명이며 다른 냉장고에 적용할 수 있는 지침은 아닙니다.\n1954년 Plan 7102 설명서에서는 전체 워크인 공간을 냉동실로 사용하기 위해 냉장실 장치를 연속 운전으로 설정하고 냉동실 문을 열어 두며, 냉동실 장치는 정상 설정을 유지한다고 설명합니다. 해당 설계의 운전 설명이며 다른 냉장고와 현대 식품 안전 성능을 보장하지 않습니다.\n전체 공간을 냉동실로 사용하는 역사적 운전 모드에서는 냉장실 코일에 얼음이 쌓일 수 있습니다. 문서에서는 얼음이 1인치 두께가 되면 제상하도록 설명합니다. 더 쌓이면 코일을 지지하는 나사에 과도한 하중이 걸릴 수 있습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=22",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 23,
+        "printedPageLabel": "19",
+        "textContent": "연간 점검은 늦봄 또는 초여름에 하도록 문서가 설명합니다. 점검을 소홀히 하거나 미루면 문이 잘 열리지 않는 문제, 수리비 증가, 장치 수명 저하가 생길 수 있습니다.\n1954년판의 연간 점검 제상 절차는 냉동 식품을 꺼낸 다음 두 장치를 끄고 제상하는 방식입니다. 냉장실 문과 냉동실 문을 열어 두며 냉동실 바닥에는 수건 같은 흡수재를 깔아 제상수를 흡수시킵니다. 문서에서는 냉장실 문간에 선풍기를 두어 냉동실로 바람이 향하게 하며, 바닥의 제상수를 제거합니다. 현대 장치의 식품 안전 보관·해동 시간 기준은 이 발췌에 수록하지 않습니다.\n연간 점검에서 냉장고 위쪽 방습지에 구멍이 있거나 모서리가 벌어졌는지 검사합니다. 냉장고 주변 바닥에 습기가 있는지 확인하고 필요하면 빗물이 바닥 기초 주변에 고이지 않게 조치하도록 설명합니다.\n냉장고 문이 문틀 전체에 밀착되고 균일하게 닫히는지 검사합니다. 문틀 걸쇠 조정으로 문 닫힘을 더 밀착시킬 수 있습니다. 굳거나 찢어지거나 닳은 개스킷은 교체한다고 설명합니다.\n1954년 문서는 문 걸쇠와 경첩의 움직이는 부분에 바셀린을 바르되 개스킷에는 묻지 않게 하도록 설명합니다. 다른 재질의 현대 기기 윤활 조건은 이 문서의 적용 범위가 아닙니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "design-layout",
+        "level": 1,
+        "ordinal": 0,
+        "title": "냉장실과 냉동실 배치와 부피",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=5",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "exterior",
+        "level": 1,
+        "ordinal": 1,
+        "title": "전체 외형 크기",
+        "pageStart": 5,
+        "pageEnd": 5,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=5",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "interior",
+        "level": 1,
+        "ordinal": 2,
+        "title": "냉장실·냉동실 내부 치수",
+        "pageStart": 6,
+        "pageEnd": 6,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=6",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "placement",
+        "level": 1,
+        "ordinal": 3,
+        "title": "건조한 설치 장소와 지하실 주변 환기",
+        "pageStart": 6,
+        "pageEnd": 6,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=6",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "usage-site",
+        "level": 1,
+        "ordinal": 4,
+        "title": "가정용 보관과 판매용 식품 준비 장소의 선택",
+        "pageStart": 6,
+        "pageEnd": 6,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=6",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "technician",
+        "level": 1,
+        "ordinal": 5,
+        "title": "냉동 장비 설치는 냉동 서비스 기술자 담당",
+        "pageStart": 7,
+        "pageEnd": 7,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=7",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "vapor-barrier",
+        "level": 1,
+        "ordinal": 6,
+        "title": "방습층의 목적과 단열",
+        "pageStart": 7,
+        "pageEnd": 7,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=7",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "thermometers",
+        "level": 1,
+        "ordinal": 7,
+        "title": "초기 점검 온도계 위치와 자동 제어 운전",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=22",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "chill-mode",
+        "level": 1,
+        "ordinal": 8,
+        "title": "전체 공간을 냉장실로 전환하는 역사적 운전 모드",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=22",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "freezer-mode",
+        "level": 1,
+        "ordinal": 9,
+        "title": "전체 공간을 냉동실로 전환하는 역사적 운전 모드",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=22",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "ice-coils",
+        "level": 1,
+        "ordinal": 10,
+        "title": "냉장실 코일 결빙 및 제상 시점",
+        "pageStart": 22,
+        "pageEnd": 22,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=22",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "annual-check",
+        "level": 1,
+        "ordinal": 11,
+        "title": "정기 점검 시기 및 관리 중요성",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "annual-defrost",
+        "level": 1,
+        "ordinal": 12,
+        "title": "연간 점검 시 제상 및 제상수 처리",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "annual-moisture",
+        "level": 1,
+        "ordinal": 13,
+        "title": "정기 점검 방습층과 주변 바닥 물 고임",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "door-gaskets",
+        "level": 1,
+        "ordinal": 14,
+        "title": "문 닫힘과 개스킷 교체 점검",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      },
+      {
+        "sectionKey": "hinges",
+        "level": 1,
+        "ordinal": 15,
+        "title": "걸쇠·경첩의 윤활과 개스킷 접촉 주의",
+        "pageStart": 23,
+        "pageEnd": 23,
+        "metadata": {
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/Instructions_for_building_and_operating_a_two-temperature_walk-in_farm_refrigerator_%28IA_CAT10507917%29.pdf#page=23",
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "USDA Plan 7102(1954)는 농장용 두 온도 워크인 냉장고로, 냉장실(chillroom) 뒤쪽에 냉동실(freezer)이 있습니다. 냉장실 용량은 약 250입방피트, 냉동실 용량은 약 100입방피트입니다.",
+        "contentType": "reference",
+        "sectionKey": "design-layout",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 5,
+        "pageEnd": 5,
+        "content": "전체 바깥 치수는 높이 8피트, 너비 8.5피트, 앞뒤 길이 10.5피트입니다.",
+        "contentType": "reference",
+        "sectionKey": "exterior",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "냉장실 내부 높이 7피트, 너비 6.5피트, 앞뒤 길이 5.5피트입니다. 냉동실 내부 높이 6.5피트, 너비 6.5피트, 앞뒤 길이 2.5피트입니다.",
+        "contentType": "reference",
+        "sectionKey": "interior",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "건조하고 통풍이 잘되는 곳에 설치하도록 설명합니다. 습기가 많은 지하실은 일반적으로 적합하지 않습니다. 지하실을 선택하는 경우 문서에서는 환기를 위해 지하실 벽과 냉장고 사이를 최소 6인치 띄우도록 설명합니다. 새 기초를 만들면 배수가 좋은 장소인지 확인합니다.",
+        "contentType": "reference",
+        "sectionKey": "placement",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 6,
+        "pageEnd": 6,
+        "content": "가정에서 먹을 식품 보관이 주목적이라면 주방 가까이가 편리합니다. 판매용 식품 보관이 주목적이라면 식품을 준비하는 곳 가까이가 더 편리할 수 있습니다. 그림 2는 차고에 실제 설치한 예를 보여 줍니다.",
+        "contentType": "reference",
+        "sectionKey": "usage-site",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 7,
+        "pageEnd": 7,
+        "content": "문서에는 냉동 장비를 구입하고 설치할 때 냉동 서비스 기술자가 필요하다고 명시되어 있습니다. 이 한국어 발췌에서는 냉매 배관, 냉매 배출·충전, 배선과 전기 수리 절차를 수록하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "technician",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 7,
+        "pageEnd": 7,
+        "content": "천장·벽·바닥에 방습층을 올바르게 설치해야 벽 내부에 물이 축적되는 것을 막습니다. 벽 안에 물이 쌓이면 단열 효과가 낮아집니다.",
+        "contentType": "reference",
+        "sectionKey": "vapor-barrier",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 22,
+        "pageEnd": 22,
+        "content": "초기 작동 상태 확인 시 냉장실과 냉동실 벽 각각에 바닥에서 약 5피트 높이로 온도계를 부착하고, 완성된 장치들을 자동 제어로 하룻밤 작동시킨다고 문서는 설명합니다. 1954년판의 기록이며 현대 식품 안전 온도나 냉매 작동 기준은 이 발췌에 수록하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "thermometers",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 22,
+        "pageEnd": 22,
+        "content": "1954년 Plan 7102 설명서에서는 전체 공간을 냉장실로 사용할 때 냉동실 장치를 끄고 냉동실 문을 열어 둔다고 설명합니다. 해당 설계의 운전 설명이며 다른 냉장고에 적용할 수 있는 지침은 아닙니다.",
+        "contentType": "reference",
+        "sectionKey": "chill-mode",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 22,
+        "pageEnd": 22,
+        "content": "1954년 Plan 7102 설명서에서는 전체 워크인 공간을 냉동실로 사용하기 위해 냉장실 장치를 연속 운전으로 설정하고 냉동실 문을 열어 두며, 냉동실 장치는 정상 설정을 유지한다고 설명합니다. 해당 설계의 운전 설명이며 다른 냉장고와 현대 식품 안전 성능을 보장하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "freezer-mode",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 22,
+        "pageEnd": 22,
+        "content": "전체 공간을 냉동실로 사용하는 역사적 운전 모드에서는 냉장실 코일에 얼음이 쌓일 수 있습니다. 문서에서는 얼음이 1인치 두께가 되면 제상하도록 설명합니다. 더 쌓이면 코일을 지지하는 나사에 과도한 하중이 걸릴 수 있습니다.",
+        "contentType": "warning",
+        "sectionKey": "ice-coils",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 23,
+        "pageEnd": 23,
+        "content": "연간 점검은 늦봄 또는 초여름에 하도록 문서가 설명합니다. 점검을 소홀히 하거나 미루면 문이 잘 열리지 않는 문제, 수리비 증가, 장치 수명 저하가 생길 수 있습니다.",
+        "contentType": "reference",
+        "sectionKey": "annual-check",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 23,
+        "pageEnd": 23,
+        "content": "1954년판의 연간 점검 제상 절차는 냉동 식품을 꺼낸 다음 두 장치를 끄고 제상하는 방식입니다. 냉장실 문과 냉동실 문을 열어 두며 냉동실 바닥에는 수건 같은 흡수재를 깔아 제상수를 흡수시킵니다. 문서에서는 냉장실 문간에 선풍기를 두어 냉동실로 바람이 향하게 하며, 바닥의 제상수를 제거합니다. 현대 장치의 식품 안전 보관·해동 시간 기준은 이 발췌에 수록하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "annual-defrost",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 23,
+        "pageEnd": 23,
+        "content": "연간 점검에서 냉장고 위쪽 방습지에 구멍이 있거나 모서리가 벌어졌는지 검사합니다. 냉장고 주변 바닥에 습기가 있는지 확인하고 필요하면 빗물이 바닥 기초 주변에 고이지 않게 조치하도록 설명합니다.",
+        "contentType": "reference",
+        "sectionKey": "annual-moisture",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 23,
+        "pageEnd": 23,
+        "content": "냉장고 문이 문틀 전체에 밀착되고 균일하게 닫히는지 검사합니다. 문틀 걸쇠 조정으로 문 닫힘을 더 밀착시킬 수 있습니다. 굳거나 찢어지거나 닳은 개스킷은 교체한다고 설명합니다.",
+        "contentType": "reference",
+        "sectionKey": "door-gaskets",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 23,
+        "pageEnd": 23,
+        "content": "1954년 문서는 문 걸쇠와 경첩의 움직이는 부분에 바셀린을 바르되 개스킷에는 묻지 않게 하도록 설명합니다. 다른 재질의 현대 기기 윤활 조건은 이 문서의 적용 범위가 아닙니다.",
+        "contentType": "reference",
+        "sectionKey": "hinges",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "9fa4eda142bed9b02780747c311b1301b0c7bc1521058123b410664ec2849a01",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

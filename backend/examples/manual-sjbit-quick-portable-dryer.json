@@ -1,0 +1,449 @@
+[
+  {
+    "title": "SJB Institute of Technology Quick Portable Cloth Drying Machine 의류 건조기 작동 안내 (한국어 발췌)",
+    "categorySlugPath": "appliances/dryer",
+    "manufacturerName": "SJB Institute of Technology 연구진",
+    "modelName": "Quick Portable Cloth Drying Machine",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf",
+    "pdfUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "2019년 IJERT에 게재된 제작 연구진의 작동 절차 및 구성 설명을 근거로 이동식 열풍 의류 건조 장치의 3쪽 원문 중 운영 범위를 한국어 발췌했습니다. 저자들이 시연했다고 보고한 제작 연구 장치이며 상용 제품이나 인증된 가정용 기기 설명서가 아닙니다.",
+    "revisionKey": "sjbit-quick-portable-cloth-drying-machine-ijert-v8i6-2019",
+    "versionLabel": "IJERT Vol. 8 Issue 06 · June 2019 (IJERTV8IS060082)",
+    "applicableModels": [
+      "Quick Portable Cloth Drying Machine",
+      "SJB Institute of Technology Quick Portable Cloth Drying Machine",
+      "SJBIT Quick Portable Cloth Drying Machine"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 3,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=1",
+      "rightsReviewedAt": "2026-12-21",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf",
+          "localSnapshot": ".local/data-28-sjbit-cloth-dryer/source.pdf",
+          "sha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        2,
+        3
+      ],
+      "sourceCreatorPage": "https://www.ijert.org/quick-portable-cloth-drying-machine",
+      "attribution": {
+        "creator": "Sachin B B; Sanjay B; Shiva Murthy N; Suchitkumar A N; T Madhusudhan (SJB Institute of Technology)",
+        "licenseName": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "notice": "Quick Portable Cloth Drying Machine, IJERT Vol. 8 Issue 06, June 2019, pp.129–131, IJERTV8IS060082, 원저자 연구진. 원문 각 쪽 하단 CC BY 4.0 표시. 일부 운영·구성 설명을 한국어로 요약·재구성했으며 저자의 보증 또는 추천을 뜻하지 않습니다. 도면·사진의 복제와 제작 개조 지침은 수록하지 않았습니다."
+      },
+      "editionNote": "물리 PDF 1~3쪽은 인쇄 129~131쪽입니다. 2쪽 4.3절에 작동 순서, 7절에는 최종 구성을 시연했다는 제작진 결과가 있습니다. 상용 제조사 모델 또는 독립적 인증 시험 결과로 해석하지 않습니다."
+    },
+    "pages": [
+      {
+        "pageNumber": 1,
+        "printedPageLabel": "129",
+        "textContent": "SJB Institute of Technology 연구진의 Quick Portable Cloth Drying Machine은 젖은 옷을 건조하기 위한 이동형 캐비닛 제작 장치입니다. 설계도에는 바닥 이동 바퀴, 내부 옷걸이와 조절식 옷 지지대, 수직 회전축, 좌우 열풍 송풍기와 ON/OFF 스위치가 표시됩니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=1",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 2,
+        "printedPageLabel": "130",
+        "textContent": "4.3절 작동 절차에서는 건조할 덜 마른 옷(일부 젖은 옷)을 고르고, 제공된 옷걸이에 걸어 수평 막대에 부착합니다.\n옷을 수평 막대에 장착한 다음 주어진 문을 닫은 뒤 시스템의 전원을 ON으로 켭니다. 이 순서는 4.3절의 작업 절차입니다.\n천천히 회전하는 수직 축과 송풍기의 열풍으로 열 대류가 일어나 옷의 수분을 제거합니다. 4.1절 작동 흐름도에서는 장치를 시작한 뒤 캐비닛이 가열되고 습기가 제거됩니다.\n4.3절은 원하는 시간이 경과한 뒤 옷을 건조 장치에서 꺼낸다고 기록합니다. 구체적인 건조 시간, 온도 설정, 타이머 사용법, 작동 중 안전하게 문을 여는 절차는 제시하지 않습니다.\n회전축은 동력을 전달하는 구성부품입니다. 기어와 체인 구동을 사용하며, 옷을 매달았을 때의 힘으로 축에 응력이 생긴다고 연구진은 설명합니다.\n산업용 송풍기는 건조실에 많은 공기를 흐르게 합니다. 연구 장치에서 사용한 송풍기의 공기 유속은 199 mm/s(초당 199mm)라고 5.2절에 기재됩니다.\n연구진은 접촉부의 높은 마찰을 피하기 위해 볼 베어링을 사용했다고 5.3절에 설명합니다.\n스프로킷(체인과 맞물리는 톱니바퀴)은 다른 구성부품에 기계적 에너지를 전달합니다. 설계도에서는 작은 스프로킷과 큰 스프로킷, 체인을 사용합니다.\n5.5절에서 사용 모터를 DC 모터(직류 모터)로 설명합니다. 모터 회전수와 소비전력 정격은 이 운영 발췌의 원문에 제시되지 않습니다.\n5.6절에 따르면 건조 캐비닛은 금속판으로 둘러싸인 연강(Mild Steel) 프레임으로 제작하며, 정사각형 치수 25mm, 두께 2mm를 기재합니다. 완성 캐비닛 전체 폭·높이·깊이 치수는 제시하지 않습니다.\n5.7절은 옷걸이가 강철 철사로 만들어졌다고 설명합니다. 일반 알루미늄 철사는 이 용도에 충분한 강성을 갖지 않는다고 기록했습니다.\n6절의 향후 개선 항목은 송풍기와 회전축 속도 조절기, 시간 제어 장치에 의한 자동화, 닫힌 시스템의 수분을 감지하는 센서입니다. 해당 항목은 향후 개선 방향으로 기록되며 현재 판본의 기본 제공 기능이나 자동 종료 동작으로 규정하지 않습니다.\n7절에서 제작 연구진은 최종 구성으로 의류 건조 시간과 온도의 저감 및 에너지 절감을 시연했다고 보고했습니다. 30~50% 절감이라는 연구 보고 수치는 시험 상세와 측정 조건이 제공되지 않아 다른 제품이나 실제 사용 환경에 보장되는 수치로 적용할 수 없습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 3,
+        "printedPageLabel": "131",
+        "textContent": "결론의 장치 특성으로 단순한 설계, 취급의 용이함, 경제성, 이동 가능한 장치를 제시합니다. 이 보고서는 연구진 제작 장치에 대한 2019년 결과이므로 상용 의류 건조기의 제품안전 인증이나 가정용 설치 조건을 제시하지 않습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=3",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "design",
+        "level": 1,
+        "ordinal": 0,
+        "title": "기본 구성: 이동 바퀴·건조 캐비닛·송풍기",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=1",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "load",
+        "level": 1,
+        "ordinal": 1,
+        "title": "건조할 옷 준비와 옷걸이 장착",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "start",
+        "level": 1,
+        "ordinal": 2,
+        "title": "건조 시작: 문을 닫고 ON",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "mechanism",
+        "level": 1,
+        "ordinal": 3,
+        "title": "건조 원리와 회전축·열풍 송풍기",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "finish",
+        "level": 1,
+        "ordinal": 4,
+        "title": "건조 완료와 꺼내는 시기",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "shaft",
+        "level": 1,
+        "ordinal": 5,
+        "title": "회전축의 동력 전달",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "blower",
+        "level": 1,
+        "ordinal": 6,
+        "title": "송풍기 역할과 연구진 사용 풍속",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "bearing",
+        "level": 1,
+        "ordinal": 7,
+        "title": "베어링과 마찰 저감",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "sprocket",
+        "level": 1,
+        "ordinal": 8,
+        "title": "스프로킷과 체인",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "motor",
+        "level": 1,
+        "ordinal": 9,
+        "title": "모터 종류",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "cabinet",
+        "level": 1,
+        "ordinal": 10,
+        "title": "건조 캐비닛 재질과 프레임 치수",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "hanger",
+        "level": 1,
+        "ordinal": 11,
+        "title": "옷걸이 재질과 알루미늄 대비 이유",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "improvements",
+        "level": 1,
+        "ordinal": 12,
+        "title": "향후 개선: 속도·시간·수분 센서",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "result",
+        "level": 1,
+        "ordinal": 13,
+        "title": "논문 결과와 연구 장치의 한계",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=2",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      },
+      {
+        "sectionKey": "characteristics",
+        "level": 1,
+        "ordinal": 14,
+        "title": "연구진 평가: 이동성·취급",
+        "pageStart": 3,
+        "pageEnd": 3,
+        "metadata": {
+          "sourceUrl": "https://www.ijert.org/research/quick-portable-cloth-drying-machine-IJERTV8IS060082.pdf#page=3",
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "pageStart": 1,
+        "pageEnd": 1,
+        "content": "SJB Institute of Technology 연구진의 Quick Portable Cloth Drying Machine은 젖은 옷을 건조하기 위한 이동형 캐비닛 제작 장치입니다. 설계도에는 바닥 이동 바퀴, 내부 옷걸이와 조절식 옷 지지대, 수직 회전축, 좌우 열풍 송풍기와 ON/OFF 스위치가 표시됩니다.",
+        "contentType": "overview",
+        "sectionKey": "design",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "4.3절 작동 절차에서는 건조할 덜 마른 옷(일부 젖은 옷)을 고르고, 제공된 옷걸이에 걸어 수평 막대에 부착합니다.",
+        "contentType": "procedure",
+        "sectionKey": "load",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "옷을 수평 막대에 장착한 다음 주어진 문을 닫은 뒤 시스템의 전원을 ON으로 켭니다. 이 순서는 4.3절의 작업 절차입니다.",
+        "contentType": "procedure",
+        "sectionKey": "start",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "천천히 회전하는 수직 축과 송풍기의 열풍으로 열 대류가 일어나 옷의 수분을 제거합니다. 4.1절 작동 흐름도에서는 장치를 시작한 뒤 캐비닛이 가열되고 습기가 제거됩니다.",
+        "contentType": "reference",
+        "sectionKey": "mechanism",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "4.3절은 원하는 시간이 경과한 뒤 옷을 건조 장치에서 꺼낸다고 기록합니다. 구체적인 건조 시간, 온도 설정, 타이머 사용법, 작동 중 안전하게 문을 여는 절차는 제시하지 않습니다.",
+        "contentType": "procedure",
+        "sectionKey": "finish",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "회전축은 동력을 전달하는 구성부품입니다. 기어와 체인 구동을 사용하며, 옷을 매달았을 때의 힘으로 축에 응력이 생긴다고 연구진은 설명합니다.",
+        "contentType": "reference",
+        "sectionKey": "shaft",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "산업용 송풍기는 건조실에 많은 공기를 흐르게 합니다. 연구 장치에서 사용한 송풍기의 공기 유속은 199 mm/s(초당 199mm)라고 5.2절에 기재됩니다.",
+        "contentType": "reference",
+        "sectionKey": "blower",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "연구진은 접촉부의 높은 마찰을 피하기 위해 볼 베어링을 사용했다고 5.3절에 설명합니다.",
+        "contentType": "reference",
+        "sectionKey": "bearing",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "스프로킷(체인과 맞물리는 톱니바퀴)은 다른 구성부품에 기계적 에너지를 전달합니다. 설계도에서는 작은 스프로킷과 큰 스프로킷, 체인을 사용합니다.",
+        "contentType": "reference",
+        "sectionKey": "sprocket",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "5.5절에서 사용 모터를 DC 모터(직류 모터)로 설명합니다. 모터 회전수와 소비전력 정격은 이 운영 발췌의 원문에 제시되지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "motor",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "5.6절에 따르면 건조 캐비닛은 금속판으로 둘러싸인 연강(Mild Steel) 프레임으로 제작하며, 정사각형 치수 25mm, 두께 2mm를 기재합니다. 완성 캐비닛 전체 폭·높이·깊이 치수는 제시하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "cabinet",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "5.7절은 옷걸이가 강철 철사로 만들어졌다고 설명합니다. 일반 알루미늄 철사는 이 용도에 충분한 강성을 갖지 않는다고 기록했습니다.",
+        "contentType": "reference",
+        "sectionKey": "hanger",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "6절의 향후 개선 항목은 송풍기와 회전축 속도 조절기, 시간 제어 장치에 의한 자동화, 닫힌 시스템의 수분을 감지하는 센서입니다. 해당 항목은 향후 개선 방향으로 기록되며 현재 판본의 기본 제공 기능이나 자동 종료 동작으로 규정하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "improvements",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "7절에서 제작 연구진은 최종 구성으로 의류 건조 시간과 온도의 저감 및 에너지 절감을 시연했다고 보고했습니다. 30~50% 절감이라는 연구 보고 수치는 시험 상세와 측정 조건이 제공되지 않아 다른 제품이나 실제 사용 환경에 보장되는 수치로 적용할 수 없습니다.",
+        "contentType": "reference",
+        "sectionKey": "result",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageStart": 3,
+        "pageEnd": 3,
+        "content": "결론의 장치 특성으로 단순한 설계, 취급의 용이함, 경제성, 이동 가능한 장치를 제시합니다. 이 보고서는 연구진 제작 장치에 대한 2019년 결과이므로 상용 의류 건조기의 제품안전 인증이나 가정용 설치 조건을 제시하지 않습니다.",
+        "contentType": "reference",
+        "sectionKey": "characteristics",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "a006e039b871e3de7295ae3fd6338f911ff9a8d9037cdef70dbd35eb0d04d04b",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

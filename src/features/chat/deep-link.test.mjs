@@ -1072,6 +1072,14 @@ test("offers manual intake from unscoped misses and clarification choices withou
   assert.equal(questions.at(-1).sessionToken, sessionToken);
 });
 
+test("opens saved manuals from the initial chat without submitting a question", (t) => {
+  const { view, questions, routes } = fixture(t, {});
+  const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  picker.onOpenSavedManuals();
+  assert.deepEqual(routes, ["/saved-manuals"]);
+  assert.deepEqual(questions, []);
+});
+
 test("starts a request from the device lookup with only its safe editable search text", (t) => {
   const { view, questions, routes } = fixture(t, {});
   const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");

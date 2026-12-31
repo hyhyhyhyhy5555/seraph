@@ -495,6 +495,7 @@ export default function ChatScreen() {
                     recentManualError={recentManualError}
                     onRecentManualSelect={openRecentManual}
                     onClearRecentManuals={() => void clearRecentHistory()}
+                    onOpenSavedManuals={() => router.push("/saved-manuals")}
                     onManualSelect={changeManual}
                     onRequestManual={openManualRequest}
                     onIssueSelect={(issue) => setInput(`${selectedModel || "이 기기"}에서 ${issue}`)}

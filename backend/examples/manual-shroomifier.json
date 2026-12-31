@@ -1,0 +1,356 @@
+[
+  {
+    "title": "Thilo Reich Shroomifier 버섯 재배 텐트용 가습기 사용 안내",
+    "categorySlugPath": "appliances/humidifier",
+    "manufacturerName": "Thilo Reich",
+    "modelName": "Shroomifier",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Thilo Reich가 제작자 문서에서 설명한 Pico 기반 버섯 재배 텐트용 가습기의 사용 방법, 습도 설정과 자동 가동 및 원문과 소스 코드의 적용 범위 차이를 한국어로 요약합니다.",
+    "revisionKey": "shroomifier-docs-6bed73e",
+    "versionLabel": "문서 Git 6bed73e · 2025-08-04",
+    "applicableModels": [
+      "Shroomifier",
+      "Thilo Reich Shroomifier"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c",
+      "sourceCommitDate": "2025-08-04T13:27:35Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "rightsEvidenceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE",
+      "rightsReviewedAt": "2026-12-21",
+      "allowExternalProcessing": false,
+      "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md",
+          "localSnapshot": ".local/data-28-shroomifier/README.md",
+          "sha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        },
+        {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py",
+          "localSnapshot": ".local/data-28-shroomifier/main.py",
+          "sha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        },
+        {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/config.json",
+          "localSnapshot": ".local/data-28-shroomifier/config.json",
+          "sha256": "eaa5f022b627e9391a581d612604d87637bfa6746fc4e7b3d8c58c88ec8b24e4"
+        },
+        {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE",
+          "localSnapshot": ".local/data-28-shroomifier/LICENSE",
+          "sha256": "3d4fb56e4fdf44bd8e436d96cb515d2c72cb4a70bec6e68955f0c881bf74b4cd"
+        }
+      ],
+      "documentationLicenseText": "MIT License\n\nCopyright (c) 2024 Thilo Reich\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+      "attribution": {
+        "creator": "Thilo Reich (T3hlo)",
+        "licenseName": "MIT License",
+        "licenseUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/LICENSE",
+        "notice": "Copyright (c) 2024 Thilo Reich. Based on the Shroomifier README, configuration and firmware at Git 6bed73e under the MIT License, including associated documentation. 한국어 발췌·요약과 코드 대조 설명을 추가했습니다. 원저작권 및 MIT 허가·면책 전문은 LICENSE 링크 및 판본 메타데이터에 보존했습니다. 배선도·원본 제3자 드라이버·사진은 수록하지 않았습니다."
+      }
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "purpose",
+        "level": 1,
+        "ordinal": 0,
+        "title": "사용 환경 및 목적: 버섯 재배 텐트용 Shroomifier와 제어 구성",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L3-L23",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "level": 1,
+        "ordinal": 1,
+        "title": "온도와 습도를 측정하는 센서 모델 SHT31 선택 및 DHT22 고습도에서의 제작자 경험",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L27-L34",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "hardware",
+        "level": 1,
+        "ordinal": 2,
+        "title": "가습 모듈과 팬·물통 크기 및 전원 구성",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L29-L45",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "refill",
+        "level": 1,
+        "ordinal": 3,
+        "title": "선택 사항인 수도 연결과 플로트 밸브·물통 구성",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L53-L57",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "software",
+        "level": 1,
+        "ordinal": 4,
+        "title": "MicroPython 설치 및 Pico에 복사하는 파일",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L59-L87",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "startup-ui",
+        "level": 1,
+        "ordinal": 5,
+        "title": "시작할 때 화면 점멸, 버튼과 가변저항으로 목표 습도 선택",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L106-L110",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "config",
+        "level": 1,
+        "ordinal": 6,
+        "title": "설정 파일 targetHum 항목의 읽기 방식 및 읽기 실패 시 85% RH 대체값",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py#L72-L104",
+          "sourceDocumentSha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        }
+      },
+      {
+        "sectionKey": "config-example",
+        "level": 1,
+        "ordinal": 7,
+        "title": "배포된 config.json 예시: targetHum 목표 습도 35%",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/config.json#L1",
+          "sourceDocumentSha256": "eaa5f022b627e9391a581d612604d87637bfa6746fc4e7b3d8c58c88ec8b24e4"
+        }
+      },
+      {
+        "sectionKey": "ongoing-ui",
+        "level": 1,
+        "ordinal": 8,
+        "title": "운전 도중 길게 누르기 안내와 소스 코드의 즉시 반영 차이",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py#L107-L195",
+          "sourceDocumentSha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        }
+      },
+      {
+        "sectionKey": "threshold",
+        "level": 1,
+        "ordinal": 9,
+        "title": "가습 시작 기준 tolerance와 목표값 대비 허용차",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py#L7-L204",
+          "sourceDocumentSha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        }
+      },
+      {
+        "sectionKey": "overshoot",
+        "level": 1,
+        "ordinal": 10,
+        "title": "목표 도달 뒤 연장 가동 min_overshoot 기본 시간",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py#L7-L210",
+          "sourceDocumentSha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        }
+      },
+      {
+        "sectionKey": "display",
+        "level": 1,
+        "ordinal": 11,
+        "title": "현재 상대 습도 표시와 온도 출력의 실제 코드 범위",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/main.py#L168-L197",
+          "sourceDocumentSha256": "c8dfe92a2001398cabf353ad364620197c6bd37bb4c10d35351df0edd46d4ce4"
+        }
+      },
+      {
+        "sectionKey": "sensor-recovery",
+        "level": 1,
+        "ordinal": 12,
+        "title": "센서 오류 시 전원 리셋의 미구현 상태",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L89-L104",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      },
+      {
+        "sectionKey": "safety",
+        "level": 1,
+        "ordinal": 13,
+        "title": "물과 전기 사용 주의, 환자·어린이 사용 등 확인되지 않은 안전 범위",
+        "metadata": {
+          "sourceUrl": "https://github.com/T3hlo/Shroomifier/blob/6bed73e2b0054287cc62bd1c67c6fb6d5b1cf79c/README.md#L9-L11",
+          "sourceDocumentSha256": "106f3bbda3327607d7ff36f43c2ad184814b717d441ca507749621476a02b175"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "purpose",
+        "contentType": "overview",
+        "content": "Shroomifier는 Thilo Reich가 버섯 재배 텐트의 습도를 조절하기 위해 만든 Raspberry Pi Pico 기반 가습기 시스템입니다. 원문에서 설명하는 사용 환경은 버섯 재배 텐트입니다. SHT31 온습도 센서를 사용합니다. TM1637 표시 모듈과 목표 습도를 설정하는 버튼 및 가변저항(포텐셔미터)으로 조작합니다. 침실 가습기나 환자 치료를 위한 의료용 장치로 사용하는 방법 및 이러한 사용 환경의 안전성이나 인증은 원문에서 확인되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "contentType": "reference",
+        "content": "온도와 습도를 측정하는 온습도 센서의 모델명은 SHT31입니다. 제작자가 시험한 다른 센서(DHT22 포함)는 짧은 기간 뒤 오작동하거나 고습도에서 부정확한 문제가 있었다고 설명합니다. 방수형 SHT31을 선택하라고 권장합니다. 정확도 수치나 센서의 수명, 교정 절차는 제시하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "hardware",
+        "contentType": "reference",
+        "content": "텐트 크기에 맞는 분무 모듈(포거, fogger)과 충분한 크기의 물통을 선택합니다. 팬은 12V 또는 이에 비슷한 정격의 방수형 PC 팬을 예로 듭니다. 전원 스위치는 필수로 제시하지 않지만 추천합니다. 분무기와 팬, Pico의 전원 사양은 부품별로 다르며 문서의 예는 분무기 24V AC, 팬 12V DC, Pico 5V DC입니다. 이 수치는 모든 분무기나 일체형 전원의 공통 정격이 아닙니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "refill",
+        "contentType": "procedure",
+        "content": "수도에 연결해 물을 자동 보충하는 구성은 선택 사항입니다. 제작자는 SonicAir 23L의 플로트 밸브 부품을 사용했습니다. 물 연결에는 정원 호스 연결구보다 세탁기 호스를 사용하라고 안내합니다. 자동 급수 구성에서는 물통을 더 얕게 만드는 것을 제안하며, 물통 내부에서 무엇인가 자랄 위험을 조금 줄이려는 목적입니다. 자동 급수는 살균이나 안전한 수질을 보장하지 않으며 정확한 물통 용량이나 세척 주기는 명시하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "software",
+        "contentType": "procedure",
+        "content": "Shroomifier의 소프트웨어 설정은 Raspberry Pi Pico에 MicroPython을 설치한 뒤 main.py, sht31.py, tm1637.py, config.json 네 파일을 복사하는 방식입니다. config.json의 targetHum으로 목표 상대 습도를 지정하고, 설정을 마친 Pico에 전원을 공급해 버섯 재배 텐트에서 사용하도록 설명합니다. 이 한국어 안내는 전기 배선이나 분무기 자체 조립 절차를 담지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "startup-ui",
+        "contentType": "procedure",
+        "content": "전원을 켰을 때 화면이 깜빡입니다. 시작 시 표시 화면이 점멸하는 동안 버튼을 누르고 가변저항(포텐셔미터)을 돌려 목표 습도를 선택할 수 있다고 문서가 설명합니다. 목표 습도 선택 뒤 버튼을 한 번 더 누르면 선택 모드에서 나가고 표시 화면의 점멸이 멈춰 운전 모드로 돌아간다고 안내합니다. 문서에는 운전 중에도 버튼을 길게 누르면 표시 화면이 잠깐 꺼지고 빠르게 깜빡이는 선택 상태에 들어간다고 적혀 있습니다. 단, 이 고정 판본에서 선택값이 현재 운전 목표에 즉시 반영된다는 점은 별도로 확인되지 않습니다(펌웨어 검토 구간 참조).",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "config",
+        "contentType": "reference",
+        "content": "고정 판본 main.py는 config.json의 targetHum 항목을 읽어 운전 목표 상대 습도(% RH)를 설정합니다. 파일을 읽지 못하거나 항목을 읽는 과정에서 오류가 발생하면 코드의 대체 목표값은 85% RH입니다. 이는 오류 시 코드에 설정된 값이며 버섯 종류나 사람이 있는 실내에 대한 권장 습도는 아닙니다. 버튼으로 선택한 값은 config.json에 기록하는 동작을 시도하며 기록 실패 시 오류 메시지를 출력하도록 되어 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "config-example",
+        "contentType": "reference",
+        "content": "이 판본에 함께 배포된 설정 예시 파일 config.json의 목표 상대 습도 항목 이름은 targetHum이고 값은 35입니다. main.py의 설정값 사용 방식에 따르면 목표 상대 습도 35% RH에 해당합니다. 특정 버섯의 권장 재배 습도나 가습기 정격 성능을 의미하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "ongoing-ui",
+        "contentType": "procedure",
+        "content": "문서에 기재된 운전 중 목표 변경을 고정 판본 main.py의 소스 코드에서 대조했습니다. 이 판본의 운전 루프는 버튼 입력을 확인하여 change_target 함수를 호출하며, 함수의 반환값을 현재 운전 목표 변수에 대입하지 않습니다. 함수는 사용자가 버튼으로 확정한 값을 config.json에 기록하려 시도합니다. 따라서 선택값이 운전 중 즉시 반영된다고 보장할 수 없습니다. 기록에 성공한 파일의 값은 다음 프로그램 시작 시 읽도록 작성되어 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "threshold",
+        "contentType": "reference",
+        "content": "이 판본의 main.py에서 가습 시작 조건은 측정 상대 습도가 목표 상대 습도에서 목표값에 tolerance를 곱한 값을 뺀 기준보다 낮을 때입니다. tolerance의 소스 기본값은 0.01(목표값의 1%)입니다. 고정 판본의 코드 조건을 요약한 것이며 습도 센서 측정 오차 범위나 목표 도달 보증이 아닙니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "overshoot",
+        "contentType": "reference",
+        "content": "측정 습도가 가동 중 목표 상대 습도에 도달하면 두 릴레이가 꺼지기 전 min_overshoot로 지정한 시간 동안 가동을 더 이어가도록 코드가 작성되어 있습니다. 고정 판본 main.py의 min_overshoot 기본값은 3분입니다. 이 판본에서 해당 변수가 정의된 실제 파일은 main.py입니다. 이는 펌웨어 코드 검토 결과이며 실제 공간 습도가 목표보다 얼마 더 올라가는지는 제시되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "display",
+        "contentType": "note",
+        "content": "고정 판본 main.py는 운전 루프의 센서 측정 온도와 상대 습도를 콘솔에 출력하지만 TM1637 화면에는 현재 측정 상대 습도를 표시하도록 작성되어 있습니다. 따라서 이 판본에서 온도가 화면에 번갈아 표시된다고 단정할 수 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "sensor-recovery",
+        "contentType": "note",
+        "content": "설계의 SHT31 센서는 필요 시 전원을 꺼볼 수 있도록 Pico의 핀을 통해 전원을 공급하는 방식으로 설명합니다. 제작자는 SHT31에서 전원 복구가 필요한 오류를 경험하지 않았기 때문에 이 고정 판본에는 센서 자동 전원 복구를 구현하지 않았다고 밝힙니다. 오류 코드나 자동 복구 절차를 안내하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      },
+      {
+        "sectionKey": "safety",
+        "contentType": "warning",
+        "content": "제작자는 물통과 전기가 함께 사용되는 제작이라는 점을 경고하며 관련 작업을 이해하는 경우에만 시도할 것을 당부합니다. 원문은 버섯 재배 텐트용 DIY 가습기 자료입니다. 한국어 발췌에는 전원 배선·전기 부품 수리·물통 내 전기 작업 절차를 수록하지 않습니다. 환자 치료를 위한 의료용 사용과 어린이 사용 적합성, 전기 안전 인증, 정확한 물통 세척·살균 주기, 에센셜 오일이나 약물 첨가 허용 여부 또는 다른 상용 가습기 호환성은 확인되지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "README의 운용 지시와 고정 코드의 실제 구현 여부를 대조한 발췌입니다. 실제 기기 시험이나 소비자 제품 안전 판정은 아닙니다."
+        }
+      }
+    ]
+  }
+]

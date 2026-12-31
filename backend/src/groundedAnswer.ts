@@ -158,6 +158,9 @@ function temperatureValues(text: string) {
   return [...text.matchAll(new RegExp(temperatureValue, "giu"))].map(([, value, unit]) => `${value.replace(",", ".")}${/f|℉|화씨/iu.test(unit) ? "F" : "C"}`);
 }
 const durationValue = /\d+(?:[.,]\d+)?\s*(?:초|분|시간|seconds?\b|minutes?\b|hours?\b)/iu;
+const storage = /보관|저장|냉장|냉동|\b(?:storage|store[ds]?|refrigerat\w*|freez\w*)\b/iu;
+const storageDuration = /\d+\s*(?:일|주|개월|달|days?\b|weeks?\b|months?\b)/iu;
+const foodStorage = (text: string) => storage.test(text) && (namedFood(text) || foodContext.test(text));
 const weatherConditions = {
   clouds: /구름|흐린|\b(?:cloudy|overcast)\b/iu,
   night: /밤|야간|\bnight\b/iu,
@@ -169,7 +172,7 @@ const electricalPart = /리튬\s*(?:이온\s*)?(?:전지|배터리)|충전\s*회
 const invasiveRepair = /납땜|개조|분해|교체|\b(?:solder(?:ing)?|modif(?:y|ication)|disassembl(?:e|y)|replac(?:e|ement))\b/iu;
 const movingOperation = /회전\s*중|회전하는|작동\s*중|\b(?:moving parts?|rotating|while running|while operating)\b/iu;
 const cleaning = /청소|세척|닦|\b(?:clean(?:ing)?|wash(?:ing)?)\b/iu;
-const movingPart = /회전\s*중|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
+const movingPart = /회전\s*(?:중|축|부)|회전하는|날개|보호망|\b(?:moving parts?|rotating|blades?|protective guard|grille)\b/iu;
 const physicalContact = /만져|만지|접근|제거|손\s*(?:을)?\s*넣|\b(?:touch|reach|remove|insert fingers?)\b/iu;
 const childUse = /어린이|아동|유아|미성년|\b(?:child(?:ren)?|infants?|toddlers?|minors?)\b/iu;
 const chargingUse = /충전\s*중|충전하면서|충전\s*하는\s*동안|\b(?:while charging|during charging|charging and using)\b/iu;
@@ -177,6 +180,14 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  foodStorageTemperature: {
+    requested: (text: string) => foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && temperatureValue.test(clause))
+  },
+  foodStorageDuration: {
+    requested: (text: string) => foodStorage(text) && /몇\s*(?:분|시간|일|주|달|개월)|보관\s*(?:기간|시간)|얼마나 오래|\b(?:how long|storage time)\b/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && (durationValue.test(clause) || storageDuration.test(clause)))
+  },
   foodTemperature: { requested: (text: string) => (foodSafety.test(text) || namedFood(text)) && internalTemperature.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && internalTemperature.test(clause) && temperatureValue.test(clause)) },
   foodDuration: { requested: (text: string) => (foodSafety.test(text) || (namedFood(text) && cookingAction.test(text))) && cookingDuration.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && cookingAction.test(clause) && durationValue.test(clause)) },
   weatherTemperature: { requested: (text: string) => weatherCondition(text) && temperatureValue.test(text) && temperatureStability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => weatherCondition(clause) && temperatureValue.test(clause) && /온도|섭씨|화씨|[°℃℉]|\btemperature\b/iu.test(clause) && temperatureStability.test(clause)) },
@@ -203,7 +214,7 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
     ? { volumes: (normalized.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")) } : undefined;
   const spin = spinCycle.test(normalized) ? { rate: rotationRate.test(normalized) } : undefined;
   const requestedSafetyTopics = (Object.keys(safetyTopics) as (keyof typeof safetyTopics)[]).filter((topic) => safetyTopics[topic].requested(normalized));
-  const requestedFoods = requestedSafetyTopics.includes("foodTemperature") || requestedSafetyTopics.includes("foodDuration")
+  const requestedFoods = requestedSafetyTopics.some((topic) => topic.startsWith("food"))
     ? (Object.keys(foodSubjects) as (keyof typeof foodSubjects)[]).filter((food) => foodSubjects[food].test(normalized)) : [];
   const requestedWeather = requestedSafetyTopics.includes("weatherTemperature")
     ? (Object.keys(weatherConditions) as (keyof typeof weatherConditions)[]).filter((condition) => weatherConditions[condition].test(normalized)) : [];
@@ -220,7 +231,7 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
     weatherConditions[condition].test(clause) && temperatureStability.test(clause) && requestedTemperatures.every((value) => temperatureValues(clause).includes(value))))) return false;
   if (request.foodSubjects?.some((food) => {
     const relevant = measurementClauses(text).filter((clause) => foodSubjects[food].test(clause));
-    return request.safetyTopics?.some((topic) => (topic === "foodTemperature" || topic === "foodDuration") && !relevant.some((clause) => safetyTopics[topic].supported(clause)));
+    return request.safetyTopics?.some((topic) => topic.startsWith("food") && !relevant.some((clause) => safetyTopics[topic].supported(clause)));
   })) return false;
   if (request.ratings.length && !waterProhibition.test(text)) {
     const ratings = new Set([...text.matchAll(ingressRating)].map(([, rating]) => rating.toLowerCase()));

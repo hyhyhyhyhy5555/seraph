@@ -1,0 +1,66 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { API_URL, modelIdentity, parseManualModelAlias } from "./api";
+
+export type SavedManual = {
+  manualId: string;
+  modelAlias?: string;
+  label: string;
+};
+
+const storageKey = `@seraph/saved-manuals/${encodeURIComponent(API_URL)}`;
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+function readManual(value: unknown): SavedManual | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { manualId, modelAlias, label } = value as Record<string, unknown>;
+  if (typeof manualId !== "string" || !uuid.test(manualId) || typeof label !== "string" ||
+      !label.trim() || label.length > 512 || /[\u0000-\u001f\u007f]/u.test(label) ||
+      (modelAlias !== undefined && typeof modelAlias !== "string")) return null;
+  const alias = parseManualModelAlias(modelAlias);
+  if (alias === null) return null;
+  return { manualId: manualId.toLowerCase(), ...(alias ? { modelAlias: alias } : {}), label: label.trim() };
+}
+
+export function savedManualKey(manual: Pick<SavedManual, "manualId" | "modelAlias">) {
+  return JSON.stringify([manual.manualId.toLowerCase(), modelIdentity(manual.modelAlias ?? "")]);
+}
+
+async function readStoredManuals() {
+  const stored = await AsyncStorage.getItem(storageKey);
+  if (!stored) return [];
+  let values: unknown;
+  try { values = JSON.parse(stored); } catch { return []; }
+  if (!Array.isArray(values)) return [];
+
+  const manuals = new Map<string, SavedManual>();
+  for (const value of values) {
+    const manual = readManual(value);
+    if (manual && !manuals.has(savedManualKey(manual))) manuals.set(savedManualKey(manual), manual);
+  }
+  return [...manuals.values()];
+}
+
+let pending: Promise<void> = Promise.resolve();
+function withStorage<T>(operation: () => Promise<T>): Promise<T> {
+  const next = pending.then(operation);
+  pending = next.then(() => undefined, () => undefined);
+  return next;
+}
+
+export function listSavedManuals() {
+  return withStorage(readStoredManuals);
+}
+
+export async function setSavedManual(manual: SavedManual, saved: boolean) {
+  const item = readManual(manual);
+  if (!item) throw new Error("Invalid saved manual");
+  return withStorage(async () => {
+    const key = savedManualKey(item);
+    const stored = await readStoredManuals();
+    const remaining = stored.filter((entry) => savedManualKey(entry) !== key);
+    const manuals = saved ? [item, ...remaining] : remaining;
+    await AsyncStorage.setItem(storageKey, JSON.stringify(manuals));
+    return manuals;
+  });
+}

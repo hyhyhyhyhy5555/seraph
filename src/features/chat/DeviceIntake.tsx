@@ -18,6 +18,7 @@ type DeviceIntakeProps = {
   recentManualError?: string;
   onRecentManualSelect?: (manual: RecentManual) => void;
   onClearRecentManuals?: () => void;
+  onOpenSavedManuals?: () => void;
 };
 
 const issues = [
@@ -52,7 +53,7 @@ function categoryPriority(category: Category) {
   return category.manualCount > 0 ? 1 : 0;
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals }: DeviceIntakeProps) {
+export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals, onOpenSavedManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
@@ -146,6 +147,9 @@ export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, s
   return (
     <View style={styles.panel}>
       {greeting}
+      {!filter.category && !filter.query.trim() && onOpenSavedManuals ? (
+        <Button label="저장한 설명서" leadingIcon="bookmark-outline" variant="secondary" onPress={onOpenSavedManuals} />
+      ) : null}
       {!filter.category && !filter.query.trim() && Boolean(recentManuals?.length) && onRecentManualSelect ? (
         <View style={styles.section}>
           <View style={styles.categoryHeading}>

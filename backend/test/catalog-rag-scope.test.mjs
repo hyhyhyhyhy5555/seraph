@@ -62,6 +62,8 @@ test("scoped procedure targets distinguish other appliances from aliases, settin
   for (const question of [
     "Entropie Four Solaire: 삼성 비스포크 전기 오븐에도 이 오븐의 반사판과 겨울 각도를 똑같이 적용해도 돼요?",
     "다른 회사 오븐에도 이 오븐의 가열 절차를 그대로 적용할까요?",
+    "다른 회사 냉장고에도 이 농장 워크인 냉장고의 운전 방식을 그대로 적용하나요?",
+    "LG 트롬 전기식 건조기에도 이 장치의 조작 방식을 그대로 적용해도 되나요?",
     "Entropie Four Solaire: NU007 Solar Cooker의 여름 각도와 수동 추적 간격이 같나요?",
     "Entropie Four Solaire: 타사 모델에도 조작법을 그대로 적용하세요."
   ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), true, question);

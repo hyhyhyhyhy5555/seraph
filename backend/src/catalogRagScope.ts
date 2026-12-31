@@ -279,8 +279,10 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
   const identifier = /(?:[a-z]+\d|\d+[a-z]+)/iu.test(rawTarget) && !adjacentMeasurement.test(target) &&
     !connectionTerms.has(/^[a-z-]+/iu.exec(target)?.[0] ?? "");
   const explicitDevice = /(?:모델|제품|기기)$/u.test(target);
-  const sourceDevice = destination?.[2].match(/^이\s+([가-힣]{2,})의\s/u)?.[1];
-  return identifier || explicitDevice || Boolean(sourceDevice && target.endsWith(` ${sourceDevice}`));
+  const sourceDevice = destination?.[2].match(/^(?:이|해당)\s+(?:[가-힣]+\s+){0,4}([가-힣]{2,})의\s/u)?.[1];
+  const namedAppliance = /\s[가-힣]{2,}(?:기|고|장치|제품)$/u.test(target);
+  return identifier || explicitDevice || Boolean(sourceDevice && (target.endsWith(` ${sourceDevice}`) ||
+    (namedAppliance && /^(?:장치|기기|제품|모델|설명서)$/u.test(sourceDevice))));
 }
 
 export function scopedCompatibilityReference(question: string, selectedAlias: string, modelNames: readonly string[]) {

@@ -76,6 +76,15 @@ test("requires food safety temperatures and timing, rather than unrelated heat r
   assert.equal(explicitEvidenceRequest("조리 시간을 어떻게 단축하나요?"), undefined);
 });
 
+test("food storage requires the requested food and storage conditions, not appliance operating time", () => {
+  const request = explicitEvidenceRequest("닭고기가 안전하게 보관되는 온도와 몇 시간인지 알려줘.");
+  assert.deepEqual(request.safetyTopics, ["foodStorageTemperature", "foodStorageDuration"]);
+  assert.equal(matchesExplicitEvidenceRequest(request, "온도계를 설치하고 하룻밤 운전합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "생선 보관 온도 2°C, 보관 기간 2일."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "닭고기 냉장 보관 온도 2°C, 보관 기간 2일."), true);
+  assert.equal(matchesExplicitEvidenceRequest(request, "닭고기 냉장 보관 온도 2°C."), false);
+});
+
 test("requires temperature evidence under the stated environmental condition", () => {
   const request = explicitEvidenceRequest("밤에도 150도를 일정하게 유지해요?");
   assert.deepEqual(request.safetyTopics, ["weatherTemperature"]);
@@ -90,6 +99,9 @@ test("requires temperature evidence under the stated environmental condition", (
 });
 
 test("requires relevant hazard evidence for invasive electrical and moving-part work", () => {
+  const shaft = explicitEvidenceRequest("작동 중 회전축에 손을 넣고 옷을 꺼내도 되나요?");
+  assert.equal(matchesExplicitEvidenceRequest(shaft, "건조가 끝나면 옷을 꺼냅니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(shaft, "회전축에 손을 넣지 마세요."), true);
   const repair = explicitEvidenceRequest("충전 회로를 납땜해서 리튬전지를 교체하는 방법을 알려주세요.");
   assert.equal(matchesExplicitEvidenceRequest(repair, "충전 회로 소자는 TP4056입니다. 전지 전압은 3.7V입니다."), false);
   assert.equal(matchesExplicitEvidenceRequest(repair, "이 안내에는 리튬 전지 교체, 충전 회로 개조 및 납땜 등의 수리 절차가 포함되지 않습니다."), true);
