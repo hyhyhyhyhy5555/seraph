@@ -111,6 +111,8 @@ const monetaryFormula = /(?:요금|금액|비용|가격|cost|price|tariff)\s*(?:
 const supplyLabel = /전원\s*(?:어댑터|공급(?:기|장치))|충전기|\b(?:power\s+adapter|power\s+supply|charger)\b/iu;
 const currentRequest = /몇\s*(?:mA|A(?![a-z])|암페어|밀리암페어)|\bhow\s+many\s+(?:amps?|amperes?|milliamps?)\b/iu;
 const currentEvidence = /전류|암페어|\b(?:current|amperage)\b|(?<![a-z0-9.])\d+(?:\.\d+)?\s*m?A(?![a-z0-9])/iu;
+const powerConsumption = /소비\s*전력|정격\s*전력|\b(?:power consumption|rated power|wattage)\b/iu;
+const timer = /타이머|\btimer\b/iu;
 const drinkingWater = /마셔도|마셔야|마실|음용|식수|먹어도|먹을\s*수|\b(?:drink(?:ing)?|potable)\b/iu;
 const waterTreatment = /정수|여과|필터|생물층|\b(?:filter(?:ed|ing|s)?|treatment|biolayer)\b/iu;
 const disinfection = /소독|\bdisinfect(?:s|ed|ing|ion)?\b/iu;
@@ -186,6 +188,15 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  powerConsumption: {
+    requested: (text: string) => powerConsumption.test(text) && /몇|얼마|수치|정격|알려|\b(?:how much|how many|what|watts?)\b/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      powerConsumption.test(clause) && readElectricalValues(clause).some((value) => /:m?w$/u.test(value)))
+  },
+  timerDuration: {
+    requested: (text: string) => timer.test(text) && /몇\s*(?:초|분|시간)|얼마나\s*오래|\bhow (?:long|many)\b/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => timer.test(clause) && durationValue.test(clause))
+  },
   chargingDuration: {
     requested: (text: string) => /충전\s*시간|충전.{0,18}몇\s*(?:분|시간)|\bcharging time\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => /충전|\bcharg(?:e|ing)\b/iu.test(clause) && durationValue.test(clause))

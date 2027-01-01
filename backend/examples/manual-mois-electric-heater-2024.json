@@ -1,0 +1,147 @@
+[
+  {
+    "title": "행정안전부 전기난로 화재 예방 안내 (2024년 공통 지침)",
+    "categorySlugPath": "appliances/heater",
+    "manufacturerName": "행정안전부",
+    "modelName": "전기난로 화재 예방 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "행정안전부의 2024년 겨울철 전기난로 화재 예방 안내입니다. 전기히터와 전기스토브의 사용 전 점검 및 과열 방지를 다룹니다.",
+    "revisionKey": "mois-electric-heater-2024-11-27",
+    "versionLabel": "2024-11-27 · 전기난로 화재 예방",
+    "applicableModels": [
+      "전기난로 화재 예방 안내",
+      "전기히터 화재 예방 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2024,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "localSnapshot": ".local/data-35-heater-qa.vrTMozDY/report.html",
+          "sha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "대한민국 정책브리핑 · 행정안전부 예방안내",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "대한민국 정책브리핑, 2024년 11월 27일 전기난로·장판 화재 예방 안내. 전기난로에 해당하는 본문만 요약했습니다."
+      },
+      "editionNote": "기사 본문의 전기난로 관련 사용 지침만 발췌했습니다. 사진, 통계표 및 전기장판 전용 안내는 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "inspection",
+        "level": 1,
+        "ordinal": 0,
+        "title": "보관 후 사용 전 점검",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      },
+      {
+        "sectionKey": "overheat",
+        "level": 1,
+        "ordinal": 1,
+        "title": "고온 사용과 과열",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      },
+      {
+        "sectionKey": "power",
+        "level": 1,
+        "ordinal": 2,
+        "title": "외출과 사용 후 전원",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      },
+      {
+        "sectionKey": "timer",
+        "level": 1,
+        "ordinal": 3,
+        "title": "타이머 활용",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      },
+      {
+        "sectionKey": "flammable",
+        "level": 1,
+        "ordinal": 4,
+        "title": "불이 붙기 쉬운 물건",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148936776",
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "inspection",
+        "content": "보관해 둔 전기난로를 다시 쓰기 전에 플러그, 전선과 열선을 살펴 헐거워지거나 피복이 벗겨진 곳이 없는지 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "overheat",
+        "content": "전기난로를 높은 온도로 사용할 때는 과열에 주의합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "power",
+        "content": "외출 등으로 장시간 자리를 비우거나 사용을 마친 뒤에는 전기난로의 전원을 반드시 끕니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "timer",
+        "content": "전기난로에 타이머 기능이 있다면 시간을 설정해 사용 중간에 작동을 잠시 멈추는 방법도 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "flammable",
+        "content": "전기난로 주변에는 종이, 옷, 수건처럼 불이 붙기 쉬운 물건을 가까이 두지 않습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

@@ -35,6 +35,17 @@ test("requires evidence for the requested operation, measurement or version tran
   }
 });
 
+test("requires the requested wattage and timer duration in the relevant clause", () => {
+  const watts = explicitEvidenceRequest("전기난로의 소비 전력은 몇 W인가요?");
+  assert.equal(matchesExplicitEvidenceRequest(watts, "외출할 때 전원을 끕니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(watts, "소비전력은 제품마다 다릅니다. 어댑터는 27 W입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(watts, "소비전력은 1~1.5 W입니다."), true);
+  const timer = explicitEvidenceRequest("타이머는 몇 분으로 설정해야 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(timer, "타이머로 작동을 멈춥니다. 예열은 2분 걸립니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(timer, "타이머를 30분으로 설정하세요."), true);
+  assert.equal(explicitEvidenceRequest("타이머를 어떻게 활용하나요?"), undefined);
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);

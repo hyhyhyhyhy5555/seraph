@@ -21,6 +21,10 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/고온/u.test(topic) && /주의|위험/u.test(topic)) {
+    expanded.add("높은 온도");
+    expanded.add("과열");
+  }
   if (/뜨거운|뜨거울/u.test(topic) && /세척/u.test(topic)) {
     expanded.add("뜨거");
     expanded.add("화상");

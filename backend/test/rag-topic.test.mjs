@@ -33,6 +33,7 @@ test("prioritizes co-occurring topic terms in an exact excerpt without mixing ed
 });
 
 test("common usage wording finds equivalent manual terminology", () => {
+  assert.ok(expandScopedRagTerms("고온 사용 시 무엇을 주의하나요?", ["고온", "주의"]).includes("과열"));
   assert.ok(expandScopedRagTerms("만든 목적은?", ["만든", "목적"]).includes("제작"));
   assert.ok(expandScopedRagTerms("팬은 무엇을 식히나요?", ["팬은", "식히나요"]).includes("팬의"));
   assert.ok(expandScopedRagTerms("받침을 사용하는 이유는?", ["받침", "사용", "이유"]).includes("목적"));
