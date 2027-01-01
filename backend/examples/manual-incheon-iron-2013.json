@@ -1,0 +1,107 @@
+[
+  {
+    "title": "인천광역시 다리미 사용과 에너지 절약 안내 (2013년 공통 지침)",
+    "categorySlugPath": "appliances/iron",
+    "manufacturerName": "인천광역시",
+    "modelName": "다리미 사용과 에너지 절약 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "인천광역시 에너지정책과의 2013년 생활가전 에너지 절약 자료 중 다리미 사용 시간, 옷감 분류와 온도 선택을 다룹니다.",
+    "revisionKey": "incheon-iron-2013-10-12",
+    "versionLabel": "2013-10-12 · 다림질과 에너지 절약",
+    "applicableModels": [
+      "다리미 사용과 에너지 절약 안내",
+      "다리미 절약 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2013,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+          "localSnapshot": ".local/data-39-iron.ejoP4QXw/report.html",
+          "sha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "인천광역시 에너지정책과 · 에너지관리공단 자료 발췌",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "인천광역시 에너지정책과, 2013년 10월 12일 ‘생활가전 이용시 에너지졀약’ 중 에너지관리공단에서 발췌한 다리미 지침을 요약했습니다."
+      },
+      "editionNote": "원문 중 다리미 항목의 세 가지 일반 지침만 요약했습니다. 다른 기기의 수치와 권고는 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "peak",
+        "level": 1,
+        "ordinal": 0,
+        "title": "전력 수요가 높은 시간대",
+        "metadata": {
+          "sourceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0"
+        }
+      },
+      {
+        "sectionKey": "sorting",
+        "level": 1,
+        "ordinal": 1,
+        "title": "옷감 종류별 다림질",
+        "metadata": {
+          "sourceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0"
+        }
+      },
+      {
+        "sectionKey": "temperature",
+        "level": 1,
+        "ordinal": 2,
+        "title": "옷감에 맞는 온도",
+        "metadata": {
+          "sourceUrl": "https://www.incheon.go.kr/env/ENV050101/view?nttNo=625",
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "peak",
+        "content": "전력 수요가 많은 피크 시간대에는 가급적 다리미 사용을 자제합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "sorting",
+        "content": "다림질할 옷감을 종류별로 모아 한꺼번에 다림질합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "temperature",
+        "content": "다리미 온도는 옷감의 종류에 맞게 선택합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "1ad8874e3bb7dad9c940c07b971b19893f24766e9de0790b921490d1ffcb21c0",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

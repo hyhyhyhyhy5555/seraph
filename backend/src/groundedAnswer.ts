@@ -105,6 +105,7 @@ const ingressRating = /\bip\s*([0-6x][0-9x])\b/giu;
 const waterProhibition = /방수(?:가|는)?\s*(?:아니|안\s*되|되지\s*않)|(?:물속|물)에\s*(?:넣|담그|잠기|잠그)[^.!?]{0,18}(?:지\s*마|안\s*됩|않)|\b(?:not waterproof|do not (?:immerse|submerge)|must not be (?:immersed|submerged))\b/iu;
 const immersion = /물속|침수|수심|깊이|\b(?:depth|immers(?:e|ion)|submerg(?:e|ed)|underwater)\b/iu;
 const lengthValue = /\d+(?:[.,]\d+)?\s*(?:m|cm|mm|meters?|metres?|미터|센티미터|밀리미터)(?![a-z0-9])/iu;
+const weightValue = /\d+(?:[.,]\d+)?\s*(?:kg|킬로그램|g|그램)(?![a-z])/iu;
 const wonQuestion = /(?:몇|얼마(?:나)?)\s*(?:원|krw)|\bhow\s+(?:much|many)\b[^?]{0,35}\b(?:won|krw)\b/iu;
 const wonAmount = /(?:₩|krw\s*)\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:원|krw|won)(?![a-z0-9])/iu;
 const monetaryFormula = /(?:요금|금액|비용|가격|cost|price|tariff)\s*(?:=|＝)|(?:단가|tariff|unit price)\s*(?:×|\*|곱)/iu;
@@ -188,6 +189,30 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  ironingTemperature: {
+    requested: (text: string) => /다리미|다림질/u.test(text) && /몇\s*도/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /다리미|다림질|옷감|소재/u.test(clause) && temperatureValue.test(clause))
+  },
+  preheatDuration: {
+    requested: (text: string) => /예열/u.test(text) && /몇\s*(?:초|분|시간)|얼마나|소요\s*시간/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => /예열/u.test(clause) && durationValue.test(clause))
+  },
+  autoOffDuration: {
+    requested: (text: string) => /자동\s*(?:꺼짐|종료|전원\s*차단)/u.test(text) && /몇\s*(?:초|분|시간)|얼마나/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /자동/u.test(clause) && /꺼|종료|차단/u.test(clause) && durationValue.test(clause))
+  },
+  weight: {
+    requested: (text: string) => !/최대\s*(?:무게|중량)/u.test(text) && /무게|중량/u.test(text) && /몇\s*(?:kg|g|킬로그램|그램)/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /무게|중량/u.test(clause) && weightValue.test(clause))
+  },
+  cordStorage: {
+    requested: (text: string) => /전선|전원\s*코드/u.test(text) && /감아|감는|말아/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /전선|전원\s*코드/u.test(clause) && /감아|감지|감는|말아|말지/u.test(clause))
+  },
   oilFireHazard: {
     requested: (text: string) => /기름|식용유|튀김유/u.test(text) && /물/u.test(text) && /위험|왜|어떤\s*일/u.test(text),
     supported: (text: string) => /물/u.test(text) && /화상|불꽃|번지|번질/u.test(text)
@@ -212,9 +237,9 @@ const safetyTopics = {
       /필터/u.test(clause) && /교체|갈아|세척|청소/u.test(clause) && (storageDuration.test(clause) || durationValue.test(clause)))
   },
   maximumLoad: {
-    requested: (text: string) => /최대\s*(?:무게|하중|적재량)|몇\s*(?:kg|킬로그램).{0,10}(?:넣|담)/iu.test(text),
+    requested: (text: string) => /최대\s*(?:무게|중량|하중|적재량)|몇\s*(?:kg|킬로그램).{0,10}(?:넣|담)/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>
-      /최대|한도|하중|적재량|까지/u.test(clause) && /\d+(?:[.,]\d+)?\s*(?:kg|킬로그램|g|그램)(?![a-z])/iu.test(clause))
+      /최대|한도|하중|적재량|까지/u.test(clause) && weightValue.test(clause))
   },
   defrostInterval: {
     requested: (text: string) => /성에|제상/u.test(text) && /주기|며칠|얼마나\s*자주/u.test(text),

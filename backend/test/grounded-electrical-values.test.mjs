@@ -82,6 +82,22 @@ test("requires evacuation guidance for a spreading fire and the actual risk of u
   assert.equal(matchesExplicitEvidenceRequest(water, "물을 뿌리면 불꽃이 튀어 화상을 입을 수 있습니다."), true);
 });
 
+test("distinguishes general ironing advice from device settings and cord storage", () => {
+  const general = "옷감에 맞는 온도를 선택하고 피크 시간에는 사용을 자제합니다.";
+  for (const [question, evidence] of [
+    ["면 소재는 몇 도로 다림질하나요?", "다림질 온도는 120°C입니다."],
+    ["예열하는 시간은 몇 분인가요?", "예열은 2분 걸립니다."],
+    ["자동 꺼짐 시간은 몇 분인가요?", "5분 후 자동으로 꺼집니다."],
+    ["다리미 무게는 몇 kg인가요?", "본체 무게는 1.2kg입니다."],
+    ["전선을 감아도 되나요?", "전선을 본체에 감지 마세요."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(request, general), false);
+    assert.equal(matchesExplicitEvidenceRequest(request, evidence), true);
+  }
+  assert.equal(explicitEvidenceRequest("다리미 온도를 정하는 기준은 무엇인가요?"), undefined);
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);
