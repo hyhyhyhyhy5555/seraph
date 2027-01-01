@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import type { ScrollViewInstance } from "react-native";
+import type { LayoutChangeEvent, ScrollViewInstance } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Icon, Text } from "@/components/ui";
@@ -55,15 +55,17 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
     return () => cancelAnimationFrame(frame);
   }, [messages]));
 
-  function scrollToLatestMessage() {
+  function scrollToLatestMessage(answerTop?: number) {
     if (messages.length === 0 && !isSending) {
       if (lastAutoScroll.current) scrollRef.current?.scrollTo({ y: 0, animated: false });
       lastAutoScroll.current = null;
       return;
     }
+    if (!isSending && messages.at(-1)?.role === "assistant" && answerTop === undefined) return;
     if (lastAutoScroll.current?.messages === messages && lastAutoScroll.current.isSending === isSending) return;
     lastAutoScroll.current = { messages, isSending };
-    scrollRef.current?.scrollToEnd({ animated: true });
+    if (answerTop !== undefined) scrollRef.current?.scrollTo({ y: answerTop, animated: true });
+    else scrollRef.current?.scrollToEnd({ animated: true });
   }
 
   return (
@@ -72,7 +74,7 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
       contentContainerStyle={styles.content}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
-      onContentSizeChange={scrollToLatestMessage}
+      onContentSizeChange={() => scrollToLatestMessage()}
       onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
@@ -84,6 +86,9 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           key={message.id}
           message={message}
           isSending={isSending}
+          onLayout={!isSending && index === messages.length - 1 && message.role === "assistant"
+            ? (event) => scrollToLatestMessage(event.nativeEvent.layout.y)
+            : undefined}
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
           onReportAnswer={onReportAnswer}
@@ -100,9 +105,10 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
   );
 }
 
-function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, onOpenManual, editionAction, onReportAnswer }: {
+function MessageBubble({ message, isSending, onLayout, onClarificationSelect, onRequestManual, onOpenManual, editionAction, onReportAnswer }: {
   message: ChatMessage;
   isSending: boolean;
+  onLayout?: (event: LayoutChangeEvent) => void;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
   onRequestManual?: ChatMessageListProps["onRequestManual"];
   onOpenManual?: ChatMessageListProps["onOpenManual"];
@@ -115,7 +121,7 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
   const options = !isUser && onClarificationSelect ? message.clarification?.options : undefined;
 
   return (
-    <View style={[styles.messageRow, isUser && styles.userMessageRow]}>
+    <View onLayout={onLayout} style={[styles.messageRow, isUser && styles.userMessageRow]}>
       {!isUser ? (
         <View style={styles.avatar}>
           <Icon name="sparkles" size="md" color="ai" />

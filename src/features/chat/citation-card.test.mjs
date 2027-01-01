@@ -208,6 +208,21 @@ test("returning from an edition restores the original position only in the same 
   assert.equal(scrolls.length, 1);
 });
 
+test("a new answer scrolls to its first line only once, even when the evidence expands", (t) => {
+  const { render, scrolls } = fixture(t);
+  const question = { id: "question", role: "user", text: "사용 방법" };
+  const messages = [question, assistantMessage([citation])];
+  const view = render(messages);
+  const answer = find(view, "View", (props) => typeof props.onLayout === "function");
+  assert.ok(answer);
+  view.props.onContentSizeChange();
+  answer.onLayout({ nativeEvent: { layout: { y: 132, height: 770 } } });
+  assert.deepEqual(scrolls, [{ y: 132, animated: true }]);
+  answer.onLayout({ nativeEvent: { layout: { y: 132, height: 870 } } });
+  view.props.onContentSizeChange();
+  assert.equal(scrolls.length, 1);
+});
+
 test("product picker changes keep the scroll position until a chat turn", (t) => {
   const { render, scrolls } = fixture(t);
   const header = { type: "View", props: { children: "제품 선택" } };
@@ -227,6 +242,7 @@ test("citation expands selectable text without scrolling the chat and collapses 
   const { render, scrolls } = fixture(t);
   const messages = [assistantMessage([citation])];
   let view = render(messages);
+  find(view, "View", (props) => props.onLayout).onLayout({ nativeEvent: { layout: { y: 48 } } });
   view.props.onContentSizeChange();
 
   assert.equal(button(view, "근거 발췌 보기")["aria-expanded"], false);
@@ -244,7 +260,7 @@ test("citation expands selectable text without scrolling the chat and collapses 
   view.props.onContentSizeChange();
   assert.equal(button(view, "근거 발췌 보기")["aria-expanded"], false);
   assert.equal(find(view, "Text", (props) => props.children === excerpt), undefined);
-  assert.deepEqual(scrolls, [{ animated: true }]);
+  assert.deepEqual(scrolls, [{ y: 48, animated: true }]);
 
   assert.equal(button(view, "근거 발췌 보기").accessibilityActions[0].name, "expand");
   button(view, "근거 발췌 보기").onAccessibilityAction({ nativeEvent: { actionName: "expand" } });
