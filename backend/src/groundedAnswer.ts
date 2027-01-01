@@ -189,6 +189,21 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  kneadingPaddle: {
+    requested: (text: string) => /반죽\s*날/u.test(text) && /역할|어떤\s*일|어디에서/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /반죽\s*날/u.test(clause) && /재료를\s*반죽|섞|치대/u.test(clause))
+  },
+  bakingTemperature: {
+    requested: (text: string) => /제빵|빵|굽기/u.test(text) && /몇\s*도/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /굽|구울|제빵|오븐/u.test(clause) && temperatureValue.test(clause))
+  },
+  dishwasherCleaning: {
+    requested: (text: string) => /식기\s*세척기/u.test(text) && /세척해도|씻어도|넣어도|사용해도|가능/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /식기\s*세척기/u.test(clause) && /가능|금지|사용하지|넣지|안\s*됩|세척할\s*수|사용할\s*수/u.test(clause))
+  },
   ironingTemperature: {
     requested: (text: string) => /다리미|다림질/u.test(text) && /몇\s*도/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>

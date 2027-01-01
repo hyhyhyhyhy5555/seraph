@@ -1,0 +1,207 @@
+[
+  {
+    "title": "Wikibooks 제빵기 일반 사용 안내 (2024년 공통 지침)",
+    "categorySlugPath": "appliances/bread-maker",
+    "manufacturerName": "Wikibooks",
+    "modelName": "제빵기 일반 사용 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "위키책 조리서의 제빵기 사용 순서와 일부 기기의 기능을 정리한 한국어 안내입니다.",
+    "revisionKey": "wikibooks-bread-machine-4417165",
+    "versionLabel": "2024-06-21 · oldid 4417165",
+    "applicableModels": [
+      "제빵기 일반 사용 안내",
+      "제빵기 사용 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2024,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "localSnapshot": ".local/data-40-bread-machine.HJL2wvFH/report.html",
+          "sha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "attribution": {
+        "creator": "Wikibooks contributors",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Wikibooks contributors, Cookbook: Bread Machine, 2024-06-21 판본을 한국어로 요약했습니다. 기여자 이력 https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&action=history · 한국어 요약도 CC BY-SA 4.0으로 제공합니다."
+      },
+      "editionNote": "영문 텍스트의 제빵 절차와 기능을 한국어로 요약했습니다. 사진은 제외했고 한국어 요약에도 CC BY-SA 4.0을 적용합니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "load",
+        "level": 1,
+        "ordinal": 0,
+        "title": "재료 계량과 빵틀 장착",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "knead",
+        "level": 1,
+        "ordinal": 1,
+        "title": "반죽과 굽기",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "cool",
+        "level": 1,
+        "ordinal": 2,
+        "title": "빵틀과 빵 분리",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "paddle",
+        "level": 1,
+        "ordinal": 3,
+        "title": "빵에 남은 반죽 날 제거",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "timer",
+        "level": 1,
+        "ordinal": 4,
+        "title": "예약 타이머",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "dough",
+        "level": 1,
+        "ordinal": 5,
+        "title": "반죽 전용 모드",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "rise",
+        "level": 1,
+        "ordinal": 6,
+        "title": "사워도우 발효 시간",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      },
+      {
+        "sectionKey": "mix",
+        "level": 1,
+        "ordinal": 7,
+        "title": "제빵기용 혼합 재료",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165",
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "load",
+        "content": "재료를 계량해 빵틀에 넣고 빵틀을 제빵기에 장착합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "knead",
+        "content": "제빵기는 빵틀 가운데의 반죽 날로 재료를 반죽한 뒤 빵을 굽습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "cool",
+        "content": "굽기가 끝나고 식은 뒤 제빵기에서 빵틀을 꺼내고 빵을 분리합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "paddle",
+        "content": "빵을 꺼낸 뒤 바닥에 남은 반죽 날을 빼냅니다. 반죽 날 모양의 작은 구멍이 남을 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "timer",
+        "content": "일부 제빵기에는 예약 타이머가 있어 원하는 시각에 작동을 시작하도록 설정할 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "dough",
+        "content": "일부 제빵기는 굽기 없이 반죽만 하는 모드를 지원합니다. 이 경우 반죽을 꺼내 오븐에서 굽거나 피자 반죽으로 사용할 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "rise",
+        "content": "사워도우는 일반 효모 반죽보다 발효에 시간이 더 오래 걸립니다. 대부분의 제빵기에는 긴 발효에 맞는 프로그램이 없습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "mix",
+        "content": "제빵기 전용 빵 믹스는 재료가 미리 계량되어 있어 물만 추가하면 됩니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

@@ -98,6 +98,19 @@ test("distinguishes general ironing advice from device settings and cord storage
   assert.equal(explicitEvidenceRequest("다리미 온도를 정하는 기준은 무엇인가요?"), undefined);
 });
 
+test("distinguishes a bread pan's use from dishwasher care and baking temperature", () => {
+  const use = "재료를 빵틀에 넣고 구운 뒤 식혀서 꺼냅니다.";
+  const temperature = explicitEvidenceRequest("제빵기에서 빵을 구울 때 온도는 몇 도인가요?");
+  assert.equal(matchesExplicitEvidenceRequest(temperature, use), false);
+  assert.equal(matchesExplicitEvidenceRequest(temperature, "오븐에서 180°C로 굽습니다."), true);
+  const cleaning = explicitEvidenceRequest("빵틀은 식기세척기로 세척해도 되나요?");
+  assert.equal(matchesExplicitEvidenceRequest(cleaning, use), false);
+  assert.equal(matchesExplicitEvidenceRequest(cleaning, "빵틀은 식기세척기에 넣지 마세요."), true);
+  const paddle = explicitEvidenceRequest("반죽 날은 어디에서 어떤 일을 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(paddle, "빵 바닥에 남은 반죽 날을 빼냅니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(paddle, "빵틀 가운데의 반죽 날로 재료를 반죽합니다."), true);
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);
