@@ -175,7 +175,9 @@ export default function ChatScreen() {
       if (activeConversation.current.revision || activeConversation.current.edition) resetConversation(linkKey);
       return;
     }
-    if (manual && needsProduct) pendingDraft.current = { manualId: manual.id, text: input };
+    if (manual && !hasLink && !activeConversation.current.hasQuestion && input) {
+      pendingDraft.current = { manualId: manual.id, text: input };
+    }
     resetConversation();
     router.setParams({ manualId: manual?.id, revisionId: undefined, modelAlias: nextAlias, manualTitle: undefined, manualModel: undefined });
   }

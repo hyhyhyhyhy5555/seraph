@@ -1320,6 +1320,39 @@ test("waits for a product in selection-only categories and preserves the draft a
   assert.equal(questions[0].categoryId, undefined);
 });
 
+test("keeps a typed question when choosing a model and edition from a mixed category", async (t) => {
+  const { view, questions, lookups } = fixture(t, {});
+  const picker = () => find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  const composer = () => find(view(), "ChatComposer");
+  const category = { id: "vacuum", name: "진공 청소기", aiReadyCount: 2, selectionOnlyCount: 1, children: [] };
+  picker().setFilter({ category, query: "", offset: 0 });
+  const question = "필터를 어떻게 교체하나요?";
+  composer().onChangeText(question);
+  assert.equal(composer().disabled, false);
+  picker().onManualSelect({ id: "b", matchedModelName: "alt-08", requiresExplicitSelection: true });
+  view();
+  lookups[0].resolve({
+    ...overview("b", "공용 설명서", [
+      { id: "r1", aiStatus: "ready", versionLabel: "v1" },
+      { id: "r2", aiStatus: "ready", versionLabel: "v2" }
+    ]),
+    matchedModelName: "ALT-08"
+  });
+  await tick();
+  assert.equal(composer().value, question);
+  find(view(), "View", (props) => props.onLayout).onLayout({ nativeEvent: { layout: { height: 350 } } });
+  find(find(view(), "ChatMessageList").header, "Button", (props) => props.label === "판본 선택").onPress();
+  find(find(view(), "ChatMessageList").header, "Chip", (props) => props.label === "v2").onPress();
+  assert.equal(questions.length, 0);
+  composer().onSend();
+  const [request] = questions;
+  assert.equal(request.question, question);
+  assert.equal(request.manualId, "b");
+  assert.equal(request.modelAlias, "ALT-08");
+  assert.equal(request.revisionId, "r2");
+  assert.equal(request.categoryId, undefined);
+});
+
 test("keeps the selected category for questions and requests until the user clears it", async (t) => {
   const { view, questions, routes } = fixture(t, {}, () => noEvidence);
   const picker = () => find(find(view(), "ChatMessageList").header, "DeviceIntake");
