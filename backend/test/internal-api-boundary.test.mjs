@@ -7,7 +7,7 @@ const verifyRoutes = `
   const express = require("express");
   const { Pool } = require("pg");
   const routes = new Map();
-  for (const method of ["get", "post", "patch"]) {
+  for (const method of ["get", "post", "patch", "delete"]) {
     const register = express.application[method];
     express.application[method] = function (path, ...handlers) {
       if (handlers.length && typeof path === "string" && path.startsWith("/")) routes.set(method + " " + path, handlers);
@@ -60,6 +60,7 @@ const verifyRoutes = `
     checkGate(handlers[0], request("192.0.2.10"), false);
   }
   for (const key of publicRoutes) assert.equal(routes.get(key)?.length, 1, key);
+  assert.equal(routes.get("delete /api/chat/sessions/:id")?.length, 1);
   let cacheControl;
   routes.get("get /api/chat/processing")[0]({}, {
     set: (name, value) => { if (name === "Cache-Control") cacheControl = value; },

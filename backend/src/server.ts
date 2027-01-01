@@ -151,6 +151,7 @@ function readManualAttribution(value: unknown) {
 const app = express();
 const ragSearchPath = "/api/rag/search";
 const chatAskPath = "/api/chat/ask";
+const chatSessionPath = "/api/chat/sessions/:id";
 const chatAnswerReportPath = "/api/chat/answer-reports";
 const contactRequestPath = "/api/contact-requests";
 const manualRequestPath = "/api/manual-requests";
@@ -164,6 +165,7 @@ app.use(
   })
 );
 app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
+app.delete(chatSessionPath, createRequestLimit(env.apiSubmissionsPerMinute));
 app.post([contactRequestPath, manualRequestPath, chatAnswerReportPath], createRequestLimit(env.apiSubmissionsPerMinute));
 const manualRequestReceiptLimit = createRequestLimit(env.apiSubmissionsPerMinute);
 app.get(manualRequestStatusPath, manualRequestReceiptLimit);
@@ -2756,12 +2758,11 @@ app.post(
     }
 
     const userMessage = await insertChatMessage(sessionId, "user", body.question, []);
-    const assistantMessage = await insertChatMessage(
-      sessionId,
-      "assistant",
-      ragResponse.answer,
-      ragResponse.citations
-    );
+    const assistantMessage = userMessage && await insertChatMessage(sessionId, "assistant", ragResponse.answer, ragResponse.citations);
+    if (!assistantMessage) {
+      response.status(404).json({ error: "Chat session not found" });
+      return;
+    }
 
     response.status(201).json({
       data: {
@@ -2774,6 +2775,24 @@ app.post(
         messages: [userMessage, assistantMessage]
       }
     });
+  })
+);
+
+app.delete(
+  chatSessionPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const id = z.uuid().parse(request.params.id);
+    const token = readBearerToken(request.headers.authorization);
+    const deleted = token && await query(
+      "delete from chat_sessions where id = $1 and owner_token_hash = $2",
+      [id, hashOwnerToken(token)]
+    );
+    if (!deleted || deleted.rowCount !== 1) {
+      response.status(404).json({ error: "Chat session not found" });
+      return;
+    }
+    response.status(204).end();
   })
 );
 
@@ -2805,7 +2824,7 @@ app.post(
           and session.owner_token_hash = $5
       on conflict (message_id) do update set message_id = excluded.message_id
       returning id, created_at as "createdAt"
-    `, [sessionId, messageId, reason, detail || null, hashOwnerToken(token)]);
+    `, [sessionId, messageId, reason, detail || null, hashOwnerToken(token)]).catch(handleDeletedChat);
 
     if (!report) {
       response.status(404).json({ error: "Answer not found" });
@@ -2863,6 +2882,12 @@ async function createChatSession(clientId?: string) {
   return { id: result.rows[0].id, token };
 }
 
+// A session may disappear between authorization and the message or report insert.
+function handleDeletedChat(error: unknown) {
+  if (error instanceof Error && "code" in error && error.code === "23503") return { rows: [] };
+  throw error;
+}
+
 async function insertChatMessage(
   sessionId: string,
   role: "user" | "assistant" | "system",
@@ -2876,7 +2901,7 @@ async function insertChatMessage(
       returning id, session_id as "sessionId", role, content, citations, created_at as "createdAt"
     `,
     [sessionId, role, content, JSON.stringify(citations)]
-  );
+  ).catch(handleDeletedChat);
 
   return result.rows[0];
 }

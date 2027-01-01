@@ -18,6 +18,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
   const lookups = [];
   const questions = [];
   const reports = [];
+  const deletions = [];
   const routes = [];
   const rememberedManuals = [];
   let recents = initialRecents;
@@ -109,6 +110,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
       parseManualModelAlias,
       getLibraryStats: async () => ({ embeddedChunkCount: 1 }),
       getChatProcessing: async () => ({ externalAi }),
+      deleteChatSession: (id, token) => new Promise((resolve, reject) => deletions.push({ id, token, resolve, reject })),
       getManualOverview: (id, signal, modelAlias) => new Promise((resolve, reject) => lookups.push({ id, signal, modelAlias, resolve, reject })),
       askManualQuestion: async (request) => {
         questions.push(request);
@@ -140,7 +142,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
     return tree;
   }
 
-  return { ApiError, lookups, questions, reports, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
+  return { ApiError, lookups, questions, reports, deletions, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
 }
 
 function find(tree, type, predicate = () => true) {
@@ -1132,6 +1134,38 @@ test("opens saved manuals from the initial chat without submitting a question", 
   picker.onOpenSavedManuals();
   assert.deepEqual(routes, ["/saved-manuals"]);
   assert.deepEqual(questions, []);
+});
+
+test("deletes a conversation only after confirmation and preserves it on failure", async (t) => {
+  const { view, deletions, questions } = fixture(t, {}, () => ({ ...noEvidence, sessionToken }));
+  const button = (label) => find(view(), "Button", (props) => props.label === label);
+  assert.equal(button("대화 삭제"), undefined);
+  compose(view);
+  await tick();
+  button("대화 삭제").onPress();
+  button("취소").onPress();
+  assert.equal(deletions.length, 0);
+  assert.equal(find(view(), "ChatMessageList").messages.length, 2);
+  button("대화 삭제").onPress();
+  const confirm = button("서버에서 삭제").onPress;
+  confirm();
+  confirm();
+  assert.equal(deletions.length, 1);
+  assert.equal(deletions[0].id, "session");
+  assert.equal(deletions[0].token, sessionToken);
+  assert.equal(button("취소").disabled, true);
+  deletions[0].reject(new Error("network"));
+  await tick();
+  button("취소").onPress();
+  assert.equal(find(view(), "ChatMessageList").messages.length, 2);
+  button("대화 삭제").onPress();
+  button("서버에서 삭제").onPress();
+  deletions[1].resolve();
+  await tick();
+  assert.equal(find(view(), "ChatMessageList").messages.length, 0);
+  assert.equal(button("대화 삭제"), undefined);
+  compose(view);
+  assert.equal(questions.at(-1).sessionId, undefined);
 });
 
 test("external AI is opt-in per conversation and withdrawal applies to the next question", async (t) => {

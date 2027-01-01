@@ -17,10 +17,10 @@ Object.assign(process.env, {
 });
 
 const routes = new Map();
-for (const method of ["get", "post", "patch"]) {
+for (const method of ["get", "post", "patch", "delete"]) {
   const register = express.application[method];
   mock.method(express.application, method, function (path, ...handlers) {
-    if (handlers.length) routes.set(method === "patch" ? `patch ${path}` : path, handlers.at(-1));
+    if (handlers.length) routes.set(method === "patch" || method === "delete" ? `${method} ${path}` : path, handlers.at(-1));
     return register.call(this, path, ...handlers);
   });
 }
@@ -35,6 +35,7 @@ function runRoute(path, request) {
     routes.get(path)(request, {
       set(name, value) { headers[name] = value; },
       status(code) { status = code; return this; },
+      end() { resolve({ status, headers }); },
       json(body) { resolve({ status, body, headers }); }
     }, reject);
   });
@@ -134,6 +135,46 @@ test("chat capabilities are stored as digests and checked before history, retrie
   assert.deepEqual(operations, ["check owner", "read history", "look up models", "retrieve evidence", "write user", "write assistant"]);
 });
 
+test("deletion checks the session and token digest in one statement", async (t) => {
+  const token = "a".repeat(43);
+  const sessions = new Map([[firstId, tokenDigest(token)], [secondId, tokenDigest("b".repeat(43))], [legacyId, null]]);
+  const queries = t.mock.method(pg.Pool.prototype, "query", async (sql, [id, digest]) => {
+    assert.equal(sql, "delete from chat_sessions where id = $1 and owner_token_hash = $2");
+    assert.ok(Buffer.isBuffer(digest));
+    return { rowCount: sessions.get(id)?.equals(digest) && sessions.delete(id) ? 1 : 0 };
+  });
+  const remove = (id, authorization) => runRoute("delete /api/chat/sessions/:id", { params: { id }, headers: { authorization } });
+  const headers = { "Cache-Control": "no-store" };
+  const denied = { status: 404, headers, body: { error: "Chat session not found" } };
+  assert.deepEqual(await remove(firstId), denied);
+  assert.deepEqual(await remove(firstId, "Bearer invalid"), denied);
+  assert.equal(queries.mock.callCount(), 0);
+  for (const id of [secondId, legacyId, unknownId]) assert.deepEqual(await remove(id, `Bearer ${token}`), denied);
+  assert.deepEqual(await remove(firstId, `Bearer ${token}`), { status: 204, headers });
+  assert.deepEqual(await remove(firstId, `Bearer ${token}`), denied);
+  assert.deepEqual([...sessions.keys()], [secondId, legacyId]);
+});
+
+test("a concurrent deletion during either message insert returns 404", async (t) => {
+  const token = "a".repeat(43);
+  let failAt;
+  const writes = [];
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.startsWith("select owner_token_hash")) return { rows: [{ owner_token_hash: tokenDigest(token) }] };
+    if (sql.includes("select content from chat_messages")) return { rows: [] };
+    assert.match(sql, /insert into chat_messages/);
+    writes.push(params[1]);
+    if (params[1] === failAt) throw Object.assign(new Error("deleted"), { code: "23503" });
+    return { rows: [{ id: unknownId }] };
+  });
+  for (failAt of ["user", "assistant"]) {
+    writes.length = 0;
+    const result = await ask({ sessionId: firstId, question: "최저가" }, `Bearer ${token}`);
+    assert.equal(result.status, 404);
+    assert.deepEqual(writes, failAt === "user" ? ["user"] : ["user", "assistant"]);
+  }
+});
+
 test("reporting checks ownership and targets a saved assistant message, returning a stable receipt", async (t) => {
   const token = "a".repeat(43);
   const receipt = { id: secondId, createdAt: "2026-12-21T04:00:00.000Z" };
@@ -152,6 +193,7 @@ test("reporting checks ownership and targets a saved assistant message, returnin
     assert.deepEqual(params[4], tokenDigest(token));
     if (params[1] !== assistantId) return { rows: [] };
     assert.equal(params[2], "unsafe");
+    if (params[3] === "삭제 중") throw Object.assign(new Error("deleted"), { code: "23503" });
     assert.equal(params[3], "근거 오류");
     return { rows: [receipt] };
   });
@@ -170,6 +212,7 @@ test("reporting checks ownership and targets a saved assistant message, returnin
   const expected = { status: 201, body: { data: { ...receipt, status: "received" } }, headers: { "Cache-Control": "no-store" } };
   assert.deepEqual(await report(payload, `Bearer ${token}`), expected);
   assert.deepEqual(await report(payload, `Bearer ${token}`), expected);
+  assert.deepEqual(await report({ ...payload, detail: "삭제 중" }, `Bearer ${token}`), denied);
   const beforeInvalid = operations.length;
   await assert.rejects(report({ ...payload, reason: "invalid" }, `Bearer ${token}`), { name: "ZodError" });
   await assert.rejects(report({ ...payload, detail: "가".repeat(501) }, `Bearer ${token}`), { name: "ZodError" });

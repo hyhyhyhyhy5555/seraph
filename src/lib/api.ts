@@ -86,6 +86,14 @@ export async function askManualQuestion({ sessionToken, ...params }: {
   return payload.data;
 }
 
+export async function deleteChatSession(sessionId: string, sessionToken: string) {
+  const response = await fetch(`${API_URL}/api/chat/sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${sessionToken}` }
+  });
+  if (response.status !== 204) throw ApiError.fromResponse(response, "대화 삭제를 확인하지 못했습니다.");
+}
+
 export async function reportChatAnswer({ sessionToken, signal, ...params }: {
   sessionId: string;
   sessionToken: string;

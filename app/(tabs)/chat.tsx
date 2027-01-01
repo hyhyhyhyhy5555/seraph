@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { ApiError, askManualQuestion, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, deleteChatSession, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { manualRequestParams } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
@@ -82,6 +82,8 @@ export default function ChatScreen() {
   const [isSending, setIsSending] = useState(false);
   const [externalAiAvailable, setExternalAiAvailable] = useState(false);
   const [externalAiConsent, setExternalAiConsent] = useState(false);
+  const [deletion, setDeletion] = useState<"confirm" | "deleting" | "failed">();
+  const [deleted, setDeleted] = useState(false);
   const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
   const [editionsOpen, setEditionsOpen] = useState(false);
@@ -101,6 +103,8 @@ export default function ChatScreen() {
     setEditionsOpen(false);
     setIsSending(false);
     setExternalAiConsent(false);
+    setDeletion(undefined);
+    setDeleted(false);
     setRetryTurn(undefined);
     setEditionCheck(undefined);
   }, []);
@@ -190,9 +194,27 @@ export default function ChatScreen() {
     }
   }
 
+  async function removeConversation() {
+    const conversation = activeConversation.current;
+    const session = conversation.session;
+    if (!session?.token || conversation.sending || conversation.editionCheck || !deletion) return;
+    conversation.sending = true;
+    setDeletion("deleting");
+    try {
+      await deleteChatSession(session.id, session.token);
+      if (activeConversation.current !== conversation) return;
+      resetConversation(linkKey, conversation.edition);
+      setDeleted(true);
+    } catch {
+      if (activeConversation.current === conversation) setDeletion("failed");
+    } finally {
+      conversation.sending = false;
+    }
+  }
+
   async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
     const conversation = activeConversation.current;
-    if (!question || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable || conversation.editionCheck) return;
+    if (!question || deletion || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable || conversation.editionCheck) return;
     if (retryTurn?.id !== retryId) return;
     const pending = conversation.clarification;
     if (choice && (pending?.messageId !== choice.messageId || !pending.options.includes(choice.option))) return;
@@ -204,6 +226,7 @@ export default function ChatScreen() {
     conversation.citedEdition = undefined;
     setEditionCheck(undefined);
     conversation.sending = true;
+    setDeleted(false);
     if (!choice && !retryId) {
       conversation.hasQuestion = true;
       conversation.clarification = undefined;
@@ -414,16 +437,23 @@ export default function ChatScreen() {
           <Text accessibilityRole="header" variant="title">AI에게 질문</Text>
         </View>
         {messages.length > 0 ? (
-          <Button
-            label="새 대화"
-            leadingIcon="add-outline"
-            accessibilityHint="현재 대화를 비우고 새로 시작합니다."
-            variant="secondary"
-            size="sm"
-            onPress={() => resetConversation(linkKey, activeConversation.current.edition)}
-          />
+          <View style={styles.statusActions}>
+            {activeConversation.current.session?.token && !activeConversation.current.sessionUnavailable ? (
+              <Button label="대화 삭제" variant="link" size="sm" disabled={isSending || editionCheck === "checking"}
+                onPress={() => setDeletion("confirm")} />
+            ) : null}
+            <Button
+              label="새 대화"
+              leadingIcon="add-outline"
+              accessibilityHint="화면의 대화를 비우고 새로 시작합니다. 서버 기록은 남습니다."
+              variant="secondary"
+              size="sm"
+              onPress={() => resetConversation(linkKey, activeConversation.current.edition)}
+            />
+          </View>
         ) : null}
       </View>
+      {deleted ? <Text accessibilityLiveRegion="polite">서버에서 이 대화를 삭제했어요.</Text> : null}
       {externalAiAvailable && !scopeBlocked ? (
         <View style={styles.status}>
           <Text color="textSecondary">
@@ -504,8 +534,21 @@ export default function ChatScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.select({ ios: "padding", android: "height" })} style={styles.keyboard}>
       <Screen hasBottomTab contentContainerStyle={styles.conversation}>
+        {deletion ? (
+          <View style={styles.status}>
+            <Text variant="title" accessibilityRole="header">이 대화를 삭제할까요?</Text>
+            <Text>서버의 질문, 답변, 인용과 이 대화의 신고 기록을 삭제해요. 삭제한 대화는 복구할 수 없어요.</Text>
+            {deletion === "failed" ? (
+              <Text color="danger" accessibilityRole="alert">삭제를 확인하지 못했어요. 다시 시도해 주세요.</Text>
+            ) : null}
+            <View style={styles.statusActions}>
+              <Button label="취소" variant="secondary" disabled={deletion === "deleting"} onPress={() => setDeletion(undefined)} />
+              <Button label="서버에서 삭제" loading={deletion === "deleting"} onPress={() => void removeConversation()} />
+            </View>
+          </View>
+        ) : null}
         <View
-          style={styles.body}
+          style={[styles.body, deletion && styles.hidden]}
           onLayout={({ nativeEvent }) => setShort(nativeEvent.layout.height < 420)}
         >
           {!scrollControls ? controls : null}
@@ -589,6 +632,7 @@ const styles = StyleSheet.create({
   },
   conversation: { maxWidth: 840, paddingTop: spacing.xs, paddingBottom: spacing.xs },
   body: { flex: 1, minHeight: 0 },
+  hidden: { display: "none" },
   header: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", minHeight: 44, marginBottom: spacing.xs },
   title: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   status: { gap: spacing.sm, paddingVertical: spacing.md },

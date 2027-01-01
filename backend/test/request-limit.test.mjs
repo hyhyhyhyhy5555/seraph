@@ -116,6 +116,10 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await limited("/api/chat/answer-reports", 60);
 
   const requestStatus = "/api/manual-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
+  const session = "/api/chat/sessions/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
+  await status("/api/chat/sessions/invalid", "DELETE", 400);
+  await status(session, "DELETE", 404);
+  await limited(session, 60, "DELETE");
   const beforeMissingToken = queries;
   await status(requestStatus, "GET", 404);
   await status(requestStatus, "PATCH", 404, { modelName: "모델" });

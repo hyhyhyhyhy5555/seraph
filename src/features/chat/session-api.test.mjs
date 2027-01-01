@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ApiError, askManualQuestion, getManualOverview, reportChatAnswer } from "../../lib/api.ts";
+import { ApiError, askManualQuestion, deleteChatSession, getManualOverview, reportChatAnswer } from "../../lib/api.ts";
+
+test("deletion requires a confirmed 204 and only sends the token in the header", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  await deleteChatSession("session", "token");
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(new URL(url).pathname, "/api/chat/sessions/session");
+  assert.equal(new URL(url).search, "");
+  assert.equal(request.method, "DELETE");
+  assert.equal(request.headers.Authorization, "Bearer token");
+  assert.equal(request.body, undefined);
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 404 }));
+  await assert.rejects(deleteChatSession("session", "token"), { status: 404 });
+});
 
 test("answer report sends only the session capability in the authorization header and propagates retry advice", async (t) => {
   const signal = new AbortController().signal;
