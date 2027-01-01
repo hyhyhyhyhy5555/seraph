@@ -931,6 +931,7 @@ npm run inventory:manuals -- --audit
 
 - `공개 라이선스 웹 문서` **Purism Librem 16 시작 안내**
   - 2026-12-12 웹 열람본의 전원 켜기·초기 설정·킬 스위치·M.2 규격 4개 청크를 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-purism-librem-16.json)
+  - 2027-01-01 재검토에서 [시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html)와 [사양](https://docs.puri.sm/Hardware/l16/overview/specs.html)의 CC BY-SA 4.0 및 4개 구간을 다시 확인했습니다. 이번에 확보한 HTML의 SHA-256은 시작 안내 `3a45ce389242fd72bf9d584eeb837508b7810ef53817c3a262a6593293e47f6e`, 사양 `b98fe0f2e09369105950b4bddbdd0630229ef59ba97435a1db460c853397713a`입니다. 2026-12-12 사본의 해시는 확인 대기입니다.
 - `공개 라이선스 웹 문서` **System76 Lemur Pro `lemp13` 계열 및 `lemp14` 계열**
   - 같은 Git 판본 `5384f29`에서 계열별로 4개 청크를 적재하고 로컬 임베딩했습니다. `lemp13-b`는 `lemp13` 판본, `lemp14-b`는 `lemp14` 판본에 연결됩니다. 14인치 `lemp14`와 16인치 `lemp14-b`의 단축키는 원문 구간을 나눠 기록했습니다. [lemp13 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp13.json) · [lemp14 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp14.json)
 - `공개 라이선스 웹 문서` **System76 Darter Pro `darp10` 계열**
