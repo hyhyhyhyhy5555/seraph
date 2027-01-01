@@ -272,6 +272,14 @@ test("priority disinfection timing requires source evidence for when disinfectio
   assert.equal(explicitEvidenceRequest("소독은 어떻게 하나요?"), undefined);
 });
 
+test("requires evidence about channel continuity after changing pay TV services", () => {
+  const request = explicitEvidenceRequest("유료 방송 서비스를 바꾸면 특정 지역 채널이 계속 나오나요?");
+  assert.equal(matchesExplicitEvidenceRequest(request, "유료 방송 지역 채널이 중단되면 다른 서비스를 확인하세요."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "서비스를 바꾸더라도 특정 채널의 계속 제공을 보장하지 않습니다."), true);
+  const local = explicitEvidenceRequest("한국에서 디지털 TV로 지상파를 보려면 어떤 안테나가 필요한가요?");
+  assert.equal(matchesExplicitEvidenceRequest(local, "미국의 디지털 TV에는 안테나를 연결합니다."), false);
+});
+
 test("does not substitute printer status for a replacement procedure or a print specification", () => {
   const status = "프린터 설정에서 잉크나 토너 잔량을 확인합니다.";
   for (const [question, evidence] of [

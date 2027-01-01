@@ -21,6 +21,8 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/디지털\s*TV/iu.test(topic) && /장비|연결|수신/u.test(topic)) expanded.add("안테나");
+  if (/아날로그\s*TV/iu.test(topic) && /장비|연결|수신/u.test(topic)) expanded.add("변환기");
   if (/프린터/u.test(topic) && /켠|켜고/u.test(topic) && /연결/u.test(topic)) {
     expanded.add("케이블");
     expanded.add("전원");

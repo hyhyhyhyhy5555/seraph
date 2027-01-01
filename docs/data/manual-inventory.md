@@ -28,6 +28,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `4.1 TV` | FCC 소비자·정부업무국 · 미국 지상파 TV 수신 안내 | 2019-12-10 검토판 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf) | PDF 2쪽 · SHA-256 `c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd` | [개발 DB 등록](#41-tv) · 미국 연방정부 업무 자료 [§105(a)](https://www.copyright.gov/title17/92chap1.html#105) · [평가](rag-evaluation-2026-12-05.md#2027-01-01-미국-fcc-지상파-tv-수신-안내) |
 | `3.2 프린터` | GNOME Help 기여자 · GNOME 프린터 사용 안내 | GNOME 51 · 영어 · 2027-01-01 확인 | [프린터 연결](https://help.gnome.org/gnome-help/printing-setup.html) | 웹 본문 5건 · [출처별 해시](../../backend/examples/manual-gnome-printer-51.json) | [개발 DB 등록](#32-프린터) · 텍스트 CC BY-SA 3.0 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-gnome-프린터-일반-사용-안내) |
 | `3.2 프린터` | Ubuntu Documentation Team · Ubuntu 환경의 일반 프린터 사용 안내 | 영어 · 판본 확인 대기 | [인쇄 목차](https://help.ubuntu.com/stable/ubuntu-help/printing.html.en) · [프린터 연결](https://help.ubuntu.com/stable/ubuntu-help/printing-setup.html.en) | 원문 확보 대기 | 2027-01-01 [공통 라이선스](https://help.ubuntu.com/legal.html) 검색 결과에서 CC BY-SA 4.0 확인. 연결 페이지와 권리 원문 요청은 HTTP 503이었다. 판본·개별 예외·기여자와 해시 확인 후 평가한다. |
 | `1.37 토스터` | Wikibooks 기여자 · 토스터 일반 사용 안내 | 2023-12-13 · oldid 4350003 · 영어 | [고정 판본](https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003) | 웹 본문 · SHA-256 `174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419` | [개발 DB 등록](#137-토스터) · 텍스트 CC BY-SA 4.0 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-토스터-일반-사용-안내) |
@@ -247,27 +248,27 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 16:42:21 KST
+조회 시각 2027-01-01 16:51:08 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 258개 |
-| 등록 판본 | 258개 |
+| 등록 설명서 | 259개 |
+| 등록 판본 | 259개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 251개 |
-| 개발 환경에서 질문 가능한 판본 | 251개 |
-| 공개 환경에서 질문 가능한 설명서 | 73개 |
-| 공개 환경에서 질문 가능한 판본 | 73개 |
-| 전체 청크 | 11,246개 |
+| 개발 환경에서 질문 가능한 설명서 | 252개 |
+| 개발 환경에서 질문 가능한 판본 | 252개 |
+| 공개 환경에서 질문 가능한 설명서 | 74개 |
+| 공개 환경에서 질문 가능한 판본 | 74개 |
+| 전체 청크 | 11,251개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,233개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 251개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,238개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 252개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 39개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 40개입니다.
 
-- 미등록 17개 — 커피 머신 · 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 티 머신 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛 · TV
+- 미등록 16개 — 커피 머신 · 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 티 머신 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -334,9 +335,9 @@ npm run inventory:manuals -- --write
 | 태블릿 | digital-mobile/tablet | 36개 | 36개 | 1개 |
 | 정원/농업 장비 | garden-agriculture | 2개 | 2개 | 2개 |
 | 정원 자동화 장비 | garden-agriculture/automated-garden | 2개 | 2개 | 2개 |
-| TV/음향 | tv-audio | 5개 | 5개 | 5개 |
+| TV/음향 | tv-audio | 6개 | 6개 | 6개 |
 | 신시사이저 | tv-audio/synthesizer | 1개 | 1개 | 1개 |
-| TV | tv-audio/tv | 0개 | 0개 | 0개 |
+| TV | tv-audio/tv | 1개 | 1개 | 1개 |
 
 <!-- manual-inventory-snapshot:end -->
 
@@ -989,7 +990,8 @@ npm run inventory:manuals -- --write
 
 ## 4.1 TV
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **미국 FCC 지상파 TV 수신 안내 (2019년 한국어 발췌)**
+  - 미국 지상파 수신 조건과 지역 채널 중단 시 시청 대안을 원본 2쪽에서 5개 구간으로 요약했다. 한국 방송 환경과 제품별 설정은 별도 근거가 필요하다. [매니페스트](../../backend/examples/manual-fcc-tv-reception-2019.json)
 
 ## 4.2 사운드바
 

@@ -1,0 +1,200 @@
+[
+  {
+    "title": "미국 FCC 지상파 TV 수신 안내 (2019년 한국어 발췌)",
+    "categorySlugPath": "tv-audio/tv",
+    "manufacturerName": "FCC",
+    "modelName": "미국 지상파 TV 수신 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf",
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "미국에서 유료 방송의 지역 채널이 중단됐을 때 지상파를 수신하는 방법과 디지털·아날로그 TV의 장비 조건을 설명합니다.",
+    "revisionKey": "fcc-tv-reception-2019-12-10",
+    "versionLabel": "2019-12-10 검토판",
+    "applicableModels": [
+      "미국 지상파 TV 수신 안내",
+      "FCC TV 수신 안내"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 2,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.copyright.gov/title17/92chap1.html#105",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2019,
+      "attribution": {
+        "creator": "Federal Communications Commission, Consumer and Governmental Affairs Bureau",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "미국 FCC의 Receiving Broadcast TV Stations Dropped from Pay TV Service(2019-12-10 검토)에서 미국 지상파 TV 수신 안내를 한국어로 요약했습니다. 미국 연방정부의 공무 저작물 본문을 대상으로 17 U.S.C. §105(a)를 확인했습니다."
+      },
+      "editionNote": "미국 FCC 소비자·정부업무국의 2019-12-10 검토 안내입니다. 미국의 방송 환경과 지상파 수신 조건에 한정합니다.",
+      "safetyScopeNote": "미국의 수신 조건을 다루며 다른 나라의 방송 규격, 안테나 설치와 배선 작업, 개별 모델의 설정 방법은 다루지 않습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf",
+      "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf",
+          "localSnapshot": ".local/data-43-tv.5aMLRPA9/fcc.pdf",
+          "sha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        2
+      ],
+      "sourceExtractionNote": "PDF MCP에서 1~2쪽의 텍스트와 발행 기관 표기를 확인하고 수신 장비 및 시청 대안만 발췌했습니다."
+    },
+    "pageCount": 2,
+    "pages": [
+      {
+        "pageNumber": 1,
+        "printedPageLabel": "1",
+        "textContent": "미국에서 유료 방송의 지역 TV 채널이 중단되면 지상파 안테나로 시청하거나 해당 채널을 제공하는 다른 유료 방송 서비스를 알아볼 수 있습니다. 일부 프로그램은 인터넷에서도 볼 수 있지만 공개가 늦을 수 있습니다.\n미국에서 유료 방송에 가입하지 않고 지상파로 시청하려면 디지털 TV에 적절한 안테나를 연결합니다. 지역에 따라 실내 또는 실외 안테나가 필요할 수 있습니다.\n미국에서 아날로그 전용 TV로 지상파를 시청하려면 디지털 신호를 아날로그로 바꾸는 변환기가 필요합니다. 변환기를 TV에 연결하고 안테나는 변환기에 연결합니다.\n미국에서 유료 방송 서비스를 바꾸더라도 특정 지역 방송 채널이 계속 제공된다는 보장은 없습니다. 방송사별로 계약 조건이 다르고 지역에 따라 이용할 수 있는 서비스가 다릅니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=1",
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 2,
+        "printedPageLabel": "2",
+        "textContent": "미국에서 방송사와 유료 방송 제공자가 관련 비방송 프로그램의 제공 계약을 연장하거나 갱신하지 못하면 해당 프로그램의 제공이 중단됩니다. 다른 지역 유료 방송 서비스에 시청 가능 여부를 확인할 수 있습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=2",
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "options",
+        "title": "지역 방송 채널이 중단됐을 때",
+        "level": 1,
+        "ordinal": 0,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=1"
+        }
+      },
+      {
+        "sectionKey": "digital",
+        "title": "디지털 TV의 지상파 수신",
+        "level": 1,
+        "ordinal": 1,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=1"
+        }
+      },
+      {
+        "sectionKey": "analog",
+        "title": "아날로그 TV의 변환기 연결",
+        "level": 1,
+        "ordinal": 2,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=1"
+        }
+      },
+      {
+        "sectionKey": "subscription",
+        "title": "유료 방송 서비스 변경",
+        "level": 1,
+        "ordinal": 3,
+        "pageStart": 1,
+        "pageEnd": 1,
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=1"
+        }
+      },
+      {
+        "sectionKey": "program",
+        "title": "비방송 프로그램의 제공 중단",
+        "level": 1,
+        "ordinal": 4,
+        "pageStart": 2,
+        "pageEnd": 2,
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf#page=2"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "options",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "content": "미국에서 유료 방송의 지역 TV 채널이 중단되면 지상파 안테나로 시청하거나 해당 채널을 제공하는 다른 유료 방송 서비스를 알아볼 수 있습니다. 일부 프로그램은 인터넷에서도 볼 수 있지만 공개가 늦을 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "digital",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "content": "미국에서 유료 방송에 가입하지 않고 지상파로 시청하려면 디지털 TV에 적절한 안테나를 연결합니다. 지역에 따라 실내 또는 실외 안테나가 필요할 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "analog",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "content": "미국에서 아날로그 전용 TV로 지상파를 시청하려면 디지털 신호를 아날로그로 바꾸는 변환기가 필요합니다. 변환기를 TV에 연결하고 안테나는 변환기에 연결합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "subscription",
+        "pageStart": 1,
+        "pageEnd": 1,
+        "content": "미국에서 유료 방송 서비스를 바꾸더라도 특정 지역 방송 채널이 계속 제공된다는 보장은 없습니다. 방송사별로 계약 조건이 다르고 지역에 따라 이용할 수 있는 서비스가 다릅니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "program",
+        "pageStart": 2,
+        "pageEnd": 2,
+        "content": "미국에서 방송사와 유료 방송 제공자가 관련 비방송 프로그램의 제공 계약을 연장하거나 갱신하지 못하면 해당 프로그램의 제공이 중단됩니다. 다른 지역 유료 방송 서비스에 시청 가능 여부를 확인할 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

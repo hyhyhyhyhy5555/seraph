@@ -835,6 +835,7 @@ function preferCompleteControlEvidence(question: string, evidence: RagEvidence[]
 }
 
 function explicitCategory(question: string) {
+  if (/^\s*(?:(?:미국|한국|FCC)(?:에서)?\s*)?(?:지상파\s*)?(?:디지털\s*|아날로그\s*)?(?:TV|텔레비전)/iu.test(question)) return "tv-audio/tv";
   if (/^\s*(?:gnome\s*)?프린터/iu.test(question)) return "computer/printer";
   if (/^\s*토스터/u.test(question)) return "appliances/toaster";
   if (/^\s*제빵\s*기/u.test(question)) return "appliances/bread-maker";

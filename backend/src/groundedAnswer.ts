@@ -194,6 +194,14 @@ function printerPlatform(platform: RegExp) {
 }
 
 const safetyTopics = {
+  koreanTelevision: {
+    requested: (text: string) => /한국|대한민국|국내/u.test(text) && /TV|텔레비전|지상파/iu.test(text),
+    supported: (text: string) => /한국|대한민국|국내/u.test(text) && /TV|텔레비전|지상파/iu.test(text)
+  },
+  televisionSubscription: {
+    requested: (text: string) => /유료\s*방송/u.test(text) && /바꾸|변경|전환/u.test(text) && /채널|방송국/u.test(text),
+    supported: (text: string) => /서비스/u.test(text) && /바꾸|변경|전환/u.test(text) && /보장|계속|유지/u.test(text)
+  },
   windowsPrinting: printerPlatform(/윈도우|\bwindows\b/iu),
   macPrinting: printerPlatform(/맥(?:북|에서|용|OS)|\bmac(?:os|book)?\b/iu),
   printerConnection: {
