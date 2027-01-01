@@ -189,6 +189,12 @@ iOS simulator 성공만으로 실기기·서명·스토어 준비가 끝나지 �
 
 터미널 환경변수가 GUI에서 실행된 Xcode에 자동 전달되지 않을 수 있다. Archive build script가 보는 EXPO_PUBLIC_API_URL을 별도로 설정하고 최종 앱의 실제 요청 주소를 검증한다. 비밀값은 앱 bundle에 넣지 않는다.
 
+저장소 루트에서 `APP_PATH`에 Archive의 `Products/Applications` 아래 실제 앱 디렉터리를 지정하고 `EXPO_PUBLIC_API_URL`에 빌드에 사용한 주소를 지정한다.
+
+```bash
+npm run check:release-api -- --bundle "${APP_PATH:?앱 경로 필요}/main.jsbundle"
+```
+
 CLI 자동화는 맥북에서 실행한다. `SERAPH_IOS_WORKSPACE`, `SERAPH_IOS_SCHEME`, `SERAPH_IOS_ARCHIVE`에 workspace 경로, scheme 이름, 보호된 Archive 출력 경로를 지정한다.
 
 ```bash

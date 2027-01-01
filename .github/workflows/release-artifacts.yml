@@ -44,6 +44,9 @@ jobs:
       - name: Build web and backend
         run: npm run build
 
+      - name: Check API origin in the exported web app
+        run: npm run check:release-api -- --web dist/web
+
       - name: Build backend container
         run: docker build --tag seraph-backend:${{ github.sha }} .
 

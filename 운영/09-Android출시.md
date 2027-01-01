@@ -159,6 +159,18 @@ cd android
 
 결과 기본 경로는 `android/app/build/outputs/bundle/release/app-release.aab`다. flavor를 추가하면 달라질 수 있다. 빌드 로그·파일 hash·source commit·versionCode·API 주소·JDK/SDK 버전을 기록한다.
 
+저장소 루트에서 서명된 AAB의 Hermes 번들을 꺼내 빌드 시 지정한 주소와 대조한다.
+
+```bash
+(
+  set -eu
+  bundle=$(mktemp)
+  trap 'rm -f "$bundle"' EXIT
+  unzip -p android/app/build/outputs/bundle/release/app-release.aab base/assets/index.android.bundle > "$bundle"
+  npm run check:release-api -- --bundle "$bundle"
+)
+```
+
 개발용 debug나 `npx expo run:android --variant release` 성공만으로 Play 서명·AAB 준비 완료를 선언하지 않는다. 실제 signing config와 artifact를 확인한다.
 
 ## 6. 실기기 테스트

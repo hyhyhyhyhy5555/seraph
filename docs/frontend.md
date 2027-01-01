@@ -166,6 +166,8 @@ AI 채팅의 **전체 보기**에서 등록 설명서가 없는 냉장고 같은
 
 `src/lib/api.ts`는 `EXPO_PUBLIC_API_URL`을 사용합니다. 값이 없으면 `http://localhost:4000`에 요청합니다.
 
+릴리스 워크플로는 빌드 전 공개 HTTPS 주소를 검사하고 빌드 후 `npm run check:release-api -- --web dist/web`으로 채팅 API가 포함된 JS의 주소와 대조합니다. Android·iOS Hermes 번들은 `--bundle`에 파일 경로를 지정합니다. 이 검사는 번들 내부의 문자열을 확인합니다. 운영 서버의 실제 연결은 별도 검증합니다.
+
 | 함수 | 경로 |
 | --- | --- |
 | `getCategories()` | `GET /api/categories` |
