@@ -242,7 +242,10 @@ Entropie 태양열 오븐과 Sharma DIY 선풍기의 공개 라이선스 문서�
 ```sh
 npm run inventory:manuals
 npm run inventory:manuals -- --write
+npm run inventory:manuals -- --audit
 ```
+
+`--audit`는 파일이나 DB를 수정하지 않는다. `backend/examples/manual-*.json`에서 샘플을 제외하고 대장 링크와 공개 질문 가능 판본을 대조한다. 출처·판본 키·언어로 판본을 찾고 제목·분류·권리 상태·원문 해시·Git 커밋을 확인한다. `issues`에 누락·중복·불일치가 있으면 종료 코드 1을 반환한다. `missingEvidence`는 원문 해시와 Git 커밋이 모두 없는 파일 목록이다. 원본 파일 자체의 검증은 수집 단계에서 진행한다.
 
 질문 가능 판본에는 설명서와 판본 각각의 검색 권한이 있고, 처리 상태가 `parsed` 또는 `ready`이며, 해당 판본의 청크가 있는 경우만 포함한다. 개발 집계는 `user_provided`를 포함하고, 공개 집계는 `allowed`와 `licensed`만 센다. 벡터 수는 저장 상태를 보여 준다. 로컬 벡터 청크 수는 현재 본문 해시와 일치하는 청크를 모델 수와 관계없이 한 번씩 센다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략) · [트래커·마이크·공유기 평가](rag-evaluation-2026-12-05.md#2026-12-12-트래커마이크공유기-20문항)
 
@@ -901,20 +904,20 @@ npm run inventory:manuals -- --write
   - 제조사/모델: `Arduino` / `UNO R4 WiFi` (`ABX00087`)
   - 판본: `2025-04-23`, 개발 DB 적재: 2026-12-09 KST
   - 상태: 개발 DB의 키워드·로컬 벡터 검색과 채팅 출처 표시 확인. 외부 모델 전송 제외
-  - 페이지/청크: 4쪽 / 4개. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+  - 페이지/청크: 4쪽 / 4개. [Arduino 원본](https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [매니페스트](../../backend/examples/manual-arduino-pinout.json)
 - `공개 라이선스 웹 문서` **Raspberry Pi 5 시작 안내**
   - 제조사/모델: `Raspberry Pi` / `Raspberry Pi 5`
   - 판본: Git `743d086`, 개발 DB 적재: 2026-12-09 KST
   - 상태: 전원 공급 및 Imager 설치 한국어 요약 2개 섹션·2개 청크. 개발 DB 로컬 벡터와 섹션 인용 확인
-  - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/)
+  - 원문과 라이선스. [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install) · [Raspberry Pi 라이선스](https://www.raspberrypi.com/licensing/) · [매니페스트](../../backend/examples/manual-raspberry-pi-5.json)
 - `공개 라이선스 웹 문서` **Raspberry Pi 400·500·500+ 키보드 컴퓨터 사용 안내**
-  - Git `743d086`을 기준으로 모델을 세 판본으로 등록했습니다. 400은 4개, 500은 5개, 500+는 6개 구간을 한국어로 요약했습니다. [모델별 원문과 매니페스트](../data-ingestion.md#raspberry-pi-키보드-컴퓨터)
+  - Git `743d086`을 기준으로 모델을 세 판본으로 등록했습니다. 400은 4개, 500은 5개, 500+는 6개 구간을 한국어로 요약했습니다. [모델별 원문과 매니페스트](../data-ingestion.md#raspberry-pi-키보드-컴퓨터) · [400](../../backend/examples/manual-raspberry-pi-400.json) · [500](../../backend/examples/manual-raspberry-pi-500.json) · [500+](../../backend/examples/manual-raspberry-pi-500-plus.json)
   - 2026-12-12 개발 DB에서 각 판본과 로컬 벡터를 확인했습니다. 전원 단축키, 부팅 저장 장치, 500+ 백라이트 단축키를 해당 모델의 공식 구간에서 인용합니다. [채팅 평가](rag-evaluation-2026-12-05.md#2026-12-12-키보드-컴퓨터와-3d-프린터)
 - `공개 라이선스 웹 문서` **Wio Terminal 시작 안내**
   - 제조사/모델: `Seeed Studio` / `Wio Terminal`
   - 판본: Git `448cd6d`, 개발 DB 적재: 2026-12-12 KST
   - 상태: 컴퓨터 연결과 부트로더 진입의 한국어 요약 2개 섹션·2개 청크. 키워드 검색과 로컬 벡터·생성 답변에서 섹션 링크 및 CC BY-SA 4.0 출처를 확인했다.
-  - 원문과 라이선스. [컴퓨터 연결](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#hardware) · [부트로더 진입](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#enter-bootloader) · [Seeed Studio 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images)
+  - 원문과 라이선스. [컴퓨터 연결](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#hardware) · [부트로더 진입](https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/#enter-bootloader) · [Seeed Studio 라이선스](https://wiki.seeedstudio.com/License/#documents-and-images) · [매니페스트](../../backend/examples/manual-wio-terminal.json)
 - `공개 라이선스 웹 문서` **Turris Omnia 첫 설정과 LED 밝기 안내**
   - 제조사/모델: `CZ.NIC` / `Turris Omnia`
   - Git `0dfa15c`의 밝기 조절·설정 주소·업데이트 경고 3개 구간을 개발 DB에 적재하고 로컬 임베딩했다. [원문](https://docs.turris.cz/basics/first-setup/simple-setup/) · [매니페스트](../../backend/examples/manual-turris-omnia.json)

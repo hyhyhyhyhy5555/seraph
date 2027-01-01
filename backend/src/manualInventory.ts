@@ -1,10 +1,13 @@
-import { mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import { closePool, query } from "./db";
+import { parseManualPdfInput } from "./importers/manualPdf";
+import { parseManualTextInput } from "./importers/manualText";
 import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
 
 const inventoryPath = resolve(__dirname, "../../docs/data/manual-inventory.md");
+const examplesPath = resolve(__dirname, "../examples");
 
 type InventorySnapshot = {
   observedAt: string;
@@ -179,9 +182,91 @@ async function writeInventorySnapshot(markdown: string) {
   }
 }
 
+type RecordedEdition = {
+  sourceUrl: string | null;
+  revisionKey: string;
+  languageCode: string;
+  title: string;
+  categorySlugPath: string;
+  rightsStatus: string;
+  sourceHash: string | null;
+  sourceCommit: string | null;
+};
+
+type ManifestEdition = RecordedEdition & { file: string };
+
+export function auditInventory(document: string, manifests: ManifestEdition[], registered: RecordedEdition[]) {
+  const references = new Set(Array.from(document.matchAll(/\]\(\.\.\/\.\.\/backend\/examples\/(manual-[\w.-]+\.json)\)/gu), (match) => match[1]));
+  const files = new Set(manifests.map(({ file }) => file));
+  const issues: string[] = [];
+  const missingEvidence = new Set<string>();
+  const identity = (entry: RecordedEdition) => JSON.stringify([entry.sourceUrl, entry.revisionKey, entry.languageCode]);
+  const byIdentity = new Map(registered.map((entry) => [identity(entry), entry]));
+  if (byIdentity.size !== registered.length) issues.push("DB에 출처·판본·언어가 같은 공개 판본이 있습니다.");
+  for (const file of references) {
+    if (!files.has(file)) issues.push(`대장 링크 대상 없음: ${file}`);
+  }
+  for (const manifest of manifests) {
+    const { file } = manifest;
+    if (!references.has(file)) issues.push(`대장 링크 누락: ${file}`);
+    const key = identity(manifest);
+    const row = byIdentity.get(key);
+    if (!row) {
+      issues.push(`공개 판본 누락 또는 중복 매니페스트: ${file}`);
+      continue;
+    }
+    byIdentity.delete(key);
+    for (const field of ["title", "categorySlugPath", "rightsStatus", "sourceHash", "sourceCommit"] as const) {
+      if (manifest[field] !== row[field]) issues.push(`등록 정보 불일치: ${file} (${field})`);
+    }
+    if (!manifest.sourceHash && !manifest.sourceCommit) missingEvidence.add(file);
+  }
+  if (byIdentity.size) issues.push(`매니페스트가 없는 공개 판본 ${byIdentity.size}건`);
+  return { files: files.size, publicRevisions: registered.length, issues, missingEvidence: [...missingEvidence] };
+}
+
+async function readManifest(file: string): Promise<ManifestEdition[]> {
+  const content = await readFile(join(examplesPath, file), "utf8");
+  const entries = JSON.parse(content);
+  const manuals = entries[0]?.pdfPath ? parseManualPdfInput(content) : parseManualTextInput(content);
+  return manuals.map((manual) => {
+    if (!manual.sourceUrl || !manual.revisionKey) throw new InventoryError(`출처 또는 판본 키 확인 필요: ${file}`);
+    const metadata = manual.revisionMetadata;
+    const sourceHash = ("pdfPath" in manual ? manual.expectedSha256 : manual.fileSha256)
+      ?? metadata.sourceDocumentSha256 ?? metadata.sourceHtmlSha256;
+    return {
+      file, title: manual.title, categorySlugPath: manual.categorySlugPath, rightsStatus: manual.rightsStatus,
+      sourceUrl: manual.sourceUrl, revisionKey: manual.revisionKey, languageCode: manual.languageCode,
+      sourceHash: typeof sourceHash === "string" ? sourceHash : null,
+      sourceCommit: typeof metadata.sourceCommit === "string" ? metadata.sourceCommit : null
+    };
+  });
+}
+
+async function checkInventory() {
+  const document = await readFile(inventoryPath, "utf8");
+  const files = (await readdir(examplesPath)).filter((name) => /^manual-.*\.json$/u.test(name) && !name.endsWith(".sample.json")).sort();
+  const manifests = (await Promise.all(files.map(readManifest))).flat();
+  const { rows } = await query<RecordedEdition>(`
+    select revision.source_url as "sourceUrl", revision.revision_key as "revisionKey",
+      revision.language_code as "languageCode", manual.title, category.slug_path as "categorySlugPath",
+      revision.rights_status as "rightsStatus",
+      coalesce(revision.file_sha256, revision.metadata->>'sourceDocumentSha256', revision.metadata->>'sourceHtmlSha256') as "sourceHash",
+      revision.metadata->>'sourceCommit' as "sourceCommit"
+    from manual_revisions revision
+    join manuals manual on manual.id = revision.manual_id
+    join categories category on category.id = manual.category_id
+    where manual.rights_status = any($1::text[]) and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
+  `, [publishedManualRights, searchableRevisionStatuses]).finally(closePool);
+  const report = auditInventory(document, manifests, rows);
+  console.log(JSON.stringify(report, null, 2));
+  if (report.issues.length) process.exitCode = 1;
+}
+
 async function main(args: string[]) {
+  if (args.length === 1 && args[0] === "--audit") return checkInventory();
   const write = args.length === 1 && args[0] === "--write";
-  if (!write && args.length) throw new InventoryError("사용법 npm run inventory:manuals [-- --write]");
+  if (!write && args.length) throw new InventoryError("사용법 npm run inventory:manuals [-- --write | --audit]");
   const markdown = renderInventorySnapshot(await readSnapshot());
   if (write) await writeInventorySnapshot(markdown);
   console.log(markdown);

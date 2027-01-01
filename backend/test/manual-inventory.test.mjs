@@ -1,10 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { renderInventorySnapshot, replaceInventorySnapshot } from "../src/manualInventory.ts";
+import { auditInventory, renderInventorySnapshot, replaceInventorySnapshot } from "../src/manualInventory.ts";
 
 const start = "<!-- manual-inventory-snapshot:start -->";
 const end = "<!-- manual-inventory-snapshot:end -->";
+
+test("checks each edition once even when the candidate and detail link to the same file", () => {
+  const file = "manual-test.json";
+  const link = `[매니페스트](../../backend/examples/${file})`;
+  const entry = {
+    sourceUrl: "https://example.test/manual", revisionKey: "v1", languageCode: "ko",
+    title: "제품 안내", categorySlugPath: "computer", rightsStatus: "licensed", sourceCommit: null, sourceHash: "a".repeat(64)
+  };
+  const manifest = { ...entry, file };
+  const second = { ...manifest, revisionKey: "v2" };
+  const actual = auditInventory(link + "\n" + link, [manifest, second], [entry, second]);
+  assert.deepEqual(actual, { files: 1, publicRevisions: 2, issues: [], missingEvidence: [] });
+  assert.equal(auditInventory("", [manifest], [entry]).issues.length, 1);
+  assert.equal(auditInventory(link, [manifest, manifest], [entry]).issues.length, 1);
+  assert.equal(auditInventory(link, [manifest], [{ ...entry, sourceHash: "b".repeat(64) }]).issues.length, 1);
+  assert.equal(auditInventory(link, [manifest], [entry, second]).issues.length, 1);
+});
 
 test("replaces only the marked snapshot and keeps the inventory's line endings", () => {
   for (const newline of ["\n", "\r\n"]) {

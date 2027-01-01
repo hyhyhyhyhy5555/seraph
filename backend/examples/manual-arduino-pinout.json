@@ -8,6 +8,7 @@
     "sourceUrl": "https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf",
     "pdfUrl": "https://docs.arduino.cc/resources/pinouts/ABX00087-full-pinout.pdf",
     "pdfPath": ".local/manuals/arduino/ABX00087-full-pinout.pdf",
+    "expectedSha256": "5c4dc5fcee15d3f870eb3a01f0c114993032f39e4d8facc52f84dd75d7ce26cc",
     "sourceType": "official",
     "rightsStatus": "licensed",
     "summary": "UNO R4 WiFi 개발 보드의 커넥터, 핀 배치, LED 매트릭스를 확인할 수 있습니다.",
