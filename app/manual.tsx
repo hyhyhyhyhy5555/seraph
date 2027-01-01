@@ -110,7 +110,8 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
   const title = modelAlias ?? (manual.modelName || manual.title);
   const editions = editionChoicesFor(manual.revisions);
   const selected = editions.find(({ revision }) => revision.id === revisionId);
-  const savedLabel = savedManualLabel(title, selected?.label);
+  const bookmarkAlias = selected?.revision.singleModel ? undefined : modelAlias;
+  const savedLabel = savedManualLabel(bookmarkAlias ?? manual.modelName ?? manual.title, selected?.label);
   const revisions = revisionId === undefined ? editions : selected ? [selected] : [];
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
@@ -188,7 +189,8 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
         {revisionId === undefined || selected ? (
           <ManualSaveButton
             key={JSON.stringify([manual.id, modelAlias, revisionId])}
-            manual={{ manualId: manual.id, modelAlias, revisionId, label: savedLabel }}
+            manual={{ manualId: manual.id, modelAlias: bookmarkAlias, revisionId, label: savedLabel,
+              ...(selected?.revision.singleModel && { singleModel: true }) }}
             style={styles.action}
           />
         ) : null}

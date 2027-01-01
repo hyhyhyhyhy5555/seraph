@@ -28,7 +28,10 @@ function fixture(t) {
     };
     if (name === "@/components/ui") return new Proxy({}, { get: (_, name) => name });
     if (name === "@/theme/responsive") return { useHydrated: () => true, useResponsiveLayout: () => ({ width: 375 }) };
-    if (name === "@/lib/savedManuals") return { savedManualKey: (manual) => JSON.stringify([manual.manualId, manual.modelAlias]) };
+    if (name === "@/lib/savedManuals") return {
+      savedManualKey: (manual) => JSON.stringify([manual.manualId, manual.modelAlias]),
+      matchesSavedManual: (manual, item) => manual.manualId === item.manualId && manual.modelAlias === item.modelAlias
+    };
     if (name === "./useSavedManuals" || name === "@/features/search/useSavedManuals") return { useSavedManuals: hook };
     return load.call(this, name, ...args);
   });

@@ -2056,6 +2056,7 @@ type ManualMetadata = {
 type ManualOverviewRevision = {
   id: string;
   matchedModelName: string | null;
+  applicableModels: string[];
   versionLabel: string | null;
   softwareVersion: string | null;
   languageCode: string;
@@ -2175,6 +2176,10 @@ app.get(
         select
           id,
           model_alias.model_name as "matchedModelName",
+          array(
+            select applicable.model_name from manual_applicability applicable
+            where applicable.revision_id = manual_revisions.id and applicable.model_name is not null
+          ) as "applicableModels",
           version_label as "versionLabel",
           software_version as "softwareVersion",
           language_code as "languageCode",
@@ -2241,8 +2246,14 @@ app.get(
       }
 
       const rights = publishedManualRights.includes(manual.rightsStatus) ? revision.rightsStatus : manual.rightsStatus;
+      const primary = modelKey(manual.modelName ?? "");
+      const qualified = modelKey(`${manual.manufacturer?.name ?? ""} ${primary}`);
+      const aliases = revision.applicableModels ?? [];
+      const singleModel = Boolean(primary && aliases.some((name) => modelKey(name) === primary) &&
+        aliases.every((name) => [primary, qualified].includes(modelKey(name))));
       return {
         id: revision.id,
+        ...(singleModel && aiStatus === "ready" && { singleModel: true }),
         versionLabel: revision.versionLabel,
         softwareVersion: revision.softwareVersion,
         languageCode: revision.languageCode,

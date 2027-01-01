@@ -156,6 +156,19 @@ test("overview reports each revision's query eligibility and propagates the high
   assert.equal(getOverview("production", manual, [unknown, empty]).aiStatus, "unavailable");
 });
 
+test("marks only a ready edition whose registered names identify the same primary model", () => {
+  const product = { ...manual, modelName: "SXCO-56", manufacturer: { name: "Hoffman" } };
+  const names = ["SXCO-56", "Hoffman SXCO-56"];
+  const data = getOverview("production", product, [
+    { ...revision, applicableModels: names },
+    { ...revision, id: "shared", applicableModels: [...names, "SXCO-58"] },
+    { ...revision, id: "unverified", applicableModels: [] },
+    { ...revision, id: "blocked", applicableModels: names, rightsStatus: "blocked" }
+  ]);
+  assert.deepEqual(data.revisions.map((item) => item.singleModel), [true, undefined, undefined, undefined]);
+  assert.ok(data.revisions.every((item) => !("applicableModels" in item)));
+});
+
 test("developer-only manuals can use chat while their links stay private", () => {
   const uploadedManual = { ...manual, rightsStatus: "user_provided" };
   const uploadedRevision = { ...revision, rightsStatus: "user_provided" };

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "./api.ts";
-import { listSavedManuals, savedManualKey, savedManualLabel, setSavedManual } from "./savedManuals.ts";
+import { listSavedManuals, matchesSavedManual, savedManualKey, savedManualLabel, setSavedManual } from "./savedManuals.ts";
 
 const asyncStorage = AsyncStorage.default ?? AsyncStorage;
 const key = `@seraph/saved-manuals/${encodeURIComponent(API_URL)}`;
@@ -31,6 +31,22 @@ test("saving the same model twice is idempotent, while distinct aliases remain i
   await setSavedManual(alias, false);
   assert.deepEqual(await listSavedManuals(), [base]);
   assert.deepEqual(JSON.parse(storage.get(otherKey)), [manual(9)]);
+});
+
+test("a confirmed single-model edition recognizes old alias bookmarks but keeps other editions", async (t) => {
+  const base = manual(1);
+  const old = { ...base, revisionId: manual(2).manualId, modelAlias: "SXCO-56" };
+  const other = { ...old, revisionId: manual(3).manualId };
+  const current = { ...base, revisionId: old.revisionId, singleModel: true };
+  fixture(t, [[key, JSON.stringify([old, other, base])]]);
+  assert.equal(matchesSavedManual(current, old), true);
+  assert.equal(matchesSavedManual(current, other), false);
+  assert.equal(matchesSavedManual(current, base), false);
+  assert.equal(matchesSavedManual({ ...current, singleModel: false }, old), false);
+  await setSavedManual(current, true);
+  assert.deepEqual(await listSavedManuals(), [{ ...base, revisionId: old.revisionId }, other, base]);
+  await setSavedManual(current, false);
+  assert.deepEqual(await listSavedManuals(), [other, base]);
 });
 
 test("editions coexist with legacy product bookmarks and only the selected edition is removed", async (t) => {

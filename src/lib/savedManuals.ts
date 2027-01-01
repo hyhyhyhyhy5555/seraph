@@ -6,6 +6,7 @@ export type SavedManual = {
   manualId: string;
   modelAlias?: string;
   revisionId?: string;
+  singleModel?: boolean;
   label: string;
 };
 
@@ -43,6 +44,14 @@ export function savedManualKey(manual: Pick<SavedManual, "manualId" | "modelAlia
   return JSON.stringify([manual.manualId.toLowerCase(), modelIdentity(manual.modelAlias ?? ""), manual.revisionId?.toLowerCase()]);
 }
 
+export function matchesSavedManual(manual: SavedManual, stored: SavedManual) {
+  if (manual.singleModel && manual.revisionId) {
+    return manual.manualId.toLowerCase() === stored.manualId.toLowerCase() &&
+      manual.revisionId.toLowerCase() === stored.revisionId?.toLowerCase();
+  }
+  return savedManualKey(manual) === savedManualKey(stored);
+}
+
 async function readStoredManuals() {
   const stored = await AsyncStorage.getItem(storageKey);
   if (!stored) return [];
@@ -73,9 +82,8 @@ export async function setSavedManual(manual: SavedManual, saved: boolean) {
   const item = readManual(manual);
   if (!item) throw new Error("Invalid saved manual");
   return withStorage(async () => {
-    const key = savedManualKey(item);
     const stored = await readStoredManuals();
-    const remaining = stored.filter((entry) => savedManualKey(entry) !== key);
+    const remaining = stored.filter((entry) => !matchesSavedManual(manual, entry));
     const manuals = saved ? [item, ...remaining] : remaining;
     await AsyncStorage.setItem(storageKey, JSON.stringify(manuals));
     return manuals;

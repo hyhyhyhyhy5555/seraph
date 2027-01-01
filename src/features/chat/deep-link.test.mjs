@@ -869,6 +869,26 @@ test("a cited detail opens only the requested edition and never substitutes anot
   assert.equal(routes[2], "/saved-manuals");
 });
 
+test("saving a confirmed single-model edition has the same identity from chat or an unscoped detail", async (t) => {
+  const { view, lookups, navigate } = fixture(t, { id: "a", revisionId: "edition" }, undefined, detailPath);
+  const detail = {
+    ...overview("a", "프레스 설명서", [{ id: "edition", versionLabel: "1971년 개정판", aiStatus: "ready", singleModel: true }]),
+    modelName: "SXCO-56", category: { name: "다림질 시스템" }
+  };
+  view();
+  lookups[0].resolve(detail);
+  await tick();
+  const saved = () => find(view(), "ManualSaveButton").manual;
+  const first = saved();
+  navigate({ id: "a", revisionId: "edition", modelAlias: "SXCO-56", returnTo: "chat" });
+  view();
+  lookups[1].resolve({ ...detail, matchedModelName: "SXCO-56" });
+  await tick();
+  assert.deepEqual(saved(), first);
+  navigate({ id: "a", revisionId: "edition", modelAlias: "SXCO-56", returnTo: "saved" });
+  assert.equal(saved().revisionId, "edition");
+});
+
 test("detail distinguishes editions with identical metadata in actions and saved labels", async (t) => {
   const { lookups, view } = fixture(t, { id: "a" }, undefined, detailPath);
   view();

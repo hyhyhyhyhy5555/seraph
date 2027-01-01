@@ -158,6 +158,7 @@ export type ManualSummary = {
 
 export type ManualOverviewRevision = {
   id: string;
+  singleModel?: boolean;
   versionLabel: string | null;
   softwareVersion: string | null;
   languageCode: string;
