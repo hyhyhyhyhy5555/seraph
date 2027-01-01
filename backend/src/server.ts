@@ -949,7 +949,8 @@ async function retrieveRagEvidence(
   const usedHybrid = evidence !== undefined;
   evidence ??= await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope);
   if (!scoped && !catalogComparison(question)) {
-    const categoryMatches = evidence.filter(({ categoryName }) => categoryName && question.startsWith(categoryName));
+    const categoryQuery = question.trimStart().replace(/^전자레인지/u, "전자렌지");
+    const categoryMatches = evidence.filter(({ categoryName }) => categoryName && categoryQuery.startsWith(categoryName));
     if (categoryMatches.length) evidence = categoryMatches;
   }
   const { previousQuestion, comparisonRevisions, comparisonAliases } = catalogScope ?? {};

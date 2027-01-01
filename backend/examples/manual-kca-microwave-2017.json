@@ -1,0 +1,232 @@
+[
+  {
+    "title": "한국소비자원 전자레인지 사용 주의사항 (2017년 공통 지침)",
+    "categorySlugPath": "appliances/microwave",
+    "manufacturerName": "한국소비자원",
+    "modelName": "한국소비자원 전자레인지 사용 주의사항",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156209722",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "한국소비자원이 2017년 비교정보에 수록한 전자레인지 공통 안전 지침입니다. 제조사별 버튼 조작과 조리 시간은 해당 제품의 설명서를 확인하세요.",
+    "revisionKey": "kca-microwave-2017-06-15-appendix-3",
+    "versionLabel": "2017-06-15 · 붙임 3",
+    "applicableModels": [
+      "한국소비자원 전자레인지 사용 주의사항",
+      "전자레인지 공통 사용 주의사항"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156209722",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2017,
+      "sourceVersionKind": "official-briefing-reviewed-hwp-attachment",
+      "sourceDocumentSha256": "d6f2e590ec3a6818f2757fe325bd42d06d2799f7c99dfa92b2d0a39ac8bd553d",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156209722",
+          "localSnapshot": ".local/data-32-microwave.OGBCowLk/briefing.html",
+          "sha256": "d6f2e590ec3a6818f2757fe325bd42d06d2799f7c99dfa92b2d0a39ac8bd553d"
+        },
+        {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "localSnapshot": ".local/data-32-microwave.OGBCowLk/report.hwp",
+          "sha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "한국소비자원",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "한국소비자원, 2017년 6월 15일 전자레인지 가격·품질 비교정보 생산결과, 대한민국 정책브리핑 첨부 보도자료 붙임 3의 텍스트를 요약했습니다."
+      },
+      "editionNote": "원문 한글 문서의 붙임 3에 있는 공통 주의사항만 다룹니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "shell",
+        "level": 1,
+        "ordinal": 0,
+        "title": "계란과 단단한 껍질의 열매",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "sealed",
+        "level": 1,
+        "ordinal": 1,
+        "title": "밀봉한 음식과 닫힌 병",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "gloves",
+        "level": 1,
+        "ordinal": 2,
+        "title": "뜨거운 음식 꺼내기",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "metal",
+        "level": 1,
+        "ordinal": 3,
+        "title": "금속 용기와 장식",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "time",
+        "level": 1,
+        "ordinal": 4,
+        "title": "과도한 가열 방지",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "door",
+        "level": 1,
+        "ordinal": 5,
+        "title": "문과 연결부 손상",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "empty",
+        "level": 1,
+        "ordinal": 6,
+        "title": "빈 조리실 작동",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "space",
+        "level": 1,
+        "ordinal": 7,
+        "title": "설치 공간과 통풍 간격",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      },
+      {
+        "sectionKey": "view",
+        "level": 1,
+        "ordinal": 8,
+        "title": "작동 중 내부 확인",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=186353050",
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "shell",
+        "content": "전자레인지로 껍질째 계란을 익히면 열로 터질 수 있으므로 조리하지 않습니다. 밤처럼 껍질이 단단한 열매는 가열하기 전에 칼집을 냅니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "sealed",
+        "content": "전자레인지에 뚜껑을 닫은 병이나 밀봉된 음식물을 그대로 넣어 가열하지 마세요. 우유나 쌍화탕처럼 밀봉된 음식도 터질 위험이 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "gloves",
+        "content": "전자레인지에서 조리 중이나 조리 후에는 음식이 뜨거울 수 있습니다. 음식을 꺼낼 때는 조리용 장갑을 착용하세요.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "metal",
+        "content": "화재를 예방하려면 전자레인지 조리실에 알루미늄 호일이나 금속 용기, 금속 수저를 넣지 마세요. 금선이나 은선으로 장식한 용기도 사용하지 않습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "time",
+        "content": "전자레인지로 음식을 필요 이상 오래 가열하면 불이 날 수 있습니다. 적정 조리 시간을 넘겨 작동하지 않도록 주의합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "door",
+        "content": "전자레인지 문이나 연결부가 충격으로 손상되면 틈새로 전자파가 새어 나올 수 있습니다. 사용을 중단하고 서비스센터에 수리를 맡기세요.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "empty",
+        "content": "전자레인지 조리실이 비어 있을 때는 작동하지 마세요. 빈 상태로 가열하면 화재나 고장의 원인이 될 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "space",
+        "content": "전자레인지를 밀폐된 공간이나 수납장에 설치하지 마세요. 공기가 통하도록 사방에 10cm 이상의 간격을 둡니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "view",
+        "content": "전자레인지가 작동할 때는 가까운 거리에서 내부를 들여다보지 마세요.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

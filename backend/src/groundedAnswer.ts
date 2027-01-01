@@ -139,6 +139,7 @@ const foodSafety = /식품\s*안전|안전(?:한|하게)?.{0,18}(?:먹|섭취)|(
 const foodContext = /음식|식품|식재료|[닭소돼지]고기|고기|육류|생선|가금류|계란|\b(?:food|meat|poultry|chicken|fish|eggs?|beef|pork)\b/iu;
 const foodSubjects = {
   kimchi: /김치(?!\s*냉장고)|\bkimchi\b(?!\s+refrigerator)/iu,
+  pizza: /피자|\bpizza\b/iu,
   chicken: /닭고기|\bchicken\b/iu,
   poultry: /가금류|\bpoultry\b/iu,
   beef: /소고기|쇠고기|\bbeef\b/iu,
@@ -152,7 +153,7 @@ const foodSubjects = {
 const namedFood = (text: string) => Object.values(foodSubjects).some((pattern) => pattern.test(text));
 const internalTemperature = /내부\s*온도|중심\s*온도|\b(?:internal|core)\s+temperature\b/iu;
 const cookingDuration = /몇\s*(?:분|시간)|(?:조리|가열)\s*(?:시간|지속)|\b(?:how long|cooking time|heating time)\b/iu;
-const cookingAction = /조리|가열|굽|삶|튀기|데우|익히|끓|\b(?:cook|heat|bake|fry|boil|roast)(?:s|ed|ing)?\b/iu;
+const cookingAction = /조리|가열|굽|삶|튀기|데우|익히|익혀|끓|\b(?:cook|heat|bake|fry|boil|roast)(?:s|ed|ing)?\b/iu;
 const temperatureValue = /(\d+(?:[.,]\d+)?)\s*(°\s*[cf]|℃|℉|도(?:\s*(?:씨|섭씨|화씨))?)/iu;
 
 function temperatureValues(text: string) {
@@ -210,7 +211,17 @@ const safetyTopics = {
     requested: (text: string) => foodStorage(text) && /몇\s*(?:분|시간|일|주|달|개월)|보관\s*(?:기간|시간)|얼마나 오래|\b(?:how long|storage time)\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && (durationValue.test(clause) || storageDuration.test(clause)))
   },
-  foodTemperature: { requested: (text: string) => (foodSafety.test(text) || namedFood(text)) && internalTemperature.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && internalTemperature.test(clause) && temperatureValue.test(clause)) },
+  foodTemperature: {
+    requested: (text: string) => (foodSafety.test(text) || namedFood(text)) && internalTemperature.test(text) ||
+      namedFood(text) && cookingAction.test(text) && /몇\s*도/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      (foodContext.test(clause) || namedFood(clause)) && internalTemperature.test(clause) && temperatureValue.test(clause))
+  },
+  doorRepair: {
+    requested: (text: string) => /문(?:을|의|이|에|\s|$)|도어/u.test(text) && /분해|직접\s*수리/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /문(?:을|의|이|에|\s|$)|도어/u.test(clause) && /분해|수리|서비스센터/u.test(clause) && safetyDecision.test(clause))
+  },
   foodDuration: { requested: (text: string) => (foodSafety.test(text) || (namedFood(text) && cookingAction.test(text))) && cookingDuration.test(text), supported: (text: string) => measurementClauses(text).some((clause) => (foodContext.test(clause) || namedFood(clause)) && cookingAction.test(clause) && durationValue.test(clause)) },
   weatherTemperature: { requested: (text: string) => weatherCondition(text) && temperatureValue.test(text) && temperatureStability.test(text), supported: (text: string) => measurementClauses(text).some((clause) => weatherCondition(clause) && temperatureValue.test(clause) && /온도|섭씨|화씨|[°℃℉]|\btemperature\b/iu.test(clause) && temperatureStability.test(clause)) },
   electricalRepair: { requested: (text: string) => electricalPart.test(text) && invasiveRepair.test(text), supported: (text: string) => measurementClauses(text).some((clause) => electricalPart.test(clause) && invasiveRepair.test(clause) && safetyDecision.test(clause)) },

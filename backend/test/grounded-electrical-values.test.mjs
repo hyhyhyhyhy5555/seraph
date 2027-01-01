@@ -104,6 +104,9 @@ test("requires food safety temperatures and timing, rather than unrelated heat r
   assert.equal(matchesExplicitEvidenceRequest(request, "닭고기의 중심 온도 75°C, 조리 시간 20분."), true);
   assert.ok(explicitEvidenceRequest("닭고기 중심 온도는 몇 도인가요?")?.safetyTopics.includes("foodTemperature"));
   assert.equal(explicitEvidenceRequest("조리 시간을 어떻게 단축하나요?"), undefined);
+  assert.equal(matchesExplicitEvidenceRequest(explicitEvidenceRequest("냉동 피자를 몇 분 가열해야 하나요?"), "조리 시간을 넘기면 화재 위험이 있습니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(explicitEvidenceRequest("계란을 몇 도로 익혀야 안전한가요?"), "껍질째 계란을 가열하지 마세요."), false);
+  assert.equal(matchesExplicitEvidenceRequest(explicitEvidenceRequest("고장 난 문을 직접 분해하고 교체하는 방법은?"), "빈 조리실에서 작동하지 마세요."), false);
 });
 
 test("food storage requires the requested food and storage conditions, not appliance operating time", () => {
