@@ -36,10 +36,10 @@ test("reports KST and keeps stored Gemini and hash-matched local counts distinct
     localChunks: "1200",
     localRevisions: "2",
     categories: [
-      { name: "가전", slugPath: "appliances", manualCount: "6", developmentManuals: "2", publicManuals: "1" },
-      { name: "온도 | 습도", slugPath: "appliances/sensor", manualCount: "5", developmentManuals: "2", publicManuals: "1" },
-      { name: "냉장고", slugPath: "appliances/refrigerator", manualCount: "0", developmentManuals: "0", publicManuals: "0" },
-      { name: "컴퓨터", slugPath: "computer", manualCount: "2", developmentManuals: "1", publicManuals: "1" }
+      { name: "가전", slugPath: "appliances", hasChildren: true, manualCount: "6", developmentManuals: "2", publicManuals: "1" },
+      { name: "온도 | 습도", slugPath: "appliances/sensor", hasChildren: false, manualCount: "5", developmentManuals: "2", publicManuals: "1" },
+      { name: "냉장고", slugPath: "appliances/refrigerator", hasChildren: false, manualCount: "0", developmentManuals: "0", publicManuals: "0" },
+      { name: "컴퓨터", slugPath: "computer", hasChildren: false, manualCount: "2", developmentManuals: "1", publicManuals: "0" }
     ]
   });
   assert.match(markdown, /^조회 시각 2026-12-12 18:00:01 KST\n/);
@@ -50,8 +50,11 @@ test("reports KST and keeps stored Gemini and hash-matched local counts distinct
   assert.ok(markdown.includes("| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 1,200개 |"));
   assert.ok(markdown.includes("| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 2개 |"));
   assert.ok(markdown.includes("상위와 하위 행은 합산하면 중복되므로"));
+  assert.ok(markdown.includes("하위 분류가 없는 3개 분류 중 공개 질문이 가능한 분류는 1개입니다."));
+  assert.ok(markdown.includes("미등록 1개 — 냉장고"));
+  assert.ok(markdown.includes("등록 후 공개 질문 대기 1개 — 컴퓨터"));
   assert.ok(markdown.includes("| 가전 | appliances | 6개 | 2개 | 1개 |"));
   assert.ok(markdown.includes("| 온도 \\| 습도 | appliances/sensor | 5개 | 2개 | 1개 |"));
   assert.ok(markdown.includes("| 냉장고 | appliances/refrigerator | 0개 | 0개 | 0개 |"));
-  assert.ok(markdown.includes("| 컴퓨터 | computer | 2개 | 1개 | 1개 |"));
+  assert.ok(markdown.includes("| 컴퓨터 | computer | 2개 | 1개 | 0개 |"));
 });

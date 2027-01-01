@@ -22,6 +22,7 @@ type InventorySnapshot = {
   categories: {
     name: string;
     slugPath: string;
+    hasChildren: boolean;
     manualCount: string;
     developmentManuals: string;
     publicManuals: string;
@@ -53,6 +54,7 @@ async function readSnapshot() {
         join categories child on child.parent_id = tree.descendant_id
       ), category_coverage as (
         select category.name, category.slug_path,
+          exists (select 1 from categories child where child.parent_id = category.id) as has_children,
           count(manual.id)::text as manual_count,
           count(ready.manual_id)::text as development_manuals,
           count(ready.manual_id) filter (where ready.public_ready)::text as public_manuals
@@ -85,7 +87,7 @@ async function readSnapshot() {
         count(*) filter (where has_local) as "localChunks",
         count(distinct revision_id) filter (where has_local) as "localRevisions",
         (select coalesce(jsonb_agg(jsonb_build_object(
-          'name', name, 'slugPath', slug_path,
+          'name', name, 'slugPath', slug_path, 'hasChildren', has_children,
           'manualCount', manual_count,
           'developmentManuals', development_manuals,
           'publicManuals', public_manuals
@@ -103,6 +105,9 @@ async function readSnapshot() {
 }
 
 export function renderInventorySnapshot(snapshot: InventorySnapshot) {
+  const leaves = snapshot.categories.filter((category) => !category.hasChildren);
+  const missing = leaves.filter((category) => category.manualCount === "0");
+  const pending = leaves.filter((category) => category.manualCount !== "0" && category.publicManuals === "0");
   const rows = [
     ["등록 설명서", snapshot.manualCount],
     ["등록 판본", snapshot.revisionCount],
@@ -119,6 +124,8 @@ export function renderInventorySnapshot(snapshot: InventorySnapshot) {
 
   const number = (value: string) => BigInt(value).toLocaleString("ko-KR") + "개";
   const categoryLabel = (value: string) => value.replaceAll("|", "\\|").replace(/\r?\n|\r/g, " ");
+  const names = (categories: InventorySnapshot["categories"]) =>
+    categories.map(({ name }) => categoryLabel(name)).join(" · ") || "없음";
 
   return [
     `조회 시각 ${snapshot.observedAt} KST`,
@@ -126,6 +133,13 @@ export function renderInventorySnapshot(snapshot: InventorySnapshot) {
     "| 구분 | 수량 |",
     "| --- | ---: |",
     ...rows.map(([label, count]) => `| ${label} | ${number(count)} |`),
+    "",
+    "#### 공개 질문이 가능한 설명서가 없는 말단 분류",
+    "",
+    `하위 분류가 없는 ${leaves.length}개 분류 중 공개 질문이 가능한 분류는 ${leaves.length - missing.length - pending.length}개입니다.`,
+    "",
+    `- 미등록 ${missing.length}개 — ${names(missing)}`,
+    `- 등록 후 공개 질문 대기 ${pending.length}개 — ${names(pending)}`,
     "",
     "#### 분류별 설명서 집계",
     "",
