@@ -54,6 +54,7 @@ export default function TabsLayout() {
   return (
     <View style={styles.shell}>
       <Tabs
+        backBehavior="initialRoute"
         screenOptions={{
         headerShown: false,
         tabBarPosition: isWideWeb ? "left" : "bottom",
@@ -72,19 +73,9 @@ export default function TabsLayout() {
       }}
       >
       <Tabs.Screen
-        name="index"
-        options={{
-          title: "홈",
-          tabBarAccessibilityLabel: "설명서 검색 탭",
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} name="home-outline" focusedName="home" />
-          )
-        }}
-      />
-      <Tabs.Screen
         name="chat"
         options={{
-          title: "AI 대화",
+          title: "AI 검색",
           tabBarAccessibilityLabel: "AI 검색 탭",
           tabBarIcon: ({ focused }) => (
             <TabIcon
@@ -92,6 +83,16 @@ export default function TabsLayout() {
               name="chatbubble-ellipses-outline"
               focusedName="chatbubble-ellipses"
             />
+          )
+        }}
+      />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "홈",
+          tabBarAccessibilityLabel: "설명서 검색 탭",
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} name="home-outline" focusedName="home" />
           )
         }}
       />
@@ -170,7 +171,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     borderRadius: radii.pill,
     height: 30,
     justifyContent: "center",
-    width: 42
+    width: 30
   },
   iconFrameFocused: {
     backgroundColor: colors.signal

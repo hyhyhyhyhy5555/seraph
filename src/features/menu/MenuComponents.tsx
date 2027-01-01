@@ -25,8 +25,8 @@ export function MenuList({ items }: { items: MenuItemData[] }) {
           <Pressable accessibilityRole="link" accessibilityLabel={title} style={grid && styles.cell}>
             {({ pressed }) => (
               <View style={[styles.menuItem, width < 340 && styles.narrowItem, height < 500 && styles.shortItem, pressed && styles.pressed]}>
-                <View style={[styles.menuIcon, href === "/" && styles.homeIcon]}>
-                  <Icon name={icon} color={href === "/" ? "signalInk" : href === "/chat" ? "ai" : "primary"} size="lg" />
+                <View style={[styles.menuIcon, (pressed || href === "/chat") && styles.activeIcon]}>
+                  <Icon name={icon} color={pressed || href === "/chat" ? "signalInk" : "primary"} size="lg" />
                 </View>
                 <Text variant="heading" style={styles.itemTitle}>{title}</Text>
                 <Icon name="chevron-forward" color="textTertiary" />
@@ -93,7 +93,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     justifyContent: "center",
     width: 48
   },
-  homeIcon: { backgroundColor: colors.signal },
+  activeIcon: { backgroundColor: colors.signal, borderRadius: radii.pill },
   itemTitle: { flex: 1 },
   pressed: { opacity: 0.65 },
   summary: {

@@ -6,8 +6,8 @@ import { AppSummaryCard, MenuList, type MenuItemData } from "@/features/menu";
 import { getLibraryStats, type LibraryStats } from "@/lib/api";
 
 const menuItems: MenuItemData[] = [
+  { href: "/chat", title: "AI 검색", icon: "sparkles" },
   { href: "/", title: "제품별 설명서", icon: "book-outline" },
-  { href: "/chat", title: "AI에게 질문하기", icon: "sparkles" },
   { href: "/saved-manuals", title: "저장한 설명서", icon: "bookmark-outline" },
   { href: "/manual-request?returnTo=menu", title: "설명서 요청하기", icon: "add-circle-outline" },
   { href: "/manual-requests", title: "설명서 요청 내역", icon: "time-outline" },
