@@ -6,7 +6,8 @@ import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Chip, EmptyState, Icon, Screen, Text } from "@/components/ui";
 import { ManualSaveButton } from "@/features/search/ManualSaveButton";
 import { ApiError, getManualOverview, modelIdentity, parseManualModelAlias, type ManualOverview } from "@/lib/api";
-import { editionLabel } from "@/lib/manualEdition";
+import { editionChoicesFor } from "@/lib/manualEdition";
+import { savedManualLabel } from "@/lib/savedManuals";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -107,9 +108,10 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
   const modelOptions = manual.modelOptions ?? [];
   const selectedModelKey = modelAlias && modelIdentity(modelAlias);
   const title = modelAlias ?? (manual.modelName || manual.title);
-  const selected = manual.revisions.find((revision) => revision.id === revisionId);
-  const savedLabel = selected ? `${title} · ${editionLabel(selected)}` : title;
-  const revisions = revisionId === undefined ? manual.revisions : selected ? [selected] : [];
+  const editions = editionChoicesFor(manual.revisions);
+  const selected = editions.find(({ revision }) => revision.id === revisionId);
+  const savedLabel = savedManualLabel(title, selected?.label);
+  const revisions = revisionId === undefined ? editions : selected ? [selected] : [];
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
   const mainPdfUrl = manual.revisions.some((revision) => revision.pdfUrl === manual.pdfUrl) ? null : manual.pdfUrl;
@@ -196,12 +198,12 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
           {revisionId === undefined ? "사용설명서" : returnTo === "chat" ? "채팅에서 참고한 판본" : returnTo === "saved" ? "저장한 판본" : "선택한 판본"}
         </Text>
         {revisionId !== undefined && !selected ? <Text>참고한 판본을 찾지 못했어요.</Text> : null}
-        {revisions.map((revision) => {
+        {revisions.map(({ revision, label, suffix }) => {
           const version = revision.softwareVersion || revision.versionLabel || manual.title;
           return (
             <Card key={revision.id} style={styles.revision}>
               <View style={styles.revisionInfo}>
-                <Text variant="heading">{version}</Text>
+                <Text variant="heading">{version + suffix}</Text>
                 <Text variant="label" color="textSecondary">
                   {[revision.languageCode === "ko" ? "한국어" : revision.languageCode, revision.pageCount && `${revision.pageCount}쪽`].filter(Boolean).join(" · ")}
                 </Text>
@@ -211,7 +213,7 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
                 {revisionId === undefined ? (
                   <Button
                     label="판본 상세"
-                    accessibilityLabel={`${editionLabel(revision)} 판본 상세`}
+                    accessibilityLabel={`${label} 판본 상세`}
                     variant="secondary"
                     onPress={() => router.setParams({ revisionId: revision.id })}
                   />
@@ -219,7 +221,7 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
                 {revision.aiStatus === "ready" ? (
                   <Button
                     label="이 판본으로 AI 질문"
-                    accessibilityLabel={`${version} 판본으로 AI 질문`}
+                    accessibilityLabel={`${label} 판본으로 AI 질문`}
                     variant="secondary"
                     leadingIcon="sparkles-outline"
                     onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.id, revisionId: revision.id, modelAlias } })}
@@ -238,7 +240,7 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
             <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
           </View>
         ) : null}
-        {(selected ? !selected.sourceUrl && !selected.pdfUrl : revisionId === undefined && !hasLinks) ? (
+        {(selected ? !selected.revision.sourceUrl && !selected.revision.pdfUrl : revisionId === undefined && !hasLinks) ? (
           <Text color="textSecondary">아직 열 수 있는 원문이 없어요.</Text>
         ) : null}
         {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했어요.</Text> : null}

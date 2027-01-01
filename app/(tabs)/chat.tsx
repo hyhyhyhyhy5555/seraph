@@ -6,7 +6,7 @@ import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, deleteChatSession, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
-import { editionLabel } from "@/lib/manualEdition";
+import { editionChoicesFor, editionLabel } from "@/lib/manualEdition";
 import { manualRequestParams } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
@@ -384,11 +384,7 @@ export default function ChatScreen() {
   const topicEdition = displayedRevision
     ? readyEditions.find((revision) => revision.id === displayedRevision.revisionId)
     : readyEditions.length === 1 ? readyEditions[0] : undefined;
-  const labels = readyEditions.map(editionLabel);
-  const editionChoices = readyEditions.map((revision, index) => ({
-    revision,
-    label: labels.indexOf(labels[index]) === labels.lastIndexOf(labels[index]) ? labels[index] : `${labels[index]} · 판본 ${index + 1}`
-  }));
+  const editionChoices = editionChoicesFor(readyEditions);
   const selectedEditionId = activeConversation.current.edition?.revisionId;
   const displayedEdition = selectedEditionId && displayedRevision?.revisionId === selectedEditionId
     ? editionChoices.find(({ revision }) => revision.id === selectedEditionId) : undefined;

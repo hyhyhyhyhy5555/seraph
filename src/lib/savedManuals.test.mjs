@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "./api.ts";
-import { listSavedManuals, savedManualKey, setSavedManual } from "./savedManuals.ts";
+import { listSavedManuals, savedManualKey, savedManualLabel, setSavedManual } from "./savedManuals.ts";
 
 const asyncStorage = AsyncStorage.default ?? AsyncStorage;
 const key = `@seraph/saved-manuals/${encodeURIComponent(API_URL)}`;
@@ -44,6 +44,17 @@ test("editions coexist with legacy product bookmarks and only the selected editi
   await setSavedManual(first, false);
   assert.deepEqual(await listSavedManuals(), [second, base]);
   await assert.rejects(setSavedManual({ ...base, revisionId: null }, true), /Invalid saved manual/);
+});
+
+test("long edition labels retain the model and edition suffix without splitting emoji", async (t) => {
+  fixture(t);
+  const label = savedManualLabel("제품\n" + "가".repeat(200), "📘".repeat(200) + " · 판본 2");
+  assert.ok(label.length <= 512);
+  assert.ok(label.isWellFormed());
+  assert.match(label, /^제품 .*판본 2$/u);
+  const item = manual(1, { label, revisionId: manual(2).manualId });
+  await setSavedManual(item, true);
+  assert.deepEqual(await listSavedManuals(), [item]);
 });
 
 test("malformed records are ignored and only bookmark metadata is persisted", async (t) => {

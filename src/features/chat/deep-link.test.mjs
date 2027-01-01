@@ -869,6 +869,21 @@ test("a cited detail opens only the requested edition and never substitutes anot
   assert.equal(routes[2], "/saved-manuals");
 });
 
+test("detail distinguishes editions with identical metadata in actions and saved labels", async (t) => {
+  const { lookups, view } = fixture(t, { id: "a" }, undefined, detailPath);
+  view();
+  const editions = [readyEditions[0], { ...readyEditions[0], id: "second" }];
+  lookups[0].resolve({ ...overview("a", "공용 설명서", editions), category: { name: "프린터" } });
+  await tick();
+  const button = (pattern) => find(view(), "Button", ({ accessibilityLabel }) => pattern.test(accessibilityLabel));
+  assert.ok(button(/판본 1 판본 상세$/u));
+  button(/판본 2 판본 상세$/u).onPress();
+  const saved = find(view(), "ManualSaveButton").manual;
+  assert.equal(saved.revisionId, "second");
+  assert.match(saved.label, /판본 2$/u);
+  assert.ok(button(/판본 2 판본으로 AI 질문$/u));
+});
+
 test("detail displays the confirmed model and keeps it on both chat links", async (t) => {
   const { lookups, routes, view } = fixture(t, { id: "a", modelAlias: "  alt-08  " }, undefined, detailPath);
   view();
