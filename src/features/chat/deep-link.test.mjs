@@ -157,6 +157,11 @@ function overview(id, title, revisions = [], aiStatus = "ready") {
   return { id, title, modelName: null, revisions, aiStatus };
 }
 
+function startNewConversation(view, controls = view) {
+  find(controls(), "Button", (props) => props.label === "새 대화").onPress();
+  find(view(), "Button", (props) => props.label === "새 대화 시작").onPress();
+}
+
 function compose(view, question = "사용 방법") {
   find(view(), "ChatComposer").onChangeText(question);
   find(view(), "ChatComposer").onSend();
@@ -182,7 +187,7 @@ test("only a persisted assistant answer from the owned conversation is reportabl
   list = find(view(), "ChatMessageList");
   assert.equal(list.messages.at(-1).serverMessageId, undefined);
   const stale = list.onReportAnswer;
-  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view);
   assert.equal(find(view(), "ChatMessageList").onReportAnswer, undefined);
   await assert.rejects(stale(id, "other", undefined, signal));
   assert.equal(reports.length, 1);
@@ -563,7 +568,7 @@ test("continues with the server-resolved alias and accepts a verified sibling sw
     [citedEdition.manualId, citedEdition.revisionId, "Pico 2", "session", sessionToken]
   ]);
 
-  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view);
   compose(view, "범위 없는 새 질문");
   assert.equal(questions.at(-1).manualId, undefined);
   assert.equal(questions.at(-1).modelAlias, undefined);
@@ -609,7 +614,7 @@ test("retains a confirmed route alias unless a single answered edition verifies 
   assert.equal(questions.at(-1).modelAlias, "Pico 2");
   assert.equal(questions.at(-1).sessionId, "session");
 
-  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view);
   assert.ok(find(view(), "Button", (props) => props.label === "Pico 2 W · Rev. 2"));
   compose(view, "원래 링크로 새 질문");
   assert.equal(questions.at(-1).modelAlias, "Pico 2 W");
@@ -671,7 +676,7 @@ test("reset and linked navigation cancel an outstanding cited edition check", as
   compose(view);
   await tick();
   find(view(), "ChatMessageList").editionAction.onPress();
-  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view);
   assert.equal(lookups[0].signal.aborted, true);
   lookups[0].resolve(citedOverview);
   await tick();
@@ -804,7 +809,7 @@ test("chooses a ready edition before the first send without changing the draft o
   stalePick();
   compose(view, "후속 질문");
   await tick();
-  find(header(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view, header);
   assert.ok(find(header(), "Button", (props) => props.label === "판본 변경"));
   compose(view, "새 질문");
   assert.deepEqual(questions.map(({ question, manualId, modelAlias, revisionId, sessionId }) =>
@@ -1028,7 +1033,7 @@ test("retains the first capability across clarification and follow-up, and clear
   ]);
   assert.doesNotMatch(JSON.stringify(find(view(), "ChatMessageList").messages), /fixture-capability/);
 
-  find(view(), "Button", (props) => props.label === "새 대화").onPress();
+  startNewConversation(view);
   compose(view);
   await tick();
   navigate({ manualId: "b" });
@@ -1197,6 +1202,30 @@ test("opens saved manuals from the initial chat without submitting a question", 
   picker.onOpenSavedManuals();
   assert.deepEqual(routes, ["/saved-manuals"]);
   assert.deepEqual(questions, []);
+});
+
+test("offers deletion before a new conversation discards the current session token", async (t) => {
+  const { view, deletions, questions } = fixture(t, {}, () => ({ ...noEvidence, sessionToken }));
+  const button = (label) => find(view(), "Button", (props) => props.label === label);
+  compose(view);
+  await tick();
+  button("새 대화").onPress();
+  assert.ok(button("새 대화 시작"));
+  button("취소").onPress();
+  compose(view, "기존 대화의 후속 질문");
+  await tick();
+  assert.equal(questions.at(-1).sessionToken, sessionToken);
+  button("새 대화").onPress();
+  button("대화 삭제").onPress();
+  assert.ok(button("서버에서 삭제"));
+  button("취소").onPress();
+  button("새 대화").onPress();
+  button("새 대화 시작").onPress();
+  assert.equal(deletions.length, 0);
+  compose(view, "새 대화의 질문");
+  assert.equal(questions.at(-1).sessionId, undefined);
+  assert.equal(questions.at(-1).sessionToken, undefined);
+  await tick();
 });
 
 test("deletes a conversation only after confirmation and preserves it on failure", async (t) => {

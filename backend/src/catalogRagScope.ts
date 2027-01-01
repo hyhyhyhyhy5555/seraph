@@ -601,13 +601,16 @@ function localizedModelFamily(key: string) {
   return /[가-힣]/.test(family) ? family : undefined;
 }
 
+const followUpPrefix = /^(?:그럼|그러면|그렇다면)(?:\s*,\s*|\s+)/u;
+
 function componentCategory(text: string, labels: RegExp | undefined) {
   if (!labels) return undefined;
   const matches = [...text.matchAll(labels)];
   const component = matches.find(({ index, 0: label }) =>
     /^\s+(?:문|도어|손잡이|뚜껑|덮개|필터|버튼|전원선|물통|내벽)(?=$|\s|[?!.,]|[은는이가을를에도의])/u.test(text.slice(index + label.length)));
   if (!component) return undefined;
-  return { name: component[0], qualified: component.index !== 0 || matches.length > 1 };
+  const prefix = text.slice(0, component.index);
+  return { name: component[0], qualified: prefix.replace(followUpPrefix, "") !== "" || matches.length > 1 };
 }
 
 function startsIndependentScope(
@@ -682,7 +685,7 @@ export function inferCatalogRagScope(
       }
       return {
         revisionIds: inherited.revisionIds,
-        topic: topicWithoutMentions(text, currentVersions),
+        topic: topicWithoutMentions(text, currentVersions).replace(followUpPrefix, ""),
         ...(inherited.modelAlias && { modelAlias: inherited.modelAlias, inheritedModel: true }),
         ...(followUpVersions.length === 0 && { previousQuestion: previousQuestions[0] })
       };

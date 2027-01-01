@@ -664,7 +664,15 @@ test("a component of the named device stays scoped, but another appliance cannot
   const door = "오븐 문에 무거운 물건을 올려도 되나요?";
   assert.deepEqual(inferCatalogRagScope(door, models, history, labels)?.revisionIds, ["v1"]);
   assert.deepEqual(inferCatalogRagScope("화실 내벽은 언제 점검하나요?", models, [door, ...history], labels)?.revisionIds, ["v1"]);
-  for (const question of ["냉장고 문도 그렇게 관리하나요?", "LG 오븐 문은요?", "가정용 오븐 문은요?", "다른 오븐 문은요?"]) {
+  for (const prefix of ["그럼 ", "그러면 ", "그렇다면, "]) {
+    const question = prefix + door;
+    const scope = inferCatalogRagScope(question, models, history, labels);
+    assert.deepEqual(scope?.revisionIds, ["v1"], question);
+    assert.equal(scope.topic, door);
+    assert.deepEqual(inferCatalogRagScope("화실 내벽은요?", models, [question, ...history], labels)?.revisionIds, ["v1"]);
+  }
+  for (const question of ["냉장고 문도 그렇게 관리하나요?", "LG 오븐 문은요?", "가정용 오븐 문은요?", "다른 오븐 문은요?",
+    "그럼 LG 오븐 문은요?", "그럼 냉장고 문은요?", "그럼 다른 오븐 문은요?", "그럼에도 오븐 문은요?"]) {
     assert.equal(inferCatalogRagScope(question, models, history, labels)?.unmatchedModel, true, question);
     assert.equal(inferCatalogRagScope("내벽은요?", models, [question, ...history], labels)?.modelAlias, undefined);
   }
