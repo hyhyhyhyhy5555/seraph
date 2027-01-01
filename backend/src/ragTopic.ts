@@ -21,6 +21,15 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/기름|식용유|튀김유/u.test(topic) && /물/u.test(topic) && /위험|왜|부으면|뿌리면/u.test(topic)) {
+    expanded.add("화상");
+    expanded.add("번질");
+  }
+  if (/불길|불이\s*커/u.test(topic) && /대피|신고|진화|끄기/u.test(topic)) {
+    expanded.add("즉시");
+    expanded.add("안전한 곳");
+    expanded.add("119");
+  }
   if (/볶음|볶기|구이/u.test(topic) && /오염물질|조리|요리/u.test(topic)) expanded.add("뚜껑");
   if (/후드|환풍기/u.test(topic) && /언제.{0,8}(?:켜|작동|가동)/u.test(topic)) {
     expanded.add("시작");

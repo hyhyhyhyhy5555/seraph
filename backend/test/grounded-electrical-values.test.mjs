@@ -73,6 +73,15 @@ test("distinguishes hood runtime, window opening and filter maintenance", () => 
   }
 });
 
+test("requires evacuation guidance for a spreading fire and the actual risk of using water", () => {
+  const evacuation = explicitEvidenceRequest("불길이 커지면 어떻게 해야 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(evacuation, "초기 진화에는 소화기를 사용합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(evacuation, "즉시 대피한 뒤 119에 신고합니다."), true);
+  const water = explicitEvidenceRequest("식용유 화재에 물을 부으면 어떤 위험이 있나요?");
+  assert.equal(matchesExplicitEvidenceRequest(water, "물을 사용하지 마세요."), false);
+  assert.equal(matchesExplicitEvidenceRequest(water, "물을 뿌리면 불꽃이 튀어 화상을 입을 수 있습니다."), true);
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);

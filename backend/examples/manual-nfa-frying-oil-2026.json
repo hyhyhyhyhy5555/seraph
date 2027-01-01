@@ -1,0 +1,132 @@
+[
+  {
+    "title": "소방청 튀김유 화재 예방과 대응 안내 (2026년 공통 지침)",
+    "categorySlugPath": "appliances/deep-fryer",
+    "manufacturerName": "소방청",
+    "modelName": "튀김유 화재 예방과 대응 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "소방청의 2026년 추석 안전 안내에서 튀김유를 사용하는 조리 중 화재 예방과 대피 지침을 정리했습니다.",
+    "revisionKey": "nfa-frying-oil-fire-2026-09-22",
+    "versionLabel": "2026-09-22 · 식용유·튀김유 화재 예방",
+    "applicableModels": [
+      "튀김유 화재 예방과 대응 안내",
+      "식용유 화재 대응 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782792",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2026,
+      "sourceVersionKind": "official-hwpx-reviewed-text-adaptation",
+      "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782792",
+          "localSnapshot": ".local/data-38-fryer.0kOIjBOJ/report.html",
+          "sha256": "7c0d179244387e6c1bbca7c7161f572e8d5a6d15c7c7aad04ecddf30cc16f65b"
+        },
+        {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+          "localSnapshot": ".local/data-38-fryer.0kOIjBOJ/report.hwpx",
+          "sha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "대한민국 정책브리핑 · 소방청 보도자료",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "대한민국 정책브리핑, 2026년 9월 22일 소방청 보도자료 중 튀김 조리와 식용유 화재 관련 본문을 요약했습니다."
+      },
+      "editionNote": "보도자료 본문 중 튀김 조리와 식용유 화재 관련 문단을 요약했습니다. 사진·통계와 벌 쏘임 안내는 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "prevent",
+        "level": 1,
+        "ordinal": 0,
+        "title": "튀김 조리 중 화재 예방",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78"
+        }
+      },
+      {
+        "sectionKey": "water",
+        "level": 1,
+        "ordinal": 1,
+        "title": "튀김유 화재 시 물 사용 금지",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78"
+        }
+      },
+      {
+        "sectionKey": "extinguisher",
+        "level": 1,
+        "ordinal": 2,
+        "title": "주방용 소화기",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78"
+        }
+      },
+      {
+        "sectionKey": "escape",
+        "level": 1,
+        "ordinal": 3,
+        "title": "불길이 커졌을 때 대피와 신고",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN",
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "prevent",
+        "content": "튀김을 조리하는 동안 자리를 비우지 않습니다. 조리 기구 주변에는 불이 붙기 쉬운 물건을 놓지 않습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "water",
+        "content": "튀김유나 식용유에 불이 붙으면 물을 뿌리지 않습니다. 불꽃이 튀어 화상을 입거나 불이 더 크게 번질 수 있습니다. 불길이 커지면 안전한 곳으로 대피해 119에 신고합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "extinguisher",
+        "content": "식용유나 튀김유 화재에는 물을 사용하지 않습니다. 초기 진화가 가능한 경우 주방용 K급 소화기를 사용합니다. 불길이 커져 진화하기 어렵다면 즉시 대피해 119에 신고합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "escape",
+        "content": "불길이 커져 스스로 끄기 어렵다면 즉시 안전한 곳으로 대피한 뒤 119에 신고합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

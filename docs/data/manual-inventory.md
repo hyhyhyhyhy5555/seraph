@@ -28,7 +28,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
-| `1.38 튀김기` | 소방청 · 튀김유 화재 예방과 대응 | 2026-09-22 추석 안전 안내 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782792) · [첨부 HWPX](https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN) | HWPX 본문 · SHA-256 `09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78` | 추출 확인 대기 · 2027-01-01 텍스트 공공누리 제1유형 표시 확인. 튀김유 조리 지침과 대피·신고 조건을 구분해 평가한다. |
+| `1.38 튀김기` | 소방청 · 튀김유 화재 예방과 대응 | 2026-09-22 추석 안전 안내 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782792) · [첨부 HWPX](https://www.korea.kr/common/download.do?fileId=198557844&tblKey=GMN) | HWPX 본문 · SHA-256 `09409eb445a5169427124a7dfe8e7257cdbe24950a8e1e2b4afe730458d5db78` | [개발 DB 등록](#138-튀김기) · 텍스트 공공누리 제1유형 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-튀김유-화재-예방과-대응-안내) |
 | `1.36 쿠커 후드` | 환경부 · 주방 후드 사용과 환기 | 2016-05-23 주방 환기 안내 · 한국어 | [정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148815632) | 웹 본문 · SHA-256 `50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2` | [개발 DB 등록](#136-쿠커-후드) · 텍스트 공공누리 제1유형 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-주방-후드-사용과-환기-안내) |
 | `1.9 냉동고` | 식품의약품안전처 · 냉동식품 보관과 해동 | 2020-09-23 식품 안전 안내 · 한국어 | [정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148878177) | 웹 본문 · SHA-256 `d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef` | [개발 DB 등록](#19-냉동고) · 텍스트 공공누리 제1유형 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-냉동고-보관과-해동-안내) |
 | `1.41 히터` | 행정안전부 · 전기난로와 전기히터 | 2024-11-27 겨울철 화재 예방 안내 · 한국어 | [정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148936776) | 웹 본문 · SHA-256 `3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753` | [개발 DB 등록](#141-히터) · 텍스트 공공누리 제1유형 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-전기난로-화재-예방-안내) |
@@ -242,21 +242,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 14:46:18 KST
+조회 시각 2027-01-01 14:52:06 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 253개 |
-| 등록 판본 | 253개 |
+| 등록 설명서 | 254개 |
+| 등록 판본 | 254개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 246개 |
-| 개발 환경에서 질문 가능한 판본 | 246개 |
-| 공개 환경에서 질문 가능한 설명서 | 68개 |
-| 공개 환경에서 질문 가능한 판본 | 68개 |
-| 전체 청크 | 11,219개 |
+| 개발 환경에서 질문 가능한 설명서 | 247개 |
+| 개발 환경에서 질문 가능한 판본 | 247개 |
+| 공개 환경에서 질문 가능한 설명서 | 69개 |
+| 공개 환경에서 질문 가능한 판본 | 69개 |
+| 전체 청크 | 11,223개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,206개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 246개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,210개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 247개 |
 
 #### 분류별 설명서 집계
 
@@ -264,14 +264,14 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 67개 | 61개 | 25개 |
+| 가전 | appliances | 68개 | 62개 | 26개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
 | 제빵기 | appliances/bread-maker | 0개 | 0개 | 0개 |
 | 커피 머신 | appliances/coffee-machine | 0개 | 0개 | 0개 |
 | 쿠커 후드 | appliances/cooker-hood | 1개 | 1개 | 1개 |
-| 튀김기 | appliances/deep-fryer | 0개 | 0개 | 0개 |
+| 튀김기 | appliances/deep-fryer | 1개 | 1개 | 1개 |
 | 제습기 | appliances/dehumidifier | 2개 | 2개 | 1개 |
 | 식기 건조기 | appliances/dish-dryer | 0개 | 0개 | 0개 |
 | 식기 세척기 | appliances/dishwasher | 4개 | 4개 | 1개 |
@@ -788,7 +788,8 @@ npm run inventory:manuals -- --write
 
 ## 1.38 튀김기
 
-- 등록 제품 없음
+- `공개 라이선스 한글 문서` **소방청 튀김유 화재 예방과 대응 안내 (2026년 공통 지침)**
+  - 공공누리 제1유형 본문에서 튀김 조리 중 화재 예방, 물 사용 위험, 소화기와 대피 지침 4개 구간을 요약해 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-nfa-frying-oil-2026.json)
 
 ## 1.39 티 머신
 

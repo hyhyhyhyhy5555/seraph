@@ -188,6 +188,14 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  oilFireHazard: {
+    requested: (text: string) => /기름|식용유|튀김유/u.test(text) && /물/u.test(text) && /위험|왜|어떤\s*일/u.test(text),
+    supported: (text: string) => /물/u.test(text) && /화상|불꽃|번지|번질/u.test(text)
+  },
+  fireEvacuation: {
+    requested: (text: string) => /불길.{0,8}커|불이\s*번지|화재.{0,8}커/u.test(text),
+    supported: (text: string) => /즉시|바로/u.test(text) && /대피/u.test(text) && /119/u.test(text) && !/소화기|초기\s*진화/u.test(text)
+  },
   hoodRuntime: {
     requested: (text: string) => /후드|환풍기/u.test(text) && /몇\s*(?:초|분|시간)|얼마나\s*오래|가동\s*시간/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>
