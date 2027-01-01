@@ -1,0 +1,147 @@
+[
+  {
+    "title": "환경부 주방 후드 사용과 환기 안내 (2016년 공통 지침)",
+    "categorySlugPath": "appliances/cooker-hood",
+    "manufacturerName": "환경부",
+    "modelName": "주방 후드 사용과 환기 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "환경부의 2016년 주방 환기 안내 중 조리 전후의 환풍기와 창문 사용법을 정리했습니다.",
+    "revisionKey": "me-cooker-hood-2016-05-23",
+    "versionLabel": "2016-05-23 · 주방 환기",
+    "applicableModels": [
+      "주방 후드 사용과 환기 안내",
+      "주방 환풍기 사용 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2016,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "localSnapshot": ".local/data-37-hood.ZzHaWmhb/report.html",
+          "sha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "대한민국 정책브리핑 · 환경부 주방 환기 안내",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "대한민국 정책브리핑, 2016년 5월 23일 ‘요리할 때는 꼭 창문 열고 환기하세요!’ 중 주방 환기에 관한 본문을 요약했습니다."
+      },
+      "editionNote": "조리 전후 환풍기와 창문 환기 관련 본문만 요약했습니다. 사진 및 실험 통계는 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "care",
+        "level": 1,
+        "ordinal": 0,
+        "title": "주방 후드 청결 관리",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      },
+      {
+        "sectionKey": "start",
+        "level": 1,
+        "ordinal": 1,
+        "title": "조리 전 환기 시작",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      },
+      {
+        "sectionKey": "during",
+        "level": 1,
+        "ordinal": 2,
+        "title": "조리 중 환기와 뚜껑 사용",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      },
+      {
+        "sectionKey": "after",
+        "level": 1,
+        "ordinal": 3,
+        "title": "조리 후 창문 환기",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      },
+      {
+        "sectionKey": "dust",
+        "level": 1,
+        "ordinal": 4,
+        "title": "미세먼지가 높은 날의 환기",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148815632",
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "care",
+        "content": "주방 후드(환풍기)는 평소 수시로 깨끗한 상태를 유지합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "start",
+        "content": "요리를 시작하기 전에 주방 후드를 켜고 창문도 열어서 자연환기를 함께 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "during",
+        "content": "요리 중에는 창문을 열고 주방 후드를 작동합니다. 볶음이나 구이처럼 오염물질이 많이 생기는 조리에는 요리기구의 뚜껑을 덮습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "after",
+        "content": "요리를 마친 후에는 창문을 바로 닫지 않고 약 30cm 열어 최소 15분 동안 자연환기합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "dust",
+        "content": "외부 미세먼지 농도가 높은 날에는 먼저 주방 환풍기를 사용해 환기하고 요리가 끝나면 잠시 창문을 열어 둡니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "50ac130c2603e6c469e826d19c53fd1bcbe0c89322ba8d3cd3ce5ffdcee99df2",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

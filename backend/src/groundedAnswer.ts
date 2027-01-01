@@ -188,6 +188,21 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  hoodRuntime: {
+    requested: (text: string) => /후드|환풍기/u.test(text) && /몇\s*(?:초|분|시간)|얼마나\s*오래|가동\s*시간/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /후드|환풍기/u.test(clause) && /작동|가동|켜|돌리/u.test(clause) && durationValue.test(clause))
+  },
+  windowOpening: {
+    requested: (text: string) => /창문/u.test(text) && /몇\s*(?:cm|mm|센티미터|밀리미터)/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /창문/u.test(clause) && /열|개방/u.test(clause) && lengthValue.test(clause))
+  },
+  filterMaintenance: {
+    requested: (text: string) => /필터/u.test(text) && /교체|갈아|세척|청소/u.test(text) && /주기|며칠|얼마나\s*자주/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /필터/u.test(clause) && /교체|갈아|세척|청소/u.test(clause) && (storageDuration.test(clause) || durationValue.test(clause)))
+  },
   maximumLoad: {
     requested: (text: string) => /최대\s*(?:무게|하중|적재량)|몇\s*(?:kg|킬로그램).{0,10}(?:넣|담)/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>

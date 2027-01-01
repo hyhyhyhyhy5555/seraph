@@ -58,6 +58,21 @@ test("requires evidence for freezer load limits, storage periods and defrost int
   }
 });
 
+test("distinguishes hood runtime, window opening and filter maintenance", () => {
+  const ventilation = "요리 후 창문을 30cm 열어 15분 동안 자연환기합니다.";
+  const runtime = explicitEvidenceRequest("주방 후드는 몇 분 더 가동해야 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(runtime, ventilation), false);
+  assert.equal(matchesExplicitEvidenceRequest(runtime, "주방 후드를 5분 더 가동합니다."), true);
+  const opening = explicitEvidenceRequest("창문은 몇 cm 열어야 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(opening, ventilation), true);
+  assert.equal(matchesExplicitEvidenceRequest(opening, "후드 설치 높이는 60cm입니다."), false);
+  for (const action of ["교체", "세척"]) {
+    const interval = explicitEvidenceRequest(`필터 ${action} 주기는 며칠인가요?`);
+    assert.equal(matchesExplicitEvidenceRequest(interval, "주방 환풍기는 수시로 깨끗하게 유지하세요."), false);
+    assert.equal(matchesExplicitEvidenceRequest(interval, `필터 ${action} 주기는 30일입니다.`), true);
+  }
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);

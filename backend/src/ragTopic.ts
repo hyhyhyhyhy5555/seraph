@@ -21,6 +21,16 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/볶음|볶기|구이/u.test(topic) && /오염물질|조리|요리/u.test(topic)) expanded.add("뚜껑");
+  if (/후드|환풍기/u.test(topic) && /언제.{0,8}(?:켜|작동|가동)/u.test(topic)) {
+    expanded.add("시작");
+    expanded.add("전에");
+  }
+  if (/창문/u.test(topic) && /조리\s*후|요리.{0,5}끝|요리.{0,5}마치/u.test(topic)) {
+    expanded.add("자연환기");
+    expanded.add("닫지");
+    expanded.add("마친");
+  }
   if (/해동/u.test(topic) && /어떻게\s*해동|해동\s*방법|해동하면\s*좋/u.test(topic)) {
     expanded.add("냉장실");
     expanded.add("전자레인지");
