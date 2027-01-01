@@ -32,10 +32,12 @@ DB에 연결해 채팅 세션의 소유권 열(`011`), 설명서 요청의 소�
 
 `200`으로 전체 매뉴얼·청크와 임베딩을 보유한 청크, 매뉴얼을 직접 보유한 카테고리 수를 반환합니다. 매뉴얼 수에는 샘플과 적재 대기 항목도 포함됩니다. 카테고리 수는 관리 대상 제품군 전체와 집계 범위가 다릅니다.
 
+`aiReadyCount`는 현재 실행 환경에서 질문할 수 있는 설명서 수입니다. `GET /api/manuals?aiReady=true`와 같은 권리·처리 상태·청크 요건을 적용하며, 판본이 여러 개여도 설명서마다 한 번만 계산합니다.
+
 로컬 임베딩을 설정하면 `embeddedChunkCount`는 현재 모델 키와 최신 청크 해시가 일치하는 벡터를 집계합니다. 기본 설정에서는 Gemini 저장 열에 벡터가 있는 청크 수를 반환합니다.
 
 ```json
-{"data":{"manualCount":2,"chunkCount":8,"embeddedChunkCount":6,"categoryCount":1}}
+{"data":{"manualCount":2,"aiReadyCount":1,"chunkCount":8,"embeddedChunkCount":6,"categoryCount":1}}
 ```
 
 ## 카테고리·제조사

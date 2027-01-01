@@ -54,13 +54,14 @@ export function AppSummaryCard({ stats, failed }: { stats?: LibraryStats; failed
             style={({ pressed }) => [styles.summaryRow, pressed && styles.pressed]}
           >
             <Text variant="label" color="textSecondary" style={styles.itemTitle}>
-              제품군 {stats.categoryCount.toLocaleString()}개 · 설명서 {stats.manualCount.toLocaleString()}개
+              설명서 {stats.manualCount.toLocaleString()}개
+              {stats.aiReadyCount != null ? ` · 질문 가능 ${stats.aiReadyCount.toLocaleString()}개` : null}
             </Text>
             <Icon name={expanded ? "chevron-up" : "chevron-down"} size="sm" />
           </Pressable>
           {expanded ? (
             <Text color="textSecondary" style={styles.details}>
-              AI가 설명서의 전체 문단 {stats.chunkCount.toLocaleString()}개 중 {stats.embeddedChunkCount.toLocaleString()}개를 검색할 수 있어요. 답변 아래 출처를 누르면 원문을 확인할 수 있어요.
+              제품군 {stats.categoryCount.toLocaleString()}개에 설명서가 등록돼 있어요. 답변 아래 출처를 누르면 원문을 확인할 수 있어요.
             </Text>
           ) : null}
         </>

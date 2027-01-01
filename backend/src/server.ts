@@ -1327,18 +1327,23 @@ app.get(
     const embeddedChunks = localProfile ? `
       select count(*)::int from local_manual_embeddings
       join manual_chunks on manual_chunks.id = local_manual_embeddings.chunk_id
-      where local_manual_embeddings.model_key = $1
+      where local_manual_embeddings.model_key = $3
         and local_manual_embeddings.content_hash = manual_chunks.content_hash
     ` : "select count(*)::int from manual_chunks where embedding is not null";
     const result = await query(`
       select
-        (select count(*)::int from manuals) as "manualCount",
+        count(*)::int as "manualCount",
+        count(*) filter (where manuals.rights_status = any($1::text[]) and exists (
+          select 1 from manual_revisions revision
+          where revision.manual_id = manuals.id and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
+        ))::int as "aiReadyCount",
         (select count(*)::int from manual_chunks) as "chunkCount",
         (${embeddedChunks}) as "embeddedChunkCount",
         (select count(*)::int from categories where exists (
           select 1 from manuals where manuals.category_id = categories.id
         )) as "categoryCount"
-    `, localProfile ? [localProfile] : []);
+      from manuals
+    `, [searchableManualRights, searchableRevisionStatuses, ...(localProfile ? [localProfile] : [])]);
 
     response.json({ data: result.rows[0] });
   })

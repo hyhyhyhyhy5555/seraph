@@ -10,7 +10,9 @@ test("category facets count the whole subtree and validate the category before q
     const routes = new Map();
     const registerGet = express.application.get;
     express.application.get = function (path, ...handlers) {
-      if (path.startsWith("/api/manuals") || path === "/api/categories") routes.set(path, handlers.at(-1));
+      if (path.startsWith("/api/manuals") || path === "/api/categories" || path === "/api/library-stats") {
+        routes.set(path, handlers.at(-1));
+      }
       return registerGet.call(this, path, ...handlers);
     };
     let handleError;
@@ -34,6 +36,9 @@ test("category facets count the whole subtree and validate the category before q
     const queries = [];
     Pool.prototype.query = async (sql, params) => {
       queries.push({ sql, params });
+      if (sql.includes('as "aiReadyCount"')) return { rows: [
+        { manualCount: 9, aiReadyCount: 3, chunkCount: 20, embeddedChunkCount: 1, categoryCount: 2 }
+      ] };
       if (sql.includes('as "aiStatus"')) return { rows: [] };
       if (sql.includes("as ai_ready_count")) return { rows: [
         { id: "root", parent_id: null, name: "가전", manual_count: 3, ai_ready_count: 1, selection_only_count: 1 },
@@ -106,6 +111,15 @@ test("category facets count the whole subtree and validate the category before q
       assert.match(queries[3].sql, /revision\.ingestion_status = any\(\$2::text\[\]\)/);
       assert.match(queries[3].sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
       assert.match(queries[3].sql, /left join manuals m on m\.category_id = c\.id/);
+
+      const stats = await request("/api/library-stats", {});
+      assert.equal(stats.status, 200);
+      assert.equal(stats.body.data.aiReadyCount, root.aiReadyCount + root.children[0].aiReadyCount);
+      assert.deepEqual(queries[4].params, queries[3].params);
+      assert.match(queries[4].sql, /manuals\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[4].sql, /revision\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[4].sql, /revision\.ingestion_status = any\(\$2::text\[\]\)/);
+      assert.match(queries[4].sql, /manual_chunks\.revision_id = revision\.id/);
     })().catch((error) => { console.error(error); process.exitCode = 1; });
   `;
   const result = spawnSync(process.execPath, ["--import", "tsx", "--eval", script], {

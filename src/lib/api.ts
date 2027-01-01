@@ -181,6 +181,7 @@ export type ManualOverview = Pick<ManualSummary, "id" | "title" | "modelName" | 
 
 export type LibraryStats = {
   manualCount: number;
+  aiReadyCount?: number;
   chunkCount: number;
   embeddedChunkCount: number;
   categoryCount: number;
