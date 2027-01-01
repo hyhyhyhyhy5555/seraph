@@ -105,6 +105,12 @@ JDK·SDK 버전은 무조건 최신으로 설치하지 않는다. 생성한 Andr
 - API 중단 시 선택 사유와 추가 설명, 재시도 버튼을 확인했다. 복구 후 접수됐다. 분당 한도 1건에서 두 답변을 약 7초 간격으로 신고하자 두 번째 신고에 약 53초 대기 안내가 표시됐다. [한도 화면](../.local/android-report-qa.Vy1XAbPx/11-rate.png) · [연결 오류 복구](../.local/android-report-qa.Vy1XAbPx/07-receipt.png)
 - 대기 후 재시도해 접수했다. 화면이 이동해 첫 화면 캡처에는 접수 문구가 없었고 스크롤한 뒤 확인했다. 임시 에뮬레이터와 ADB를 종료했다. [접수 표시](../.local/android-report-qa.Vy1XAbPx/13-after-retry.png)
 
+### 2027-01-02 새 아이콘과 테스트 번들
+
+- 소스 `203a042`를 기준으로 격리 사본에서 임시 패키지 `com.example.seraph.preflight`, 버전 0.1.0, 코드 1, 대상 API 36으로 테스트 서명 APK와 AAB를 빌드했다. 기본·원형·적응형 런처 리소스, APK·AAB 서명, bundletool 검증, 두 파일의 JavaScript 번들 일치를 확인했다.
+- APK 16KB ZIP 정렬과 AAB `PAGE_ALIGNMENT_16K`를 확인했다. 두 파일 모두 arm64-v8a와 x86_64에 각각 24개 라이브러리가 있고 ELF 로드 세그먼트의 정렬 오류는 0건이다. Android 16의 16KB 에뮬레이터에 APK를 설치해 320dp 메뉴에서 AI 검색이 첫 항목으로 표시됐다.
+- 기본 Release APK에서 로컬 HTTP 검색이 실패했다. API 36의 [평문 통신 기본 정책](https://developer.android.com/guide/topics/manifest/application-element#usesCleartextTraffic)에 맞춰 별도 테스트 사본에서만 HTTP를 허용했다. 실제 제출에는 영구 패키지·업로드 키·공개 HTTPS API로 재빌드하고 설치 검증이 필요하다.
+
 ## 3. Expo prebuild 정책
 
 현재 저장소에는 Android 네이티브 프로젝트가 없다. prebuild로 생성한다.
@@ -200,7 +206,7 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 | --- | --- |
 | 계정 | 개인·조직 유형, 계정 개설일, 신원·연락처 인증, 공개 지원 이메일과 계정 조건에 따른 전화번호. 신규 개인 계정의 실물 기기 인증과 조직 계정의 D-U-N-S 번호 등은 Play Console에서 확인한다. [계정 정보](https://support.google.com/googleplay/android-developer/answer/13628312?hl=ko) · [한국 출시 요건](https://support.google.com/googleplay/android-developer/answer/6223646?hl=en) |
 | 앱과 빌드 | 영구 패키지명, 표시 버전과 고유 `versionCode`, Play App Signing, 업로드 키로 서명한 AAB, 대상 API 36 이상과 네이티브 라이브러리 16KB 페이지 크기 호환 검증. [앱 설정](https://support.google.com/googleplay/android-developer/answer/9859152?hl=ko) · [대상 API](https://support.google.com/googleplay/android-developer/answer/11926878?hl=ko) · [16KB 지원](https://developer.android.com/guide/practices/page-sizes) |
-| 스토어 페이지 | 기본 언어, 앱 이름, 짧은·자세한 설명, 카테고리, 무료·유료, 배포 국가. [512×512 아이콘](../assets/brand/play.png), 1024×500 그래픽 이미지, 실제 화면 스크린샷 2장 이상. [등록 이미지 규격](https://support.google.com/googleplay/android-developer/answer/9866151?hl=ko) |
+| 스토어 페이지 | 기본 언어, 앱 이름, 짧은·자세한 설명, 카테고리, 무료·유료, 배포 국가. [512×512 아이콘](../assets/brand/play.png), [1024×500 홍보 이미지](../assets/brand/play-feature.png), 실제 화면 스크린샷 2장 이상. [등록 이미지 규격](https://support.google.com/googleplay/android-developer/answer/9866151?hl=ko) |
 | 개인정보·심사 | 앱 내부와 Console에서 접근 가능한 공개 웹 개인정보처리방침, Data safety, 지원 이메일, 콘텐츠 등급, 대상 연령, 광고 여부, 앱 접근 안내. 계정 생성이 있는 경우 앱과 웹의 삭제 요청 경로, 접근 제한이 있는 경우 심사용 접근 정보. [사용자 데이터 정책](https://support.google.com/googleplay/android-developer/answer/10144311?hl=ko) · [심사 준비](https://support.google.com/googleplay/android-developer/answer/9859455?hl=ko) |
 | AI 답변 | 생성형 AI를 제공하는 빌드는 금지 콘텐츠 생성 방지와 앱 내 답변 신고 기능을 준비한다. 앱 내 신고와 접수·검토 명령을 구현했다. 운영자는 신고 내용 및 인용 근거를 검토하고 필요한 검색·생성 정책 보완과 재평가를 진행한다. [신고 API·검토 명령](../docs/backend-api.md#post-apichatanswer-reports) · [Google Play AI 생성 콘텐츠 정책](https://support.google.com/googleplay/android-developer/answer/13985936?hl=ko) |
 
@@ -219,6 +225,20 @@ release APK는 `android/app/build/outputs/apk/release/`를 확인한다. 테스�
 채팅과 문의의 서버 저장, Gemini 사용에 동의한 질문에서 질문과 허용된 설명서 근거가 외부로 전송되는 흐름을 확인해 Data safety와 개인정보처리방침에 반영한다. [AI 데이터 흐름](06-로컬AI와데이터.md)
 
 최근 질문한 설명서 목록의 설명서·판본 식별자와 표시 이름, 선택한 모델 별칭은 기기 저장소에서 관리하며 앱의 **기록 지우기**로 삭제할 수 있다. [최근 설명서 동작](../docs/frontend.md#5-api와-정적-카탈로그)
+
+### Android 휴대폰 화면 초안
+
+2027-01-02에 Android 16 에뮬레이터와 공개 API 복제본으로 [심사 경로](#한국어-스토어-소개-초안)를 점검했다. `.local/store-review.sJWxq49r/android/`에 1080×1920, 투명 채널 없는 24비트 PNG 5장을 보관했다. 아래 순서로 화면을 배치하고 설명을 등록한다. [Google Play 등록 이미지 규격](https://support.google.com/googleplay/android-developer/answer/9866151?hl=ko)
+
+| 파일 | 대체 텍스트 |
+| --- | --- |
+| `01-home.png` | 제품명 검색창과 제품 종류를 선택할 수 있는 세라프 홈 |
+| `02-result360.png` | Pico 2 W 검색 결과에서 사용 안내를 찾은 화면 |
+| `03-detail360.png` | Pico 2 W 모델과 한국어 판본을 확인하고 AI 질문을 시작하는 화면 |
+| `04-answer360.png` | 내장 LED가 무선 칩의 WL_GPIO0에 연결된다는 채팅 답변 |
+| `05-evidence.png` | 참고한 판본과 내장 LED 설명의 근거 발췌를 펼친 화면 |
+
+운영 HTTPS와 최종 앱 빌드에서 제품·판본·출처 표시를 다시 확인한 후 제출용 화면을 확정한다.
 
 ### 한국어 스토어 소개 초안
 
