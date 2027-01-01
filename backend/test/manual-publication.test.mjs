@@ -37,19 +37,19 @@ const physicalPdf = {
 };
 
 function runRoute({
-  route, rows, hybrid = false, environment = "development", generation, generationResult,
+  route, rows, hybrid = false, environment = "development", generation, generationResult, externalAiConsent, externalEmbedding = false,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
   applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false,
   expectContentsFilter, expectedAcronyms, revisionOnly = false, limit, categoryId
 }) {
-  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId,
+  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding,
     catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId,
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
       expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
@@ -72,6 +72,7 @@ function runRoute({
     express.application.listen = () => ({});
 
     const generationRequests = [];
+    let externalEmbeddings = 0;
     async function generateAnswer(prompt, evidenceCount, primaryOnlyPrompt) {
       generationRequests.push({
         prompt: JSON.parse(prompt), evidenceCount,
@@ -84,6 +85,11 @@ function runRoute({
       if (path === "./localEmbeddings") return {
         getLocalEmbeddingProfile: () => hybrid ? "test-profile" : undefined,
         createLocalEmbeddings: async () => [Array(1024).fill(0.1)]
+      };
+      if (path === "./embeddings" && externalEmbedding) return {
+        ...load.call(this, path, ...args),
+        isEmbeddingConfigured: () => true,
+        createEmbeddings: async () => { externalEmbeddings++; return [Array(1024).fill(0.1)]; }
       };
       if (path === "./gemini" && generation === "gemini") return {
         isGenerationConfigured: () => true,
@@ -168,7 +174,8 @@ function runRoute({
         return { rows };
       }
 
-      const hybridRetrieval = hybrid && retrievals === 0;
+      if (externalEmbedding && sql.startsWith("select 1 from manual_revisions")) return { rowCount: 0 };
+      const hybridRetrieval = (hybrid || externalEmbeddings > 0) && retrievals === 0;
       retrievals++;
       assert.match(sql, hybridRetrieval ? /with eligible as/ : /with ranked_chunks as/);
       assert.match(sql, /manual_revisions\.manual_id = manual_chunks\.manual_id/);
@@ -243,8 +250,9 @@ function runRoute({
       ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
       : scoped ? { ...(revisionOnly ? {} : { manualId }), ...(manualOnly ? {} : { revisionId }) } : {};
     handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
-      body: { question, ...selector, categoryId, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
+      body: { question, ...selector, categoryId, externalAiConsent, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
+        if (externalEmbedding) assert.equal(externalEmbeddings, route === "/api/rag/search" || externalAiConsent === true ? 1 : 0);
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (expectedCatalogAlias) assert.ok(catalogLookups > 0);
         if (aliasScope) assert.equal(aliasLookups, 1);
@@ -289,6 +297,18 @@ test("a washer-dryer question cannot inherit spin speeds from a standalone washe
     });
     assert.deepEqual(result.evidence, []);
   }
+});
+
+test("chat requires explicit consent for Gemini embeddings and generation", () => {
+  const options = { route: "/api/chat/ask", rows: [{ ...evidence, localOnly: false }], generation: "gemini", externalEmbedding: true };
+  for (const externalAiConsent of [undefined, false, true]) {
+    const result = runRoute({ ...options, externalAiConsent });
+    assert.equal(result.answerStatus, "answered");
+    assert.equal(result.generationRequests.length, externalAiConsent ? 1 : 0);
+    assert.ok(result.answer.includes(externalAiConsent ? generatedAnswer : evidence.content));
+  }
+  const diagnostic = runRoute({ route: "/api/rag/search", rows: [evidence], externalEmbedding: true });
+  assert.equal(diagnostic.evidence.length, 1);
 });
 
 test("chat keeps the selected category and its descendants across retrieval and follow-ups", () => {
@@ -734,7 +754,7 @@ for (const generation of [undefined, "local", "gemini"]) {
       "Where does the joystick go? Where do I connect the refrigerator?"
     ];
     for (const question of cases) {
-      const response = runRoute({ route: "/api/chat/ask", question, rows: [joystickConnection], generation });
+      const response = runRoute({ route: "/api/chat/ask", question, rows: [joystickConnection], generation, externalAiConsent: generation === "gemini" });
       assert.equal(response.answerStatus, "insufficient_evidence");
       assert.deepEqual(response.citations, []);
       if (generation) assert.deepEqual(response.generationRequests, []);
@@ -744,7 +764,7 @@ for (const generation of [undefined, "local", "gemini"]) {
 
 test("chat gives generation only excerpts supporting the requested connections", () => {
   const rows = [{ ...joystickConnection, chunkId: "hub-only", content: "The hub has several ports." }, joystickConnection];
-  const response = runRoute({ route: "/api/chat/ask", rows, generation: "gemini",
+  const response = runRoute({ route: "/api/chat/ask", rows, generation: "gemini", externalAiConsent: true,
     question: "Where should I connect the joystick to the LipSync Hub?",
     generationResult: { answer: "Use the JOY port on the hub.", citationIndexes: [1] } });
   assert.equal(response.answerStatus, "answered");
@@ -1109,7 +1129,7 @@ test("an iPad edition comparison keeps both matching excerpts and qualifies thei
 
 test("chat does not send an incomplete comparison to Gemini when one product is local-only", () => {
   const shareable = { ...wioGuide, localOnly: false };
-  const answer = runRoute({ ...portComparison, generation: "gemini", rows: [shareable, lipSyncGuide] });
+  const answer = runRoute({ ...portComparison, generation: "gemini", externalAiConsent: true, rows: [shareable, lipSyncGuide] });
   assert.equal(answer.answerStatus, "answered");
   assert.deepEqual(answer.generationRequests, []);
   assert.deepEqual(new Set(answer.citations.map(({ revisionId }) => revisionId)), new Set(portComparison.expectedRevisionIds));
@@ -1156,7 +1176,7 @@ test("chat preserves the power-off requirement in a comparison even when a compl
   };
   for (const generation of ["local", "gemini"]) {
     const rows = [lipSyncLedGuide, unused, lemurLedGuide].map((row) => ({ ...row, localOnly: generation === "local" }));
-    const answer = runRoute({ ...ledComparison, rows, generation, generationResult: generated });
+    const answer = runRoute({ ...ledComparison, rows, generation, externalAiConsent: generation === "gemini", generationResult: generated });
     assert.equal(answer.answerStatus, "answered");
     assert.equal(answer.generationRequests.length, 1);
     assert.ok(answer.answer.includes(lipSyncLedGuide.content));
@@ -1297,7 +1317,7 @@ for (const generation of ["gemini", "local"]) {
       pageEnd: 7,
       sectionUrl: "https://example.test/guide#update"
     };
-    const warningAnswer = runRoute({ route: "/api/chat/ask", rows: [warning, procedure], generation });
+    const warningAnswer = runRoute({ route: "/api/chat/ask", rows: [warning, procedure], generation, externalAiConsent: generation === "gemini" });
     assert.deepEqual(warningAnswer.generationRequests, []);
     assert.equal(warningAnswer.answerStatus, "answered");
     assert.equal(warningAnswer.answer, `Excerpt from ${warning.title}.\n\n${warning.content}`);
@@ -1309,7 +1329,7 @@ for (const generation of ["gemini", "local"]) {
     assert.equal(citation.pageStart, warning.pageStart);
     assert.equal(citation.sectionUrl, warning.sectionUrl);
 
-    const procedureAnswer = runRoute({ route: "/api/chat/ask", rows: [procedure, warning], generation });
+    const procedureAnswer = runRoute({ route: "/api/chat/ask", rows: [procedure, warning], generation, externalAiConsent: generation === "gemini" });
     assert.equal(procedureAnswer.generationRequests.length, 1);
     assert.equal(procedureAnswer.answer, generatedAnswer);
     assert.equal(procedureAnswer.citations[0].chunkId, procedure.chunkId);
@@ -1382,7 +1402,7 @@ test("chat sends one inherited question only to the local model on authenticated
   assert.equal(local.generationRequests[0].primaryOnlyPrompt.previousQuestion, previousQuestion);
   assert.equal(local.citations[0].excerpt, content);
 
-  const cloud = runRoute({ ...request, generation: "gemini", rows: [{ ...row, localOnly: false }] });
+  const cloud = runRoute({ ...request, generation: "gemini", externalAiConsent: true, rows: [{ ...row, localOnly: false }] });
   assert.equal(cloud.generationRequests[0].prompt.question, question);
   assert.equal(Object.hasOwn(cloud.generationRequests[0].prompt, "previousQuestion"), false);
 
@@ -1690,7 +1710,7 @@ test("chat quotes marked storage specs without mixing in the wireless card proce
   };
   for (const [hybrid, generation] of [[true, "local"], [false, "gemini"]]) {
     const rows = [storage, wireless].map((row) => ({ ...row, localOnly: generation === "local" }));
-    const result = runRoute({ ...request, rows, hybrid, generation });
+    const result = runRoute({ ...request, rows, hybrid, generation, externalAiConsent: generation === "gemini" });
     assert.equal(result.answerStatus, "answered");
     assert.equal(result.answer, `${storage.title}에서 찾은 발췌문입니다.\n\n${storage.content}`);
     assert.deepEqual(result.generationRequests, []);

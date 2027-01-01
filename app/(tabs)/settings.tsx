@@ -12,6 +12,12 @@ const themeOptions: { id: ThemePreference; label: string; icon: IconName }[] = [
   { id: "dark", label: "다크", icon: "moon-outline" }
 ];
 
+const serviceLinks = [
+  { href: "/landing", title: "세라프 사용법 다시 보기", icon: "book-outline" },
+  { href: "/privacy", title: "개인정보와 데이터 보관 안내", icon: "shield-checkmark-outline" },
+  { href: "/support", title: "도움말 및 문의", icon: "help-circle-outline" }
+] as const;
+
 export default function SettingsScreen() {
   const styles = useStyles();
   const router = useRouter();
@@ -52,17 +58,18 @@ export default function SettingsScreen() {
       </View>
 
       <Text variant="title" accessibilityRole="header">서비스 안내</Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push("/landing")}
-        style={({ pressed }) => [styles.intro, pressed && styles.pressed]}
-      >
-        <View style={styles.icon}>
-          <Icon name="book-outline" color="primary" />
-        </View>
-        <Text variant="bodyStrong" style={styles.introTitle}>세라프 사용법 다시 보기</Text>
-        <Icon name="chevron-forward" color="textTertiary" />
-      </Pressable>
+      {serviceLinks.map(({ href, title, icon }) => (
+        <Pressable key={href} accessibilityRole="button"
+          onPress={() => router.push(href)}
+          style={({ pressed }) => [styles.intro, pressed && styles.pressed]}
+        >
+          <View style={styles.icon}>
+            <Icon name={icon} color="primary" />
+          </View>
+          <Text variant="bodyStrong" style={styles.introTitle}>{title}</Text>
+          <Icon name="chevron-forward" color="textTertiary" />
+        </Pressable>
+      ))}
     </Screen>
   );
 }

@@ -299,7 +299,13 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 `pdfPageUrl`은 PDF 파서가 파일 내 쪽수를 확인했고 공개 가능한 `pdfUrl`에 기존 위치 지정이 없을 때 제공됩니다. 검색 근거에서는 `#page=N`으로 인용 시작 쪽을 지정합니다. 링크 조건을 충족하지 않으면 `null`입니다. [PDF 위치 지정 규격](https://www.rfc-editor.org/rfc/rfc8118.html#section-3)
 
+### `GET /api/chat/processing`
+
+`200`의 `data.externalAi`는 Gemini 임베딩 또는 답변 생성 설정이 있으면 `true`입니다. `Cache-Control: no-store`로 응답합니다. 앱은 이 값에 따라 외부 전송 동의 항목을 표시합니다.
+
 ### `POST /api/chat/ask`
+
+선택 필드 `externalAiConsent`가 불리언 `true`인 요청에서만 Gemini 임베딩과 답변 생성이 가능합니다. 생략하거나 `false`로 보내면 로컬 모델을 사용하거나 키워드 검색과 발췌로 답변합니다. 동의는 질문마다 확인하며 외부 처리 제한 판본의 본문은 동의 여부와 관계없이 외부로 전송하지 않습니다. 로컬 진단용 검색과 문서 적재는 별도 흐름입니다.
 
 `question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`, `categoryId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 적용합니다. 일반 질문은 검색 상위 5개 근거를 검토합니다.
 

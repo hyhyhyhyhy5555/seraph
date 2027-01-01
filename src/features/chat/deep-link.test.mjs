@@ -9,7 +9,7 @@ const chatPath = require.resolve("../../../app/(tabs)/chat.tsx");
 const detailPath = require.resolve("../../../app/manual.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initialRecents = []) {
+function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initialRecents = [], externalAi = false) {
   let params = initialParams;
   let cursor;
   let dirty;
@@ -108,6 +108,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
       modelIdentity,
       parseManualModelAlias,
       getLibraryStats: async () => ({ embeddedChunkCount: 1 }),
+      getChatProcessing: async () => ({ externalAi }),
       getManualOverview: (id, signal, modelAlias) => new Promise((resolve, reject) => lookups.push({ id, signal, modelAlias, resolve, reject })),
       askManualQuestion: async (request) => {
         questions.push(request);
@@ -1131,6 +1132,28 @@ test("opens saved manuals from the initial chat without submitting a question", 
   picker.onOpenSavedManuals();
   assert.deepEqual(routes, ["/saved-manuals"]);
   assert.deepEqual(questions, []);
+});
+
+test("external AI is opt-in per conversation and withdrawal applies to the next question", async (t) => {
+  const { view, questions } = fixture(t, {}, undefined, chatPath, [], true);
+  const action = (label) => find(find(view(), "ChatMessageList").header, "Button", (props) => props.label === label);
+  view();
+  await tick();
+  compose(view);
+  await tick();
+  assert.equal(questions[0].externalAiConsent, undefined);
+  action("Gemini 전송에 동의").onPress();
+  compose(view);
+  await tick();
+  assert.equal(questions[1].externalAiConsent, true);
+  action("동의 철회").onPress();
+  compose(view);
+  await tick();
+  assert.equal(questions[2].externalAiConsent, undefined);
+  action("Gemini 전송에 동의").onPress();
+  action("새 대화").onPress();
+  compose(view);
+  assert.equal(questions[3].externalAiConsent, undefined);
 });
 
 test("keeps the selected category for questions and requests until the user clears it", async (t) => {

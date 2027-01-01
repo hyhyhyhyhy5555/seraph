@@ -62,6 +62,7 @@ type AskResponse = {
 export async function askManualQuestion({ sessionToken, ...params }: {
   question: string;
   categoryId?: string;
+  externalAiConsent?: boolean;
   sessionId?: string;
   sessionToken?: string;
   manualId?: string;
@@ -195,6 +196,10 @@ async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export function getCategories(signal?: AbortSignal) {
   return getData<Category[]>("/api/categories", signal);
+}
+
+export function getChatProcessing(signal?: AbortSignal) {
+  return getData<{ externalAi: boolean }>("/api/chat/processing", signal);
 }
 
 export function getManualManufacturerFacets(categoryId: string, signal?: AbortSignal) {

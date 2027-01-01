@@ -35,7 +35,7 @@ const verifyRoutes = `
   ];
   const publicRoutes = [
     "get /live", "get /health", "get /api/library-stats", "get /api/categories", "get /api/manufacturers",
-    "get /api/manuals", "get /api/manuals/:id/overview", "post /api/rag/search", "post /api/chat/ask",
+    "get /api/manuals", "get /api/manuals/:id/overview", "post /api/rag/search", "post /api/chat/ask", "get /api/chat/processing",
     "post /api/contact-requests", "post /api/chat/answer-reports", "post /api/manual-requests", "get /api/manual-requests/:id", "patch /api/manual-requests/:id"
   ];
   const forwarded = [{ forwarded: "" }, { "x-forwarded-for": "192.0.2.10" }, { "x-real-ip": "192.0.2.10" }];
@@ -60,6 +60,12 @@ const verifyRoutes = `
     checkGate(handlers[0], request("192.0.2.10"), false);
   }
   for (const key of publicRoutes) assert.equal(routes.get(key)?.length, 1, key);
+  let cacheControl;
+  routes.get("get /api/chat/processing")[0]({}, {
+    set: (name, value) => { if (name === "Cache-Control") cacheControl = value; },
+    json: (body) => assert.deepEqual(body, { data: { externalAi: Boolean(process.env.GEMINI_API_KEY) } })
+  });
+  assert.equal(cacheControl, "no-store");
 
   async function checkHealth(remoteAddress, headers, expected) {
     await new Promise((resolve, reject) => {
@@ -95,7 +101,7 @@ for (const nodeEnv of ["development", "production", "staging"]) {
         CORS_ORIGINS: "https://example.test",
         LOCAL_EMBEDDING_MODEL: "",
         LOCAL_EMBEDDING_DIGEST: "",
-        GEMINI_API_KEY: ""
+        GEMINI_API_KEY: nodeEnv === "staging" ? "fixture-only" : ""
       }
     });
     assert.equal(result.status, 0, result.stderr || result.error?.message);

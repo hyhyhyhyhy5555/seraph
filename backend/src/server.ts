@@ -316,6 +316,7 @@ type RagSearchOptions = {
   revisionIds?: string[];
   modelAlias?: string;
   resolveModelContext?: boolean;
+  allowExternalAi?: boolean;
   categoryId?: string;
   categorySlugPath?: string;
 };
@@ -950,7 +951,7 @@ async function retrieveRagEvidence(
 
   let evidence: RagEvidence[] | undefined;
   const localProfile = getLocalEmbeddingProfile();
-  if (localProfile || (isEmbeddingConfigured() && !(await hasLocalOnlyRevision(scope)))) {
+  if (localProfile || (options.allowExternalAi && isEmbeddingConfigured() && !(await hasLocalOnlyRevision(scope)))) {
     try {
       const embed = localProfile ? createLocalEmbeddings : createEmbeddings;
       const [queryEmbedding] = await embed(
@@ -1133,7 +1134,8 @@ function formatRagExcerpts(evidence: RagEvidence[], heading: (title: string) => 
 
 async function buildRagAnswer(
   question: string, evidence: RagEvidence[], copy: ReturnType<typeof getChatAnswerCopy>,
-  { previousQuestion, modelAlias, coversBothModels, selectFallbackEvidence, verbatimComparison }: {
+  { previousQuestion, modelAlias, coversBothModels, selectFallbackEvidence, verbatimComparison, allowExternalAi }: {
+    allowExternalAi: boolean;
     previousQuestion?: string;
     modelAlias?: string;
     coversBothModels?: (excerpts: RagEvidence[]) => boolean;
@@ -1151,7 +1153,7 @@ async function buildRagAnswer(
   let generatedCitation: { answer: string; quotes?: ReadonlyMap<string, string> } | undefined;
 
   const shareable = evidence.filter((item) => !item.localOnly);
-  const useGemini = isGenerationConfigured() && !primary.localOnly && (!coversBothModels || coversBothModels(shareable));
+  const useGemini = allowExternalAi && isGenerationConfigured() && !primary.localOnly && (!coversBothModels || coversBothModels(shareable));
   // Keep edition-specific instructions attached to their original wording.
   if (!verbatimComparison && (useGemini || env.localGenerationModel) && primary.contentType !== "warning" && !primary.quoteVerbatim) {
     const eligible = useGemini ? shareable : evidence;
@@ -2550,7 +2552,7 @@ app.post(
   ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
-    const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true };
+    const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true, allowExternalAi: true };
     const requestedEvidence = explicitEvidenceRequest(body.question);
     const waterRequest = explicitEvidenceRequest(body.question, true);
     const needsTargetedEvidence = requestedEvidence?.errorCodes || requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
@@ -2583,7 +2585,13 @@ app.post(
   })
 );
 
+app.get("/api/chat/processing", (_request, response) => {
+  response.set("Cache-Control", "no-store");
+  response.json({ data: { externalAi: isEmbeddingConfigured() || isGenerationConfigured() } });
+});
+
 const askSchema = z.object({
+  externalAiConsent: z.boolean().optional(),
   sessionId: z.string().uuid().optional(),
   categoryId: z.string().uuid().optional(),
   question: z.string().min(1).max(12000),
@@ -2688,6 +2696,7 @@ app.post(
     const waterRequest = !comparison ? explicitEvidenceRequest(body.question, true) : undefined;
     const limit = comparison || targets.length || requestedEvidence || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || waterRequest?.priorityDisinfection ? maxRagEvidence : defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
+      allowExternalAi: body.externalAiConsent === true,
       categoryId: body.manualId || body.revisionId ? undefined : body.categoryId,
       manualId: body.manualId,
       revisionId: body.revisionId,
@@ -2728,6 +2737,7 @@ app.post(
       answer: copy.choose,
       clarification: plan.clarification
     } : await buildRagAnswer(body.question, sharedModelComparison ? sharedComparison?.evidence ?? [] : sharedComparison?.evidence ?? selectedEvidence ?? [], copy, {
+      allowExternalAi: body.externalAiConsent === true,
       previousQuestion, modelAlias, coversBothModels: coversCatalogComparison ?? sharedComparison?.coversBothModels ?? coversSupport,
       selectFallbackEvidence, verbatimComparison: compatibilityGrounded || Boolean(explicitRequest || support) || compareEditions || Boolean(sharedModelComparison || comparisonScope?.aspects)
     });

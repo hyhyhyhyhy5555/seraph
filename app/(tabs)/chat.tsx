@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
-import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { ApiError, askManualQuestion, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { manualRequestParams } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
@@ -80,6 +80,8 @@ export default function ChatScreen() {
   const [input, setInput] = useState("");
   const [filter, setFilter] = useState<ProductFilter>({ query: "", offset: 0 });
   const [isSending, setIsSending] = useState(false);
+  const [externalAiAvailable, setExternalAiAvailable] = useState(false);
+  const [externalAiConsent, setExternalAiConsent] = useState(false);
   const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
   const [editionsOpen, setEditionsOpen] = useState(false);
@@ -98,6 +100,7 @@ export default function ChatScreen() {
     setSelectedRevision(edition);
     setEditionsOpen(false);
     setIsSending(false);
+    setExternalAiConsent(false);
     setRetryTurn(undefined);
     setEditionCheck(undefined);
   }, []);
@@ -107,6 +110,16 @@ export default function ChatScreen() {
     resetConversation(linkKey);
     return () => activeConversation.current.editionCheck?.abort();
   }, [linkKey, resetConversation]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getChatProcessing(controller.signal).then(({ externalAi }) => {
+      if (!controller.signal.aborted) setExternalAiAvailable(externalAi === true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setExternalAiAvailable(false);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -204,6 +217,7 @@ export default function ChatScreen() {
       const result = await askManualQuestion({
         question,
         categoryId: requestedManualId ? undefined : filter.category?.id,
+        externalAiConsent: externalAiAvailable && externalAiConsent ? true : undefined,
         sessionId: conversation.session?.id,
         sessionToken: conversation.session?.token,
         manualId: requestedManualId,
@@ -391,7 +405,7 @@ export default function ChatScreen() {
     router.push({ pathname: "/manual-request", params: { returnTo: "chat", ...manualRequestParams(query, category) } });
   }
 
-  const scrollControls = short || (scopeLabel?.length ?? 0) > 48;
+  const scrollControls = short || externalAiAvailable || (scopeLabel?.length ?? 0) > 48;
   const controls = (
     <>
       <View style={styles.header}>
@@ -410,6 +424,21 @@ export default function ChatScreen() {
           />
         ) : null}
       </View>
+      {externalAiAvailable && !scopeBlocked ? (
+        <View style={styles.status}>
+          <Text color="textSecondary">
+            {externalAiConsent
+              ? "이 대화에서 Google Gemini 사용에 동의했어요."
+              : "동의하면 Google Gemini에 질문과 전송이 허용된 설명서 근거를 보내 검색과 답변 생성에 사용해요. 동의 없이도 질문할 수 있어요."}
+          </Text>
+          <View style={styles.statusActions}>
+            <Button size="sm" variant="secondary" disabled={isSending}
+              label={externalAiConsent ? "동의 철회" : "Gemini 전송에 동의"}
+              onPress={() => setExternalAiConsent(!externalAiConsent)} />
+            <Button size="sm" variant="link" label="개인정보 안내" onPress={() => router.push("/privacy")} />
+          </View>
+        </View>
+      ) : null}
       {scopeLabel ? (
         <View style={styles.contextRow}>
           <Button
