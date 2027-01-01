@@ -18,6 +18,7 @@ type ChatMessageListProps = {
   messages: ChatMessage[];
   onClarificationSelect?: (messageId: string, option: ChatManualOption) => void;
   onRequestManual?: () => void;
+  onOpenManual?: (citation: RagCitation, modelAlias?: string) => void;
   onReportAnswer?: AnswerReportSubmit;
   editionAction?: { onPress: () => void; loading: boolean; error?: string };
 };
@@ -36,7 +37,7 @@ function groupCitations(citations: RagCitation[]) {
   return [...groups];
 }
 
-export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, editionAction, onReportAnswer }: ChatMessageListProps) {
+export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, onOpenManual, editionAction, onReportAnswer }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
@@ -71,6 +72,7 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
           onReportAnswer={onReportAnswer}
+          onOpenManual={onOpenManual}
           editionAction={index === messages.length - 1 ? editionAction : undefined}
         />
       ))}
@@ -80,11 +82,12 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
   );
 }
 
-function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, editionAction, onReportAnswer }: {
+function MessageBubble({ message, isSending, onClarificationSelect, onRequestManual, onOpenManual, editionAction, onReportAnswer }: {
   message: ChatMessage;
   isSending: boolean;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
   onRequestManual?: ChatMessageListProps["onRequestManual"];
+  onOpenManual?: ChatMessageListProps["onOpenManual"];
   onReportAnswer?: AnswerReportSubmit;
   editionAction?: ChatMessageListProps["editionAction"];
 }) {
@@ -124,7 +127,8 @@ function MessageBubble({ message, isSending, onClarificationSelect, onRequestMan
           <View style={styles.responseDetails}>
             <Text color="textSecondary" variant="label">참고한 설명서</Text>
             {groupCitations(citations).map(([key, entries]) => (
-              <CitationCard key={key} entries={entries} identifyActions={citations.length > 1} />
+              <CitationCard key={key} entries={entries} identifyActions={citations.length > 1}
+                onOpenManual={onOpenManual && (() => onOpenManual(entries[0].citation, message.resolvedModelAlias))} />
             ))}
           </View>
         ) : null}
@@ -200,7 +204,11 @@ function LoadingMessage() {
   );
 }
 
-function CitationCard({ entries, identifyActions }: { entries: CitationEntry[]; identifyActions: boolean }) {
+function CitationCard({ entries, identifyActions, onOpenManual }: {
+  entries: CitationEntry[];
+  identifyActions: boolean;
+  onOpenManual?: () => void;
+}) {
   const styles = useStyles();
   const [linkError, setLinkError] = useState(false);
   const { citation } = entries[0];
@@ -226,6 +234,10 @@ function CitationCard({ entries, identifyActions }: { entries: CitationEntry[]; 
         <Text accessibilityRole="header" variant="label" style={styles.citationTitle}>{citation.title}</Text>
       </View>
       {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
+      {onOpenManual && citation.revisionId ? (
+        <Button label="설명서 상세 보기" accessibilityLabel={`${identity}, 설명서 상세 보기`}
+          variant="secondary" size="sm" onPress={onOpenManual} />
+      ) : null}
       {entries.map((entry, index) => (
         <CitationEvidence
           key={entry.citation.chunkId}

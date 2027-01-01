@@ -3,6 +3,7 @@ import type { ChatAnswerStatus, ChatClarification, ChatManualOption, RagCitation
 export type ChatMessage = {
   answerStatus?: ChatAnswerStatus;
   citations?: RagCitation[];
+  resolvedModelAlias?: string;
   clarification?: ChatClarification;
   clarificationFailed?: boolean;
   id: string;

@@ -97,9 +97,9 @@ function fixture(t) {
   return {
     opened,
     scrolls,
-    render(messages, isSending = false, header, editionAction, onReportAnswer) {
+    render(messages, isSending = false, header, editionAction, onReportAnswer, onOpenManual) {
       cursor = 0;
-      return ChatMessageList({ header, messages, isSending, editionAction, onReportAnswer });
+      return ChatMessageList({ header, messages, isSending, editionAction, onReportAnswer, onOpenManual });
     }
   };
 }
@@ -123,6 +123,21 @@ function findAll(tree, type) {
 function button(tree, label) {
   return find(tree, "Pressable", (props) => props.accessibilityLabel === label);
 }
+
+test("opens the cited edition with its own model alias without opening an external link", (t) => {
+  const { render, opened } = fixture(t);
+  const edition = { ...citation, revisionId: "edition", versionLabel: "v2" };
+  const messages = [
+    { ...assistantMessage([edition]), resolvedModelAlias: "QA-102" },
+    { ...assistantMessage([citation]), id: "later-answer" }
+  ];
+  const details = [];
+  const view = render(messages, false, undefined, undefined, undefined, (...args) => details.push(args));
+  button(view, "Fixture 설명서, v2, 설명서 상세 보기").onPress();
+  assert.deepEqual(details, [[edition, "QA-102"]]);
+  assert.deepEqual(opened, []);
+  assert.equal(button(view, "Fixture 설명서, 설명서 상세 보기"), undefined);
+});
 
 test("report actions appear on persisted assistant answers with a session callback, including older turns", (t) => {
   const { render } = fixture(t);

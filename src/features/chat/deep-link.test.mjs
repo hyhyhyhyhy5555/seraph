@@ -841,6 +841,24 @@ test("keeps all editions as the default and honors single ready editions and pin
   assert.equal(questions[2].revisionId, "korean");
 });
 
+test("a cited detail opens only the requested edition and never substitutes another", async (t) => {
+  const { lookups, routes, view, navigate } = fixture(t, { id: "a", revisionId: "english", returnTo: "chat" }, undefined, detailPath);
+  view();
+  lookups[0].resolve({ ...overview("a", "공용 설명서", readyEditions), category: { name: "프린터" } });
+  await tick();
+  const screen = view();
+  const button = (label) => find(screen, "Button", (props) => props.label === label);
+  assert.equal(button("이 설명서로 AI 질문"), undefined);
+  button("이 판본으로 AI 질문").onPress();
+  assert.equal(routes[0].params.revisionId, "english");
+  navigate({ id: "a", revisionId: "missing", returnTo: "chat" });
+  assert.equal(find(view(), "Button", (props) => props.label.includes("AI 질문")), undefined);
+  find(view(), "Button", (props) => props.label === "전체 판본 보기").onPress();
+  assert.ok(find(view(), "Button", (props) => props.label === "이 설명서로 AI 질문"));
+  button("채팅으로 돌아가기").onPress();
+  assert.equal(routes[1], "/chat");
+});
+
 test("detail displays the confirmed model and keeps it on both chat links", async (t) => {
   const { lookups, routes, view } = fixture(t, { id: "a", modelAlias: "  alt-08  " }, undefined, detailPath);
   view();

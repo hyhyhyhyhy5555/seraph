@@ -15,14 +15,21 @@ type DetailState =
   | { status: "ready"; manual: ManualOverview };
 
 export default function ManualScreen() {
-  const params = useLocalSearchParams<{ id?: string | string[]; modelAlias?: string | string[] }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; modelAlias?: string | string[]; revisionId?: string | string[]; returnTo?: string }>();
   if (!useHydrated()) return null;
   const id = typeof params.id === "string" ? params.id : "";
   const modelAlias = parseManualModelAlias(params.modelAlias);
-  return <ManualDetail key={JSON.stringify({ id, modelAlias })} id={id} modelAlias={modelAlias} />;
+  const revisionId = typeof params.revisionId === "string" ? params.revisionId : params.revisionId && "";
+  return <ManualDetail key={JSON.stringify({ id, modelAlias })} id={id} modelAlias={modelAlias}
+    revisionId={revisionId} fromChat={params.returnTo === "chat"} />;
 }
 
-function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | null }) {
+function ManualDetail({ id, modelAlias, revisionId, fromChat }: {
+  id: string;
+  modelAlias?: string | null;
+  revisionId?: string;
+  fromChat: boolean;
+}) {
   const styles = useStyles();
   const router = useRouter();
   const [state, setState] = useState<DetailState>({ status: id && modelAlias !== null ? "loading" : "missing" });
@@ -49,13 +56,13 @@ function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | nu
 
   function goBack() {
     if (router.canGoBack()) router.back();
-    else router.replace("/search");
+    else router.replace(fromChat ? "/chat" : "/search");
   }
 
   return (
     <Screen scroll contentContainerStyle={styles.page}>
       <Button
-        label={router.canGoBack() ? "검색 결과" : "검색으로"}
+        label={fromChat ? "채팅으로 돌아가기" : router.canGoBack() ? "검색 결과" : "검색으로"}
         leadingIcon="arrow-back"
         variant="ghost"
         style={styles.back}
@@ -78,13 +85,14 @@ function ManualDetail({ id, modelAlias }: { id: string; modelAlias?: string | nu
         />
       ) : null}
       {state.status === "ready" ? (
-        <ManualContent manual={state.manual} modelAlias={modelAlias ? state.manual.matchedModelName ?? undefined : undefined} />
+        <ManualContent manual={state.manual} revisionId={revisionId}
+          modelAlias={modelAlias ? state.manual.matchedModelName ?? undefined : undefined} />
       ) : null}
     </Screen>
   );
 }
 
-function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAlias?: string }) {
+function ManualContent({ manual, modelAlias, revisionId }: { manual: ManualOverview; modelAlias?: string; revisionId?: string }) {
   const styles = useStyles();
   const { width } = useResponsiveLayout();
   const router = useRouter();
@@ -93,6 +101,8 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
   const modelOptions = manual.modelOptions ?? [];
   const selectedModelKey = modelAlias && modelIdentity(modelAlias);
   const title = modelAlias ?? (manual.modelName || manual.title);
+  const selected = manual.revisions.find((revision) => revision.id === revisionId);
+  const revisions = revisionId === undefined ? manual.revisions : selected ? [selected] : [];
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
   const mainPdfUrl = manual.revisions.some((revision) => revision.pdfUrl === manual.pdfUrl) ? null : manual.pdfUrl;
@@ -100,7 +110,9 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
 
   function selectModel(nextAlias?: string) {
     setModelsOpen(false);
-    if ((nextAlias && modelIdentity(nextAlias)) !== selectedModelKey) router.setParams({ modelAlias: nextAlias });
+    if ((nextAlias && modelIdentity(nextAlias)) !== selectedModelKey) {
+      router.setParams({ modelAlias: nextAlias, ...(revisionId !== undefined && { revisionId: undefined }) });
+    }
   }
 
   async function openLink(url: string) {
@@ -149,7 +161,7 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
             ) : null}
           </>
         ) : null}
-        {manual.aiStatus === "ready" ? (
+        {revisionId !== undefined ? null : manual.aiStatus === "ready" ? (
           <Button
             label="이 설명서로 AI 질문"
             leadingIcon="sparkles-outline"
@@ -167,8 +179,9 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
         <ManualSaveButton key={JSON.stringify([manual.id, modelAlias])} manual={{ manualId: manual.id, modelAlias, label: title }} style={styles.action} />
       </View>
       <View style={styles.revisions}>
-        <Text accessibilityRole="header" variant="title">사용설명서</Text>
-        {manual.revisions.map((revision) => {
+        <Text accessibilityRole="header" variant="title">{revisionId === undefined ? "사용설명서" : "채팅에서 참고한 판본"}</Text>
+        {revisionId !== undefined && !selected ? <Text>참고한 판본을 찾지 못했어요.</Text> : null}
+        {revisions.map((revision) => {
           const version = revision.softwareVersion || revision.versionLabel || manual.title;
           return (
             <Card key={revision.id} style={styles.revision}>
@@ -194,12 +207,17 @@ function ManualContent({ manual, modelAlias }: { manual: ManualOverview; modelAl
             </Card>
           );
         })}
-        {mainSourceUrl || mainPdfUrl ? (
+        {revisionId !== undefined && (!selected || manual.revisions.length > 1) ? (
+          <Button label="전체 판본 보기" variant="secondary" onPress={() => router.setParams({ revisionId: undefined })} />
+        ) : null}
+        {revisionId === undefined && (mainSourceUrl || mainPdfUrl) ? (
           <View style={styles.links}>
             <ManualLinks sourceUrl={mainSourceUrl} pdfUrl={mainPdfUrl} onOpen={openLink} />
           </View>
         ) : null}
-        {!hasLinks ? <Text color="textSecondary">아직 열 수 있는 원문이 없어요.</Text> : null}
+        {(selected ? !selected.sourceUrl && !selected.pdfUrl : revisionId === undefined && !hasLinks) ? (
+          <Text color="textSecondary">아직 열 수 있는 원문이 없어요.</Text>
+        ) : null}
         {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했어요.</Text> : null}
       </View>
     </View>

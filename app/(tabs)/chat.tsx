@@ -261,11 +261,13 @@ export default function ChatScreen() {
       }
 
       const [citation] = result.citations;
+      let resolvedModelAlias: string | undefined;
       if (result.answerStatus === "answered" && !result.isComparison && !clarification && citation?.revisionId &&
         (!requestedManualId || citation.manualId === requestedManualId) &&
         (!revision || citation.revisionId === revision.revisionId) &&
         result.citations.every((item) => item.manualId === citation.manualId && item.revisionId === citation.revisionId)) {
         const resolvedAlias = parseManualModelAlias(result.resolvedModelAlias) ?? requestedAlias;
+        resolvedModelAlias = resolvedAlias;
         if (requestedManualId && resolvedAlias) conversation.modelAlias = resolvedAlias;
         if (!revision) {
           conversation.citedEdition = { messageId: id, manualId: citation.manualId, revisionId: citation.revisionId, modelAlias: resolvedAlias };
@@ -295,6 +297,7 @@ export default function ChatScreen() {
         text: result.answer,
         answerStatus: result.answerStatus,
         citations: result.citations,
+        resolvedModelAlias,
         clarification,
         ...(conversation.session.token && conversation.session.id === result.sessionId && result.assistantMessageId &&
           /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(result.assistantMessageId)
@@ -604,6 +607,10 @@ export default function ChatScreen() {
               return reportChatAnswer({ sessionId: reportSession.id, sessionToken: reportToken, messageId, reason, detail, signal });
             } : undefined}
             editionAction={editionAction}
+            onOpenManual={(citation, modelAlias) => router.push({
+              pathname: "/manual",
+              params: { id: citation.manualId, revisionId: citation.revisionId, modelAlias, returnTo: "chat" }
+            })}
             onRequestManual={canRequestManual ? () => openManualRequest(filter.query, filter.category?.name) : undefined}
           />
           {!short ? retry : null}
