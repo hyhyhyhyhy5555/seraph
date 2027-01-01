@@ -252,7 +252,7 @@ npm run inventory:manuals -- --write
 npm run inventory:manuals -- --audit
 ```
 
-`--audit`는 파일이나 DB를 수정하지 않는다. `backend/examples/manual-*.json`에서 샘플을 제외하고 대장 링크와 공개 질문 가능 판본을 대조한다. 출처·판본 키·언어로 판본을 찾고 제목·분류·권리 상태·원문 해시·Git 커밋을 확인한다. `issues`에 누락·중복·불일치가 있으면 종료 코드 1을 반환한다. `missingEvidence`는 원문 해시와 Git 커밋이 모두 없는 파일 목록이다. 원본 파일 자체의 검증은 수집 단계에서 진행한다.
+`--audit`는 파일이나 DB를 수정하지 않는다. `backend/examples/manual-*.json`에서 샘플을 제외하고 대장 링크와 공개 질문 가능 판본을 대조한다. 출처·판본 키·언어로 판본을 찾고 제목·분류·권리 상태·대표 원문 해시·Git 커밋을 확인한다. `sourceDocuments`가 있는 판본은 모든 원문 주소와 SHA-256을 대조한다. 목록 순서와 로컬 저장 경로는 비교에서 제외한다. `issues`에 누락·중복·불일치가 있으면 종료 코드 1을 반환한다. `missingEvidence`는 원문 해시와 Git 커밋이 모두 없는 파일 목록이다. 원본 파일 자체의 검증은 수집 단계에서 진행한다.
 
 질문 가능 판본에는 설명서와 판본 각각의 검색 권한이 있고, 처리 상태가 `parsed` 또는 `ready`이며, 해당 판본의 청크가 있는 경우만 포함한다. 개발 집계는 `user_provided`를 포함하고, 공개 집계는 `allowed`와 `licensed`만 센다. 벡터 수는 저장 상태를 보여 준다. 로컬 벡터 청크 수는 현재 본문 해시와 일치하는 청크를 모델 수와 관계없이 한 번씩 센다. [로컬 적재 기록](../../운영/06-로컬AI와데이터.md#3-스키마-전환-전략) · [트래커·마이크·공유기 평가](rag-evaluation-2026-12-05.md#2026-12-12-트래커마이크공유기-20문항)
 
@@ -944,7 +944,7 @@ npm run inventory:manuals -- --audit
 
 - `공개 라이선스 웹 문서` **Purism Librem 16 시작 안내**
   - 2026-12-12 웹 열람본의 전원 켜기·초기 설정·킬 스위치·M.2 규격 4개 청크를 로컬 임베딩했습니다. [매니페스트](../../backend/examples/manual-purism-librem-16.json)
-  - 2027-01-01 재검토에서 [시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html)와 [사양](https://docs.puri.sm/Hardware/l16/overview/specs.html)의 CC BY-SA 4.0 및 4개 구간을 다시 확인했습니다. 이번에 확보한 HTML의 SHA-256은 시작 안내 `3a45ce389242fd72bf9d584eeb837508b7810ef53817c3a262a6593293e47f6e`, 사양 `b98fe0f2e09369105950b4bddbdd0630229ef59ba97435a1db460c853397713a`입니다. 2026-12-12 사본의 해시는 확인 대기입니다.
+  - 2027-01-01 재검토에서 [시작 안내](https://docs.puri.sm/Hardware/l16/overview/getting_started.html)와 [사양](https://docs.puri.sm/Hardware/l16/overview/specs.html)의 CC BY-SA 4.0 및 4개 구간을 다시 확인했습니다. 이번에 확보한 HTML의 SHA-256은 시작 안내 `3a45ce389242fd72bf9d584eeb837508b7810ef53817c3a262a6593293e47f6e`, 사양 `b98fe0f2e09369105950b4bddbdd0630229ef59ba97435a1db460c853397713a`입니다. 2026-12-12 사본의 해시는 확인 대기입니다. [공식 저장소](https://source.puri.sm/Purism/docs.puri.sm)의 이력 조회가 차단됐고 당시 배포본을 식별할 기록도 찾지 못했습니다. 해당 날짜의 원본 사본 또는 배포 기록 확보 후 재검토합니다.
 - `공개 라이선스 웹 문서` **System76 Lemur Pro `lemp13` 계열 및 `lemp14` 계열**
   - 같은 Git 판본 `5384f29`에서 계열별로 4개 청크를 적재하고 로컬 임베딩했습니다. `lemp13-b`는 `lemp13` 판본, `lemp14-b`는 `lemp14` 판본에 연결됩니다. 14인치 `lemp14`와 16인치 `lemp14-b`의 단축키는 원문 구간을 나눠 기록했습니다. [lemp13 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp13.json) · [lemp14 매니페스트](../../backend/examples/manual-system76-lemur-pro-lemp14.json)
 - `공개 라이선스 웹 문서` **System76 Darter Pro `darp10` 계열**

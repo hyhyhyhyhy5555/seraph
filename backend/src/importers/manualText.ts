@@ -120,7 +120,7 @@ export const manualTextSchema = z.object({
 export const manualTextsSchema = z.array(manualTextSchema);
 export type ManualTextInput = z.infer<typeof manualTextSchema>;
 
-const sourceDocumentsSchema = z.array(z.object({
+export const sourceDocumentsSchema = z.array(z.object({
   sourceUrl: z.url(),
   localSnapshot: z.string().trim().min(1),
   sha256: z.string().regex(/^[0-9a-f]{64}$/)

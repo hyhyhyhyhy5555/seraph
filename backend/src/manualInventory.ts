@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { closePool, query } from "./db";
 import { parseManualPdfInput } from "./importers/manualPdf";
-import { parseManualTextInput } from "./importers/manualText";
+import { parseManualTextInput, sourceDocumentsSchema } from "./importers/manualText";
 import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
 
 const inventoryPath = resolve(__dirname, "../../docs/data/manual-inventory.md");
@@ -191,9 +191,17 @@ type RecordedEdition = {
   rightsStatus: string;
   sourceHash: string | null;
   sourceCommit: string | null;
+  sourceDocuments?: unknown;
 };
 
 type ManifestEdition = RecordedEdition & { file: string };
+
+function sourceIdentities(documents: unknown) {
+  if (documents == null) return [];
+  const parsed = sourceDocumentsSchema.safeParse(documents);
+  if (!parsed.success) return null;
+  return parsed.data.map(({ sourceUrl, sha256 }) => JSON.stringify([sourceUrl, sha256])).sort();
+}
 
 export function auditInventory(document: string, manifests: ManifestEdition[], registered: RecordedEdition[]) {
   const references = new Set(Array.from(document.matchAll(/\]\(\.\.\/\.\.\/backend\/examples\/(manual-[\w.-]+\.json)\)/gu), (match) => match[1]));
@@ -219,6 +227,11 @@ export function auditInventory(document: string, manifests: ManifestEdition[], r
     for (const field of ["title", "categorySlugPath", "rightsStatus", "sourceHash", "sourceCommit"] as const) {
       if (manifest[field] !== row[field]) issues.push(`등록 정보 불일치: ${file} (${field})`);
     }
+    const sources = sourceIdentities(manifest.sourceDocuments);
+    const registeredSources = sourceIdentities(row.sourceDocuments);
+    if (!sources || !registeredSources || JSON.stringify(sources) !== JSON.stringify(registeredSources)) {
+      issues.push(`원문 목록 또는 해시 불일치: ${file} (${manifest.revisionKey})`);
+    }
     if (!manifest.sourceHash && !manifest.sourceCommit) missingEvidence.add(file);
   }
   if (byIdentity.size) issues.push(`매니페스트가 없는 공개 판본 ${byIdentity.size}건`);
@@ -238,7 +251,8 @@ async function readManifest(file: string): Promise<ManifestEdition[]> {
       file, title: manual.title, categorySlugPath: manual.categorySlugPath, rightsStatus: manual.rightsStatus,
       sourceUrl: manual.sourceUrl, revisionKey: manual.revisionKey, languageCode: manual.languageCode,
       sourceHash: typeof sourceHash === "string" ? sourceHash : null,
-      sourceCommit: typeof metadata.sourceCommit === "string" ? metadata.sourceCommit : null
+      sourceCommit: typeof metadata.sourceCommit === "string" ? metadata.sourceCommit : null,
+      sourceDocuments: metadata.sourceDocuments
     };
   });
 }
@@ -252,7 +266,8 @@ async function checkInventory() {
       revision.language_code as "languageCode", manual.title, category.slug_path as "categorySlugPath",
       revision.rights_status as "rightsStatus",
       coalesce(revision.file_sha256, revision.metadata->>'sourceDocumentSha256', revision.metadata->>'sourceHtmlSha256') as "sourceHash",
-      revision.metadata->>'sourceCommit' as "sourceCommit"
+      revision.metadata->>'sourceCommit' as "sourceCommit",
+      revision.metadata->'sourceDocuments' as "sourceDocuments"
     from manual_revisions revision
     join manuals manual on manual.id = revision.manual_id
     join categories category on category.id = manual.category_id

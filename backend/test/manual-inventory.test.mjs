@@ -23,6 +23,25 @@ test("checks each edition once even when the candidate and detail link to the sa
   assert.equal(auditInventory(link, [manifest], [entry, second]).issues.length, 1);
 });
 
+test("checks every source document without depending on snapshot paths or order", () => {
+  const file = "manual-test.json";
+  const link = `[매니페스트](../../backend/examples/${file})`;
+  const documents = [
+    { sourceUrl: "https://example.test/start", sha256: "a".repeat(64), localSnapshot: ".local/start.html" },
+    { sourceUrl: "https://example.test/specs", sha256: "b".repeat(64), localSnapshot: ".local/specs.html" }
+  ];
+  const manifest = {
+    file, sourceUrl: documents[0].sourceUrl, revisionKey: "v1", languageCode: "ko",
+    title: "제품 안내", categorySlugPath: "computer", rightsStatus: "licensed",
+    sourceCommit: null, sourceHash: documents[0].sha256, sourceDocuments: documents
+  };
+  const check = (sourceDocuments) => auditInventory(link, [manifest], [{ ...manifest, sourceDocuments }]).issues;
+  assert.deepEqual(check(documents.map((doc) => ({ ...doc, localSnapshot: ".local/new.html" })).reverse()), []);
+  assert.equal(check([documents[0]]).length, 1);
+  assert.equal(check([documents[0], { ...documents[1], sha256: "c".repeat(64) }]).length, 1);
+  assert.equal(check([documents[0], { ...documents[1], sourceUrl: "https://example.test/other" }]).length, 1);
+});
+
 test("replaces only the marked snapshot and keeps the inventory's line endings", () => {
   for (const newline of ["\n", "\r\n"]) {
     const original = ["수집 후보와 권리 검토", "", start, "지난 집계", end, "", "등록 설명서 목록", ""].join(newline);
