@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { closePool, query } from "./db";
 import { parseManualPdfInput } from "./importers/manualPdf";
-import { parseManualTextInput, sourceDocumentsSchema } from "./importers/manualText";
+import { parseManualTextInput, sourceDocumentsSchema, verifyTextSnapshots } from "./importers/manualText";
 import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
 
 const inventoryPath = resolve(__dirname, "../../docs/data/manual-inventory.md");
@@ -238,10 +238,23 @@ export function auditInventory(document: string, manifests: ManifestEdition[], r
   return { files: files.size, publicRevisions: registered.length, issues, missingEvidence: [...missingEvidence] };
 }
 
-async function readManifest(file: string): Promise<ManifestEdition[]> {
+async function readManifest(file: string, snapshots?: { editions: number; documents: number; issues: string[] }): Promise<ManifestEdition[]> {
   const content = await readFile(join(examplesPath, file), "utf8");
   const entries = JSON.parse(content);
   const manuals = entries[0]?.pdfPath ? parseManualPdfInput(content) : parseManualTextInput(content);
+  if (snapshots) {
+    for (const manual of manuals) {
+      if ("pdfPath" in manual || manual.revisionMetadata.sourceDocuments === undefined) continue;
+      try {
+        await verifyTextSnapshots(manual);
+        snapshots.editions++;
+        snapshots.documents += sourceDocumentsSchema.parse(manual.revisionMetadata.sourceDocuments).length;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "원문 확인 실패";
+        snapshots.issues.push(`${file} (${manual.revisionKey}): ${reason}`);
+      }
+    }
+  }
   return manuals.map((manual) => {
     if (!manual.sourceUrl || !manual.revisionKey) throw new InventoryError(`출처 또는 판본 키 확인 필요: ${file}`);
     const metadata = manual.revisionMetadata;
@@ -257,10 +270,11 @@ async function readManifest(file: string): Promise<ManifestEdition[]> {
   });
 }
 
-async function checkInventory() {
+async function checkInventory(verifySnapshots: boolean) {
   const document = await readFile(inventoryPath, "utf8");
   const files = (await readdir(examplesPath)).filter((name) => /^manual-.*\.json$/u.test(name) && !name.endsWith(".sample.json")).sort();
-  const manifests = (await Promise.all(files.map(readManifest))).flat();
+  const snapshots = verifySnapshots ? { editions: 0, documents: 0, issues: [] as string[] } : undefined;
+  const manifests = (await Promise.all(files.map((file) => readManifest(file, snapshots)))).flat();
   const { rows } = await query<RecordedEdition>(`
     select revision.source_url as "sourceUrl", revision.revision_key as "revisionKey",
       revision.language_code as "languageCode", manual.title, category.slug_path as "categorySlugPath",
@@ -274,14 +288,17 @@ async function checkInventory() {
     where manual.rights_status = any($1::text[]) and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
   `, [publishedManualRights, searchableRevisionStatuses]).finally(closePool);
   const report = auditInventory(document, manifests, rows);
-  console.log(JSON.stringify(report, null, 2));
+  if (snapshots) report.issues.push(...snapshots.issues.sort());
+  console.log(JSON.stringify({ ...report, snapshots: snapshots && { editions: snapshots.editions, documents: snapshots.documents } }, null, 2));
   if (report.issues.length) process.exitCode = 1;
 }
 
 async function main(args: string[]) {
-  if (args.length === 1 && args[0] === "--audit") return checkInventory();
+  if (args[0] === "--audit" && (args.length === 1 || (args.length === 2 && args[1] === "--snapshots"))) {
+    return checkInventory(args.length === 2);
+  }
   const write = args.length === 1 && args[0] === "--write";
-  if (!write && args.length) throw new InventoryError("사용법 npm run inventory:manuals [-- --write | --audit]");
+  if (!write && args.length) throw new InventoryError("사용법 npm run inventory:manuals [-- --write | --audit [--snapshots]]");
   const markdown = renderInventorySnapshot(await readSnapshot());
   if (write) await writeInventorySnapshot(markdown);
   console.log(markdown);
