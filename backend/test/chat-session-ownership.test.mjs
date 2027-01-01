@@ -260,7 +260,14 @@ test("manual request receipts expose only the owned status and current public ma
   let reads = 0;
   let currentStatus = "open";
   let matched = { manualId: null, revisionId: null, modelAlias: null };
+  let deleted = false;
   t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.startsWith("delete")) {
+      assert.equal(sql, "delete from manual_requests where id = $1 and owner_token_hash = $2");
+      if (deleted || params[0] !== firstId || !digest.equals(params[1])) return { rowCount: 0 };
+      deleted = true;
+      return { rowCount: 1 };
+    }
     if (sql.includes("insert into manual_requests")) {
       assert.match(sql, /owner_token_hash/);
       assert.deepEqual(params.slice(0, 5), [product.productName, product.manufacturerName, product.modelName, privateFields.requesterEmail, privateFields.note]);
@@ -273,7 +280,7 @@ test("manual request receipts expose only the owned status and current public ma
     assert.doesNotMatch(sql, /request\.(requester_email|note)/);
     assert.match(sql, /where request\.id = \$3::uuid/);
     assert.deepEqual(params.slice(0, 2), [["allowed", "licensed"], ["parsed", "ready"]]);
-    if (params[2] !== firstId && params[2] !== legacyId) return { rows: [] };
+    if (deleted || (params[2] !== firstId && params[2] !== legacyId)) return { rows: [] };
     return { rows: [{ ...summary, id: params[2], status: currentStatus, ownerTokenHash: params[2] === legacyId ? null : digest, ...matched }] };
   });
 
@@ -313,6 +320,19 @@ test("manual request receipts expose only the owned status and current public ma
   await owned(published);
   matched = { manualId: null, revisionId: null, modelAlias: null };
   await owned(null);
+
+  matched = { ...published, modelAlias: null };
+  const remove = (id, authorization) => runRoute(`delete ${requestStatusPath}`, { params: { id }, headers: { authorization } });
+  assert.deepEqual(await remove(firstId), denied);
+  assert.deepEqual(await remove(firstId, "Bearer invalid"), denied);
+  assert.deepEqual(await remove("not-a-uuid", `Bearer ${token}`), denied);
+  assert.deepEqual(await remove(firstId, `Bearer ${wrongToken}`), denied);
+  assert.deepEqual(await remove(unknownId, `Bearer ${token}`), denied);
+  assert.deepEqual(await remove(legacyId, `Bearer ${token}`), denied);
+  await owned(published);
+  assert.deepEqual(await remove(firstId, `Bearer ${token}`), { status: 204, headers: denied.headers });
+  assert.deepEqual(await remove(firstId, `Bearer ${token}`), denied);
+  assert.deepEqual(await status(firstId, `Bearer ${token}`), denied);
 });
 
 test("owned open requests can be enriched atomically without changing the receipt or private fields", async (t) => {

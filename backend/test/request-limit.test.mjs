@@ -127,6 +127,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await limited(requestStatus, 60, "GET");
   await limited("/API/MANUAL-REQUESTS/9926fcd3-060b-40f1-bb44-e44e5f626084/", 60, "GET");
   await limited(requestStatus, 60, "PATCH");
+  await limited(requestStatus, 60, "DELETE");
 
   now = 59_999;
   await limited("/api/chat/ask", 1);

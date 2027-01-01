@@ -5,10 +5,12 @@ import { StyleSheet, View } from "react-native";
 import { Button, Card, EmptyState, Screen, ScreenHeader, Text, TextField } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import {
+  deleteManualRequest,
   getManualRequestStatus,
   listManualRequestReceipts,
   manualRequestLimits,
   parseManualRequestId,
+  removeManualRequestReceipt,
   updateManualRequestDetails,
   type ManualRequestReceipt,
   type ManualRequestStatus
@@ -39,6 +41,15 @@ function ManualRequestHistory({ requestedId, hasSelection }: { requestedId?: str
   const router = useRouter();
   const [history, setHistory] = useState<HistoryState>({ phase: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [removed, setRemoved] = useState(false);
+
+  function removeFromHistory(id: string) {
+    setHistory((current) => current.phase === "ready"
+      ? { phase: "ready", receipts: current.receipts.filter((item) => item.id !== id) }
+      : current);
+    setRemoved(true);
+    router.setParams({ id: undefined });
+  }
 
   useEffect(() => {
     let active = true;
@@ -78,8 +89,9 @@ function ManualRequestHistory({ requestedId, hasSelection }: { requestedId?: str
           }} />
         </>
       ) : null}
+      {removed && !hasSelection ? <Text accessibilityLiveRegion="polite">요청과 접수 내역을 삭제했어요.</Text> : null}
       {receipts && hasSelection && (selected
-        ? <ManualRequestDetail key={selected.id} receipt={selected} />
+        ? <ManualRequestDetail key={selected.id} receipt={selected} onRemoved={removeFromHistory} />
         : <EmptyState title="요청 내역을 찾을 수 없어요" description="접수한 기기에서 요청 내역을 열어 주세요." />)}
       {receipts && !hasSelection && receipts.map((receipt) => (
         <Card key={receipt.id} style={styles.card}>
@@ -105,13 +117,14 @@ function ManualRequestHistory({ requestedId, hasSelection }: { requestedId?: str
   );
 }
 
-function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
+function ManualRequestDetail({ receipt, onRemoved }: { receipt: ManualRequestReceipt; onRemoved: (id: string) => void }) {
   const router = useRouter();
   const [state, setState] = useState<StatusState>({ phase: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [manufacturerName, setManufacturerName] = useState("");
   const [modelName, setModelName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletion, setDeletion] = useState<"confirm" | "removing" | "failed" | "localFailed">();
   const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>();
   const updateController = useRef<AbortController | undefined>(undefined);
 
@@ -161,6 +174,24 @@ function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
   const modelTooLong = (changedModel?.length ?? 0) > manualRequestLimits.modelName;
   const canSave = editable && Boolean(changedManufacturer || changedModel) && !manufacturerTooLong && !modelTooLong;
 
+  async function removeRequest() {
+    if (!deletion || updateController.current) return;
+    const controller = new AbortController();
+    updateController.current = controller;
+    let serverDeleted = deletion === "localFailed";
+    setDeletion("removing");
+    try {
+      if (!serverDeleted) await deleteManualRequest(receipt, controller.signal);
+      serverDeleted = true;
+      await removeManualRequestReceipt(receipt);
+      if (!controller.signal.aborted) onRemoved(receipt.id);
+    } catch {
+      if (!controller.signal.aborted) setDeletion(serverDeleted ? "localFailed" : "failed");
+    } finally {
+      if (updateController.current === controller) updateController.current = undefined;
+    }
+  }
+
   async function saveDetails() {
     if (!canSave || updateController.current) return;
     const controller = new AbortController();
@@ -202,54 +233,75 @@ function ManualRequestDetail({ receipt }: { receipt: ManualRequestReceipt }) {
   return (
     <Card style={styles.card}>
       <Text accessibilityRole="header" variant="heading">{receipt.productName}</Text>
-      {!editable && productDetails ? <Text color="textSecondary">{productDetails}</Text> : null}
-      <Text color="textSecondary" variant="caption">{receiptDate.format(new Date(receipt.createdAt))}</Text>
-      {state.phase === "loading" ? <Text accessibilityLiveRegion="polite">요청 상태를 확인하고 있어요.</Text> : null}
-      {state.phase === "failed" ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{state.message}</Text> : null}
-      {request ? (
-        <Text accessibilityLiveRegion="polite" variant="bodyStrong">{statusLabels[request.status]}</Text>
-      ) : null}
-      {editable ? (
-        <View style={styles.details}>
-          {(!request.manufacturerName?.trim() || !request.modelName?.trim()) ? (
-            <Text color="textSecondary" variant="caption">제조사와 모델명을 알려 주시면 설명서를 더 정확하게 찾을 수 있어요.</Text>
-          ) : null}
-          <TextField
-            label="제조사"
-            disabled={saving}
-            maxLength={manualRequestLimits.manufacturerName}
-            error={manufacturerTooLong ? "120자 이내로 입력해 주세요." : undefined}
-            value={manufacturerName}
-            onChangeText={(value) => { setManufacturerName(value); setFeedback(undefined); }}
-          />
-          <TextField
-            label="모델명"
-            autoCorrect={false}
-            disabled={saving}
-            maxLength={manualRequestLimits.modelName}
-            error={modelTooLong ? "120자 이내로 입력해 주세요." : undefined}
-            value={modelName}
-            onChangeText={(value) => { setModelName(value); setFeedback(undefined); }}
-          />
-          {((request.manufacturerName && !manufacturerName.trim()) || (request.modelName && !modelName.trim())) ? (
-            <Text color="textSecondary" variant="caption">비워 둔 항목은 기존 정보를 유지해요.</Text>
-          ) : null}
-          <Button label="제품 정보 저장" disabled={!canSave} loading={saving} onPress={() => void saveDetails()} />
-        </View>
-      ) : null}
-      {feedback ? (
-        <Text accessibilityRole={feedback.error ? "alert" : undefined} accessibilityLiveRegion="polite" color={feedback.error ? "danger" : "textSecondary"}>{feedback.message}</Text>
-      ) : null}
-      {request?.status === "added" && !manual ? <Text color="textSecondary">현재 이 설명서로 질문할 수 없어요.</Text> : null}
-      {manual ? (
-        <Button label="AI에게 질문하기" leadingIcon="sparkles-outline" onPress={() => router.push({
-          pathname: "/chat",
-          params: manual
-        })} />
-      ) : null}
-      {state.phase !== "loading" ? (
-        <Button label="다시 불러오기" disabled={saving} variant="secondary" style={styles.action} onPress={refresh} />
-      ) : null}
+        {!editable && productDetails ? <Text color="textSecondary">{productDetails}</Text> : null}
+        <Text color="textSecondary" variant="caption">{receiptDate.format(new Date(receipt.createdAt))}</Text>
+        {deletion ? (
+          <View style={styles.details}>
+            <Text variant="heading">이 요청을 삭제할까요?</Text>
+            <Text>서버의 요청과 이 기기의 접수 내역이 삭제돼요. 이미 등록된 설명서는 그대로 볼 수 있어요.</Text>
+            {deletion === "failed" || deletion === "localFailed" ? (
+              <Text color="danger" accessibilityRole="alert">
+                {deletion === "localFailed" ? "서버의 요청은 삭제했어요. 기기의 접수 내역 삭제를 다시 시도해 주세요." : "서버에서 삭제를 확인하지 못했어요. 다시 시도해 주세요."}
+              </Text>
+            ) : null}
+            <Button label={deletion === "localFailed" ? "기기 기록 삭제 재시도" : "요청과 내역 삭제"}
+              loading={deletion === "removing"} onPress={() => void removeRequest()} />
+            {deletion !== "localFailed" ? (
+              <Button label="취소" disabled={deletion === "removing"} variant="secondary" onPress={() => setDeletion(undefined)} />
+            ) : null}
+          </View>
+        ) : null}
+        <View style={[styles.card, deletion && styles.hidden]}>
+        {state.phase === "loading" ? <Text accessibilityLiveRegion="polite">요청 상태를 확인하고 있어요.</Text> : null}
+        {state.phase === "failed" ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite">{state.message}</Text> : null}
+        {request ? (
+          <Text accessibilityLiveRegion="polite" variant="bodyStrong">{statusLabels[request.status]}</Text>
+        ) : null}
+        {editable ? (
+          <View style={styles.details}>
+            {(!request.manufacturerName?.trim() || !request.modelName?.trim()) ? (
+              <Text color="textSecondary" variant="caption">제조사와 모델명을 알려 주시면 설명서를 더 정확하게 찾을 수 있어요.</Text>
+            ) : null}
+            <TextField
+              label="제조사"
+              disabled={saving}
+              maxLength={manualRequestLimits.manufacturerName}
+              error={manufacturerTooLong ? "120자 이내로 입력해 주세요." : undefined}
+              value={manufacturerName}
+              onChangeText={(value) => { setManufacturerName(value); setFeedback(undefined); }}
+            />
+            <TextField
+              label="모델명"
+              autoCorrect={false}
+              disabled={saving}
+              maxLength={manualRequestLimits.modelName}
+              error={modelTooLong ? "120자 이내로 입력해 주세요." : undefined}
+              value={modelName}
+              onChangeText={(value) => { setModelName(value); setFeedback(undefined); }}
+            />
+            {((request.manufacturerName && !manufacturerName.trim()) || (request.modelName && !modelName.trim())) ? (
+              <Text color="textSecondary" variant="caption">비워 둔 항목은 기존 정보를 유지해요.</Text>
+            ) : null}
+            <Button label="제품 정보 저장" disabled={!canSave} loading={saving} onPress={() => void saveDetails()} />
+          </View>
+        ) : null}
+        {feedback ? (
+          <Text accessibilityRole={feedback.error ? "alert" : undefined} accessibilityLiveRegion="polite" color={feedback.error ? "danger" : "textSecondary"}>{feedback.message}</Text>
+        ) : null}
+        {request?.status === "added" && !manual ? <Text color="textSecondary">현재 이 설명서로 질문할 수 없어요.</Text> : null}
+        {manual ? (
+          <Button label="AI에게 질문하기" leadingIcon="sparkles-outline" onPress={() => router.push({
+            pathname: "/chat",
+            params: manual
+          })} />
+        ) : null}
+        {state.phase !== "loading" ? (
+          <Button label="다시 불러오기" disabled={saving} variant="secondary" style={styles.action} onPress={refresh} />
+        ) : null}
+        {request ? (
+          <Button label="요청 삭제" variant="ghost" style={styles.action} disabled={saving} onPress={() => setDeletion("confirm")} />
+        ) : null}
+      </View>
     </Card>
   );
 }
@@ -258,6 +310,7 @@ const styles = StyleSheet.create({
   page: { maxWidth: 720, gap: spacing.md },
   back: { alignSelf: "flex-start", paddingHorizontal: 0 },
   card: { gap: spacing.sm },
+  hidden: { display: "none" },
   details: { gap: spacing.md },
   action: { alignSelf: "flex-start", maxWidth: "100%" }
 });

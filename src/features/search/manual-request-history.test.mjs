@@ -32,6 +32,8 @@ function find(tree, type, label) {
 function fixture(t) {
   const lookups = [];
   const updates = [];
+  const deletions = [];
+  const removals = [];
   const routes = [];
   const defer = (list, fields) => new Promise((resolve, reject) => list.push({ ...fields, resolve, reject }));
   const element = (type, props, key) => ({ type, props, key });
@@ -64,7 +66,7 @@ function fixture(t) {
       }
     };
     if (name === "expo-router") return {
-      useLocalSearchParams: () => ({ id: receipt.id }), useRouter: () => ({ push: (route) => routes.push(route) })
+      useLocalSearchParams: () => ({ id: receipt.id }), useRouter: () => ({ push: (route) => routes.push(route), setParams: (params) => routes.push(params) })
     };
     if (name === "react-native") return { Platform: { select: (options) => options.default }, StyleSheet: { create: (style) => style }, View: "View" };
     if (name === "@/components/ui") return new Proxy({}, { get: (_, key) => key });
@@ -73,6 +75,8 @@ function fixture(t) {
     if (name === "@/lib/manualRequests") return {
       manualRequestLimits, parseManualRequestId,
       listManualRequestReceipts: async () => [receipt],
+      deleteManualRequest: (item, signal) => defer(deletions, { item, signal }),
+      removeManualRequestReceipt: (item) => defer(removals, { item }),
       getManualRequestStatus: (item, signal) => defer(lookups, { item, signal }),
       updateManualRequestDetails: (item, details, signal) => defer(updates, { item, details, signal })
     };
@@ -103,12 +107,39 @@ function fixture(t) {
     await tick();
     return detail;
   }
-  return { start, lookups, updates, routes, lateWrites: () => lateWrites };
+  return { start, lookups, updates, routes, deletions, removals, lateWrites: () => lateWrites };
 }
 
 function control(detail, type, label) {
   return find(detail.render(), type, label)?.props;
 }
+
+test("deletes a receipt only after server confirmation and retries local cleanup separately", async (t) => {
+  const { start, deletions, removals, routes } = fixture(t);
+  const detail = await start();
+  const press = (label) => control(detail, "Button", label).onPress();
+  press("요청 삭제");
+  press("취소");
+  assert.equal(deletions.length, 0);
+  press("요청 삭제");
+  press("요청과 내역 삭제");
+  press("요청과 내역 삭제");
+  assert.equal(deletions.length, 1);
+  deletions[0].reject(new ApiError(404));
+  await tick();
+  assert.equal(removals.length, 0);
+  press("요청과 내역 삭제");
+  deletions[1].resolve();
+  await tick();
+  assert.deepEqual(removals[0].item, receipt);
+  removals[0].reject(new Error("storage"));
+  await tick();
+  press("기기 기록 삭제 재시도");
+  assert.equal(deletions.length, 2);
+  removals[1].resolve();
+  await tick();
+  assert.deepEqual(routes, [{ id: undefined }]);
+});
 
 test("the owner can supply missing product information without erasing another field or replacing the receipt", async (t) => {
   const { start, lookups, updates, routes } = fixture(t);

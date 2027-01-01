@@ -170,6 +170,7 @@ app.post([contactRequestPath, manualRequestPath, chatAnswerReportPath], createRe
 const manualRequestReceiptLimit = createRequestLimit(env.apiSubmissionsPerMinute);
 app.get(manualRequestStatusPath, manualRequestReceiptLimit);
 app.patch(manualRequestStatusPath, manualRequestReceiptLimit);
+app.delete(manualRequestStatusPath, manualRequestReceiptLimit);
 app.use(express.json({ limit: "1mb" }));
 
 function isLocalDevelopmentRequest(request: Request) {
@@ -2460,6 +2461,24 @@ app.patch(
       return;
     }
     response.json({ data: { ...updated, manual: null } });
+  })
+);
+
+app.delete(
+  manualRequestStatusPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const id = z.uuid().safeParse(request.params.id);
+    const token = readBearerToken(request.headers.authorization);
+    const deleted = id.success && token && await query(
+      "delete from manual_requests where id = $1 and owner_token_hash = $2",
+      [id.data, hashOwnerToken(token)]
+    );
+    if (!deleted || deleted.rowCount !== 1) {
+      response.status(404).json({ error: "Manual request not found" });
+      return;
+    }
+    response.status(204).end();
   })
 );
 

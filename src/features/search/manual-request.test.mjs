@@ -3,7 +3,7 @@ import { createRequire, Module } from "node:module";
 import { test } from "node:test";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, manualRequestParams, saveManualRequestReceipt, submitManualRequest, updateManualRequestDetails } from "../../lib/manualRequests.ts";
+import { deleteManualRequest, getManualRequestPrefill, getManualRequestStatus, listManualRequestReceipts, manualRequestParams, removeManualRequestReceipt, saveManualRequestReceipt, submitManualRequest, updateManualRequestDetails } from "../../lib/manualRequests.ts";
 
 const require = createRequire(import.meta.url);
 const screenPath = require.resolve("../../../app/manual-request.tsx");
@@ -80,6 +80,23 @@ test("keeps receipt access scoped to this device and sends the token only in the
   assert.equal(new URL(url).pathname, `/api/manual-requests/${receipt.id}`);
   assert.equal(new URL(url).search, "");
   assert.deepEqual(options.headers, { Authorization: `Bearer ${receipt.requestToken}` });
+});
+
+test("passes ownership in the header and only removes the matching receipt key", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  const remove = t.mock.method(asyncStorage, "removeItem", async () => {});
+  const signal = new AbortController().signal;
+  await deleteManualRequest(receipt, signal);
+  const [url, request] = fetch.mock.calls[0].arguments;
+  assert.equal(new URL(url).pathname, `/api/manual-requests/${receipt.id}`);
+  assert.equal(request.method, "DELETE");
+  assert.equal(request.headers.Authorization, `Bearer ${receipt.requestToken}`);
+  assert.equal(request.signal, signal);
+  await removeManualRequestReceipt(receipt);
+  assert.equal(remove.mock.callCount(), 1);
+  assert.ok(remove.mock.calls[0].arguments[0].endsWith("/" + receipt.id));
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 404 }));
+  await assert.rejects(deleteManualRequest(receipt, signal), { status: 404 });
 });
 
 test("detail updates reuse the receipt token, omit empty fields, and validate the response scope", async (t) => {

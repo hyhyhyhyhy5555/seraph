@@ -108,6 +108,20 @@ export async function saveManualRequestReceipt(receipt: ManualRequestReceipt) {
   return receipt.id;
 }
 
+export async function deleteManualRequest(receipt: ManualRequestReceipt, signal: AbortSignal) {
+  const response = await fetch(`${requestUrl}/${receipt.id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${receipt.requestToken}` },
+    cache: "no-store",
+    signal
+  });
+  if (response.status !== 204) throw ApiError.fromResponse(response, "요청 삭제를 확인하지 못했습니다.");
+}
+
+export async function removeManualRequestReceipt(receipt: ManualRequestReceipt) {
+  await AsyncStorage.removeItem(`${receiptPrefix}${receipt.id}`);
+}
+
 export async function listManualRequestReceipts(): Promise<ManualRequestReceipt[]> {
   const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(receiptPrefix));
   if (!keys.length) return [];
