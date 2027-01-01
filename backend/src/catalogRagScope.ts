@@ -213,7 +213,7 @@ function namedModelMentions(text: string): Mention[] {
 
 function catalogMentions(text: string): Mention[] {
   const mentions = [...modelMentions(text, true), ...modelMentions(text, false, true), ...namedModelMentions(text)];
-  const heading = text.match(/^([가-힣]+(?:\s+[가-힣]+){1,5})\s*:\s*\S/u);
+  const heading = text.match(/^((?:[a-z]+\s+)?[가-힣]+(?:\s+[가-힣]+){1,5})\s*:\s*\S/iu);
   if (heading) mentions.push({ key: modelKey(heading[1]), start: 0, end: heading[0].length - 1 });
   return mentions;
 }

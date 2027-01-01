@@ -5,6 +5,22 @@ import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEv
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
 
+test("requires a sensor boundary decision and a disinfectant dilution ratio in their own contexts", () => {
+  const threshold = explicitEvidenceRequest("센서에서 정확히 10cm일 때 펌프는 켜지나요?");
+  assert.ok(threshold);
+  assert.equal(matchesExplicitEvidenceRequest(threshold, "컵을 센서에서 10cm 미만으로 가까이 대면 펌프가 켜집니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(threshold, "센서에서 10cm 이상 떨어지면 펌프가 꺼집니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(threshold, "정확히 10cm이거나 더 멀면 펌프가 꺼집니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(threshold, "센서에서 20cm 이상 떨어지면 펌프가 꺼집니다."), false);
+  const dilution = explicitEvidenceRequest("물통을 살균할 때 소독제 희석 비율은 얼마인가요?");
+  assert.ok(dilution);
+  assert.equal(matchesExplicitEvidenceRequest(dilution, "물통의 수위 센서는 개선 항목입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(dilution, "물통에 2L의 물을 넣습니다. 소독제를 준비하세요."), false);
+  assert.equal(matchesExplicitEvidenceRequest(dilution, "소독제와 물을 1:10 비율로 섞습니다."), true);
+  assert.equal(matchesExplicitEvidenceRequest(dilution, "소독제 10mL를 물 1L에 희석합니다."), true);
+  assert.equal(explicitEvidenceRequest("센서의 모델명은 무엇인가요?"), undefined);
+});
+
 test("requires the requested error code rather than a generic device procedure", () => {
   for (const question of ["오류 코드 E4는 무엇인가요?", "E4 오류가 떴어요", "error code e4"]) {
     const request = explicitEvidenceRequest(question);

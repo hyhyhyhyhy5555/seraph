@@ -194,7 +194,17 @@ function printerPlatform(platform: RegExp) {
 }
 
 const teaBagSteeping = /찻잎\s*주머니를?\s*(?:어떤\s*도구로|무엇으로)\s*물에\s*잠기게/u;
+const sensorDistance = /(?:센서|감지|펌프|물체|컵).*?(?:정확히|딱|경계)\s*(\d+(?:\.\d+)?)\s*(cm|mm|m|센티미터|밀리미터|미터)(?![a-z])/iu;
+const distanceBoundary = /(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|mm|m|센티미터|밀리미터|미터)\s*(?:이상|이거나|일\s*때|에서는|이면|부터|인\s*경우)/giu;
+const disinfectant = /소독제|살균제|표백제|락스|disinfectant|bleach/iu;
+const dilutionAmount = /\d+(?:\.\d+)?\s*(?:ml|l|밀리리터|리터|컵|큰술|작은술|방울)(?![a-z])/giu;
 const safetyTopics = {
+  disinfectantDilution: {
+    requested: (text: string) => disinfectant.test(text) && /희석|배합|비율|농도|얼마나\s*섞|dilut|ratio/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      disinfectant.test(clause) && (/\d+(?:\.\d+)?\s*[:：]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*배\s*희석/u.test(clause) ||
+        (/물|water/iu.test(clause) && [...clause.matchAll(dilutionAmount)].length >= 2)))
+  },
   koreanTelevision: {
     requested: (text: string) => /한국|대한민국|국내/u.test(text) && /TV|텔레비전|지상파/iu.test(text),
     supported: (text: string) => /한국|대한민국|국내/u.test(text) && /TV|텔레비전|지상파/iu.test(text)
@@ -447,13 +457,15 @@ export function explicitEvidenceRequest(question: string, waterPurifierContext =
     ? { volumes: (normalized.match(measuredVolume) ?? []).map((value) => value.toLowerCase().replace(/\s+/g, "")) } : undefined;
   const spin = spinCycle.test(normalized) ? { rate: rotationRate.test(normalized) } : undefined;
   const requestedSafetyTopics = (Object.keys(safetyTopics) as (keyof typeof safetyTopics)[]).filter((topic) => safetyTopics[topic].requested(normalized));
+  const boundary = normalized.match(sensorDistance);
   const versions = /같은가요|같나요|동일|그대로|적용/u.test(normalized) ? deviceVersions(normalized) : new Set<string>();
   const requestedFoods = requestedSafetyTopics.some((topic) => topic.startsWith("food"))
     ? (Object.keys(foodSubjects) as (keyof typeof foodSubjects)[]).filter((food) => foodSubjects[food].test(normalized)) : [];
   const requestedWeather = requestedSafetyTopics.includes("weatherTemperature")
     ? (Object.keys(weatherConditions) as (keyof typeof weatherConditions)[]).filter((condition) => weatherConditions[condition].test(normalized)) : [];
-  if (!errorCodes.length && !ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !requestedSafetyTopics.length && versions.size < 2) return undefined;
+  if (!errorCodes.length && !ratings.length && !won && !supplyCurrent && !waterSafety && !initialWaterTreatment && !priorityDisinfection && !chemicalWaterSafety && !certification && !flowMeasurement && !spin && !boundary && !requestedSafetyTopics.length && versions.size < 2) return undefined;
   return { ratings, depth: /깊이|수심|\bdepth\b/iu.test(normalized), won, givenAmount: wonAmount.test(normalized), ...(supplyCurrent && { supplyCurrent }),
+    ...(boundary && { sensorBoundary: boundary[1] + boundary[2].toLowerCase() }),
     ...(errorCodes.length && { errorCodes }), ...(versions.size > 1 && { versions }),
     ...(initialWaterTreatment && { initialWaterTreatment }), ...(priorityDisinfection && { priorityDisinfection }), ...(waterSafety && { waterSafety }), ...(chemicalWaterSafety && { chemicalWaterSafety }), ...(certification && { certification }), ...(flowMeasurement && { flowMeasurement }), ...(spin && { spin }), ...(requestedSafetyTopics.length && { safetyTopics: requestedSafetyTopics }), ...(requestedFoods.length && { foodSubjects: requestedFoods }), ...(requestedWeather.length && { weatherConditions: requestedWeather, weatherTemperature: temperatureValues(normalized) }) };
 }
@@ -466,6 +478,9 @@ export function matchesExplicitEvidenceRequest(request: NonNullable<ReturnType<t
     if ([...request.versions].some((version) => !present.has(version))) return false;
   }
   if (request.safetyTopics?.some((topic) => !safetyTopics[topic].supported(text))) return false;
+  if (request.sensorBoundary && !measurementClauses(text).some((clause) =>
+    /켜|꺼|작동|멈|정지|감지|반응/u.test(clause) &&
+    [...clause.matchAll(distanceBoundary)].some(([, value, unit]) => value + unit.toLowerCase() === request.sensorBoundary))) return false;
   const requestedTemperatures = request.weatherTemperature;
   if (requestedTemperatures && request.weatherConditions?.some((condition) => !measurementClauses(text).some((clause) =>
     weatherConditions[condition].test(clause) && temperatureStability.test(clause) && requestedTemperatures.every((value) => temperatureValues(clause).includes(value))))) return false;

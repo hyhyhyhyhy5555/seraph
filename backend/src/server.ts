@@ -2665,7 +2665,7 @@ app.post(
     };
     const requestedEvidence = explicitEvidenceRequest(body.question);
     const waterRequest = explicitEvidenceRequest(body.question, true);
-    const needsTargetedEvidence = requestedEvidence?.errorCodes || requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
+    const needsTargetedEvidence = requestedEvidence?.errorCodes || requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.sensorBoundary || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
     const retrievalLimit = needsTargetedEvidence ? maxRagEvidence : body.limit ?? defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, sharedModelComparison, comparisonScope } = await retrieveRagEvidence(body.question, retrievalLimit, scope);
     let { evidence } = await filterNumberedModelEvidence(body.question, retrieved, scope, modelAlias);

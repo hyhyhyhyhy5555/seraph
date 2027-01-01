@@ -1,0 +1,249 @@
+[
+  {
+    "title": "Ciril C Reji Arduino 자동 급수기 사용 안내",
+    "categorySlugPath": "appliances/water-dispenser",
+    "manufacturerName": "Ciril C Reji",
+    "modelName": "Arduino Automatic Water Dispenser",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "Arduino Uno와 HC-SR04 초음파 센서로 컵을 감지해 수중 펌프를 켜고 끄는 제작자 실험용 급수기 안내입니다. 작동 거리와 표시등, 시리얼 출력, 문제 해결을 설명합니다.",
+    "revisionKey": "ciril-arduino-water-dispenser-20706f7",
+    "versionLabel": "문서 Git 20706f7 · 2026-02-08",
+    "applicableModels": [
+      "Arduino Automatic Water Dispenser",
+      "Ciril C Reji Arduino Automatic Water Dispenser",
+      "Arduino 자동 급수기"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "20706f778088360fc372592b59b30e0367334559",
+      "sourceCommitDate": "2026-02-08T16:22:05Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "rightsEvidenceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/LICENSE",
+      "rightsReviewedAt": "2027-01-02",
+      "allowExternalProcessing": false,
+      "requiresExplicitSelection": true,
+      "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md",
+          "localSnapshot": ".local/data-47-dispenser.1sKwL0pH/README.md",
+          "sha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        },
+        {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/LICENSE",
+          "localSnapshot": ".local/data-47-dispenser.1sKwL0pH/LICENSE",
+          "sha256": "27b0ada550a6aa6788a3a050a54d8dd810929335e68b544af97db4c0896a437d"
+        },
+        {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino",
+          "localSnapshot": ".local/data-47-dispenser.1sKwL0pH/Arduino-Automatic-Water-Dispenser.ino",
+          "sha256": "b4d2d92efa84770d684e7f2c9683149dae758b2ee88b7fe378781fceb05a8303"
+        }
+      ],
+      "documentationLicenseText": "MIT License\n\nCopyright (c) 2025 Ciril C Reji\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+      "attribution": {
+        "creator": "Ciril C Reji (ciril7)",
+        "licenseName": "MIT License",
+        "licenseUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/LICENSE",
+        "notice": "Copyright (c) 2025 Ciril C Reji. 제작자 README와 같은 커밋의 Arduino 코드에 근거한 한국어 요약입니다. MIT 라이선스 원문은 LICENSE 링크와 판본 메타데이터에 보존했습니다."
+      },
+      "safetyScopeNote": "수중 펌프를 사용한 실험용 시제품입니다. 상용 급수기, 음용수 안전, 살균, 배선 작업과 전원 연결 절차에는 적용하지 않습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "demo",
+        "level": 1,
+        "ordinal": 0,
+        "title": "컵을 가까이 댈 때와 치울 때",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md#L66-L74",
+          "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        }
+      },
+      {
+        "sectionKey": "threshold",
+        "level": 1,
+        "ordinal": 1,
+        "title": "감지 거리와 작동 경계",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino#L22-L31",
+          "sourceDocumentSha256": "b4d2d92efa84770d684e7f2c9683149dae758b2ee88b7fe378781fceb05a8303"
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "level": 1,
+        "ordinal": 2,
+        "title": "초음파 센서와 제어 보드",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md#L6-L12",
+          "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        }
+      },
+      {
+        "sectionKey": "signal",
+        "level": 1,
+        "ordinal": 3,
+        "title": "펌프를 제어하는 신호",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md#L23-L27",
+          "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        }
+      },
+      {
+        "sectionKey": "ports",
+        "level": 1,
+        "ordinal": 4,
+        "title": "센서와 표시등의 핀 번호",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino#L1-L7",
+          "sourceDocumentSha256": "b4d2d92efa84770d684e7f2c9683149dae758b2ee88b7fe378781fceb05a8303"
+        }
+      },
+      {
+        "sectionKey": "serial",
+        "level": 1,
+        "ordinal": 5,
+        "title": "시리얼 모니터의 거리 출력",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino#L13-L24",
+          "sourceDocumentSha256": "b4d2d92efa84770d684e7f2c9683149dae758b2ee88b7fe378781fceb05a8303"
+        }
+      },
+      {
+        "sectionKey": "delay",
+        "level": 1,
+        "ordinal": 6,
+        "title": "측정 반복 전 대기 시간",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino#L25-L33",
+          "sourceDocumentSha256": "b4d2d92efa84770d684e7f2c9683149dae758b2ee88b7fe378781fceb05a8303"
+        }
+      },
+      {
+        "sectionKey": "diagnosis",
+        "level": 1,
+        "ordinal": 7,
+        "title": "센서가 감지하지 않을 때",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md#L78-L85",
+          "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        }
+      },
+      {
+        "sectionKey": "improvement",
+        "level": 1,
+        "ordinal": 8,
+        "title": "넘침 방지와 수위 감지의 적용 범위",
+        "metadata": {
+          "sourceUrl": "https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md#L89-L99",
+          "sourceDocumentSha256": "6bda0b4d57dcc4a1db32026f0b3536c01099581103724c1dcccbec971c0ad3f7"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "demo",
+        "contentType": "procedure",
+        "content": "컵을 초음파 센서에서 10cm 미만 거리로 가까이 대면 수중 펌프가 켜져 물이 나옵니다. 컵을 센서에서 멀리 치우면 펌프가 꺼지고 물이 멈춥니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "threshold",
+        "contentType": "reference",
+        "content": "이 판본은 측정한 거리를 정수 cm로 처리합니다. 측정값이 10cm 미만이면 펌프와 LED가 켜지고, 정확히 10cm이거나 그보다 멀면 둘 다 꺼집니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "sensor",
+        "contentType": "overview",
+        "content": "Arduino Uno가 제어 보드이고 HC-SR04 초음파 센서가 컵이나 손을 감지합니다. 물을 보내는 부품은 수중 펌프입니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "signal",
+        "contentType": "reference",
+        "content": "초음파 센서가 거리를 측정합니다. 가까운 물체가 감지되면 Arduino가 HIGH 신호를 내고 트랜지스터 또는 MOSFET이 펌프를 켭니다. 물체가 멀어지면 신호가 LOW로 바뀌면서 펌프가 멈춥니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "ports",
+        "contentType": "reference",
+        "content": "소스 코드의 핀 번호는 초음파 센서 TRIG 9번, ECHO 8번, 펌프 제어 12번, LED 13번입니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "serial",
+        "contentType": "reference",
+        "content": "시리얼 통신 속도는 9600보드입니다. 모니터에는 Distance라는 항목과 센서가 측정한 거리가 표시됩니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "delay",
+        "contentType": "reference",
+        "content": "펌프와 LED 출력을 결정한 뒤 다음 측정으로 넘어가기 전에 200밀리초를 기다립니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "diagnosis",
+        "contentType": "reference",
+        "content": "센서가 물체를 감지하지 않을 때 제작자는 TRIG와 ECHO 연결 상태를 확인하도록 안내합니다. 시리얼 출력이 보이지 않으면 시리얼 모니터가 열려 있는지와 전송 속도가 9600보드인지 확인합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "improvement",
+        "contentType": "reference",
+        "content": "자동 차단 타이머와 물통의 수위 센서는 제작자가 제안한 개선 항목입니다. 이 판본에는 넘침 방지 타이머와 수위 감지 기능이 구현되어 있지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "제작자의 실험용 Arduino 급수기 전용 안내입니다."
+        }
+      }
+    ]
+  }
+]

@@ -3,6 +3,17 @@ import { test } from "node:test";
 
 const { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, scopedCompatibilityReference, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
+test("resolves a mixed-script model heading only when the whole alias is registered", () => {
+  const alias = "arduino 자동 급수기";
+  const question = "Arduino 자동 급수기: 컵을 가까이 대면 물이 나오나요?";
+  assert.ok(catalogLookupKeys(question, []).includes(alias));
+  assert.equal(inferCatalogRagScope(question, []), undefined);
+  const scope = inferCatalogRagScope(question, [{ alias, product: "dispenser", revisionId: "v1", versions: [] }]);
+  assert.deepEqual(scope?.revisionIds, ["v1"]);
+  assert.equal(scope?.topic, "컵을 가까이 대면 물이 나오나요?");
+  assert.ok(!catalogLookupKeys("Arduino 자동 급수기와 다른 제품을 비교해 주세요", []).includes(alias));
+});
+
 test("resolves a multiword Korean guide title only through a registered alias", () => {
   const alias = "김치냉장고 공통 사용요령";
   const question = alias + ": 김치 용기를 얼마나 채우나요?";

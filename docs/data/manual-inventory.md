@@ -33,6 +33,7 @@
 | `1.34 창 클리너` | 영국 HSE · 창 청소 작업 일반 | Window cleaning · 2026-06-11 · 영어 · hse-window-cleaning.html | [공식 안내](https://www.hse.gov.uk/cleaning/topics/window-cleaning.htm) · [OGL v3.0 이용 조건](https://www.hse.gov.uk/help/copyright.htm) | HTML · 급수식 길이 조절 봉과 고소 작업 회피 설명 확인 | 2027-01-01 보조 자료. 본문에 제품별 조작법이 없어 등록 보류. 별도 PDF는 이용 범위 미확인. 제품 설명서 확보 후 재검토. |
 | `1.27 워밍 드로워` | Miele · ESW 7010 AM | Gourmet Drawer · M.-Nr. 11 924 070 · 영어(미국·캐나다) · 04_C7F12828AC5F1EDFA4D8992079044EF9.pdf | [제품 페이지](https://www.mieleusa.com/product/11794740/handleless-gourmet-warming-drawer-24-width-and-5-5-8-height-esw-7010-am-graphite-grey) · [원문](https://media.miele.com/downloads/4e/f9/04_C7F12828AC5F1EDFA4D8992079044EF9.pdf#page=19) · [미국 이용 조건](https://www.mieleusa.com/cs/legal/terms-of-use-304) | PDF 60쪽 중 19~21쪽 · 기본 조작, 운전 모드, 시간·온도 설정 확인 | 2027-01-02 후보 보류. 미국 사이트의 개인·비상업적 이용 조건을 확인했다. 본문 저장·검색, 공개 답변·인용 및 외부 AI 전송은 별도 허가 확인 대기다. 한국 판매 모델 적용 여부는 미확인이다. |
 | `1.27 워밍 드로워` | GE Monogram · ZTD910·ZKD910 | Electric Warming Drawer · 판본 미확인 · 영어 | [GE 공식 설명서](https://service.geappliances.ca/medias/ZTD910SF4SS-UserManual-WarmingDrawer.pdf?context=bWFzdGVyfGltYWdlc3wxNjk2OTd8YXBwbGljYXRpb24vcGRmfGFXMWhaMlZ6TDJobVppOW9NREl2T1RBeE5qQXdPVEU1TlRVMU1DNXdaR1l8YmZkZjU3N2E1ZDk5MTBjYmM1OGRiNzFkMjZiYWNkNWYyZjIxMzBmM2Y0MWI3OWNjOTY1MWMzYjI0ZTk2NGQ3Yg) | 6~7쪽 구성과 조절 항목 확인 · 원본 쪽수 미확인 | 2027-01-02 수집 후보. 본문 저장·검색, 공개 답변·인용, 외부 AI 전송 조건 미확인. 제조사 허락과 판본 확인 대기. |
+| `1.28 워터 디스펜서` | Ciril C Reji · Arduino Automatic Water Dispenser | Git `20706f7` · 2026-02-08 · 영어 · README.md 및 Arduino 코드 | [제작자 안내](https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/README.md) · [코드](https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/Arduino-Automatic-Water-Dispenser.ino) · [MIT](https://github.com/ciril7/Arduino-Automatic-Water-Dispenser/blob/20706f778088360fc372592b59b30e0367334559/LICENSE) | 웹 원문 3건 · [SHA-256](../../backend/examples/manual-ciril-arduino-water-dispenser.json) | 2027-01-02 MIT의 문서 포함 조항과 저작권 고지를 확인했다. 한국어 요약 저장·검색·공개 인용에 한정하고 외부 AI 전송을 제외했다. 개인·교육용 개선을 권하는 문구와 LICENSE를 대조했다. 사진·회로도·전원 연결 안내는 제외했다. |
 | `1.28 워터 디스펜서` | NHS England · 의료시설 급수기 관리 | Cleaning Methodologies 2022 · 영어 · NSoHC-Cleaning-Methodologies_final-2022.pdf | [원문 39쪽](https://www.infectionpreventioncontrol.co.uk/wp-content/uploads/2024/11/NSoHC-Cleaning-Methodologies_final-2022.pdf#page=39) · [배포처](https://www.infectionpreventioncontrol.co.uk/resources/nsohc-cleaning-methodologies-2022-national-standards-of-healthcare-cleanliness/) | PDF 49쪽 중 39쪽 · 제37절의 외함·수도꼭지·받침대 관리 확인 | 2027-01-02 후보 보류. 배포처의 게시 허가를 확인했다. 별도 이용 조건을 확인할 때까지 본문 저장·검색, 공개 답변·인용과 외부 AI 전송은 미확인으로 둔다. |
 | `1.28 워터 디스펜서` | 홍콩 위생방호센터 · 직수형과 물통형 급수기 | Health Advice on Using Water Dispensers · 2023-02-03 갱신 · 영어 · guidelines_on_use_of_drink_fountain_public.pdf | [원문](https://www.chp.gov.hk/files/pdf/guidelines_on_use_of_drink_fountain_public.pdf) · [저작권 안내](https://www.chp.gov.hk/en/static/24027.html) | PDF 5쪽 · 직수형과 물통형 구분, 관리 지침과 5쪽 이용 조건 확인 | 2027-01-02 후보 보류. 출처를 밝힌 교육·훈련·비상업적 인용 범위만 확인했다. 본문 저장·검색, 번역, 서비스 공개 답변과 외부 AI 전송은 별도 확인이 필요하다. |
 | `1.28 워터 디스펜서` | NASA JSC · 물통식 급수기 일반 관리 | JPR 1700.1M Appendix F · 2024-10-02 발효 · 영어 | [부록 6.3A](https://www.nasa.gov/wp-content/uploads/2026/06/x-appendixf-m.pdf#page=31) · [NASA 이용 정책](https://www.nasa.gov/nasa-brand-center/images-and-media/) | PDF 47쪽 중 31쪽 · 물받이 관리 확인 | 2027-01-02 후보 보류. AI 답변의 출처 표기 제한과 원문 인용의 적용 범위를 확인해야 한다. 소독액 배합 단위는 추가 대조가 필요하다. 본문 저장·검색, 공개 답변·인용과 외부 전송 미확인. |
@@ -264,27 +265,27 @@ npm run inventory:manuals -- --audit --snapshots
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-02 00:45:01 KST
+조회 시각 2027-01-02 02:45:15 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 263개 |
-| 등록 판본 | 263개 |
+| 등록 설명서 | 264개 |
+| 등록 판본 | 264개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 256개 |
-| 개발 환경에서 질문 가능한 판본 | 256개 |
-| 공개 환경에서 질문 가능한 설명서 | 78개 |
-| 공개 환경에서 질문 가능한 판본 | 78개 |
-| 전체 청크 | 11,273개 |
+| 개발 환경에서 질문 가능한 설명서 | 257개 |
+| 개발 환경에서 질문 가능한 판본 | 257개 |
+| 공개 환경에서 질문 가능한 설명서 | 79개 |
+| 공개 환경에서 질문 가능한 판본 | 79개 |
+| 전체 청크 | 11,282개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,260개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 256개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,269개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 257개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 44개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 45개입니다.
 
-- 미등록 12개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
+- 미등록 11개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -293,7 +294,7 @@ npm run inventory:manuals -- --audit --snapshots
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 75개 | 69개 | 33개 |
+| 가전 | appliances | 76개 | 70개 | 34개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -333,7 +334,7 @@ npm run inventory:manuals -- --audit --snapshots
 | 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
 | 세탁기 | appliances/washer | 10개 | 8개 | 1개 |
 | 세탁기 겸 건조기 | appliances/washer-dryer | 3개 | 3개 | 1개 |
-| 워터 디스펜서 | appliances/water-dispenser | 0개 | 0개 | 0개 |
+| 워터 디스펜서 | appliances/water-dispenser | 1개 | 1개 | 1개 |
 | 정수기 | appliances/water-purifier | 6개 | 5개 | 1개 |
 | 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
 | 와인 캐비닛 | appliances/wine-cabinet | 0개 | 0개 | 0개 |
@@ -748,7 +749,9 @@ npm run inventory:manuals -- --audit --snapshots
 
 ## 1.28 워터 디스펜서
 
-- 등록 제품 없음
+- `공개 라이선스 웹 문서` **Ciril C Reji Arduino 자동 급수기**
+  - 초음파 센서로 컵을 감지하는 수중 펌프 시제품이다. README의 시연과 동일 커밋 코드를 대조해 10cm 미만과 정확히 10cm일 때의 차이를 구분했다. [매니페스트](../../backend/examples/manual-ciril-arduino-water-dispenser.json)
+  - 2027-01-02 개발 DB에 한국어 요약 9개 구간과 로컬 벡터 9개를 등록했다. 모델명 또는 판본을 지정해야 검색할 수 있다. 상용 급수기 관리, 살균과 음용수 안전은 적용 범위에서 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-02-arduino-자동-급수기)
 
 ## 1.29 의료용 스팀기
 
