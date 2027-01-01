@@ -222,13 +222,14 @@ test("reporting checks ownership and targets a saved assistant message, returnin
 test("readiness requires ownership and report migrations and masks a missing migration", async (t) => {
   const request = { headers: {}, socket: { remoteAddress: "192.0.2.10" } };
   let missingTable = "manual_requests";
-  const checked = new Set();
-  t.mock.method(pg.Pool.prototype, "query", async (sql) => {
-    assert.ok(["select owner_token_hash from chat_sessions limit 0",
+  const check = t.mock.method(pg.Pool.prototype, "query", async function (sql) {
+    assert.equal(this.options.max, 1);
+    assert.ok(this.options.connectionTimeoutMillis + this.options.query_timeout < 3000);
+    assert.deepEqual(sql.split(";").map((part) => part.trim()).filter(Boolean), [
+      "select owner_token_hash from chat_sessions limit 0",
       "select owner_token_hash, manual_id from manual_requests limit 0",
       "select owner_token_hash from contact_requests limit 0",
-      "select message_id from chat_answer_reports limit 0"].includes(sql));
-    checked.add(sql);
+      "select message_id from chat_answer_reports limit 0"]);
     if (missingTable && sql.includes(missingTable)) throw new Error("Synthetic missing migration");
     return { rows: [] };
   });
@@ -243,11 +244,10 @@ test("readiness requires ownership and report migrations and masks a missing mig
     });
   }
   missingTable = null;
-  checked.clear();
   const ready = await runRoute("/health", request);
   assert.equal(ready.status, 200);
   assert.equal(ready.body.ok, true);
-  assert.equal(checked.size, 4);
+  assert.equal(check.mock.callCount(), 4);
 });
 
 test("contact deletion requires the matching receipt and never deletes legacy rows", async (t) => {

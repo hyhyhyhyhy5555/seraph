@@ -26,7 +26,7 @@ DB에 연결해 채팅 세션의 소유권 열(`011`), 설명서 요청의 소�
 {"ok":true,"service":"seraph-backend","db":"up","latencyMs":15}
 ```
 
-DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`, `message`는 `"Database unavailable"`입니다. 위 로컬 진단 조건을 충족하는 요청에는 DB 오류 메시지가 포함될 수 있습니다.
+준비 상태 전용 연결은 최대 1개입니다. 연결 확보에 1초, 스키마 조회에 1.5초를 허용합니다. DB 연결이나 조회에 실패하거나 시간이 초과되면 `503`을 반환합니다. `ok`는 `false`, `db`는 `"down"`, `message`는 `"Database unavailable"`입니다. 위 로컬 진단 조건을 충족하는 요청에는 DB 오류 메시지가 포함될 수 있습니다.
 
 ### `GET /api/library-stats`
 

@@ -155,7 +155,7 @@ docker run --rm --platform linux/amd64 --entrypoint sh seraph-backend:lab-001 \
 
 Dockerfile에는 사용자 이름 `node`가 지정돼 있다. 숫자 UID가 Pod 설정에 없으면 kubelet이 이미지의 사용자 이름만으로 비루트 여부를 확인하지 못할 수 있다. 실제 값이 다르면 `runAsUser`와 `runAsGroup`을 맞춘다. [kubelet 비루트 검사](https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/kuberuntime/security_context_others.go)
 
-CPU·메모리는 검증 전 초기값이다. PDF 처리·임베딩을 API 안에 무제한으로 넣지 않는다. API는 읽기 전용 루트 파일시스템에서 기동하고, Service는 내부 80번 포트를 컨테이너의 HTTP 포트로 전달한다. DB 장애는 readiness를 내리되 liveness로 API를 반복 재시작하지 않는다. [Kubernetes probe 동작](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+CPU·메모리는 검증 전 초기값이다. PDF 처리·임베딩을 API 안에 무제한으로 넣지 않는다. API는 읽기 전용 루트 파일시스템에서 기동하고, Service는 내부 80번 포트를 컨테이너의 HTTP 포트로 전달한다. DB 장애는 readiness를 내리되 liveness로 API를 반복 재시작하지 않는다. `/health`는 별도 연결에서 DB 연결 확보 1초, 조회 1.5초 제한을 적용한다. `/live`는 DB를 조회하지 않는다. [Kubernetes probe 동작](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 
 ## 6. 배포와 검증 순서
 

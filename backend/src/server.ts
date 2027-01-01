@@ -12,7 +12,7 @@ import { z } from "zod";
 import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
 import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
-import { closePool, query } from "./db";
+import { checkDatabaseReadiness, closePool, query } from "./db";
 import {
   createEmbeddings,
   isEmbeddingConfigured,
@@ -1270,13 +1270,7 @@ app.get(
     const startedAt = Date.now();
 
     try {
-      await query("select owner_token_hash from chat_sessions limit 0");
-      await query("select owner_token_hash, manual_id from manual_requests limit 0");
-      await query("select owner_token_hash from contact_requests limit 0");
-      await query("select message_id from chat_answer_reports limit 0");
-      if (getLocalEmbeddingProfile()) {
-        await query("select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0");
-      }
+      await checkDatabaseReadiness(Boolean(getLocalEmbeddingProfile()));
 
       response.json({
         ok: true,
