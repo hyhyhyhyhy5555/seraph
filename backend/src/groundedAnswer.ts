@@ -411,8 +411,14 @@ const safetyTopics = {
     supported: (text: string) => measurementClauses(text).some((clause) =>
       /끓/u.test(clause) && durationValue.test(clause))
   },
+  appDownload: {
+    requested: (text: string) => /앱|어플|애플리케이션|\bapp\b/iu.test(text) && /다운로드|어디서\s*받|download/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /앱|어플|애플리케이션|\bapp\b/iu.test(clause) &&
+      /앱\s*스토어|플레이\s*스토어|구글\s*플레이|app\s*store|google\s*play|https?:\/\//iu.test(clause))
+  },
   foodStorageTemperature: {
-    requested: (text: string) => (foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text)) ||
+    requested: (text: string) => ((foodStorage(text) || (/와인|\bwine\b/iu.test(text) && storage.test(text))) && /온도|몇\s*도|\btemperature\b/iu.test(text)) ||
       /(?:저장|보관)\s*온도|냉장고(?:의)?\s*(?:내부|설정)\s*온도/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => storage.test(clause) &&
       !/주변\s*온도|주위\s*온도|설치\s*장소|실내\s*온도/u.test(clause) && temperatureValue.test(clause))

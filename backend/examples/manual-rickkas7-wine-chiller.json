@@ -1,0 +1,243 @@
+[
+  {
+    "title": "rickkas7 와인 캐비닛 개조형 온도 표시와 알림 안내",
+    "categorySlugPath": "appliances/wine-cabinet",
+    "manufacturerName": "rickkas7",
+    "modelName": "Rickkas7 Wine Chiller",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "EdgeStar TWR282S에 제작자가 교체한 제어 장치의 온도 표시, 경고등, 휴대폰 알림과 조명 스위치를 설명합니다. 기본형과 기능이 다릅니다.",
+    "revisionKey": "rickkas7-wine-chiller-4ccbf05",
+    "versionLabel": "문서 Git 4ccbf05 · 2017-10-24",
+    "applicableModels": [
+      "Rickkas7 Wine Chiller",
+      "Rickkas7 와인 캐비닛"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "4ccbf056b16c47b26f80051b11855d8c98943977",
+      "sourceCommitDate": "2017-10-24T23:49:03Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "rightsEvidenceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/LICENSE",
+      "rightsReviewedAt": "2027-01-02",
+      "allowExternalProcessing": false,
+      "requiresExplicitSelection": true,
+      "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md",
+          "localSnapshot": ".local/data-49-wine.w2gWZp2b/README.md",
+          "sha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        },
+        {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/LICENSE",
+          "localSnapshot": ".local/data-49-wine.w2gWZp2b/LICENSE",
+          "sha256": "8058d9021549db875d8c7ef730b769287c41f7847935cad7391a1e7bb6ae3b59"
+        }
+      ],
+      "attribution": {
+        "creator": "rickkas7",
+        "licenseName": "MIT License",
+        "licenseUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/LICENSE",
+        "notice": "Copyright (c) 2017 rickkas7. 제작자가 공개한 개조형 와인 캐비닛의 표시·알림·조작 설명을 한국어로 요약했습니다. MIT 라이선스 전문은 원문 링크에서 확인할 수 있습니다."
+      },
+      "safetyScopeNote": "제작자가 제어 장치와 화면을 교체한 개조형에 한정합니다. 기본형과 다른 제품이나 전원·배선 작업에 적용하지 않습니다.",
+      "documentationLicenseText": "MIT License\n\nCopyright (c) 2017 rickkas7\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "scope",
+        "level": 1,
+        "ordinal": 0,
+        "title": "개조형과 기본형의 차이",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L3-L17",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "display",
+        "level": 1,
+        "ordinal": 1,
+        "title": "온도 표시와 원격 확인",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L17",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "led",
+        "level": 1,
+        "ordinal": 2,
+        "title": "온도 경고등의 위치와 색",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L19",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "push",
+        "level": 1,
+        "ordinal": 3,
+        "title": "휴대폰 알림 조건",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L21",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "cooling",
+        "level": 1,
+        "ordinal": 4,
+        "title": "냉각 장치의 작동 상태",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L37",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "inside",
+        "level": 1,
+        "ordinal": 5,
+        "title": "내부 온도 센서",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L53-L55",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "controls",
+        "level": 1,
+        "ordinal": 6,
+        "title": "기존 온도 조절기와 조명",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L67-L69",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "front",
+        "level": 1,
+        "ordinal": 7,
+        "title": "전면 표시판과 온도 센서",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L74-L80",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      },
+      {
+        "sectionKey": "firmware",
+        "level": 1,
+        "ordinal": 8,
+        "title": "펌웨어 공개 범위",
+        "metadata": {
+          "sourceUrl": "https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md#L146-L150",
+          "sourceDocumentSha256": "abaa61936f602cb012c40d1ef8e1df649d9b3c42994dcdc1acd3aead8de0ae61"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "scope",
+        "contentType": "reference",
+        "content": "제작자 rickkas7은 EdgeStar TWR282S 와인 캐비닛의 전원 장치와 제어 보드를 교체하고 온도 표시기를 추가했습니다. 이 설명은 제작자의 개조형에만 적용됩니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "display",
+        "contentType": "reference",
+        "content": "표시기에 온도가 나타납니다. 온도 데이터를 전송하므로 멀리서도 온도를 확인할 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "led",
+        "contentType": "reference",
+        "content": "문자와 숫자를 표시하는 화면 오른쪽에 청록색 LED가 있습니다. 온도가 정상 범위를 벗어나면 LED가 빨간색으로 바뀝니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "push",
+        "contentType": "reference",
+        "content": "온도가 정상 범위를 크게 벗어나면 제작자의 휴대폰에 푸시 알림이 옵니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "cooling",
+        "contentType": "reference",
+        "content": "제작자의 사용 경험상 펠티어 냉각 장치는 계속 켜져 있었습니다. 내부 온도계의 측정값에 따라 소프트웨어에서 냉각 장치를 끌 수 있도록 릴레이를 추가했습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "inside",
+        "contentType": "reference",
+        "content": "와인 캐비닛 내부 온도를 측정하는 센서는 방수형 DS18B20입니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "controls",
+        "contentType": "reference",
+        "content": "개조형에서는 내부의 기존 온도 조절기를 사용하지 않습니다. 조명 스위치는 계속 작동합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "front",
+        "contentType": "reference",
+        "content": "표시판은 와인 캐비닛 앞면에 있습니다. 표시판에도 DS18B20 온도 센서가 하나 더 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "firmware",
+        "contentType": "reference",
+        "content": "제작자는 Particle Photon용 펌웨어를 공개하지 않았습니다. 제작자가 사용한 서버 구성이 복잡해 함께 공유하기 어렵다고 설명했습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "rickkas7의 와인 캐비닛 개조형 전용 안내입니다."
+        }
+      }
+    ]
+  }
+]

@@ -5,6 +5,18 @@ import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEv
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
 
+test("requires a storage temperature and an app download source for those questions", () => {
+  const temperature = explicitEvidenceRequest("와인 보관에 권장하는 온도는 몇 도인가요?");
+  assert.ok(temperature);
+  assert.equal(matchesExplicitEvidenceRequest(temperature, "내부 온도 센서는 DS18B20입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(temperature, "와인은 12°C에서 보관합니다."), true);
+  const download = explicitEvidenceRequest("온도 알림을 보내는 휴대폰 앱은 어디서 다운로드하나요?");
+  assert.ok(download);
+  assert.equal(matchesExplicitEvidenceRequest(download, "휴대폰에 푸시 알림이 옵니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(download, "앱은 Google Play에서 다운로드하세요."), true);
+  assert.equal(explicitEvidenceRequest("휴대폰 알림은 언제 오나요?"), undefined);
+});
+
 test("checks the cleaning target, dust bin action and wet filter reuse separately", () => {
   for (const [question, other, matching] of [
     ["키보드에도 이 청소기를 사용할 수 있나요?", "전원을 켜고 청소합니다.", "키보드와 좁은 구석을 청소할 수 있습니다."],

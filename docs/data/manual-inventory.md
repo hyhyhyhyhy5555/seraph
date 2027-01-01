@@ -28,6 +28,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `1.26 와인 캐비닛` | rickkas7 · Rickkas7 Wine Chiller | Git `4ccbf05` · 2017-10-24 · 영어 · README.md 및 LICENSE | [제작자 안내](https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/README.md) · [MIT](https://github.com/rickkas7/wine-chiller-controller/blob/4ccbf056b16c47b26f80051b11855d8c98943977/LICENSE) | 웹 원문 2건 · [SHA-256](../../backend/examples/manual-rickkas7-wine-chiller.json) | 2027-01-02 MIT의 문서 이용 조건과 저작권 고지를 확인했다. 온도 표시·경고·조명과 제어 장치 동작을 한국어로 요약해 저장·검색·공개 인용한다. 사진·도면·배선·전원 작업과 외부 AI 전송은 제외했다. |
 | `1.40 휴대용 진공청소기` | DrLex0 · MicroVac Turbo | Git `1e24c43` · 2026-04-11 · 영어 · README.md | [제작자 안내](https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 웹 원문 1건 · [SHA-256](../../backend/examples/manual-drlex-microvac-turbo.json) | 2027-01-02 제작자 표시와 원문·라이선스 링크, 한국어 요약 사실을 명시했다. 사용·관리 안내를 저장·검색하고 공개 답변에 인용한다. 외부 AI 전송, 사진·도면·배선·배터리 개조는 제외했다. |
 | `1.12 다림질 시스템` | Hoffman · SXCO-56 함정용 수동 의류 프레스 | Ship Servicemen’s Handbook NAVPERS 10292-A · 1971년 개정판 · 영어 · ED082009.pdf | [미국 교육부 ERIC 원문](https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 263쪽 · 서지 267쪽 · 인쇄 145~148쪽, PDF 147~150쪽 대조 · SHA-256 `b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82` | 2027-01-02 미국 연방정부 업무상 작성 본문 중 구성·조작부·주의·청소·점검의 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 도표와 삽화, 압력 설정, 가열, 윤활 주기와 수리는 제외. |
 | `1.18 스탠딩오븐` | 미 전쟁부 · Army Range No. 5 | The Army Cook TM 10-405 · 1946-08-28 · 영어 · tm-10-405.pdf | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 208쪽 · 제179절 인쇄 126~128쪽, PDF 136~138쪽 대조 · SHA-256 `5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740` | 2027-01-02 미국 연방정부 업무상 저작물 본문에 한해 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 점화·연료·개조와 그림은 제외하고 구조와 관리 지침만 사용. |
@@ -266,27 +267,27 @@ npm run inventory:manuals -- --audit --snapshots
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-02 03:25:58 KST
+조회 시각 2027-01-02 03:35:13 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 265개 |
-| 등록 판본 | 265개 |
+| 등록 설명서 | 266개 |
+| 등록 판본 | 266개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 258개 |
-| 개발 환경에서 질문 가능한 판본 | 258개 |
-| 공개 환경에서 질문 가능한 설명서 | 80개 |
-| 공개 환경에서 질문 가능한 판본 | 80개 |
-| 전체 청크 | 11,291개 |
+| 개발 환경에서 질문 가능한 설명서 | 259개 |
+| 개발 환경에서 질문 가능한 판본 | 259개 |
+| 공개 환경에서 질문 가능한 설명서 | 81개 |
+| 공개 환경에서 질문 가능한 판본 | 81개 |
+| 전체 청크 | 11,300개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,278개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 258개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,287개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 259개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 46개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 47개입니다.
 
-- 미등록 10개 — 식기 건조기 · 감염 제거 캐비닛 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 창 클리너 · 와인 캐비닛
+- 미등록 9개 — 식기 건조기 · 감염 제거 캐비닛 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 창 클리너
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -295,7 +296,7 @@ npm run inventory:manuals -- --audit --snapshots
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 77개 | 71개 | 35개 |
+| 가전 | appliances | 78개 | 72개 | 36개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -338,7 +339,7 @@ npm run inventory:manuals -- --audit --snapshots
 | 워터 디스펜서 | appliances/water-dispenser | 1개 | 1개 | 1개 |
 | 정수기 | appliances/water-purifier | 6개 | 5개 | 1개 |
 | 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
-| 와인 캐비닛 | appliances/wine-cabinet | 0개 | 0개 | 0개 |
+| 와인 캐비닛 | appliances/wine-cabinet | 1개 | 1개 | 1개 |
 | 컴퓨터/주변기기 | computer | 86개 | 86개 | 29개 |
 | 3D 프린터 | computer/3d-printer | 2개 | 2개 | 2개 |
 | 디스플레이 | computer/display | 2개 | 2개 | 2개 |
@@ -742,7 +743,9 @@ npm run inventory:manuals -- --audit --snapshots
 
 ## 1.26 와인 캐비닛
 
-- 등록 제품 없음
+- `공개 라이선스 웹 문서` **rickkas7 와인 캐비닛 개조형**
+  - EdgeStar TWR282S에 제작자가 설치한 제어 장치의 동작을 설명한다. 화면·경고등·휴대폰 알림과 기존 조명 스위치를 다룬다. [매니페스트](../../backend/examples/manual-rickkas7-wine-chiller.json)
+  - 2027-01-02 개발 DB에 한국어 요약 9개 구간과 로컬 벡터 9개를 등록했다. 개조형 모델명 또는 판본을 지정해야 검색할 수 있다. 기본형과 다른 제품에는 적용하지 않는다. [평가](rag-evaluation-2026-12-05.md#2027-01-02-와인-캐비닛-개조형)
 
 ## 1.27 워밍 드로워
 

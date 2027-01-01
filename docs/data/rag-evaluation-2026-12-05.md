@@ -897,3 +897,9 @@ Madhukar Temba의 로봇 청소기 v2는 제작자 README와 PDF의 v2 관련 42
 - 초기 결과는 키워드 16/20, 하이브리드 17/20이었다. 청소 대상, 먼지통 분리와 출구 방향, 필터 물세척의 근거를 구분했다. 키워드 검색은 `키보드에도`와 `키보드`를 함께 검색해 원문의 청소 대상 구간을 찾았다. 필터를 털어 재사용하는 설명으로 물세척을 안내하지 않는다.
 - 모델명·별칭·판본 지정, 일반 검색과 다른 제품 범위를 포함한 15개 검사를 각 경로에서 통과했다. 기존 45개 묶음 982문항과 후속 응답 18건도 각각 통과했다. 키워드 검증은 분당 1,000건 제한에 걸려 신규·기존·후속 검사를 따로 실행했다.
 - 개발 DB에서 직접 검색 20건을 재검증했다. 증적은 `.local/data-48-microvac.aYgjzdEY/`의 `rubric.json`, `kw-final.jsonl`, `hy-final.jsonl`, `scope-*.jsonl`, `regression-verified-kw2/status.tsv`의 기존 45개 묶음, `continuation-kw.jsonl`, `regression-verified-hy/status.tsv`, `primary/read-only-search-check.json`에 있다.
+
+## 2027-01-02 와인 캐비닛 개조형
+
+- [rickkas7의 개조형](manual-inventory.md#126-와인-캐비닛)에서 화면·알림·온도 센서·조작을 다룬 9개 구간을 평가했다. 초기 키워드 19/20, 로컬 하이브리드 18/20이었다. 알림만 언급한 문장은 앱 다운로드 출처로, 센서 이름은 와인 보관 온도 근거로 사용할 수 없도록 수정했다.
+- 두 경로에서 각각 답변 18개와 근거 부족 2개, 직접 검색 20건의 판본·구간 링크·MIT 표시를 확인했다. 모델명과 별칭, 판본, 다른 제품 및 기본형 단독 질문 등 범위 검사 17건도 통과했다. 기본형을 묻는 일반 검색 결과에서 개조형은 제외됐다.
+- 각 경로에서 기존 46개 묶음 1,002문항과 후속 질문 18건의 결과를 검증했다. 개발 DB에서도 직접 검색 20건을 확인했다. 증적은 `.local/data-49-wine.w2gWZp2b/`의 `rubric.json`, `*-final.jsonl`, `scope-*.jsonl`, `regression-verified-*/status.tsv`, `primary/read-only-search-check.json`이다.
