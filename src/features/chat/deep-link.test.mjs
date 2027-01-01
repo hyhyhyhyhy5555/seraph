@@ -911,6 +911,27 @@ test("saving a confirmed single-model edition has the same identity from chat or
   assert.equal(saved().revisionId, "edition");
 });
 
+test("distinguishes a shared edition saved for all models from the same edition saved for one model", async (t) => {
+  const { lookups, view, navigate } = fixture(t, { id: "a", revisionId: "r1" }, undefined, detailPath);
+  const product = {
+    ...overview("a", "Pico 2 사용 안내", [{ id: "r1", aiStatus: "ready", versionLabel: "v2" }]),
+    category: { name: "확장 보드" }, modelName: "Raspberry Pi Pico 2", modelOptions: ["Pico 2", "Pico 2 W"]
+  };
+  view();
+  lookups[0].resolve(product);
+  await tick();
+  const all = find(view(), "ManualSaveButton").manual;
+  assert.equal(all.label, "Raspberry Pi Pico 2 · 전체 모델 · v2");
+  assert.equal(all.modelAlias, undefined);
+  navigate({ id: "a", revisionId: "r1", modelAlias: "Raspberry Pi Pico 2" });
+  view();
+  lookups[1].resolve({ ...product, matchedModelName: "Raspberry Pi Pico 2" });
+  await tick();
+  const selected = find(view(), "ManualSaveButton").manual;
+  assert.equal(selected.label, "Raspberry Pi Pico 2 · v2");
+  assert.equal(selected.modelAlias, "Raspberry Pi Pico 2");
+});
+
 test("detail distinguishes editions with identical metadata in actions and saved labels", async (t) => {
   const { lookups, view } = fixture(t, { id: "a" }, undefined, detailPath);
   view();

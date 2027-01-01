@@ -112,7 +112,9 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
   const editions = editionChoicesFor(manual.revisions);
   const selected = editions.find(({ revision }) => revision.id === revisionId);
   const bookmarkAlias = selected?.revision.singleModel ? undefined : modelAlias;
-  const savedLabel = savedManualLabel(bookmarkAlias ?? manual.modelName ?? manual.title, selected?.label);
+  const savedTitle = bookmarkAlias ?? manual.modelName ?? manual.title;
+  const allModels = !modelAlias && modelOptions.length > 1 && !selected?.revision.singleModel;
+  const savedLabel = savedManualLabel(allModels ? `${savedTitle} · 전체 모델` : savedTitle, selected?.label);
   const revisions = revisionId === undefined ? editions : selected ? [selected] : [];
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
