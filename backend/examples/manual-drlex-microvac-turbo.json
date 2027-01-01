@@ -1,0 +1,237 @@
+[
+  {
+    "title": "DrLex0 MicroVac Turbo 휴대용 진공청소기 사용 안내",
+    "categorySlugPath": "appliances/handheld-vacuum",
+    "manufacturerName": "DrLex0",
+    "modelName": "MicroVac Turbo",
+    "languageCode": "ko",
+    "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "3D 출력 부품으로 만든 실험용 휴대용 진공청소기의 청소 대상, 필터 관리, 먼지통 비우기와 재조립을 설명합니다.",
+    "revisionKey": "drlex-microvac-turbo-1e24c43",
+    "versionLabel": "문서 Git 1e24c43 · 2026-04-11",
+    "applicableModels": [
+      "MicroVac Turbo",
+      "DrLex0 MicroVac Turbo"
+    ],
+    "revisionMetadata": {
+      "sourceCommit": "1e24c4330a31912a615291991a22fdbf0666cf8d",
+      "sourceCommitDate": "2026-04-11T20:18:38Z",
+      "sourceVersionKind": "documentation-git-commit",
+      "rightsEvidenceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L4-L5",
+      "rightsReviewedAt": "2027-01-02",
+      "allowExternalProcessing": false,
+      "requiresExplicitSelection": true,
+      "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md",
+          "localSnapshot": ".local/data-48-microvac.aYgjzdEY/README.md",
+          "sha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      ],
+      "attribution": {
+        "creator": "DrLex0",
+        "licenseName": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "notice": "DrLex0의 MicroVac Turbo 제작자 문서에 있는 사용·관리 설명을 한국어로 요약했습니다. 원문 링크와 CC BY 4.0 이용 조건을 표시합니다. 사진, 설계 파일, 배선과 배터리 관련 설명은 제외했습니다."
+      },
+      "safetyScopeNote": "제작자의 실험용 시제품에서만 적용되는 지침입니다. 상용 제품, 전원 연결 및 배터리 개조에는 적용하지 않습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "design",
+        "level": 1,
+        "ordinal": 0,
+        "title": "실험용 기기의 크기와 구조",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L14-L20",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "use",
+        "level": 1,
+        "ordinal": 1,
+        "title": "청소 대상과 필터 막힘",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L18",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "operation",
+        "level": 1,
+        "ordinal": 2,
+        "title": "작동과 먼지 역류 방지",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L105-L107",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "valve",
+        "level": 1,
+        "ordinal": 3,
+        "title": "흡입구 밸브와 먼지통 관리",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L85",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "empty",
+        "level": 1,
+        "ordinal": 4,
+        "title": "먼지통 분리와 비우기",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L111",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "reuse",
+        "level": 1,
+        "ordinal": 5,
+        "title": "미세 필터 재사용",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L111",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "filter",
+        "level": 1,
+        "ordinal": 6,
+        "title": "미세 필터의 크기와 재료",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L56",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "assembly",
+        "level": 1,
+        "ordinal": 7,
+        "title": "필터와 링 재조립 순서",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L83",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      },
+      {
+        "sectionKey": "scope",
+        "level": 1,
+        "ordinal": 8,
+        "title": "제작자 시제품의 적용 범위",
+        "metadata": {
+          "sourceUrl": "https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md#L20",
+          "sourceDocumentSha256": "b6c0a08bc91a345dbde67a0a65334b791ecd51e49a8274cd6b596b55ecea0eee"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "design",
+        "contentType": "overview",
+        "content": "MicroVac Turbo는 지름 약 60mm, 높이 약 150mm인 실험용 휴대용 진공청소기입니다. 터보형 임펠러와 넓어지는 먼지통으로 공기 흐름을 늦추고 필터 면적을 확보합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "use",
+        "contentType": "reference",
+        "content": "키보드, 전자기기, 손이 닿기 어려운 구석과 3D 프린터 내부의 작은 부스러기를 청소하는 데 사용합니다. 보풀이나 아주 미세한 먼지를 많이 빨아들이면 필터가 빨리 막힙니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "operation",
+        "contentType": "procedure",
+        "content": "전원을 켜고 청소합니다. 먼지 역류를 막는 밸브가 없으면 기기를 심하게 흔들거나 먼지통이 가득 차도록 사용하지 않습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "valve",
+        "contentType": "reference",
+        "content": "흡입구 옆 탭에는 종이나 플라스틱 시트를 붙여 밸브로 사용할 수 있습니다. 제작자는 먼지통을 정기적으로 비우면 밸브가 필요하지 않았다고 설명합니다. 먼지가 너무 많이 쌓이면 흡입구로 다시 떨어질 수 있습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "empty",
+        "contentType": "procedure",
+        "content": "먼지통을 세운 상태로 본체에서 돌려 분리합니다. 핀셋으로 필터를 꺼내거나 쓰레기통 위에서 필터를 손으로 받치고 먼지통을 뒤집어 비웁니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "reuse",
+        "contentType": "reference",
+        "content": "미세 필터를 조심스럽게 털어 다시 사용할 수 있습니다. 제작자는 새 필터를 만드는 방법도 안내합니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "filter",
+        "contentType": "reference",
+        "content": "3D 출력 필터는 미세 필터를 고정하는 지지대입니다. 미세 필터는 지름 60mm의 원형으로, 미세 먼지를 막을 수 있는 얇은 재료를 사용합니다. 제작자는 부드러운 여러 겹의 화장지에서 한 겹만 떼어 사용했습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "assembly",
+        "contentType": "procedure",
+        "content": "거친 필터 위에 미세 필터를 올리고 그 위에 유연한 링을 놓습니다. 먼지통 출구가 위를 향한 상태로 필터와 링을 넣은 다음 먼지통을 본체에 돌려 끼웁니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      },
+      {
+        "sectionKey": "scope",
+        "contentType": "note",
+        "content": "제작자가 공개한 이 시제품은 MicroVac 이름을 쓰는 상용 제품이나 브랜드와 관계가 없습니다.",
+        "metadata": {
+          "quoteVerbatim": true,
+          "textOrigin": "source-faithful-korean-summary",
+          "originalLanguageCode": "en",
+          "scopeNote": "DrLex0의 실험용 휴대용 진공청소기 전용 안내입니다."
+        }
+      }
+    ]
+  }
+]

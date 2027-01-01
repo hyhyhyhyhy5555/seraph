@@ -28,6 +28,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `1.40 휴대용 진공청소기` | DrLex0 · MicroVac Turbo | Git `1e24c43` · 2026-04-11 · 영어 · README.md | [제작자 안내](https://github.com/DrLex0/print3d-microvac-turbo/blob/1e24c4330a31912a615291991a22fdbf0666cf8d/README.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 웹 원문 1건 · [SHA-256](../../backend/examples/manual-drlex-microvac-turbo.json) | 2027-01-02 제작자 표시와 원문·라이선스 링크, 한국어 요약 사실을 명시했다. 사용·관리 안내를 저장·검색하고 공개 답변에 인용한다. 외부 AI 전송, 사진·도면·배선·배터리 개조는 제외했다. |
 | `1.12 다림질 시스템` | Hoffman · SXCO-56 함정용 수동 의류 프레스 | Ship Servicemen’s Handbook NAVPERS 10292-A · 1971년 개정판 · 영어 · ED082009.pdf | [미국 교육부 ERIC 원문](https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 263쪽 · 서지 267쪽 · 인쇄 145~148쪽, PDF 147~150쪽 대조 · SHA-256 `b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82` | 2027-01-02 미국 연방정부 업무상 작성 본문 중 구성·조작부·주의·청소·점검의 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 도표와 삽화, 압력 설정, 가열, 윤활 주기와 수리는 제외. |
 | `1.18 스탠딩오븐` | 미 전쟁부 · Army Range No. 5 | The Army Cook TM 10-405 · 1946-08-28 · 영어 · tm-10-405.pdf | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 208쪽 · 제179절 인쇄 126~128쪽, PDF 136~138쪽 대조 · SHA-256 `5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740` | 2027-01-02 미국 연방정부 업무상 저작물 본문에 한해 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 점화·연료·개조와 그림은 제외하고 구조와 관리 지침만 사용. |
 | `1.34 창 클리너` | 영국 HSE · 창 청소 작업 일반 | Window cleaning · 2026-06-11 · 영어 · hse-window-cleaning.html | [공식 안내](https://www.hse.gov.uk/cleaning/topics/window-cleaning.htm) · [OGL v3.0 이용 조건](https://www.hse.gov.uk/help/copyright.htm) | HTML · 급수식 길이 조절 봉과 고소 작업 회피 설명 확인 | 2027-01-01 보조 자료. 본문에 제품별 조작법이 없어 등록 보류. 별도 PDF는 이용 범위 미확인. 제품 설명서 확보 후 재검토. |
@@ -265,27 +266,27 @@ npm run inventory:manuals -- --audit --snapshots
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-02 02:45:15 KST
+조회 시각 2027-01-02 03:25:58 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 264개 |
-| 등록 판본 | 264개 |
+| 등록 설명서 | 265개 |
+| 등록 판본 | 265개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 257개 |
-| 개발 환경에서 질문 가능한 판본 | 257개 |
-| 공개 환경에서 질문 가능한 설명서 | 79개 |
-| 공개 환경에서 질문 가능한 판본 | 79개 |
-| 전체 청크 | 11,282개 |
+| 개발 환경에서 질문 가능한 설명서 | 258개 |
+| 개발 환경에서 질문 가능한 판본 | 258개 |
+| 공개 환경에서 질문 가능한 설명서 | 80개 |
+| 공개 환경에서 질문 가능한 판본 | 80개 |
+| 전체 청크 | 11,291개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,269개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 257개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,278개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 258개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 45개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 46개입니다.
 
-- 미등록 11개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 창 클리너 · 와인 캐비닛
+- 미등록 10개 — 식기 건조기 · 감염 제거 캐비닛 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -294,7 +295,7 @@ npm run inventory:manuals -- --audit --snapshots
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 76개 | 70개 | 34개 |
+| 가전 | appliances | 77개 | 71개 | 35개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -312,7 +313,7 @@ npm run inventory:manuals -- --audit --snapshots
 | 선풍기 | appliances/fan | 1개 | 1개 | 1개 |
 | 스탠딩오븐 | appliances/freestanding-oven | 1개 | 1개 | 1개 |
 | 냉동고 | appliances/freezer | 1개 | 1개 | 1개 |
-| 휴대용 진공청소기 | appliances/handheld-vacuum | 0개 | 0개 | 0개 |
+| 휴대용 진공청소기 | appliances/handheld-vacuum | 1개 | 1개 | 1개 |
 | 히터 | appliances/heater | 1개 | 1개 | 1개 |
 | 가습기 | appliances/humidifier | 2개 | 1개 | 1개 |
 | 다리미 | appliances/iron | 1개 | 1개 | 1개 |
@@ -840,7 +841,9 @@ npm run inventory:manuals -- --audit --snapshots
 
 ## 1.40 휴대용 진공청소기
 
-- 등록 제품 없음
+- `공개 라이선스 웹 문서` **DrLex0 MicroVac Turbo 휴대용 진공청소기**
+  - 제작자가 공개한 실험용 기기다. 청소 대상, 필터 교체, 먼지통 비우기와 재조립을 한국어로 요약했다. [매니페스트](../../backend/examples/manual-drlex-microvac-turbo.json)
+  - 2027-01-02 개발 DB에 9개 구간과 로컬 벡터 9개를 등록했다. 모델명 또는 판본을 지정해야 검색할 수 있다. 동명의 상용 제품에는 적용하지 않는다. [평가](rag-evaluation-2026-12-05.md#2027-01-02-microvac-turbo-휴대용-진공청소기)
 
 ## 1.41 히터
 

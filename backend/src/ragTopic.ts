@@ -9,7 +9,7 @@ export function normalizeScopedRagTerm(term: string) {
   const action = term.match(/^([가-힣]{2,})(?:했(?:을|는|나요|습니다)|하(?:는|면|려면|고|기|나요|는지|십시오|세요)|해(?:요|도|서|야|주세요)|돼요|되(?:는|고|나요)|이고)$/u);
   if (action) return action[1];
 
-  const particle = term.match(/^([가-힣]{2,}?)(인데|에서(?:는|도)?|에게(?:는|도)?|으로(?:는|도)?|의|만|이|가|을|를|은|는|과|와)$/u);
+  const particle = term.match(/^([가-힣]{2,}?)(인데|에서(?:는|도)?|에게(?:는|도)?|에도|으로(?:는|도)?|의|만|이|가|을|를|은|는|과|와)$/u);
   if (!particle || term.endsWith("하는")) return stripSearchTermParticle(term);
   const [, stem, suffix] = particle;
   if (["의", "만"].includes(suffix) || suffix.length > 1) return stem;
@@ -20,6 +20,9 @@ export function normalizeScopedRagTerm(term: string) {
 
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
+  for (const term of terms) {
+    if (term.endsWith("에도")) expanded.add(normalizeScopedRagTerm(term));
+  }
   if (/옷감|직물/u.test(topic) && /프레스/u.test(topic)) expanded.add("의류용");
   if (/패딩\s*덮개/u.test(topic) && /점검|확인|관리/u.test(topic)) {
     expanded.add("패딩 덮개");

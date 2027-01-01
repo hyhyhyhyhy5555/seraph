@@ -890,3 +890,10 @@ Madhukar Temba의 로봇 청소기 v2는 제작자 README와 PDF의 v2 관련 42
 - 두 경로에서 각각 17개 답변과 근거 부족 3개를 확인했다. 직접 검색 20건의 첫 근거에서 판본·구간 링크·MIT 표시를 대조했다. 일반 질문·분류·영문 모델명·혼합 별칭·설명서·판본·다른 모델과 판본을 조합한 15가지 범위 확인을 통과했다. 일반 직접 검색에서 다른 제품이 반환돼도 이 급수기 판본은 제외됐다.
 - `Arduino 자동 급수기`처럼 영문 한 단어와 한글 여러 단어로 구성된 등록 별칭을 콜론 앞에서 인식한다. 초기 규칙은 기존 Nukit 평가에 영향을 줘 범위를 좁혔다. 최종 키워드와 로컬 하이브리드에서 기존 44개 묶음 962문항씩을 통과했고 후속 질문 18개 응답도 기존 결과와 일치했다.
 - 개발 DB에서 직접 검색 20건을 재검증했다. 로컬 증적은 `.local/data-47-dispenser.1sKwL0pH/`의 `rubric.json`, `kw-final.jsonl`, `hy-final.jsonl`, `scope-verified-*.jsonl`, `regression-verified-*/status.tsv`, `primary/read-only-search-check.json`에 있다.
+
+## 2027-01-02 MicroVac Turbo 휴대용 진공청소기
+
+- [DrLex0의 실험용 청소기](manual-inventory.md#140-휴대용-진공청소기)의 사용·관리 안내 9개 구간을 평가했다. 키워드와 로컬 하이브리드에서 각각 17개 답변과 근거 부족 3건, 직접 검색 20건의 판본·원문 링크·CC BY 4.0 표시를 확인했다.
+- 초기 결과는 키워드 16/20, 하이브리드 17/20이었다. 청소 대상, 먼지통 분리와 출구 방향, 필터 물세척의 근거를 구분했다. 키워드 검색은 `키보드에도`와 `키보드`를 함께 검색해 원문의 청소 대상 구간을 찾았다. 필터를 털어 재사용하는 설명으로 물세척을 안내하지 않는다.
+- 모델명·별칭·판본 지정, 일반 검색과 다른 제품 범위를 포함한 15개 검사를 각 경로에서 통과했다. 기존 45개 묶음 982문항과 후속 응답 18건도 각각 통과했다. 키워드 검증은 분당 1,000건 제한에 걸려 신규·기존·후속 검사를 따로 실행했다.
+- 개발 DB에서 직접 검색 20건을 재검증했다. 증적은 `.local/data-48-microvac.aYgjzdEY/`의 `rubric.json`, `kw-final.jsonl`, `hy-final.jsonl`, `scope-*.jsonl`, `regression-verified-kw2/status.tsv`의 기존 45개 묶음, `continuation-kw.jsonl`, `regression-verified-hy/status.tsv`, `primary/read-only-search-check.json`에 있다.

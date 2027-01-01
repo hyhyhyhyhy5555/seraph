@@ -16,8 +16,10 @@ test("a garment press question searches for the fabric or the condition of the p
 });
 
 test("scoped retrieval keeps the topic while reducing common Korean particles and question forms", () => {
+  assert.deepEqual(expandScopedRagTerms("키보드에도 사용할 수 있나요?", ["키보드에도"]), ["키보드에도", "키보드"]);
   for (const [word, expected] of [
     ["바람이", "바람"], ["반사판을", "반사판"], ["충전기를", "충전기"],
+    ["키보드에도", "키보드"], ["필터에도", "필터"],
     ["제작자의", "제작자"], ["시험에서는", "시험"], ["연결했을", "연결"],
     ["조절해요", "조절"], ["납땜해서", "납땜"], ["구동하려면", "구동"], ["led가", "led"], ["어떤", ""],
     ["모드인데", "모드"], ["12시일", "12시"], ["하나만", "하나"], ["주변에", "주변에"], ["설치할", "설치할"],

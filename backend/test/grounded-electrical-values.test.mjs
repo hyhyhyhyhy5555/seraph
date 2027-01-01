@@ -5,6 +5,21 @@ import { explicitEvidenceRequest, hasGroundedElectricalValues, matchesExplicitEv
 
 const power = "권장 어댑터는 27 W입니다. 5 V, 3 A 전원에서는 주변기기에 600 mA를 공급합니다.";
 
+test("checks the cleaning target, dust bin action and wet filter reuse separately", () => {
+  for (const [question, other, matching] of [
+    ["키보드에도 이 청소기를 사용할 수 있나요?", "전원을 켜고 청소합니다.", "키보드와 좁은 구석을 청소할 수 있습니다."],
+    ["먼지통을 어떻게 분리해서 비우나요?", "먼지통을 정기적으로 비웁니다.", "먼지통을 돌려 분리한 뒤 비웁니다."],
+    ["필터를 넣을 때 먼지통 출구는 어느 방향을 향해야 하나요?", "먼지통을 세워 비웁니다.", "먼지통 출구가 위를 향하도록 놓습니다."],
+    ["미세 필터를 물로 씻어 재사용할 수 있나요?", "필터를 털어 다시 사용할 수 있습니다.", "필터는 물로 씻지 마세요."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.ok(request, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, other), false, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, matching), true, question);
+  }
+  assert.equal(explicitEvidenceRequest("키보드로 인쇄를 시작하려면 어떻게 하나요?"), undefined);
+});
+
 test("requires a sensor boundary decision and a disinfectant dilution ratio in their own contexts", () => {
   const threshold = explicitEvidenceRequest("센서에서 정확히 10cm일 때 펌프는 켜지나요?");
   assert.ok(threshold);

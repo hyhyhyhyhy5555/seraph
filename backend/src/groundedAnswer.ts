@@ -348,6 +348,26 @@ const safetyTopics = {
     supported: (text: string) => measurementClauses(text).some((clause) =>
       /필터/u.test(clause) && /교체|갈아|세척|청소/u.test(clause) && (storageDuration.test(clause) || durationValue.test(clause)))
   },
+  wetFilterCleaning: {
+    requested: (text: string) => /필터/u.test(text) && /물\s*세척|물로\s*(?:씻|세척)|수세척/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /필터/u.test(clause) && /물\s*세척|물로\s*(?:씻|세척)|수세척/u.test(clause))
+  },
+  keyboardCleaning: {
+    requested: (text: string) => /키보드/u.test(text) && /청소|진공|흡입/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /키보드/u.test(clause) && /청소|진공|흡입|닦|먼지/u.test(clause))
+  },
+  dustBinRemoval: {
+    requested: (text: string) => /먼지\s*통/u.test(text) && /분리|떼어|빼는|빼려/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /먼지\s*통/u.test(clause) && /분리|떼어|빼|꺼내/u.test(clause))
+  },
+  dustBinOutlet: {
+    requested: (text: string) => /먼지\s*통/u.test(text) && /출구|배출구/u.test(text) && /방향|향하|향해|어느\s*쪽/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /먼지\s*통/u.test(clause) && /출구|배출구/u.test(clause) && /위|아래|앞|뒤|방향/u.test(clause))
+  },
   maximumLoad: {
     requested: (text: string) => /최대\s*(?:무게|중량|하중|적재량)|몇\s*(?:kg|킬로그램).{0,10}(?:넣|담)/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>
