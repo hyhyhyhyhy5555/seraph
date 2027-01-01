@@ -272,6 +272,26 @@ test("priority disinfection timing requires source evidence for when disinfectio
   assert.equal(explicitEvidenceRequest("소독은 어떻게 하나요?"), undefined);
 });
 
+test("requires a matching action or measurement instead of a nearby toaster excerpt", () => {
+  const slot = "슬롯 하나에 식빵 한 장씩 넣습니다.";
+  const warning = "전원이 연결되어 있으면 슬롯에 손이나 금속 도구를 넣지 않습니다.";
+  const contact = explicitEvidenceRequest("전원에 연결된 상태에서 슬롯에 손을 넣어도 되나요?");
+  assert.equal(matchesExplicitEvidenceRequest(contact, slot), false);
+  assert.equal(matchesExplicitEvidenceRequest(contact, warning), true);
+  for (const [question, evidence] of [
+    ["빵틀을 어디에 장착하나요?", "빵틀을 제빵기에 장착합니다."],
+    ["전원 코드 길이는 몇 cm인가요?", "전원 코드는 90 cm입니다."],
+    ["토스터를 물에 담가도 되나요?", "기기를 물에 담그지 마세요."],
+    ["부스러기 받침은 어떻게 분리하나요?", "부스러기 받침을 앞으로 당기세요."],
+    ["토스터 빵이 너무 짙게 구워지면 어떻게 하나요?", "짙게 구워지면 팝업 기능을 사용합니다."],
+    ["깨끗한 상태인지 확인해야 하나요?", "기기가 깨끗하고 정상 작동하는지 확인합니다."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(request, warning), false, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, evidence), true, question);
+  }
+});
+
 test("rejects current generated with a different number or unit from the cited excerpt", () => {
   assert.equal(hasGroundedElectricalValues("5 V, 3 A 전원에서는 6.000 A로 제한됩니다.", [power]), false);
   assert.equal(hasGroundedElectricalValues("주변기기에 600 A를 공급합니다.", [power]), false);

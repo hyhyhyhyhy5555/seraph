@@ -189,6 +189,38 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  breadPanMount: {
+    requested: (text: string) => /빵틀/u.test(text) && /장착|끼우|끼워/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /빵틀/u.test(clause) && /장착|끼우|끼워/u.test(clause))
+  },
+  equipmentCondition: {
+    requested: (text: string) => /깨끗한\s*상태|깨끗한지/u.test(text) && /확인|점검/u.test(text),
+    supported: (text: string) => /깨끗|청결/u.test(text)
+  },
+  darkToast: {
+    requested: (text: string) => /빵|토스터/u.test(text) && /짙게|너무\s*많이/u.test(text) && /구워|굽/u.test(text),
+    supported: (text: string) => /짙게|너무\s*많이/u.test(text) && /구워|굽/u.test(text)
+  },
+  slotContact: {
+    requested: (text: string) => /슬롯|토스터/u.test(text) && /손|금속\s*도구/u.test(text) && /넣|꺼내/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /슬롯/u.test(clause) && /손|금속\s*도구/u.test(clause) && /넣지|금지|안\s*됩/u.test(clause))
+  },
+  cordLength: {
+    requested: (text: string) => /전원\s*(?:코드|케이블|선)/u.test(text) && /길이|몇\s*(?:cm|mm|m|미터)/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /전원\s*(?:코드|케이블|선)/u.test(clause) && lengthValue.test(clause))
+  },
+  immersionSafety: {
+    requested: (text: string) => /물(?:속)?에\s*(?:담가|담궈|담그|잠겨|잠기)/u.test(text),
+    supported: (text: string) => waterProhibition.test(text) || /물(?:속)?에\s*(?:담가|담그|잠기).{0,12}(?:가능|됩니다|해도\s*됨|수\s*있)/u.test(text)
+  },
+  crumbTray: {
+    requested: (text: string) => /부스러기\s*받침/u.test(text) && /분리|빼|꺼내/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /부스러기\s*받침/u.test(clause) && /분리|빼|꺼내|당기/u.test(clause))
+  },
   kneadingPaddle: {
     requested: (text: string) => /반죽\s*날/u.test(text) && /역할|어떤\s*일|어디에서/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>

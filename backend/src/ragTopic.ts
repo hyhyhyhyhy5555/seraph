@@ -21,6 +21,12 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/사용하기\s*전|사용\s*전/u.test(topic) && /점검|확인/u.test(topic)) {
+    expanded.add("시작하기 전에");
+    expanded.add("정상 작동");
+  }
+  if (/깨끗/u.test(topic)) expanded.add("깨끗");
+  if (/짙게/u.test(topic) && /굽|구워/u.test(topic)) expanded.add("팝업");
   if (/빵틀/u.test(topic) && /꺼내|분리/u.test(topic)) {
     expanded.add("식은");
     expanded.add("굽기");

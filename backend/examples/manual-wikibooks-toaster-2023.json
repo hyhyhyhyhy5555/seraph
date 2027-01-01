@@ -1,0 +1,147 @@
+[
+  {
+    "title": "Wikibooks 토스터 일반 사용 안내 (2023년 공통 지침)",
+    "categorySlugPath": "appliances/toaster",
+    "manufacturerName": "Wikibooks",
+    "modelName": "토스터 일반 사용 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "위키책 조리서에서 슬롯형 토스터의 빵 투입과 굽기, 빵이 걸렸을 때의 주의사항을 정리한 한국어 안내입니다.",
+    "revisionKey": "wikibooks-toasting-4350003",
+    "versionLabel": "2023-12-13 · oldid 4350003",
+    "applicableModels": [
+      "토스터 일반 사용 안내",
+      "토스터 사용 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2023,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "localSnapshot": ".local/data-41-toaster.zHjQSXUF/report.html",
+          "sha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "attribution": {
+        "creator": "Wikibooks contributors",
+        "licenseName": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "notice": "Wikibooks contributors, Cookbook: Toasting, 2023-12-13 판본을 한국어로 요약했습니다. 기여자 이력 https://en.wikibooks.org/w/index.php?title=Cookbook:Toasting&action=history · 한국어 요약도 CC BY-SA 4.0으로 제공합니다."
+      },
+      "editionNote": "영문 텍스트 중 슬롯형 토스터 사용 지침만 한국어로 요약했습니다. 사진, 프라이팬과 토스터 오븐 사용법은 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "check",
+        "level": 1,
+        "ordinal": 0,
+        "title": "토스터 사용 전 점검",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      },
+      {
+        "sectionKey": "slot",
+        "level": 1,
+        "ordinal": 1,
+        "title": "식빵 넣기",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      },
+      {
+        "sectionKey": "setting",
+        "level": 1,
+        "ordinal": 2,
+        "title": "굽기 정도와 작동",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      },
+      {
+        "sectionKey": "watch",
+        "level": 1,
+        "ordinal": 3,
+        "title": "굽는 중 확인과 팝업",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      },
+      {
+        "sectionKey": "stuck",
+        "level": 1,
+        "ordinal": 4,
+        "title": "빵이 걸렸을 때 전원 분리",
+        "metadata": {
+          "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003",
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "check",
+        "content": "토스터를 시작하기 전에 전원이 연결되어 있는지, 기기가 깨끗하고 정상 작동하는지 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "slot",
+        "content": "일반적으로 슬롯 하나에 식빵 한 장씩 넣습니다. 일부 토스터의 넓은 슬롯에는 두 장을 넣을 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "setting",
+        "content": "굽기 정도 조절 기능이 있는 토스터는 원하는 굽기 정도를 설정한 뒤 작동합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "watch",
+        "content": "빵이 갈색으로 변하는 동안 상태를 살핍니다. 너무 짙게 구워지기 시작하면 팝업 기능으로 빵을 올리고 조심스럽게 꺼냅니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "stuck",
+        "content": "빵이 걸려 나오지 않으면 토스터의 전원 플러그를 뽑습니다. 전원이 연결되어 있거나 토스터가 매우 뜨거울 때는 슬롯에 손이나 금속 도구를 넣지 않습니다.",
+        "contentType": "warning",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]
