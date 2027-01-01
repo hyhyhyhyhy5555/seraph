@@ -208,6 +208,36 @@ test("returning from an edition restores the original position only in the same 
   assert.equal(scrolls.length, 1);
 });
 
+test("keeps the opened citation at the same viewport position after a width change", (t) => {
+  const frame = [];
+  globalThis.requestAnimationFrame = (callback) => frame.push(callback);
+  t.after(() => { delete globalThis.requestAnimationFrame; });
+  const { render, scrolls, focus } = fixture(t);
+  const first = { ...citation, revisionId: "one", versionLabel: "v1" };
+  const second = { ...citation, chunkId: "other", revisionId: "two", versionLabel: "v2" };
+  const messages = [assistantMessage([first, second])];
+  const opened = [];
+  const view = render(messages, false, undefined, undefined, undefined, (item) => opened.push(item.revisionId));
+  const content = {};
+  view.props.ref.current.getInnerViewRef = () => content;
+  const buttons = findAll(view, "Pressable").filter((item) => item.props.ref);
+  let top = 900;
+  for (const [index, item] of buttons.entries()) {
+    item.props.ref.current = { measureLayout(parent, done) {
+      assert.equal(parent, content);
+      done(0, index === 0 ? 150 : top);
+    } };
+  }
+  view.props.onScroll({ nativeEvent: { contentOffset: { y: 850 } } });
+  button(view, "Fixture 설명서, v2, 설명서 상세 보기").onPress();
+  assert.deepEqual(opened, ["two"]);
+  top = 1200;
+  focus();
+  frame.shift()();
+  frame.shift()();
+  assert.deepEqual(scrolls, [{ y: 1150, animated: false }]);
+});
+
 test("a new answer scrolls to its first line only once, even when the evidence expands", (t) => {
   const { render, scrolls } = fixture(t);
   const question = { id: "question", role: "user", text: "사용 방법" };

@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { LayoutChangeEvent, ScrollViewInstance } from "react-native";
 
@@ -26,6 +26,7 @@ type ChatMessageListProps = {
 };
 
 type CitationEntry = { citation: RagCitation; position: number };
+type CitationAnchor = RefObject<ComponentRef<typeof View> | null>;
 
 function groupCitations(citations: RagCitation[]) {
   const groups = new Map<string, CitationEntry[]>();
@@ -43,7 +44,7 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollOffset = useRef(0);
-  const detailPosition = useRef<{ messages: ChatMessage[]; y: number } | null>(null);
+  const detailPosition = useRef<{ messages: ChatMessage[]; y: number; anchor: CitationAnchor; top?: number } | null>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
 
   useFocusEffect(useCallback(() => {
@@ -51,8 +52,25 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
     detailPosition.current = null;
     if (saved?.messages !== messages) return;
     // Wait for the chat screen to be visible again before restoring its scroll offset.
-    const frame = requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: saved.y, animated: false }));
-    return () => cancelAnimationFrame(frame);
+    let active = true;
+    const restorePosition = () => {
+      const restore = (y: number) => {
+        if (active) scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: false });
+      };
+      const content = scrollRef.current?.getInnerViewRef?.();
+      const { anchor, top } = saved;
+      if (!content || !anchor.current || top === undefined) return restore(saved.y);
+      anchor.current.measureLayout(content, (_, nextTop) => restore(saved.y + nextTop - top), () => restore(saved.y));
+    };
+    // The returning tab can rearrange its header after the first layout pass.
+    let frame = requestAnimationFrame(() => {
+      if (saved.top === undefined) return restorePosition();
+      frame = requestAnimationFrame(restorePosition);
+    });
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+    };
   }, [messages]));
 
   function scrollToLatestMessage(answerTop?: number) {
@@ -92,9 +110,15 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
           onReportAnswer={onReportAnswer}
-          onOpenManual={onOpenManual && ((citation, alias) => {
-            detailPosition.current = { messages, y: scrollOffset.current };
-            onOpenManual(citation, alias);
+          onOpenManual={onOpenManual && ((citation, alias, anchor) => {
+            const content = scrollRef.current?.getInnerViewRef?.();
+            const y = scrollOffset.current;
+            const open = (top?: number) => {
+              detailPosition.current = { messages, y, anchor, top };
+              onOpenManual(citation, alias);
+            };
+            if (!content || !anchor.current) return open();
+            anchor.current.measureLayout(content, (_, top) => open(top), () => open());
           })}
           editionAction={index === messages.length - 1 ? editionAction : undefined}
         />
@@ -111,7 +135,7 @@ function MessageBubble({ message, isSending, onLayout, onClarificationSelect, on
   onLayout?: (event: LayoutChangeEvent) => void;
   onClarificationSelect?: ChatMessageListProps["onClarificationSelect"];
   onRequestManual?: ChatMessageListProps["onRequestManual"];
-  onOpenManual?: ChatMessageListProps["onOpenManual"];
+  onOpenManual?: (citation: RagCitation, alias: string | undefined, anchor: CitationAnchor) => void;
   onReportAnswer?: AnswerReportSubmit;
   editionAction?: ChatMessageListProps["editionAction"];
 }) {
@@ -152,7 +176,7 @@ function MessageBubble({ message, isSending, onLayout, onClarificationSelect, on
             <Text color="textSecondary" variant="label">참고한 설명서</Text>
             {groupCitations(citations).map(([key, entries]) => (
               <CitationCard key={key} entries={entries} identifyActions={citations.length > 1}
-                onOpenManual={onOpenManual && (() => onOpenManual(entries[0].citation, message.resolvedModelAlias))} />
+                onOpenManual={onOpenManual && ((anchor) => onOpenManual(entries[0].citation, message.resolvedModelAlias, anchor))} />
             ))}
           </View>
         ) : null}
@@ -231,10 +255,11 @@ function LoadingMessage() {
 function CitationCard({ entries, identifyActions, onOpenManual }: {
   entries: CitationEntry[];
   identifyActions: boolean;
-  onOpenManual?: () => void;
+  onOpenManual?: (anchor: CitationAnchor) => void;
 }) {
   const styles = useStyles();
   const { linkError, openLink } = useManualLink();
+  const detailButton = useRef<ComponentRef<typeof View>>(null);
   const { citation } = entries[0];
   const software = citation.softwareVersion && citation.softwareVersion !== citation.versionLabel
     ? `소프트웨어 ${citation.softwareVersion}` : null;
@@ -250,8 +275,8 @@ function CitationCard({ entries, identifyActions, onOpenManual }: {
       </View>
       {details ? <Text variant="caption" color="textSecondary">{details}</Text> : null}
       {onOpenManual && citation.revisionId ? (
-        <Button label="설명서 상세 보기" accessibilityLabel={`${identity}, 설명서 상세 보기`}
-          variant="secondary" size="sm" onPress={onOpenManual} />
+        <Button ref={detailButton} label="설명서 상세 보기" accessibilityLabel={`${identity}, 설명서 상세 보기`}
+          variant="secondary" size="sm" onPress={() => onOpenManual(detailButton)} />
       ) : null}
       {entries.map((entry, index) => (
         <CitationEvidence

@@ -1,5 +1,6 @@
+import type { ComponentProps } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
-import type { PressableProps, StyleProp, TextStyle, ViewStyle } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
@@ -10,7 +11,7 @@ import { Text } from "./Text";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
-type ButtonProps = Omit<PressableProps, "children" | "style"> & {
+type ButtonProps = Omit<ComponentProps<typeof Pressable>, "children" | "style"> & {
   label: string;
   labelStyle?: StyleProp<TextStyle>;
   leadingIcon?: IconName;
