@@ -114,11 +114,11 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await limited("/api/contact-requests/", 60);
   await limited("/API/MANUAL-REQUESTS", 60);
   await limited("/api/chat/answer-reports", 60);
+  await limited("/api/contact-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1", 60, "DELETE");
 
   const requestStatus = "/api/manual-requests/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
   const session = "/api/chat/sessions/db7b2b62-6316-4f47-ada3-e95aa03f94f1";
-  await status("/api/chat/sessions/invalid", "DELETE", 400);
-  await status(session, "DELETE", 404);
+  await limited("/api/chat/sessions/invalid", 60, "DELETE");
   await limited(session, 60, "DELETE");
   const beforeMissingToken = queries;
   await status(requestStatus, "GET", 404);
@@ -138,6 +138,9 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await limited("/api/manual-requests", 15);
   now = 75_000;
   await status("/api/contact-requests", "POST", 201, contact);
+  await status(session, "DELETE", 404);
+  await limited("/api/manual-requests", 60);
+  now = 135_000;
   const beforeBlankProduct = queries;
   await status("/api/manual-requests", "POST", 400, { productName: " \t\n " });
   assert.equal(queries, beforeBlankProduct);

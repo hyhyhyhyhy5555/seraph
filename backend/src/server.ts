@@ -154,6 +154,7 @@ const chatAskPath = "/api/chat/ask";
 const chatSessionPath = "/api/chat/sessions/:id";
 const chatAnswerReportPath = "/api/chat/answer-reports";
 const contactRequestPath = "/api/contact-requests";
+const contactRequestReceiptPath = `${contactRequestPath}/:id`;
 const manualRequestPath = "/api/manual-requests";
 const manualRequestStatusPath = `${manualRequestPath}/:id`;
 
@@ -165,8 +166,9 @@ app.use(
   })
 );
 app.post([ragSearchPath, chatAskPath], createRequestLimit(env.apiAiRequestsPerMinute));
-app.delete(chatSessionPath, createRequestLimit(env.apiSubmissionsPerMinute));
-app.post([contactRequestPath, manualRequestPath, chatAnswerReportPath], createRequestLimit(env.apiSubmissionsPerMinute));
+const submissionLimit = createRequestLimit(env.apiSubmissionsPerMinute);
+app.delete([chatSessionPath, contactRequestReceiptPath], submissionLimit);
+app.post([contactRequestPath, manualRequestPath, chatAnswerReportPath], submissionLimit);
 const manualRequestReceiptLimit = createRequestLimit(env.apiSubmissionsPerMinute);
 app.get(manualRequestStatusPath, manualRequestReceiptLimit);
 app.patch(manualRequestStatusPath, manualRequestReceiptLimit);
@@ -1270,6 +1272,7 @@ app.get(
     try {
       await query("select owner_token_hash from chat_sessions limit 0");
       await query("select owner_token_hash, manual_id from manual_requests limit 0");
+      await query("select owner_token_hash from contact_requests limit 0");
       await query("select message_id from chat_answer_reports limit 0");
       if (getLocalEmbeddingProfile()) {
         await query("select model_key, chunk_id, content_hash, embedding from local_manual_embeddings limit 0");
@@ -2346,17 +2349,37 @@ const contactRequestSchema = z.object({
 app.post(
   contactRequestPath,
   asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
     const body = contactRequestSchema.parse(request.body);
+    const requestToken = randomBytes(32).toString("base64url");
     const result = await query(
       `
-        insert into contact_requests (email, subject, message)
-        values ($1, $2, $3)
+        insert into contact_requests (email, subject, message, owner_token_hash)
+        values ($1, $2, $3, $4)
         returning id, email, subject, message, status, created_at as "createdAt"
       `,
-      [body.email ?? null, body.subject, body.message]
+      [body.email ?? null, body.subject, body.message, hashOwnerToken(requestToken)]
     );
 
-    response.status(201).json({ data: result.rows[0] });
+    response.status(201).json({ data: { ...result.rows[0], requestToken } });
+  })
+);
+
+app.delete(
+  contactRequestReceiptPath,
+  asyncHandler(async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const id = z.uuid().safeParse(request.params.id);
+    const token = readBearerToken(request.headers.authorization);
+    const deleted = id.success && token && await query(
+      "delete from contact_requests where id = $1 and owner_token_hash = $2",
+      [id.data, hashOwnerToken(token)]
+    );
+    if (!deleted || deleted.rowCount !== 1) {
+      response.status(404).json({ error: "Contact request not found" });
+      return;
+    }
+    response.status(204).end();
   })
 );
 

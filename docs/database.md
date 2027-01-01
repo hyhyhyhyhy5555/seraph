@@ -58,6 +58,7 @@ erDiagram
    - `uuid` PK, `session_id` FK CASCADE, `role` CHECK, `content`, `citations` jsonb
 11. **contact_requests**: 문의 
    - `uuid` PK, `email`, `subject`, `message`, `status` CHECK
+   - `024`에서 `owner_token_hash`를 추가했습니다. 신규 문의는 32바이트 SHA-256 해시를 저장합니다. 이전 문의의 해시는 `NULL`이며 운영자 확인이 필요합니다. [문의 삭제 API](backend-api.md#delete-apicontact-requestsid)
 12. **manual_requests**: 설명서 요청 
    - `uuid` PK, `product_name`, `manufacturer_name`, `model_name`, `status` CHECK
    - `016`에서 요청별 소유 토큰의 SHA-256 해시와 연결할 `manual_id`를 추가했습니다. 조회 토큰으로 소유권을 확인하고 `open`·`searching`인 요청의 제조사·모델을 보완할 수 있습니다. 수정 쿼리는 해시와 상태를 함께 대조하여 운영자의 등록 처리 이후 변경되지 않도록 합니다. [접수 내역 수정 API](backend-api.md#patch-apimanual-requestsid)

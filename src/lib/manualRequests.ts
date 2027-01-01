@@ -1,20 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-import { API_URL, ApiError, parseManualModelAlias } from "./api";
+import { ApiError, parseManualModelAlias } from "./api";
+import { parseRequestId, readRequestReceipt, requestReceipts, type RequestReceipt } from "./requestReceipts";
 
 export const manualRequestLimits = { productName: 160, manufacturerName: 120, modelName: 120 };
 
-const requestUrl = `${API_URL}/api/manual-requests`;
-const receiptPrefix = `@seraph/manual-request/${encodeURIComponent(API_URL)}/`;
-const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const receiptToken = /^[A-Za-z0-9_-]{43}$/;
-
-export type ManualRequestReceipt = {
-  id: string;
-  requestToken: string;
-  productName: string;
-  createdAt: string;
-};
+export type ManualRequestReceipt = RequestReceipt & { productName: string };
+const { url: requestUrl, list, save, deleteRemote, remove } = requestReceipts("manual", readReceipt);
+export { list as listManualRequestReceipts, save as saveManualRequestReceipt, deleteRemote as deleteManualRequest,
+  remove as removeManualRequestReceipt, parseRequestId as parseManualRequestId };
 
 export type ManualRequestStatus = {
   status: "open" | "searching" | "added" | "rejected";
@@ -29,26 +21,19 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
 
-export function parseManualRequestId(value: unknown) {
-  return typeof value === "string" && uuid.test(value) ? value.toLowerCase() : undefined;
-}
-
 function readReceipt(value: unknown): ManualRequestReceipt | null {
   const item = asRecord(value);
-  const id = parseManualRequestId(item?.id);
-  if (!item || !id) return null;
-  const { requestToken, productName, createdAt } = item;
-  if (typeof requestToken !== "string" || !receiptToken.test(requestToken) ||
-      typeof productName !== "string" || !productName.trim() || productName.length > manualRequestLimits.productName ||
-      typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))) return null;
-  return { id, requestToken, productName, createdAt };
+  const receipt = readRequestReceipt(item);
+  const productName = item?.productName;
+  if (!receipt || typeof productName !== "string" || !productName.trim() || productName.length > manualRequestLimits.productName) return null;
+  return { ...receipt, productName };
 }
 
 function readManualTarget(value: unknown): ManualRequestStatus["manual"] {
   const item = asRecord(value);
   if (!item) return null;
-  const manualId = parseManualRequestId(item.manualId);
-  const revisionId = parseManualRequestId(item.revisionId);
+  const manualId = parseRequestId(item.manualId);
+  const revisionId = parseRequestId(item.revisionId);
   if (!manualId || !revisionId || (item.modelAlias !== undefined && typeof item.modelAlias !== "string")) return null;
   const modelAlias = parseManualModelAlias(item.modelAlias);
   if (modelAlias === null) return null;
@@ -103,41 +88,6 @@ export async function submitManualRequest({ productName, manufacturerName, model
   });
 }
 
-export async function saveManualRequestReceipt(receipt: ManualRequestReceipt) {
-  await AsyncStorage.setItem(`${receiptPrefix}${receipt.id}`, JSON.stringify(receipt));
-  return receipt.id;
-}
-
-export async function deleteManualRequest(receipt: ManualRequestReceipt, signal: AbortSignal) {
-  const response = await fetch(`${requestUrl}/${receipt.id}`, {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${receipt.requestToken}` },
-    cache: "no-store",
-    signal
-  });
-  if (response.status !== 204) throw ApiError.fromResponse(response, "요청 삭제를 확인하지 못했습니다.");
-}
-
-export async function removeManualRequestReceipt(receipt: ManualRequestReceipt) {
-  await AsyncStorage.removeItem(`${receiptPrefix}${receipt.id}`);
-}
-
-export async function listManualRequestReceipts(): Promise<ManualRequestReceipt[]> {
-  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(receiptPrefix));
-  if (!keys.length) return [];
-
-  const receipts = (await AsyncStorage.multiGet(keys)).flatMap(([key, value]) => {
-    if (!value) return [];
-    try {
-      const receipt = readReceipt(JSON.parse(value));
-      return receipt && key === `${receiptPrefix}${receipt.id}` ? [receipt] : [];
-    } catch {
-      return [];
-    }
-  });
-  return receipts.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
-}
-
 export async function getManualRequestStatus(receipt: ManualRequestReceipt, signal?: AbortSignal): Promise<ManualRequestStatus> {
   const response = await fetch(`${requestUrl}/${receipt.id}`, {
     headers: { Authorization: `Bearer ${receipt.requestToken}` },
@@ -168,7 +118,7 @@ export async function updateManualRequestDetails(receipt: ManualRequestReceipt, 
 function readRequestStatus(payload: unknown, receipt: ManualRequestReceipt): ManualRequestStatus {
   const data = asRecord(asRecord(payload)?.data);
   const status = data?.status;
-  if (!data || parseManualRequestId(data.id) !== receipt.id ||
+  if (!data || parseRequestId(data.id) !== receipt.id ||
       (status !== "open" && status !== "searching" && status !== "added" && status !== "rejected")) {
     throw new Error("Invalid manual request status");
   }

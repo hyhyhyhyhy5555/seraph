@@ -226,12 +226,13 @@ test("readiness requires ownership and report migrations and masks a missing mig
   t.mock.method(pg.Pool.prototype, "query", async (sql) => {
     assert.ok(["select owner_token_hash from chat_sessions limit 0",
       "select owner_token_hash, manual_id from manual_requests limit 0",
+      "select owner_token_hash from contact_requests limit 0",
       "select message_id from chat_answer_reports limit 0"].includes(sql));
     checked.add(sql);
     if (missingTable && sql.includes(missingTable)) throw new Error("Synthetic missing migration");
     return { rows: [] };
   });
-  for (missingTable of ["manual_requests", "chat_answer_reports"]) {
+  for (missingTable of ["manual_requests", "contact_requests", "chat_answer_reports"]) {
     const unavailable = await runRoute("/health", request);
     assert.equal(unavailable.status, 503);
     assert.deepEqual(unavailable.body, {
@@ -246,7 +247,46 @@ test("readiness requires ownership and report migrations and masks a missing mig
   const ready = await runRoute("/health", request);
   assert.equal(ready.status, 200);
   assert.equal(ready.body.ok, true);
-  assert.equal(checked.size, 3);
+  assert.equal(checked.size, 4);
+});
+
+test("contact deletion requires the matching receipt and never deletes legacy rows", async (t) => {
+  const path = "/api/contact-requests";
+  const contact = { email: "reader@example.test", subject: "제목", message: "문의 내용" };
+  const receipt = { id: firstId, ...contact, status: "open", createdAt: "2027-01-01T00:00:00Z" };
+  const stored = new Map([[legacyId, null]]);
+  t.mock.method(pg.Pool.prototype, "query", async (sql, params) => {
+    if (sql.includes("insert into contact_requests")) {
+      assert.match(sql, /owner_token_hash/);
+      assert.deepEqual(params.slice(0, 3), [contact.email, contact.subject, contact.message]);
+      stored.set(firstId, params[3]);
+      return { rows: [receipt] };
+    }
+    assert.equal(sql, "delete from contact_requests where id = $1 and owner_token_hash = $2");
+    const [id, digest] = params;
+    if (!stored.get(id)?.equals(digest)) return { rowCount: 0 };
+    stored.delete(id);
+    return { rowCount: 1 };
+  });
+  const created = await runRoute(path, { body: contact, headers: {} });
+  const token = created.body.data.requestToken;
+  const headers = { "Cache-Control": "no-store" };
+  assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  assert.deepEqual(stored.get(firstId), tokenDigest(token));
+  assert.deepEqual(created, { status: 201, headers, body: { data: { ...receipt, requestToken: token } } });
+
+  const remove = (id, authorization) => runRoute(`delete ${path}/:id`, { params: { id }, headers: { authorization } });
+  const bearer = `Bearer ${token}`;
+  const denied = { status: 404, headers, body: { error: "Contact request not found" } };
+  assert.deepEqual(await remove(firstId), denied);
+  assert.deepEqual(await remove(firstId, "Bearer invalid"), denied);
+  assert.deepEqual(await remove(firstId, `Bearer ${"x".repeat(43)}`), denied);
+  assert.deepEqual(await remove("invalid", bearer), denied);
+  assert.deepEqual(await remove(legacyId, bearer), denied);
+  assert.deepEqual(await remove(unknownId, bearer), denied);
+  assert.deepEqual(await remove(firstId, bearer), { status: 204, headers });
+  assert.deepEqual(await remove(firstId, bearer), denied);
+  assert.deepEqual([...stored.keys()], [legacyId]);
 });
 
 test("manual request receipts expose only the owned status and current public manual", async (t) => {
