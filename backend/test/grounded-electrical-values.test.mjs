@@ -132,6 +132,13 @@ test("requires an actual kimchi storage temperature rather than a mode or ambien
   }
 });
 
+test("requires a laundry temperature value for numeric requests but permits care-label advice", () => {
+  const request = explicitEvidenceRequest("권장 세탁 온도는 몇 도인가요?");
+  assert.equal(matchesExplicitEvidenceRequest(request, "옷의 취급 표시를 보고 세탁 온도를 선택합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "세탁 온도는 30°C입니다."), true);
+  assert.equal(explicitEvidenceRequest("세탁 온도와 코스는 무엇을 기준으로 선택하나요?"), undefined);
+});
+
 test("requires temperature evidence under the stated environmental condition", () => {
   const request = explicitEvidenceRequest("밤에도 150도를 일정하게 유지해요?");
   assert.deepEqual(request.safetyTopics, ["weatherTemperature"]);

@@ -316,6 +316,7 @@ type RagSearchOptions = {
   revisionIds?: string[];
   modelAlias?: string;
   resolveModelContext?: boolean;
+  categorySlugPath?: string;
 };
 
 async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
@@ -514,6 +515,7 @@ async function retrieveLexicalRagEvidence(
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
           and ($8::uuid[] is null or manual_revisions.id = any($8))
+          ${options.categorySlugPath ? "and categories.slug_path = $10" : ""}
           and manuals.rights_status = any($7::text[])
           and manual_revisions.rights_status = any($7::text[])
           and ${sectionTitle ? `btrim(manual_sections.title) = $10 and manual_chunks.metadata -> 'quoteVerbatim' = 'true'::jsonb` : "topic.body_match"}
@@ -560,7 +562,8 @@ async function retrieveLexicalRagEvidence(
       searchableManualRights,
       options.revisionIds ?? null,
       questionAcronyms(question),
-      ...(sectionTitle ? [sectionTitle] : [])
+      ...(sectionTitle ? [sectionTitle] : []),
+      ...(options.categorySlugPath ? [options.categorySlugPath] : [])
     ]
   );
 
@@ -637,6 +640,7 @@ async function retrieveHybridRagEvidence(
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
           and ($11::uuid[] is null or manual_revisions.id = any($11))
+          ${options.categorySlugPath ? "and categories.slug_path = $" + (localProfile ? 14 : 13) : ""}
           and manuals.rights_status = any($8::text[])
           and manual_revisions.rights_status = any($8::text[])
           and topic.term_count > 0
@@ -719,7 +723,8 @@ async function retrieveHybridRagEvidence(
       localProfile ? maxLocalSemanticDistanceWithKeywordMatch : maxSemanticDistanceWithKeywordMatch,
       options.revisionIds ?? null,
       ...(localProfile ? [localProfile] : []),
-      questionAcronyms(question)
+      questionAcronyms(question),
+      ...(options.categorySlugPath ? [options.categorySlugPath] : [])
     ]
   );
 
@@ -848,12 +853,15 @@ async function retrieveRagEvidence(
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
   const scopedTopic = Boolean(pinned && inferred?.modelAlias && !sharedAliases && !catalogComparison(question));
   const topic = (sharedAliases || scopedTopic ? inferred?.topic : catalogScope?.topic) ?? question;
-  const normalizeTerm = scopedTopic ? normalizeScopedRagTerm : stripIdentifierParticle;
+  const washerDryer = !pinned && !inferred && !catalogComparison(question) &&
+    /^\s*(?:일체형\s*)?세탁(?:기\s*겸\s*|\s*)건조기/u.test(question);
+  const normalizeTerm = scopedTopic || washerDryer ? normalizeScopedRagTerm : stripIdentifierParticle;
   let topicTerms = extractSearchTerms(topic, normalizeTerm);
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   let lexicalTopic = topic;
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds, modelAlias: catalogScope.modelAlias } : { ...options };
+  if (washerDryer) scope.categorySlugPath = "appliances/washer-dryer";
   if (sharedAliases && inferred) {
     scope.revisionIds = inferred.revisionIds.filter((id) => (!options.revisionId || id === options.revisionId) &&
       (!options.revisionIds || options.revisionIds.includes(id)));

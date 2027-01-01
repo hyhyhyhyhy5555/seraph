@@ -28,7 +28,8 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
-| `1.15 세탁기 겸 건조기` | 한국소비자원 · 일체형 세탁건조기 공통 사용요령 | 2025-02-11 품질비교시험 · 한국어 | [보도자료](https://www.kca.go.kr/home/sub.do?menukey=4002&mode=view&no=1003812674) · [첨부 PDF](https://www.kca.go.kr/home/board/download.do?menukey=4002&fno=10045967&bid=00000013&did=1003812674) | 14쪽 중 13쪽 붙임 3 · SHA-256 `bbb13d3b166ecf86846dc03e3f8ebb204b6d199018d4cbd42caf3f4b892ab5b3` | 추출 확인 대기 · 2027-01-01 게시물의 공공누리 제0유형 표시 확인. 사용·관리 지침과 모델별 시험 결과를 구분해 평가한다. |
+| `1.33 주전자` | 한국소비자원 · 무선주전자 공통 사용 주의사항 | 2022-09-20 비교정보 · 한국어 | [브리핑](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603) · [첨부 HWP](https://www.korea.kr/common/download.do?fileId=196968180) | 사용 주의사항 · SHA-256 `f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a` | 추출 확인 대기 · 2027-01-01 텍스트 공공누리 제1유형 표시 확인. 사용과 관리 요령을 대조한 뒤 격리 평가한다. |
+| `1.15 세탁기 겸 건조기` | 한국소비자원 · 일체형 세탁건조기 공통 사용요령 | 2025-02-11 품질비교시험 · 한국어 | [보도자료](https://www.kca.go.kr/home/sub.do?menukey=4002&mode=view&no=1003812674) · [첨부 PDF](https://www.kca.go.kr/home/board/download.do?menukey=4002&fno=10045967&bid=00000013&did=1003812674) | 14쪽 중 13쪽 붙임 3 · SHA-256 `bbb13d3b166ecf86846dc03e3f8ebb204b6d199018d4cbd42caf3f4b892ab5b3` | [개발 DB 등록](#115-세탁기-겸-건조기) · 2027-01-01 게시물의 공공누리 제0유형 표시 확인. 사용·관리 지침을 요약하고 모델별 시험 결과는 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-일체형-세탁건조기-공통-사용요령) |
 | `1.30 전자렌지` | 한국소비자원 · 공통 사용 주의사항 | 2017-06-15 가격·품질 비교정보 · 한국어 | [브리핑](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156209722) · [첨부 HWP](https://www.korea.kr/common/download.do?fileId=186353050) | 붙임 3 · 9개 구간 · SHA-256 `7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b` | [개발 DB 등록](#130-전자렌지) · 2027-01-01 텍스트 이용 조건 공공누리 제1유형 확인. 한글 문서의 사용 주의사항을 발췌해 격리 검증했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-한국소비자원-전자레인지-사용-주의사항) |
 | `1.8 김치냉장고` | 한국소비자원 · 공통 사용요령 | 2023-10-31 김치냉장고 6개 제품 비교정보 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156597066) · [원본 PDF](https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN) | 16쪽 · 물리 15쪽 붙임 3 · SHA-256 `46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb` | [개발 DB 등록](#18-김치냉장고) · 2027-01-01 텍스트의 [공공누리 출처표시](https://www.kogl.or.kr/info/license.do) 조건 확인. 사진과 모델별 비교 결과를 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-한국소비자원-김치냉장고-공통-사용요령) |
 | `1.30 전자렌지` | 미 해군 `NAVSUP P-486` 급식 장비 · 모델 미지정 | Food Service Management Part 2 · S-2-3 · 영어 | [미 해병대 공개본](https://www.marines.mil/portals/1/publications/navsup%20p-486_part_2.pdf#page=364) | 인쇄면 S-9 · 검색 색인에서 운전·청소 지침 확인 | 수집 전 · 2027-01-01 원본 요청 HTTP 403. 파일을 확보하면 판본·물리 쪽·해시와 미국 정부 저작물 여부를 확인한다. 특정 제조사 모델에 연결하지 않는다. |
@@ -237,21 +238,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 14:08:39 KST
+조회 시각 2027-01-01 14:17:17 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 248개 |
-| 등록 판본 | 248개 |
+| 등록 설명서 | 249개 |
+| 등록 판본 | 249개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 241개 |
-| 개발 환경에서 질문 가능한 판본 | 241개 |
-| 공개 환경에서 질문 가능한 설명서 | 63개 |
-| 공개 환경에서 질문 가능한 판본 | 63개 |
-| 전체 청크 | 11,186개 |
+| 개발 환경에서 질문 가능한 설명서 | 242개 |
+| 개발 환경에서 질문 가능한 판본 | 242개 |
+| 공개 환경에서 질문 가능한 설명서 | 64개 |
+| 공개 환경에서 질문 가능한 판본 | 64개 |
+| 전체 청크 | 11,197개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,173개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 241개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,184개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 242개 |
 
 #### 분류별 설명서 집계
 
@@ -259,7 +260,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 62개 | 56개 | 20개 |
+| 가전 | appliances | 63개 | 57개 | 21개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -298,7 +299,7 @@ npm run inventory:manuals -- --write
 | 진공 청소기 | appliances/vacuum | 4개 | 3개 | 1개 |
 | 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
 | 세탁기 | appliances/washer | 10개 | 8개 | 1개 |
-| 세탁기 겸 건조기 | appliances/washer-dryer | 2개 | 2개 | 0개 |
+| 세탁기 겸 건조기 | appliances/washer-dryer | 3개 | 3개 | 1개 |
 | 워터 디스펜서 | appliances/water-dispenser | 0개 | 0개 | 0개 |
 | 정수기 | appliances/water-purifier | 6개 | 5개 | 1개 |
 | 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
@@ -576,6 +577,11 @@ npm run inventory:manuals -- --write
   - 상태: 실제 개발 DB 등록, 공개 질문 가능, 7개 구간·로컬 벡터. 외부 AI 전송 비활성화
 
 ## 1.15 세탁기 겸 건조기
+
+- `공개 라이선스 PDF 발췌` **한국소비자원 일체형 세탁건조기 사용요령 (2025년 공통 지침)**
+  - 발행 기관·판본: 한국소비자원 · 2025-02-11 붙임 3
+  - [매니페스트](../../backend/examples/manual-kca-washer-dryer-2025.json) · 원본 14쪽 중 13쪽 · 발췌와 로컬 벡터 각 11개
+  - 상태: 공개 질문 가능 · 일체형 사용과 관리 지침이며 비교 수치는 시험 조건에 한정한다.
 
 - `실제 PDF` **트롬 오브제컬렉션 워시타워 컴팩트 사용 설명서**
   - 제조사/모델: `LG` / `W10BHN`

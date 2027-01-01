@@ -202,6 +202,12 @@ const safetyTopics = {
     supported: (text: string) => measurementClauses(text).some((clause) => storage.test(clause) &&
       !/주변\s*온도|주위\s*온도|설치\s*장소|실내\s*온도/u.test(clause) && temperatureValue.test(clause))
   },
+  laundryTemperature: {
+    requested: (text: string) => /세탁|빨래|건조/u.test(text) && /온도|몇\s*도/u.test(text) &&
+      /몇\s*도|권장|최대|최소|설정값/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /세탁|빨래|건조/u.test(clause) && temperatureValue.test(clause))
+  },
   temperatureSetting: {
     requested: (text: string) => /온도.{0,12}몇\s*도.{0,8}(?:설정|맞추)|몇\s*도.{0,8}온도\s*설정/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>

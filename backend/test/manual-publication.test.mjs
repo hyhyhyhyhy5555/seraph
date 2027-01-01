@@ -209,6 +209,8 @@ function runRoute({
       if (expectedTerms?.length) return { rows: [] };
       const limit = params[hybridRetrieval ? 6 : 5];
       const revisionIds = params[hybridRetrieval ? 10 : 7];
+      const categoryParam = sql.match(/categories\.slug_path = \$(\d+)/);
+      const category = categoryParam && params[Number(categoryParam[1]) - 1];
       const contentsFilter = sql.includes(${JSON.stringify(`and manual_chunks.content !~* '${contentsListPattern}'`)});
       if (expectContentsFilter !== undefined) {
         assert.equal(contentsFilter, expectContentsFilter);
@@ -218,6 +220,7 @@ function runRoute({
       if (expectedLimit) assert.equal(limit, expectedLimit);
       if (expectedRevisionIds) assert.deepEqual(new Set(revisionIds), new Set(expectedRevisionIds));
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
+        (!category || category === row.categorySlugPath) &&
         (!contentsFilter || !contentsRegex.test(row.content)) &&
         (!revisionIds || revisionIds.includes(row.revisionId))).slice(0, limit) };
     };
@@ -264,6 +267,17 @@ function runRoute({
   assert.equal(result.status, 0, result.stderr || result.error?.message);
   return JSON.parse(result.stdout);
 }
+
+test("a washer-dryer question cannot inherit spin speeds from a standalone washer", () => {
+  for (const hybrid of [false, true]) {
+    const result = runRoute({
+      route: "/api/rag/search", hybrid, scoped: false,
+      question: "세탁건조기의 탈수 속도는 몇 RPM인가요?",
+      rows: [{ ...evidence, categorySlugPath: "appliances/washer", content: "탈수 회전 속도는 500 RPM입니다." }]
+    });
+    assert.deepEqual(result.evidence, []);
+  }
+});
 
 test("catalog keeps metadata and shows only approved parent links without revisions", () => {
   const row = {
