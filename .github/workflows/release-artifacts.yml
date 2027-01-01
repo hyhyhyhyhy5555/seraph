@@ -11,7 +11,7 @@ permissions:
 
 env:
   CI: "true"
-  EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://api.example.invalid' }}
+  EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
 
 jobs:
   package:
@@ -28,6 +28,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+
+      - name: Validate the public API origin
+        run: npm run check:release-api
 
       - name: Install dependencies
         run: npm ci

@@ -143,6 +143,7 @@ bundle ID·Team·App Store Connect 앱이 서로 일치해야 한다. 공개 버
 
 ```bash
 export EXPO_PUBLIC_API_URL='https://<API_HOST>'
+npm run check:release-api
 npx expo prebuild --platform ios
 ```
 

@@ -7,7 +7,9 @@
 | [CI](../.github/workflows/ci.yml) | PR, `main` 푸시, 수동 실행 | 의존성 감사, 타입 검사, 웹·백엔드·Docker 빌드. 웹과 백엔드 파일은 7일간 보관합니다. |
 | [Release artifacts](../.github/workflows/release-artifacts.yml) | `v*` 태그 푸시, 수동 실행 | 웹 정적 파일, 백엔드 빌드·마이그레이션·패키지 파일, `docker load`용 이미지 압축 파일을 30일간 보관합니다. |
 
-두 워크플로는 `.nvmrc`의 Node.js 22.13.1과 `npm ci`를 사용합니다. CI의 웹 빌드에는 `https://api.example.invalid`가 들어갑니다. 릴리스 웹 빌드는 GitHub 저장소 변수 `EXPO_PUBLIC_API_URL`을 사용하며, 비어 있으면 같은 임시 주소를 사용합니다. 실제 배포용 웹 앱은 유효한 HTTPS API 주소로 빌드했는지 확인합니다.
+두 워크플로는 `.nvmrc`의 Node.js 22.13.1과 `npm ci`를 사용합니다. CI의 웹 빌드에는 `https://api.example.invalid`가 들어갑니다. 릴리스는 저장소 변수 `EXPO_PUBLIC_API_URL`을 검사하고 값이 없거나 형식이 잘못되면 빌드를 중단합니다.
+
+릴리스 주소는 공개 HTTPS 호스트와 선택적 포트로 지정합니다. IP 주소, 로컬·예시 도메인, 인증 정보, 경로, 쿼리, 해시와 끝 슬래시는 제외합니다. 맥북에서 배포용 빌드를 만들 때도 환경 변수를 설정하고 `npm run check:release-api`를 실행합니다. 주소 형식을 확인한 뒤 [외부망 접속과 HTTPS](../운영/05-네트워크와HTTPS.md#7-공개-검증)를 검증합니다.
 
 - `seraph-web-*`는 `dist/web`을 담습니다.
 - `seraph-backend-*`는 `dist/backend`, `db/migrations`, `package.json`, `package-lock.json`을 담습니다.

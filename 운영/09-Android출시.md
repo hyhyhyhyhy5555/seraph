@@ -150,6 +150,7 @@ MacBook 터미널, 저장소 루트:
 
 ```bash
 export EXPO_PUBLIC_API_URL='https://<API_HOST>'
+npm run check:release-api
 npm ci
 npm run check
 cd android
