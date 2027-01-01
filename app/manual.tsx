@@ -6,6 +6,7 @@ import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Chip, EmptyState, Icon, Screen, Text } from "@/components/ui";
 import { ManualSaveButton } from "@/features/search/ManualSaveButton";
 import { ApiError, getManualOverview, modelIdentity, parseManualModelAlias, type ManualOverview } from "@/lib/api";
+import { editionLabel } from "@/lib/manualEdition";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -21,14 +22,14 @@ export default function ManualScreen() {
   const modelAlias = parseManualModelAlias(params.modelAlias);
   const revisionId = typeof params.revisionId === "string" ? params.revisionId : params.revisionId && "";
   return <ManualDetail key={JSON.stringify({ id, modelAlias })} id={id} modelAlias={modelAlias}
-    revisionId={revisionId} fromChat={params.returnTo === "chat"} />;
+    revisionId={revisionId} returnTo={params.returnTo} />;
 }
 
-function ManualDetail({ id, modelAlias, revisionId, fromChat }: {
+function ManualDetail({ id, modelAlias, revisionId, returnTo }: {
   id: string;
   modelAlias?: string | null;
   revisionId?: string;
-  fromChat: boolean;
+  returnTo?: string;
 }) {
   const styles = useStyles();
   const router = useRouter();
@@ -56,13 +57,13 @@ function ManualDetail({ id, modelAlias, revisionId, fromChat }: {
 
   function goBack() {
     if (router.canGoBack()) router.back();
-    else router.replace(fromChat ? "/chat" : "/search");
+    else router.replace(returnTo === "chat" ? "/chat" : returnTo === "saved" ? "/saved-manuals" : "/search");
   }
 
   return (
     <Screen scroll contentContainerStyle={styles.page}>
       <Button
-        label={fromChat ? "채팅으로 돌아가기" : router.canGoBack() ? "검색 결과" : "검색으로"}
+        label={returnTo === "chat" ? "채팅으로 돌아가기" : returnTo === "saved" ? "저장 목록으로 돌아가기" : router.canGoBack() ? "검색 결과" : "검색으로"}
         leadingIcon="arrow-back"
         variant="ghost"
         style={styles.back}
@@ -85,14 +86,19 @@ function ManualDetail({ id, modelAlias, revisionId, fromChat }: {
         />
       ) : null}
       {state.status === "ready" ? (
-        <ManualContent manual={state.manual} revisionId={revisionId}
+        <ManualContent manual={state.manual} revisionId={revisionId} returnTo={returnTo}
           modelAlias={modelAlias ? state.manual.matchedModelName ?? undefined : undefined} />
       ) : null}
     </Screen>
   );
 }
 
-function ManualContent({ manual, modelAlias, revisionId }: { manual: ManualOverview; modelAlias?: string; revisionId?: string }) {
+function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
+  manual: ManualOverview;
+  modelAlias?: string;
+  revisionId?: string;
+  returnTo?: string;
+}) {
   const styles = useStyles();
   const { width } = useResponsiveLayout();
   const router = useRouter();
@@ -102,6 +108,7 @@ function ManualContent({ manual, modelAlias, revisionId }: { manual: ManualOverv
   const selectedModelKey = modelAlias && modelIdentity(modelAlias);
   const title = modelAlias ?? (manual.modelName || manual.title);
   const selected = manual.revisions.find((revision) => revision.id === revisionId);
+  const savedLabel = selected ? `${title} · ${editionLabel(selected)}` : title;
   const revisions = revisionId === undefined ? manual.revisions : selected ? [selected] : [];
   const product = [manual.manufacturer?.name, manual.category.name].filter(Boolean).join(" · ");
   const mainSourceUrl = manual.revisions.some((revision) => revision.sourceUrl === manual.sourceUrl) ? null : manual.sourceUrl;
@@ -176,10 +183,18 @@ function ManualContent({ manual, modelAlias, revisionId }: { manual: ManualOverv
             {manual.aiStatus === "pending" ? "AI 질문을 준비하고 있어요." : "이 설명서는 AI 질문을 지원하지 않아요."}
           </Text>
         )}
-        <ManualSaveButton key={JSON.stringify([manual.id, modelAlias])} manual={{ manualId: manual.id, modelAlias, label: title }} style={styles.action} />
+        {revisionId === undefined || selected ? (
+          <ManualSaveButton
+            key={JSON.stringify([manual.id, modelAlias, revisionId])}
+            manual={{ manualId: manual.id, modelAlias, revisionId, label: savedLabel }}
+            style={styles.action}
+          />
+        ) : null}
       </View>
       <View style={styles.revisions}>
-        <Text accessibilityRole="header" variant="title">{revisionId === undefined ? "사용설명서" : "채팅에서 참고한 판본"}</Text>
+        <Text accessibilityRole="header" variant="title">
+          {revisionId === undefined ? "사용설명서" : returnTo === "chat" ? "채팅에서 참고한 판본" : returnTo === "saved" ? "저장한 판본" : "선택한 판본"}
+        </Text>
         {revisionId !== undefined && !selected ? <Text>참고한 판본을 찾지 못했어요.</Text> : null}
         {revisions.map((revision) => {
           const version = revision.softwareVersion || revision.versionLabel || manual.title;
@@ -193,6 +208,14 @@ function ManualContent({ manual, modelAlias, revisionId }: { manual: ManualOverv
               </View>
               <View style={styles.links}>
                 <ManualLinks sourceUrl={revision.sourceUrl} pdfUrl={revision.pdfUrl} onOpen={openLink} />
+                {revisionId === undefined ? (
+                  <Button
+                    label="판본 상세"
+                    accessibilityLabel={`${editionLabel(revision)} 판본 상세`}
+                    variant="secondary"
+                    onPress={() => router.setParams({ revisionId: revision.id })}
+                  />
+                ) : null}
                 {revision.aiStatus === "ready" ? (
                   <Button
                     label="이 판본으로 AI 질문"

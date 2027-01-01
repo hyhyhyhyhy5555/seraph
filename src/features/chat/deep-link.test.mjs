@@ -94,6 +94,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
       View: "View"
     };
     if (name === "@/theme/ThemeProvider") return { createThemedStyles: (create) => () => create({}) };
+    if (name === "@/features/search/ManualSaveButton") return { ManualSaveButton: "ManualSaveButton" };
     if (name === "@/components/ui" || name === "@/features/chat") return new Proxy({}, { get: (_, key) => key });
     if (name === "@/lib/recentManuals") return {
       listRecentManuals: async () => recents,
@@ -849,14 +850,23 @@ test("a cited detail opens only the requested edition and never substitutes anot
   const screen = view();
   const button = (label) => find(screen, "Button", (props) => props.label === label);
   assert.equal(button("이 설명서로 AI 질문"), undefined);
+  assert.deepEqual(find(screen, "ManualSaveButton").manual, {
+    manualId: "a", modelAlias: undefined, revisionId: "english", label: "공용 설명서 · Rev. 2 · iOS 7.1 · 영어 · 16쪽"
+  });
   button("이 판본으로 AI 질문").onPress();
   assert.equal(routes[0].params.revisionId, "english");
   navigate({ id: "a", revisionId: "missing", returnTo: "chat" });
+  assert.equal(find(view(), "ManualSaveButton"), undefined);
   assert.equal(find(view(), "Button", (props) => props.label.includes("AI 질문")), undefined);
   find(view(), "Button", (props) => props.label === "전체 판본 보기").onPress();
   assert.ok(find(view(), "Button", (props) => props.label === "이 설명서로 AI 질문"));
   button("채팅으로 돌아가기").onPress();
   assert.equal(routes[1], "/chat");
+  find(view(), "Button", ({ accessibilityLabel }) => accessibilityLabel?.includes("한국어") && accessibilityLabel.endsWith("판본 상세")).onPress();
+  assert.equal(find(view(), "ManualSaveButton").manual.revisionId, "korean");
+  navigate({ id: "a", revisionId: "korean", returnTo: "saved" });
+  find(view(), "Button", ({ label }) => label === "저장 목록으로 돌아가기").onPress();
+  assert.equal(routes[2], "/saved-manuals");
 });
 
 test("detail displays the confirmed model and keeps it on both chat links", async (t) => {

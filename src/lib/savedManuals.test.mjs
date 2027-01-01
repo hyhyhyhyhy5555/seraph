@@ -33,6 +33,19 @@ test("saving the same model twice is idempotent, while distinct aliases remain i
   assert.deepEqual(JSON.parse(storage.get(otherKey)), [manual(9)]);
 });
 
+test("editions coexist with legacy product bookmarks and only the selected edition is removed", async (t) => {
+  const base = manual(1, { modelAlias: "Pico 2 W" });
+  const first = { ...base, revisionId: manual(2).manualId };
+  const second = { ...base, revisionId: manual(3).manualId };
+  fixture(t, [[key, JSON.stringify([base, { ...base, revisionId: "" }])]]);
+  await setSavedManual({ ...first, revisionId: first.revisionId.toUpperCase() }, true);
+  await setSavedManual(second, true);
+  assert.deepEqual(await listSavedManuals(), [second, first, base]);
+  await setSavedManual(first, false);
+  assert.deepEqual(await listSavedManuals(), [second, base]);
+  await assert.rejects(setSavedManual({ ...base, revisionId: null }, true), /Invalid saved manual/);
+});
+
 test("malformed records are ignored and only bookmark metadata is persisted", async (t) => {
   const good = manual(1, { modelAlias: "  500+  ", sessionToken: "SECRET", question: "private" });
   const storage = fixture(t, [[key, JSON.stringify([null, manual(2, { modelAlias: [] }), manual(3, { manualId: "bad" }), good, good])]]);

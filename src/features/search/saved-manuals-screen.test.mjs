@@ -71,6 +71,20 @@ test("saved list sends the exact manual and model scope through existing detail 
   assert.equal(screen.routes.at(-1), "/search");
 });
 
+test("saved editions keep their scope when reopened for reading and questions", (t) => {
+  const screen = fixture(t);
+  const revisionId = "abcdef00-1111-2222-3333-000000000002";
+  screen.setState({ phase: "ready", manuals: [{ ...saved, revisionId }] });
+  for (const label of ["AI 질문", "설명서 보기"]) {
+    find(screen.view(), "Button", (props) => props.label === label).onPress();
+  }
+  const scope = { modelAlias: saved.modelAlias, revisionId };
+  assert.deepEqual(screen.routes, [
+    { pathname: "/chat", params: { manualId: saved.manualId, ...scope } },
+    { pathname: "/manual", params: { id: saved.manualId, ...scope, returnTo: "saved" } }
+  ]);
+});
+
 test("detail save action reflects local state and allows recovery from storage errors", (t) => {
   const screen = fixture(t);
   const button = () => find(screen.button(), "Button");

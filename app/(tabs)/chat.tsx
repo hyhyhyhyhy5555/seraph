@@ -6,6 +6,7 @@ import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, deleteChatSession, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
+import { editionLabel } from "@/lib/manualEdition";
 import { manualRequestParams } from "@/lib/manualRequests";
 import { clearRecentManuals, listRecentManuals, rememberRecentManual, type RecentManual } from "@/lib/recentManuals";
 import { spacing } from "@/theme/tokens";
@@ -53,12 +54,6 @@ function manualOption(manual: ManualOverview, revision: ManualOverviewRevision):
     versionLabel: revision.versionLabel,
     softwareVersion: revision.softwareVersion
   };
-}
-
-function editionLabel(revision: ManualOverviewRevision) {
-  const language = revision.languageCode === "ko" ? "한국어" : revision.languageCode === "en" ? "영어" : revision.languageCode;
-  return [...new Set([revision.versionLabel, revision.softwareVersion, language, revision.pageCount && `${revision.pageCount}쪽`])]
-    .filter(Boolean).join(" · ") || "판본";
 }
 
 export default function ChatScreen() {

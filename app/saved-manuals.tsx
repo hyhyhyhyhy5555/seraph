@@ -46,9 +46,15 @@ function SavedManuals() {
               <Text variant="heading">{manual.label}</Text>
               <View style={styles.actions}>
                 <Button label="AI 질문" accessibilityLabel={`${manual.label} AI 질문`} leadingIcon="sparkles-outline"
-                  onPress={() => router.push({ pathname: "/chat", params: { manualId: manual.manualId, modelAlias: manual.modelAlias } })} />
+                  onPress={() => router.push({ pathname: "/chat", params: {
+                    manualId: manual.manualId, modelAlias: manual.modelAlias,
+                    ...(manual.revisionId && { revisionId: manual.revisionId })
+                  } })} />
                 <Button label="설명서 보기" accessibilityLabel={`${manual.label} 설명서 보기`} variant="secondary"
-                  onPress={() => router.push({ pathname: "/manual", params: { id: manual.manualId, modelAlias: manual.modelAlias } })} />
+                  onPress={() => router.push({ pathname: "/manual", params: {
+                    id: manual.manualId, modelAlias: manual.modelAlias,
+                    ...(manual.revisionId && { revisionId: manual.revisionId, returnTo: "saved" })
+                  } })} />
                 <Button label="삭제" accessibilityLabel={`${manual.label} 저장 내역 삭제`} variant="ghost"
                   disabled={saving} onPress={() => void update(manual, false)} />
               </View>

@@ -5,6 +5,7 @@ import { API_URL, modelIdentity, parseManualModelAlias } from "./api";
 export type SavedManual = {
   manualId: string;
   modelAlias?: string;
+  revisionId?: string;
   label: string;
 };
 
@@ -13,17 +14,23 @@ const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 function readManual(value: unknown): SavedManual | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { manualId, modelAlias, label } = value as Record<string, unknown>;
+  const { manualId, modelAlias, revisionId, label } = value as Record<string, unknown>;
   if (typeof manualId !== "string" || !uuid.test(manualId) || typeof label !== "string" ||
+      (revisionId !== undefined && (typeof revisionId !== "string" || !uuid.test(revisionId))) ||
       !label.trim() || label.length > 512 || /[\u0000-\u001f\u007f]/u.test(label) ||
       (modelAlias !== undefined && typeof modelAlias !== "string")) return null;
   const alias = parseManualModelAlias(modelAlias);
   if (alias === null) return null;
-  return { manualId: manualId.toLowerCase(), ...(alias ? { modelAlias: alias } : {}), label: label.trim() };
+  return {
+    manualId: manualId.toLowerCase(),
+    ...(alias ? { modelAlias: alias } : {}),
+    ...(typeof revisionId === "string" ? { revisionId: revisionId.toLowerCase() } : {}),
+    label: label.trim()
+  };
 }
 
-export function savedManualKey(manual: Pick<SavedManual, "manualId" | "modelAlias">) {
-  return JSON.stringify([manual.manualId.toLowerCase(), modelIdentity(manual.modelAlias ?? "")]);
+export function savedManualKey(manual: Pick<SavedManual, "manualId" | "modelAlias" | "revisionId">) {
+  return JSON.stringify([manual.manualId.toLowerCase(), modelIdentity(manual.modelAlias ?? ""), manual.revisionId?.toLowerCase()]);
 }
 
 async function readStoredManuals() {
