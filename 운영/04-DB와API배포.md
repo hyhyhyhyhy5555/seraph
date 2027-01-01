@@ -38,6 +38,35 @@ DB 리소스는 `seraph-db-admin`의 두 키를 참조한다. 별도 DB 앱 역�
 
 마이그레이션 환경 파일에는 명시적인 관리자 접속 URI를 `MIGRATION_DATABASE_URL`로 넣는다. 이 주소는 staging DB 서비스와 초기화·변경 권한이 있는 역할을 가리킨다. 앱 실행 환경과는 다른 Secret을 써서 마이그레이션 Pod에만 주입한다.
 
+### API 전용 DB 계정
+
+마이그레이션을 적용한 뒤 전용 로그인 역할을 만든다. 기존 권한을 가진 역할을 재사용하면 이전 권한이 남으므로 별도 역할을 준비한다. 아래 명령은 관리자 환경에서 실행하며 `psql` 접속 정보는 미리 지정한다. 비밀번호는 `\password` 프롬프트에서 입력한다.
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -d seraph
+```
+
+```sql
+CREATE ROLE seraph_api LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+\password seraph_api
+\q
+```
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -d seraph -v api_role=seraph_api -f deploy/k3s/api-role.sql
+```
+
+[권한 SQL](../deploy/k3s/api-role.sql)은 관리자·소유자·다른 역할의 구성원을 거부한다. 카탈로그와 로컬 벡터는 조회만 허용한다. 앱은 문의와 설명서 요청, 채팅을 접수하고 본인 기록을 삭제할 수 있다. 설명서 요청의 제조사·모델명 수정과 신고 중복 접수에 필요한 열만 갱신할 수 있다. 기존 역할 권한과 PUBLIC 권한을 확인하고 앱 계정으로 접속해 다음 결과를 대조한다.
+
+```sql
+SELECT current_user, has_schema_privilege(current_user, 'public', 'CREATE') AS can_create,
+  has_table_privilege(current_user, 'public.manuals', 'UPDATE') AS can_edit_catalog,
+  has_column_privilege(current_user, 'public.manual_requests', 'status', 'UPDATE') AS can_change_status,
+  has_column_privilege(current_user, 'public.chat_answer_reports', 'reviewed_at', 'UPDATE') AS can_review;
+```
+
+앱 계정은 네 권한 모두 `false`여야 한다. 새 API 배포 후 `/health`, 검색, 채팅·신고와 접수·삭제를 검증한다. 수집과 검토는 관리자 환경에서 진행한다. [맥북 검증 기록](12-작업기록과점검표.md#2027-01-01-api-전용-db-권한)
+
 ## 3. DB 리소스 설계
 
 - 일반 ClusterIP Service `seraph-postgres`: 앱의 DB 접속 주소, port 5432.
