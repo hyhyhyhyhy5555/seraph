@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 
 import {
   Badge,
@@ -12,6 +12,7 @@ import {
   Text
 } from "@/components/ui";
 import type { ManualSummary } from "@/lib/api";
+import { useManualLink } from "@/lib/useManualLink";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -73,6 +74,7 @@ type ManualCardProps = {
 
 function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
   const styles = useStyles();
+  const { linkError, openLink } = useManualLink();
   const image = getProductImage(manual.category.name);
   const isSample = manual.sourceType === "sample";
   const isPending = manual.ingestionStatus === "pending";
@@ -124,7 +126,8 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
               variant="link"
               size="sm"
               trailingIcon="open-outline"
-              onPress={() => void Linking.openURL(manual.sourceUrl!)}
+              accessibilityLabel={`${manual.title}, 원문`}
+              onPress={() => openLink(manual.sourceUrl!)}
             />
           ) : null}
           {manual.pdfUrl ? (
@@ -133,7 +136,8 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
               variant="secondary"
               size="sm"
               leadingIcon="document-outline"
-              onPress={() => void Linking.openURL(manual.pdfUrl!)}
+              accessibilityLabel={`${manual.title}, PDF`}
+              onPress={() => openLink(manual.pdfUrl!)}
             />
           ) : null}
           {ask ? (
@@ -147,6 +151,7 @@ function ManualCard({ manual, onAskManual, twoColumns }: ManualCardProps) {
           ) : aiStatusLabel ? <Text variant="caption" color="textSecondary">{aiStatusLabel}</Text> : null}
         </View>
       ) : null}
+      {linkError ? <Text accessibilityRole="alert" color="danger">설명서 링크를 열지 못했어요.</Text> : null}
     </Card>
   );
 }

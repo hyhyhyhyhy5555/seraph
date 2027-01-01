@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Chip, EmptyState, Icon, Screen, Text } from "@/components/ui";
@@ -8,6 +8,7 @@ import { ManualSaveButton } from "@/features/search/ManualSaveButton";
 import { ApiError, getManualOverview, modelIdentity, parseManualModelAlias, type ManualOverview } from "@/lib/api";
 import { editionChoicesFor } from "@/lib/manualEdition";
 import { savedManualLabel } from "@/lib/savedManuals";
+import { useManualLink } from "@/lib/useManualLink";
 import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useHydrated, useResponsiveLayout } from "@/theme/responsive";
 import { radii, spacing } from "@/theme/tokens";
@@ -103,7 +104,7 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
   const styles = useStyles();
   const { width } = useResponsiveLayout();
   const router = useRouter();
-  const [linkError, setLinkError] = useState(false);
+  const { linkError, openLink } = useManualLink();
   const [modelsOpen, setModelsOpen] = useState(false);
   const modelOptions = manual.modelOptions ?? [];
   const selectedModelKey = modelAlias && modelIdentity(modelAlias);
@@ -122,16 +123,6 @@ function ManualContent({ manual, modelAlias, revisionId, returnTo }: {
     setModelsOpen(false);
     if ((nextAlias && modelIdentity(nextAlias)) !== selectedModelKey) {
       router.setParams({ modelAlias: nextAlias, ...(revisionId !== undefined && { revisionId: undefined }) });
-    }
-  }
-
-  async function openLink(url: string) {
-    setLinkError(false);
-    try {
-      if (!/^https?:\/\//i.test(url)) throw new Error("Unsupported link protocol");
-      await Linking.openURL(url);
-    } catch {
-      setLinkError(true);
     }
   }
 

@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 const listPath = require.resolve("./ChatMessageList.tsx");
+const linkPath = require.resolve("../../lib/useManualLink.ts");
 const buttonPath = require.resolve("../../components/ui/Button.tsx");
 const excerpt = "전원 버튼을 3초간 누르세요.\n\n표시등이 켜지면 손을 떼세요.";
 const attribution = {
@@ -90,9 +91,11 @@ function fixture(t) {
   });
 
   delete require.cache[listPath];
+  delete require.cache[linkPath];
   delete require.cache[buttonPath];
   t.after(() => {
     delete require.cache[listPath];
+    delete require.cache[linkPath];
     delete require.cache[buttonPath];
   });
   const { ChatMessageList } = require(listPath);

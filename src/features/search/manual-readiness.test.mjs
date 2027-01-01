@@ -8,14 +8,20 @@ const jsx = (type, props) => ({ type, props });
 const manual = { id: "manual", title: "Fixture manual", modelName: "Fixture model", matchedModelName: "Fixture variant",
   category: { name: "노트북" } };
 
-test("manual cards show readiness and only open chat when the API confirms it", (t) => {
+test("manual cards show readiness and only open chat when the API confirms it", async (t) => {
   let width = 320;
+  let error = false;
+  const opened = [];
   const load = Module._load;
   t.mock.method(Module, "_load", function (name, ...args) {
+    if (name === "react") return { useState: () => [error, (value) => { error = value; }] };
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
     if (name === "expo-router") return { Link: "Link" };
     if (name === "react-native") return { ActivityIndicator: "ActivityIndicator", Image: "Image", Pressable: "Pressable", View: "View",
-      Linking: { openURL() {} }, Platform: { select: (options) => options.default }, StyleSheet: { create: (styles) => styles } };
+      Linking: { async openURL(url) {
+        opened.push(url);
+        if (url.endsWith(".pdf")) throw new Error("Cannot open");
+      } }, Platform: { select: (options) => options.default }, StyleSheet: { create: (styles) => styles } };
     if (name === "@/components/ui") return new Proxy({}, { get: (_, key) => key });
     if (name === "@/theme/ThemeProvider") return { createThemedStyles: (read) => () => read({}) };
     if (name === "@/theme/responsive") return { useResponsiveLayout: () => ({ width }) };
@@ -41,6 +47,16 @@ test("manual cards show readiness and only open chat when the API confirms it", 
     }
   }
   assert.deepEqual(asked, [{ ...manual, aiStatus: "ready" }, { ...manual, aiStatus: "ready" }]);
+  const sourceUrl = "https://example.test/guide";
+  const pdfUrl = "https://example.test/guide.pdf";
+  const view = ManualList({ manuals: [{ ...manual, sourceUrl, pdfUrl }] });
+  const card = find(view, "ManualCard");
+  const render = () => card.type(card.props);
+  await find(render(), "Button", ({ label }) => label === "PDF").props.onPress();
+  assert.ok(find(render(), "Text", ({ accessibilityRole }) => accessibilityRole === "alert"));
+  await find(render(), "Button", ({ label }) => label === "원문").props.onPress();
+  assert.equal(find(render(), "Text", ({ accessibilityRole }) => accessibilityRole === "alert"), undefined);
+  assert.deepEqual(opened, [pdfUrl, sourceUrl]);
 });
 
 function find(tree, type, predicate = () => true) {

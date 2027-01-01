@@ -1,11 +1,12 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
 import { Button, Card, Icon, Text } from "@/components/ui";
 import type { ChatManualOption, RagCitation } from "@/lib/api";
+import { useManualLink } from "@/lib/useManualLink";
 import { createThemedStyles, useThemeColors } from "@/theme/ThemeProvider";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
@@ -227,22 +228,13 @@ function CitationCard({ entries, identifyActions, onOpenManual }: {
   onOpenManual?: () => void;
 }) {
   const styles = useStyles();
-  const [linkError, setLinkError] = useState(false);
+  const { linkError, openLink } = useManualLink();
   const { citation } = entries[0];
   const software = citation.softwareVersion && citation.softwareVersion !== citation.versionLabel
     ? `소프트웨어 ${citation.softwareVersion}` : null;
   const details = [citation.manufacturerName, citation.modelName, citation.versionLabel, software].filter(Boolean).join(" · ");
   const identity = [citation.title, citation.versionLabel, software].filter(Boolean).join(", ");
   const attribution = entries.find((entry) => entry.citation.attribution)?.citation.attribution;
-
-  async function openLink(url: string) {
-    setLinkError(false);
-    try {
-      await Linking.openURL(url);
-    } catch {
-      setLinkError(true);
-    }
-  }
 
   return (
     <Card padding="sm" variant="outlined" style={styles.citationCard}>
