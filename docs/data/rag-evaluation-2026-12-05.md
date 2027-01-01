@@ -824,3 +824,10 @@ Madhukar Temba의 로봇 청소기 v2는 제작자 README와 PDF의 v2 관련 42
 - 두 경로에서 각각 22/22로 답변 12건과 보류 10건을 확인했습니다. 빵이 걸릴 때 전원을 분리하는 지침과 손·금속 도구 사용 금지가 같은 구간에 인용됐습니다. 제품 미선택 8건과 직접 검색 15건도 통과했습니다. 토스터 보증 질문에 다른 제품의 보증 기간이 인용되던 문제를 분류 제한으로 수정했습니다.
 - 기존 제빵기 질문에서 빵틀 장착 위치 대신 반죽 과정이 인용돼 장착 근거를 따로 확인하도록 수정했습니다. 생성 모델을 끈 하이브리드 검색도 814문항을 통과했습니다. 최초 추가 검사에 사용한 포트 4787은 평가 스크립트의 허용 목록에 없어 4788에서 다시 실행했습니다.
 - 기존 회귀 814문항을 키워드와 로컬 생성 포함 하이브리드에서 각각 통과했습니다. 개발 DB에 발췌와 로컬 벡터 각 5개를 등록하고 판본 재사용, 기존 Gemini 벡터 집계 해시와 운영 설정에서 직접 검색 15건을 확인했습니다. [집계](manual-inventory.md#개발-db-집계)
+
+## 2027-01-01 GNOME 프린터 일반 사용 안내
+
+- GNOME Help의 [연결](https://help.gnome.org/gnome-help/printing-setup.html), [기본 프린터](https://help.gnome.org/gnome-help/printing-setup-default-printer.html), [작업 관리](https://help.gnome.org/gnome-help/printing-cancel-job.html), [잉크 확인](https://help.gnome.org/gnome-help/printing-inklevel.html), [용지 걸림](https://help.gnome.org/gnome-help/printing-paperjam.html)에서 `gnome-51` 편집 링크와 기여자, 라이선스를 확인했습니다. [한국어 요약 7개 구간](../../backend/examples/manual-gnome-printer-51.json)에 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)을 적용했습니다.
+- 최초 키워드와 로컬 하이브리드 모두 16/24였습니다. 연결과 네트워크 등록, 인쇄 재개와 작업 취소를 구분하고 카트리지 교체와 인쇄량, 해상도에 해당 근거를 요구했습니다. 일반 프린터 보증 질문에 다른 제품의 근거를 인용하던 문제를 수정했습니다.
+- 두 경로에서 각각 24/24로 답변 15건과 보류 9건을 확인했습니다. 제품 미선택 8건, 직접 검색 22건을 통과했습니다. Windows와 macOS를 명시한 추가 질문 4건은 채팅과 직접 검색 모두 다른 환경의 인용을 보류했습니다.
+- 기존 회귀 836문항을 두 경로에서 각각 통과했습니다. 개발 DB에 발췌와 로컬 벡터 각 7개를 등록하고 판본 재사용, 기존 Gemini 벡터 집계 해시와 운영 설정에서 직접 검색 22건을 확인했습니다. [집계](manual-inventory.md#개발-db-집계)

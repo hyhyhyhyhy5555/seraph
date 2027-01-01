@@ -21,6 +21,14 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/프린터/u.test(topic) && /켠|켜고/u.test(topic) && /연결/u.test(topic)) {
+    expanded.add("케이블");
+    expanded.add("전원");
+  }
+  if (/인쇄/u.test(topic) && /일시\s*정지|재개/u.test(topic)) {
+    expanded.add("일시 정지");
+    expanded.add("재개");
+  }
   if (/사용하기\s*전|사용\s*전/u.test(topic) && /점검|확인/u.test(topic)) {
     expanded.add("시작하기 전에");
     expanded.add("정상 작동");

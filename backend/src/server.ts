@@ -835,6 +835,7 @@ function preferCompleteControlEvidence(question: string, evidence: RagEvidence[]
 }
 
 function explicitCategory(question: string) {
+  if (/^\s*(?:gnome\s*)?프린터/iu.test(question)) return "computer/printer";
   if (/^\s*토스터/u.test(question)) return "appliances/toaster";
   if (/^\s*제빵\s*기/u.test(question)) return "appliances/bread-maker";
   if (/^\s*(?:스팀\s*)?다리미/u.test(question)) return "appliances/iron";

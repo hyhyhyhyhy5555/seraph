@@ -272,6 +272,24 @@ test("priority disinfection timing requires source evidence for when disinfectio
   assert.equal(explicitEvidenceRequest("소독은 어떻게 하나요?"), undefined);
 });
 
+test("does not substitute printer status for a replacement procedure or a print specification", () => {
+  const status = "프린터 설정에서 잉크나 토너 잔량을 확인합니다.";
+  for (const [question, evidence] of [
+    ["윈도우에서 프린터 추가는 어디서 하나요?", "Windows의 프린터 설정에서 추가합니다."],
+    ["맥에서 프린터를 어떻게 추가하나요?", "macOS의 프린터 설정에서 추가합니다."],
+    ["잉크 카트리지를 어떻게 교체하나요?", "잉크 카트리지를 분리합니다."],
+    ["프린터 인쇄 해상도는 몇 dpi인가요?", "최대 인쇄 해상도는 600 dpi입니다."],
+    ["분당 몇 장까지 인쇄하나요?", "인쇄 속도는 분당 20장입니다."],
+    ["토너는 몇 장을 인쇄할 수 있나요?", "토너 한 개로 2,000장 인쇄할 수 있습니다."],
+    ["프린터의 한 달 최대 인쇄량은 몇 장인가요?", "월간 인쇄량은 500장입니다."],
+    ["멈춘 인쇄 작업은 어떻게 재개하나요?", "작업 대화 상자에서 일시 정지 또는 재개 버튼을 선택합니다."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(request, status), false, question);
+    assert.equal(matchesExplicitEvidenceRequest(request, evidence), true, question);
+  }
+});
+
 test("requires a matching action or measurement instead of a nearby toaster excerpt", () => {
   const slot = "슬롯 하나에 식빵 한 장씩 넣습니다.";
   const warning = "전원이 연결되어 있으면 슬롯에 손이나 금속 도구를 넣지 않습니다.";

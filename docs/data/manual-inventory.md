@@ -28,6 +28,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `3.2 프린터` | GNOME Help 기여자 · GNOME 프린터 사용 안내 | GNOME 51 · 영어 · 2027-01-01 확인 | [프린터 연결](https://help.gnome.org/gnome-help/printing-setup.html) | 웹 본문 5건 · [출처별 해시](../../backend/examples/manual-gnome-printer-51.json) | [개발 DB 등록](#32-프린터) · 텍스트 CC BY-SA 3.0 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-gnome-프린터-일반-사용-안내) |
 | `3.2 프린터` | Ubuntu Documentation Team · Ubuntu 환경의 일반 프린터 사용 안내 | 영어 · 판본 확인 대기 | [인쇄 목차](https://help.ubuntu.com/stable/ubuntu-help/printing.html.en) · [프린터 연결](https://help.ubuntu.com/stable/ubuntu-help/printing-setup.html.en) | 원문 확보 대기 | 2027-01-01 [공통 라이선스](https://help.ubuntu.com/legal.html) 검색 결과에서 CC BY-SA 4.0 확인. 연결 페이지와 권리 원문 요청은 HTTP 503이었다. 판본·개별 예외·기여자와 해시 확인 후 평가한다. |
 | `1.37 토스터` | Wikibooks 기여자 · 토스터 일반 사용 안내 | 2023-12-13 · oldid 4350003 · 영어 | [고정 판본](https://en.wikibooks.org/wiki/Cookbook:Toasting?oldid=4350003) | 웹 본문 · SHA-256 `174ea8ba5451a445de2a3ddc26f07c5dcaae56059bb4e3e3a608698428298419` | [개발 DB 등록](#137-토스터) · 텍스트 CC BY-SA 4.0 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-토스터-일반-사용-안내) |
 | `1.31 제빵기` | Wikibooks 기여자 · 제빵기 일반 사용 안내 | 2024-06-21 · oldid 4417165 · 영어 | [고정 판본](https://en.wikibooks.org/w/index.php?title=Cookbook:Bread_Machine&oldid=4417165) | 웹 본문 · SHA-256 `914b0eff9bdf632214b40308e49a9bcf32ebc7b3a196037ff94bdad1cb73cba3` | [개발 DB 등록](#131-제빵기) · 텍스트 CC BY-SA 4.0 · [평가](rag-evaluation-2026-12-05.md#2027-01-01-제빵기-일반-사용-안내) |
@@ -246,27 +247,27 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 15:53:12 KST
+조회 시각 2027-01-01 16:42:21 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 257개 |
-| 등록 판본 | 257개 |
+| 등록 설명서 | 258개 |
+| 등록 판본 | 258개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 250개 |
-| 개발 환경에서 질문 가능한 판본 | 250개 |
-| 공개 환경에서 질문 가능한 설명서 | 72개 |
-| 공개 환경에서 질문 가능한 판본 | 72개 |
-| 전체 청크 | 11,239개 |
+| 개발 환경에서 질문 가능한 설명서 | 251개 |
+| 개발 환경에서 질문 가능한 판본 | 251개 |
+| 공개 환경에서 질문 가능한 설명서 | 73개 |
+| 공개 환경에서 질문 가능한 판본 | 73개 |
+| 전체 청크 | 11,246개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,226개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 250개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,233개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 251개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 38개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 39개입니다.
 
-- 미등록 18개 — 커피 머신 · 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 티 머신 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛 · 프린터 · TV
+- 미등록 17개 — 커피 머신 · 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 티 머신 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛 · TV
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -319,13 +320,13 @@ npm run inventory:manuals -- --write
 | 정수기 | appliances/water-purifier | 6개 | 5개 | 1개 |
 | 창 클리너 | appliances/window-cleaner | 0개 | 0개 | 0개 |
 | 와인 캐비닛 | appliances/wine-cabinet | 0개 | 0개 | 0개 |
-| 컴퓨터/주변기기 | computer | 85개 | 85개 | 28개 |
+| 컴퓨터/주변기기 | computer | 86개 | 86개 | 29개 |
 | 3D 프린터 | computer/3d-printer | 2개 | 2개 | 2개 |
 | 디스플레이 | computer/display | 2개 | 2개 | 2개 |
 | 확장 보드 | computer/expansion-board | 1개 | 1개 | 1개 |
 | 입력 장치 | computer/input-device | 4개 | 4개 | 4개 |
 | 노트북 | computer/laptop | 61개 | 61개 | 4개 |
-| 프린터 | computer/printer | 0개 | 0개 | 0개 |
+| 프린터 | computer/printer | 1개 | 1개 | 1개 |
 | 디지털/모바일 | digital-mobile | 94개 | 93개 | 8개 |
 | 카메라 | digital-mobile/camera | 3개 | 3개 | 3개 |
 | 현미경 | digital-mobile/microscope | 1개 | 1개 | 1개 |
@@ -938,7 +939,8 @@ npm run inventory:manuals -- --write
 
 ## 3.2 프린터
 
-- 일반 프린터의 등록·공개 수는 [분류별 설명서 집계](#분류별-설명서-집계)에서 확인한다.
+- `공개 라이선스 웹 문서` **GNOME 프린터 일반 사용 안내 (GNOME 51)**
+  - GNOME 51의 영어 사용자 안내 5개 페이지를 한국어로 요약했다. 프린터 연결·기본 설정·작업 관리·잉크 확인·용지 걸림 7개 구간에 CC BY-SA 3.0을 적용했다. 원문 해시와 기여자는 매니페스트에서 확인한다. [매니페스트](../../backend/examples/manual-gnome-printer-51.json)
 
 ## 3.3 입력 장치
 

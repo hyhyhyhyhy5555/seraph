@@ -188,7 +188,45 @@ const deviceVersions = (text: string) => new Set([...text.matchAll(/버전\s*(\d
 const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suitable|use|used|operate|operation)\b/iu;
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
+function printerPlatform(platform: RegExp) {
+  const matches = (text: string) => /프린터|인쇄/u.test(text) && platform.test(text);
+  return { requested: matches, supported: matches };
+}
+
 const safetyTopics = {
+  windowsPrinting: printerPlatform(/윈도우|\bwindows\b/iu),
+  macPrinting: printerPlatform(/맥(?:북|에서|용|OS)|\bmac(?:os|book)?\b/iu),
+  printerConnection: {
+    requested: (text: string) => /프린터/u.test(text) && /켠|켜고|케이블/u.test(text) && /연결/u.test(text),
+    supported: (text: string) => /케이블/u.test(text) && /연결/u.test(text)
+  },
+  printPause: {
+    requested: (text: string) => /인쇄/u.test(text) && /일시\s*정지|멈춘\s*인쇄|작업.{0,12}재개/u.test(text),
+    supported: (text: string) => /일시\s*정지/u.test(text) && /작업|인쇄/u.test(text)
+  },
+  cartridgeReplacement: {
+    requested: (text: string) => /카트리지|토너|잉크/u.test(text) && /교체|갈아|갈기/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /카트리지|토너|잉크/u.test(clause) && /교체|갈아|분리|장착/u.test(clause))
+  },
+  printResolution: {
+    requested: (text: string) => /프린터|인쇄/u.test(text) && /해상도|dpi/iu.test(text),
+    supported: (text: string) => /\d[\d, ]*\s*dpi/iu.test(text)
+  },
+  printRate: {
+    requested: (text: string) => /인쇄|프린터/u.test(text) && /분당|1분에/u.test(text) && /몇\s*장|속도/u.test(text),
+    supported: (text: string) => /\d[\d, ]*\s*ppm|(?:분당|1분에)\s*\d[\d, ]*\s*장/iu.test(text)
+  },
+  printYield: {
+    requested: (text: string) => /토너|잉크|카트리지/u.test(text) && /몇\s*장|인쇄량/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /토너|잉크|카트리지/u.test(clause) && /\d[\d, ]*\s*(?:장|페이지)/u.test(clause))
+  },
+  monthlyPrintVolume: {
+    requested: (text: string) => /인쇄|프린터/u.test(text) && /한\s*달|월간|월\s*최대/u.test(text) && /인쇄량|몇\s*장/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /한\s*달|월간|월\s*최대/u.test(clause) && /\d[\d, ]*\s*(?:장|페이지)/u.test(clause))
+  },
   breadPanMount: {
     requested: (text: string) => /빵틀/u.test(text) && /장착|끼우|끼워/u.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>
