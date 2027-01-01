@@ -258,7 +258,7 @@ function runRoute({
     handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
       body: { question, ...selector, categoryId, externalAiConsent, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
-        if (externalEmbedding) assert.equal(externalEmbeddings, route === "/api/rag/search" || externalAiConsent === true ? 1 : 0);
+        if (externalEmbedding) assert.equal(externalEmbeddings, externalAiConsent === true ? 1 : 0);
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (expectedCatalogAlias) assert.ok(catalogLookups > 0);
         if (aliasScope) assert.equal(aliasLookups, 1);
@@ -313,8 +313,15 @@ test("chat requires explicit consent for Gemini embeddings and generation", () =
     assert.equal(result.generationRequests.length, externalAiConsent ? 1 : 0);
     assert.ok(result.answer.includes(externalAiConsent ? generatedAnswer : evidence.content));
   }
-  const diagnostic = runRoute({ route: "/api/rag/search", rows: [evidence], externalEmbedding: true });
-  assert.equal(diagnostic.evidence.length, 1);
+});
+
+test("direct search requires explicit consent for Gemini embeddings and still returns evidence without it", () => {
+  for (const externalAiConsent of [undefined, false, true]) {
+    const result = runRoute({
+      route: "/api/rag/search", rows: [evidence], externalEmbedding: true, externalAiConsent
+    });
+    assert.equal(result.evidence.length, 1);
+  }
 });
 
 test("chat keeps the selected category and its descendants across retrieval and follow-ups", () => {

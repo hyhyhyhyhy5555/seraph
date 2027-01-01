@@ -141,6 +141,7 @@ test("route groups enforce separate capacities before parsing, with CORS and cou
   await status(session, "DELETE", 404);
   await limited("/api/manual-requests", 60);
   now = 135_000;
+  await status("/api/rag/search", "POST", 400, { ...aiQuestion, externalAiConsent: "true" });
   const beforeBlankProduct = queries;
   await status("/api/manual-requests", "POST", 400, { productName: " \t\n " });
   assert.equal(queries, beforeBlankProduct);

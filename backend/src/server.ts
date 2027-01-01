@@ -2635,6 +2635,7 @@ const defaultRagEvidenceLimit = 5;
 
 const ragSearchSchema = z.object({
   question: z.string().min(1).max(12000),
+  externalAiConsent: z.boolean().optional(),
   limit: z.number().int().min(1).max(maxRagEvidence).optional(),
   manualId: z.string().uuid().optional(),
   revisionId: z.string().uuid().optional()
@@ -2656,7 +2657,12 @@ app.post(
   ragSearchPath,
   asyncHandler(async (request, response) => {
     const body = ragSearchSchema.parse(request.body);
-    const scope = { manualId: body.manualId, revisionId: body.revisionId, resolveModelContext: true, allowExternalAi: true };
+    const scope = {
+      manualId: body.manualId,
+      revisionId: body.revisionId,
+      resolveModelContext: true,
+      allowExternalAi: body.externalAiConsent === true
+    };
     const requestedEvidence = explicitEvidenceRequest(body.question);
     const waterRequest = explicitEvidenceRequest(body.question, true);
     const needsTargetedEvidence = requestedEvidence?.errorCodes || requestedEvidence?.supplyCurrent || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || requestedEvidence?.initialWaterTreatment || waterRequest?.priorityDisinfection || requestedEvidence?.certification || requestedEvidence?.flowMeasurement || requestedEvidence?.spin || requestedEvidence?.safetyTopics?.length || requestedEvidence?.versions;
