@@ -36,11 +36,11 @@ const pageSize = 6;
 export type ProductFilter = { category?: Category; query: string; offset: number };
 type ProductLookup = { filter: ProductFilter; manuals: ManualSummary[] | null };
 
-function subtreeReadyCount(category: Category): number | undefined {
-  if (category.aiReadyCount === undefined) return undefined;
-  let count = category.aiReadyCount;
+function subtreeReadyCount(category: Category, field: "aiReadyCount" | "selectionOnlyCount" = "aiReadyCount"): number | undefined {
+  let count = category[field];
+  if (count === undefined) return undefined;
   for (const child of category.children) {
-    const childCount = subtreeReadyCount(child);
+    const childCount = subtreeReadyCount(child, field);
     if (childCount === undefined) return undefined;
     count += childCount;
   }
@@ -104,8 +104,11 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
 
   const manuals = lookup?.filter === filter ? lookup.manuals : undefined;
   const hasNextPage = (manuals?.length ?? 0) > pageSize;
-  const needsSelection = Boolean(filter.category && !filter.query.trim() && filter.offset === 0 &&
-    manuals?.length && !hasNextPage && manuals.every((manual) => manual.requiresExplicitSelection));
+  const category = filter.category;
+  const selectionCount = category && subtreeReadyCount(category, "selectionOnlyCount");
+  const needsSelection = Boolean(category && !filter.query.trim() && manuals?.length &&
+    manuals.every((manual) => manual.requiresExplicitSelection) &&
+    (selectionCount === undefined ? filter.offset === 0 && !hasNextPage : selectionCount === subtreeReadyCount(category)));
   const visibleCount = isCompact ? 6 : 10;
   const visibleCategories = categories?.filter((item, index) => expanded || index < visibleCount || item.id === filter.category?.id);
 

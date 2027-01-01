@@ -46,6 +46,7 @@ type CategoryRow = {
   sort_order: number;
   manual_count: number;
   ai_ready_count: number;
+  selection_only_count: number;
 };
 
 type CategoryNode = {
@@ -59,6 +60,7 @@ type CategoryNode = {
   sortOrder: number;
   manualCount: number;
   aiReadyCount: number;
+  selectionOnlyCount: number;
   children: CategoryNode[];
 };
 
@@ -210,6 +212,7 @@ function buildCategoryTree(rows: CategoryRow[]) {
       sortOrder: row.sort_order,
       manualCount: row.manual_count,
       aiReadyCount: row.ai_ready_count,
+      selectionOnlyCount: row.selection_only_count,
       children: []
     });
   }
@@ -452,6 +455,8 @@ type RagEvidenceRow = Omit<RagEvidence, "attribution" | "pdfPageUrl"> & {
   manualRightsStatus: string;
   revisionRightsStatus: string;
 };
+
+const selectionOnly = "revision.metadata -> 'requiresExplicitSelection' is not distinct from 'true'::jsonb";
 
 function explicitSelectionFilter({ manualId, revisionId, modelAlias }: RagSearchOptions) {
   // A category alone cannot establish that a historical procedure applies to the user's device.
@@ -1339,12 +1344,16 @@ app.get(
         c.description,
         c.sort_order,
         count(m.id)::int as manual_count,
-        count(m.id) filter (where m.rights_status = any($1::text[]) and exists (
-          select 1 from manual_revisions revision
-          where revision.manual_id = m.id and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
-        ))::int as ai_ready_count
+        count(ready.manual_id)::int as ai_ready_count,
+        count(ready.manual_id) filter (where ready.selection_required)::int as selection_only_count
       from categories c
       left join manuals m on m.category_id = c.id
+      left join (
+        select revision.manual_id, bool_and(${selectionOnly}) as selection_required
+        from manual_revisions revision
+        where ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
+        group by revision.manual_id
+      ) ready on ready.manual_id = m.id and m.rights_status = any($1::text[])
       group by c.id
       order by c.depth asc, c.sort_order asc, c.name asc
     `, [searchableManualRights, searchableRevisionStatuses]);
@@ -1947,7 +1956,6 @@ app.get(
       end`;
     }
 
-    const selectionOnly = "revision.metadata -> 'requiresExplicitSelection' is not distinct from 'true'::jsonb";
     const selectionRequired = `(
       select bool_and(${selectionOnly}) from manual_revisions revision
       where revision.manual_id = manuals.id and ${searchableRevision}

@@ -36,9 +36,9 @@ test("category facets count the whole subtree and validate the category before q
       queries.push({ sql, params });
       if (sql.includes('as "aiStatus"')) return { rows: [] };
       if (sql.includes("as ai_ready_count")) return { rows: [
-        { id: "root", parent_id: null, name: "가전", manual_count: 3, ai_ready_count: 1 },
-        { id: "child", parent_id: "root", name: "세탁기", manual_count: 6, ai_ready_count: 2 },
-        { id: "empty", parent_id: "root", name: "냉장고", manual_count: 0, ai_ready_count: 0 }
+        { id: "root", parent_id: null, name: "가전", manual_count: 3, ai_ready_count: 1, selection_only_count: 1 },
+        { id: "child", parent_id: "root", name: "세탁기", manual_count: 6, ai_ready_count: 2, selection_only_count: 0 },
+        { id: "empty", parent_id: "root", name: "냉장고", manual_count: 0, ai_ready_count: 0, selection_only_count: 0 }
       ] };
       assert.equal(params.length, 1);
       return { rows: [params[0] === categoryId ? data : { total: 0, manufacturers: [] }] };
@@ -93,11 +93,16 @@ test("category facets count the whole subtree and validate the category before q
       assert.equal(categoryResponse.status, 200);
       const [root] = categoryResponse.body.data;
       assert.deepEqual([root.manualCount, root.aiReadyCount], [3, 1]);
+      assert.equal(root.selectionOnlyCount, 1);
+      assert.deepEqual(root.children.map((child) => child.selectionOnlyCount), [0, 0]);
       assert.deepEqual(root.children.map(({ manualCount, aiReadyCount }) => [manualCount, aiReadyCount]), [[6, 2], [0, 0]]);
       assert.deepEqual(queries[3].params, [["allowed", "licensed"], ["parsed", "ready"]]);
       assert.match(queries[3].sql, /count\(m\.id\)::int as manual_count/);
-      assert.match(queries[3].sql, /count\(m\.id\) filter \(where m\.rights_status = any\(\$1::text\[\]\) and exists/);
-      assert.match(queries[3].sql, /revision\.manual_id = m\.id and revision\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[3].sql, /count\(ready\.manual_id\)::int as ai_ready_count/);
+      assert.match(queries[3].sql, /bool_and\(revision\.metadata -> 'requiresExplicitSelection' is not distinct from 'true'::jsonb\)/);
+      assert.match(queries[3].sql, /m\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[3].sql, /revision\.rights_status = any\(\$1::text\[\]\)/);
+      assert.match(queries[3].sql, /ready\.manual_id = m\.id and m\.rights_status = any\(\$1::text\[\]\)/);
       assert.match(queries[3].sql, /revision\.ingestion_status = any\(\$2::text\[\]\)/);
       assert.match(queries[3].sql, /manual_chunks\.manual_id = revision\.manual_id and manual_chunks\.revision_id = revision\.id/);
       assert.match(queries[3].sql, /left join manuals m on m\.category_id = c\.id/);

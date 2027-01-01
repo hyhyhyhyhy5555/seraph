@@ -278,6 +278,37 @@ test("guides selection for restricted products and keeps category questions for 
   assert.ok(button(app.view(), /^사용 방법$/));
 });
 
+test("keeps selection guidance across pages only when every available product requires selection", async (t) => {
+  const catalog = [
+    { id: "only", name: "오븐", manualCount: 1, aiReadyCount: 1, selectionOnlyCount: 1, children: [
+      { id: "nested", name: "야전 오븐", manualCount: 6, aiReadyCount: 6, selectionOnlyCount: 6, children: [] }
+    ] },
+    { id: "mixed", name: "세탁기", manualCount: 7, aiReadyCount: 7, selectionOnlyCount: 6, children: [] }
+  ];
+  const app = fixture(t, "web", catalog);
+  await app.start();
+  const products = Array.from({ length: 7 }, (_, index) => ({ ...manual(`제품 ${index}`), requiresExplicitSelection: true }));
+  const notice = () => find(app.view(), ({ props }) => props.children === "이 분류는 제품을 선택한 뒤 질문해 주세요.");
+  button(app.view(), /^오븐/).onPress();
+  app.advance();
+  app.requests[0].resolve(products);
+  await tick();
+  assert.ok(notice());
+  assert.equal(button(app.view(), /^사용 방법$/), undefined);
+  button(app.view(), /^다음 제품$/).onPress();
+  app.advance();
+  app.requests[1].resolve(products.slice(6));
+  await tick();
+  assert.ok(notice());
+  assert.equal(button(app.view(), /^사용 방법$/), undefined);
+  button(app.view(), /^세탁기/).onPress();
+  app.advance();
+  app.requests[2].resolve([...products.slice(0, 6), manual("일반 제품")]);
+  await tick();
+  assert.equal(notice(), undefined);
+  assert.ok(button(app.view(), /^사용 방법$/));
+});
+
 test("a product selected from the full list stays visible when the choices collapse", async (t) => {
   const catalog = Array.from({ length: 8 }, (_, index) => ({
     id: String(index), name: `제품 ${index}`, manualCount: 1, children: []

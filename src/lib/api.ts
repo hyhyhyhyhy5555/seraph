@@ -127,6 +127,7 @@ export type Category = {
   sortOrder?: number;
   manualCount: number;
   aiReadyCount?: number;
+  selectionOnlyCount?: number;
   children: Category[];
 };
 
