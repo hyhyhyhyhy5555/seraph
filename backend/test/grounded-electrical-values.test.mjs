@@ -46,6 +46,18 @@ test("requires the requested wattage and timer duration in the relevant clause",
   assert.equal(explicitEvidenceRequest("타이머를 어떻게 활용하나요?"), undefined);
 });
 
+test("requires evidence for freezer load limits, storage periods and defrost intervals", () => {
+  for (const [question, evidence] of [
+    ["냉동고의 최대 무게는 몇 kg인가요?", "최대 적재량은 5 kg입니다."],
+    ["냉동 보관 기간은 몇 개월인가요?", "육류는 냉동 보관 시 2개월 이내에 사용합니다."],
+    ["성에 제거 주기는 며칠인가요?", "성에는 30일마다 제거합니다."]
+  ]) {
+    const request = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(request, "냉동식품은 냉동고 안쪽에 넣습니다."), false);
+    assert.equal(matchesExplicitEvidenceRequest(request, evidence), true);
+  }
+});
+
 test("requires power supply current evidence for an explicit amperage request", () => {
   const request = explicitEvidenceRequest("Fan size 140mm만 알면 전원 어댑터는 무조건 몇 A를 사면 되나요?");
   assert.ok(request?.supplyCurrent);

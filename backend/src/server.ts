@@ -821,6 +821,7 @@ function preferCompleteControlEvidence(question: string, evidence: RagEvidence[]
 }
 
 function explicitCategory(question: string) {
+  if (/^\s*냉동\s*고/u.test(question)) return "appliances/freezer";
   if (/^\s*전기\s*(?:난로|히터|스토브)/u.test(question)) return "appliances/heater";
   if (/^\s*(?:일체형\s*)?세탁(?:기\s*겸\s*|\s*)건조기/u.test(question)) return "appliances/washer-dryer";
   if (/^\s*(?:무선\s*주전자|전기\s*포트|주전자)/u.test(question)) return "appliances/kettle";

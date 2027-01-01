@@ -32,6 +32,11 @@ test("prioritizes co-occurring topic terms in an exact excerpt without mixing ed
   assert.deepEqual(preferFocusedClauseEvidence([external, basic], ["연속", "생성", "모드"]), [basic, external]);
 });
 
+test("distinguishes thawing methods from the risks of repeated thawing", () => {
+  assert.ok(expandScopedRagTerms("냉동 고기는 어떻게 해동하면 좋나요?", ["해동"]).includes("냉장실"));
+  assert.deepEqual(expandScopedRagTerms("냉동과 해동을 반복하면 어떻게 되나요?", ["해동"]), ["해동"]);
+});
+
 test("common usage wording finds equivalent manual terminology", () => {
   assert.ok(expandScopedRagTerms("고온 사용 시 무엇을 주의하나요?", ["고온", "주의"]).includes("과열"));
   assert.ok(expandScopedRagTerms("만든 목적은?", ["만든", "목적"]).includes("제작"));

@@ -1,0 +1,127 @@
+[
+  {
+    "title": "식품의약품안전처 냉동고 보관과 해동 안내 (2020년 공통 지침)",
+    "categorySlugPath": "appliances/freezer",
+    "manufacturerName": "식품의약품안전처",
+    "modelName": "냉동고 보관과 해동 안내",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "식품의약품안전처의 2020년 식품 안전 안내 중 냉동식품 수령, 냉동고 보관 위치와 해동 방법을 정리했습니다.",
+    "revisionKey": "mfds-freezer-storage-2020-09-23",
+    "versionLabel": "2020-09-23 · 냉동식품 보관과 해동",
+    "applicableModels": [
+      "냉동고 보관과 해동 안내",
+      "냉동식품 보관 안내"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2020,
+      "sourceVersionKind": "official-web-reviewed-text-adaptation",
+      "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+          "localSnapshot": ".local/data-36-freezer.j5Ow72y8/report.html",
+          "sha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "대한민국 정책브리핑 · 식품의약품안전처 식품 안전 안내",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "대한민국 정책브리핑, 2020년 9월 23일 ‘식품구매는 60분 이내…냉장·냉동식품은 마지막에’ 중 냉동식품 보관과 해동 관련 텍스트를 요약했습니다."
+      },
+      "editionNote": "냉동고 보관과 냉동 육류·생선 해동 관련 본문만 요약했습니다. 사진과 냉장실 전용 지침은 제외했습니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "delivery",
+        "level": 1,
+        "ordinal": 0,
+        "title": "냉동식품 택배 수령",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef"
+        }
+      },
+      {
+        "sectionKey": "storage",
+        "level": 1,
+        "ordinal": 1,
+        "title": "장기 보관 위치",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef"
+        }
+      },
+      {
+        "sectionKey": "thaw",
+        "level": 1,
+        "ordinal": 2,
+        "title": "냉동 육류와 생선의 해동 방법",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef"
+        }
+      },
+      {
+        "sectionKey": "risk",
+        "level": 1,
+        "ordinal": 3,
+        "title": "해동 중 세균 증식 예방",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148878177",
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "delivery",
+        "content": "냉동식품 택배가 도착하면 상온에 오래 두지 않도록 가능한 빨리 수령합니다. 상자와 내용물에 이상이 없는지 확인한 후 냉동고에 보관합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "storage",
+        "content": "오랫동안 냉동 보관할 육류와 어패류는 냉동고 안쪽 깊숙이 넣습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "thaw",
+        "content": "냉동 고기와 생선은 냉장실에서 해동하거나 전자레인지로 해동하는 것이 좋습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "risk",
+        "content": "냉동과 해동을 반복하거나 온수로 해동하면 식중독균이 늘어날 수 있습니다. 상온에 오래 두거나 물에 담근 채 오래 방치하는 것도 피합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "d292bfd7ede8b3c92fc2fd6d2fb341f92d5757e182ac35aa9530b1074eed84ef",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

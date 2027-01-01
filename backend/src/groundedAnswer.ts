@@ -188,6 +188,16 @@ const suitability = /안전|적합|사용|가동|써도|쓸\s*수|\b(?:safe|suit
 const safetyCertification = /안전\s*인증|안전.{0,18}인증|인증.{0,18}안전|\b(?:safety certific(?:ation|ate)|certified.{0,20}safe|safe.{0,20}certified)\b/iu;
 
 const safetyTopics = {
+  maximumLoad: {
+    requested: (text: string) => /최대\s*(?:무게|하중|적재량)|몇\s*(?:kg|킬로그램).{0,10}(?:넣|담)/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /최대|한도|하중|적재량|까지/u.test(clause) && /\d+(?:[.,]\d+)?\s*(?:kg|킬로그램|g|그램)(?![a-z])/iu.test(clause))
+  },
+  defrostInterval: {
+    requested: (text: string) => /성에|제상/u.test(text) && /주기|며칠|얼마나\s*자주/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /성에|제상/u.test(clause) && (storageDuration.test(clause) || durationValue.test(clause)))
+  },
   powerConsumption: {
     requested: (text: string) => powerConsumption.test(text) && /몇|얼마|수치|정격|알려|\b(?:how much|how many|what|watts?)\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>
@@ -235,7 +245,8 @@ const safetyTopics = {
       /설정|맞추|맞춰|보관|저장/u.test(clause) && temperatureValue.test(clause))
   },
   foodStorageDuration: {
-    requested: (text: string) => foodStorage(text) && /몇\s*(?:분|시간|일|주|달|개월)|보관\s*(?:기간|시간)|얼마나 오래|\b(?:how long|storage time)\b/iu.test(text),
+    requested: (text: string) => (foodStorage(text) || /냉동\s*보관/u.test(text)) &&
+      /몇\s*(?:분|시간|일|주|달|개월)|보관\s*(?:기간|시간)|얼마나 오래|\b(?:how long|storage time)\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && (durationValue.test(clause) || storageDuration.test(clause)))
   },
   foodTemperature: {
