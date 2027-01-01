@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, relative } from "node:path";
 import { test } from "node:test";
+import { verifySourceReview } from "../src/importers/manualText.ts";
 
 const metadata = {
   title: "Batch fixture",
@@ -112,6 +113,18 @@ function webSnapshot(t) {
   };
   return { file, document, manual };
 }
+
+test("checks a later review against its own bytes without changing the historical edition", async (t) => {
+  const { file, manual, document } = webSnapshot(t);
+  const review = { reviewedAt: "2027-01-01", documents: [document] };
+  const original = { ...manual, revisionMetadata: { sourceAccessedAt: "2026-12-12", sourceReview: review } };
+  const before = structuredClone(original);
+  assert.equal(await verifySourceReview(original), 1);
+  assert.deepEqual(original, before);
+  await assert.rejects(verifySourceReview({ ...original, sourceUrl: "https://example.invalid/other" }), /대표 웹 원문/);
+  writeFileSync(file, "changed");
+  await assert.rejects(verifySourceReview(original), /SHA-256/);
+});
 
 test("validates declared web source bytes before opening the database", (t) => {
   const { run } = fixture(t);

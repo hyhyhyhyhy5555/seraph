@@ -143,6 +143,19 @@ function insideFolder(folder: string, file: string) {
 export async function verifyTextSnapshots(manual: ManualTextInput) {
   if (manual.revisionMetadata.sourceDocuments === undefined) return;
   const documents = sourceDocumentsSchema.parse(manual.revisionMetadata.sourceDocuments);
+  await verifySourceDocuments(manual, documents);
+}
+
+export async function verifySourceReview(manual: ManualTextInput) {
+  const review = z.object({
+    reviewedAt: z.iso.date(),
+    documents: sourceDocumentsSchema
+  }).parse(manual.revisionMetadata.sourceReview);
+  await verifySourceDocuments(manual, review.documents);
+  return review.documents.length;
+}
+
+async function verifySourceDocuments(manual: ManualTextInput, documents: z.infer<typeof sourceDocumentsSchema>) {
   const snapshotFolder = resolve(".local");
   const verified = new Map<string, string>();
   for (const { sourceUrl, localSnapshot, sha256 } of documents) {

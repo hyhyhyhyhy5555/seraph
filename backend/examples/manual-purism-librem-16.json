@@ -14,6 +14,21 @@
     "applicableModels": ["Librem 16", "Purism Librem 16", "리브렘 16"],
     "revisionMetadata": {
       "sourceAccessedAt": "2026-12-12",
+      "sourceReview": {
+        "reviewedAt": "2027-01-01",
+        "documents": [
+          {
+            "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html",
+            "localSnapshot": ".local/data-31-librem16.uL3zzUAQ/getting_started.html",
+            "sha256": "3a45ce389242fd72bf9d584eeb837508b7810ef53817c3a262a6593293e47f6e"
+          },
+          {
+            "sourceUrl": "https://docs.puri.sm/Hardware/l16/overview/specs.html",
+            "localSnapshot": ".local/data-31-librem16.uL3zzUAQ/specs.html",
+            "sha256": "b98fe0f2e09369105950b4bddbdd0630229ef59ba97435a1db460c853397713a"
+          }
+        ]
+      },
       "allowExternalProcessing": false,
       "rightsEvidenceUrl": "https://docs.puri.sm/Hardware/l16/overview/getting_started.html",
       "rightsReviewedAt": "2026-12-12",

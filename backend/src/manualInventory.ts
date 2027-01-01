@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { closePool, query } from "./db";
 import { parseManualPdfInput } from "./importers/manualPdf";
-import { parseManualTextInput, sourceDocumentsSchema, verifyTextSnapshots } from "./importers/manualText";
+import { parseManualTextInput, sourceDocumentsSchema, verifySourceReview, verifyTextSnapshots } from "./importers/manualText";
 import { developmentManualRights, publishedManualRights, searchableRevisionFilter, searchableRevisionStatuses } from "./manualReadiness";
 
 const inventoryPath = resolve(__dirname, "../../docs/data/manual-inventory.md");
@@ -238,17 +238,26 @@ export function auditInventory(document: string, manifests: ManifestEdition[], r
   return { files: files.size, publicRevisions: registered.length, issues, missingEvidence: [...missingEvidence] };
 }
 
-async function readManifest(file: string, snapshots?: { editions: number; documents: number; issues: string[] }): Promise<ManifestEdition[]> {
+async function readManifest(file: string, snapshots?: {
+  editions: number; documents: number; reviewedEditions: number; reviewedDocuments: number; issues: string[];
+}): Promise<ManifestEdition[]> {
   const content = await readFile(join(examplesPath, file), "utf8");
   const entries = JSON.parse(content);
   const manuals = entries[0]?.pdfPath ? parseManualPdfInput(content) : parseManualTextInput(content);
   if (snapshots) {
     for (const manual of manuals) {
-      if ("pdfPath" in manual || manual.revisionMetadata.sourceDocuments === undefined) continue;
+      if ("pdfPath" in manual) continue;
       try {
-        await verifyTextSnapshots(manual);
-        snapshots.editions++;
-        snapshots.documents += sourceDocumentsSchema.parse(manual.revisionMetadata.sourceDocuments).length;
+        if (manual.revisionMetadata.sourceDocuments !== undefined) {
+          await verifyTextSnapshots(manual);
+          snapshots.editions++;
+          snapshots.documents += sourceDocumentsSchema.parse(manual.revisionMetadata.sourceDocuments).length;
+        }
+        if (manual.revisionMetadata.sourceReview !== undefined) {
+          const count = await verifySourceReview(manual);
+          snapshots.reviewedEditions++;
+          snapshots.reviewedDocuments += count;
+        }
       } catch (error) {
         const reason = error instanceof Error ? error.message : "원문 확인 실패";
         snapshots.issues.push(`${file} (${manual.revisionKey}): ${reason}`);
@@ -273,7 +282,7 @@ async function readManifest(file: string, snapshots?: { editions: number; docume
 async function checkInventory(verifySnapshots: boolean) {
   const document = await readFile(inventoryPath, "utf8");
   const files = (await readdir(examplesPath)).filter((name) => /^manual-.*\.json$/u.test(name) && !name.endsWith(".sample.json")).sort();
-  const snapshots = verifySnapshots ? { editions: 0, documents: 0, issues: [] as string[] } : undefined;
+  const snapshots = verifySnapshots ? { editions: 0, documents: 0, reviewedEditions: 0, reviewedDocuments: 0, issues: [] as string[] } : undefined;
   const manifests = (await Promise.all(files.map((file) => readManifest(file, snapshots)))).flat();
   const { rows } = await query<RecordedEdition>(`
     select revision.source_url as "sourceUrl", revision.revision_key as "revisionKey",
@@ -288,8 +297,9 @@ async function checkInventory(verifySnapshots: boolean) {
     where manual.rights_status = any($1::text[]) and ${searchableRevisionFilter("$1::text[]", "$2::text[]")}
   `, [publishedManualRights, searchableRevisionStatuses]).finally(closePool);
   const report = auditInventory(document, manifests, rows);
-  if (snapshots) report.issues.push(...snapshots.issues.sort());
-  console.log(JSON.stringify({ ...report, snapshots: snapshots && { editions: snapshots.editions, documents: snapshots.documents } }, null, 2));
+  const { issues, ...counts } = snapshots ?? {};
+  if (issues) report.issues.push(...issues.sort());
+  console.log(JSON.stringify({ ...report, snapshots: snapshots && counts }, null, 2));
   if (report.issues.length) process.exitCode = 1;
 }
 

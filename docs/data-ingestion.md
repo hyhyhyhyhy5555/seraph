@@ -114,6 +114,8 @@ npm run import:manual-text -- --file=backend/examples/manual-text.sample.json --
 
 웹 원문의 열람 사본을 보존하는 판본은 `revisionMetadata.sourceDocuments` 배열에 각 페이지의 `sourceUrl`, 저장소 루트 기준 `.local/` 경로 `localSnapshot`, 원본 `sha256`을 기록합니다. 대표 원문의 `sourceDocumentSha256`과 구간의 `metadata.sourceDocumentSha256`은 해당 페이지의 해시를 사용합니다. 이 배열을 선언한 매니페스트는 개별 텍스트 적재와 승인 일괄 적재 모두 DB 접근 전에 사본 존재 여부, SHA-256, 대표·구간 출처 대응을 확인합니다. 누락·변경·잘못된 경로가 있으면 적재를 중단합니다. [Librem 11 매니페스트](../backend/examples/manual-purism-librem-11.json)
 
+과거 판본의 원문을 다시 확인한 경우 `revisionMetadata.sourceReview`에 재검토일 `reviewedAt`과 사본 목록 `documents`를 기록합니다. 날짜는 YYYY-MM-DD 형식이며 각 항목은 `sourceDocuments`와 같은 구조입니다. `npm run inventory:manuals -- --audit --snapshots`가 재검토 사본의 해시와 출처를 검사합니다. 과거 원문 해시가 없는 경우에도 재검토 사본을 기록할 수 있습니다. [Librem 16 매니페스트](../backend/examples/manual-purism-librem-16.json)
+
 Raspberry Pi 5 시작 안내는 커밋 `743d086`의 전원 공급과 Imager 설치 두 섹션을 한국어로 요약했습니다. `Raspberry Pi 5 Getting started` 소스에 이 범위와 CC BY-SA 4.0 증빙을 등록한 뒤 적재합니다. [제조사 라이선스](https://www.raspberrypi.com/licensing/) · [전원 공급](https://www.raspberrypi.com/documentation/computers/getting-started.html#power) · [Imager 설치](https://www.raspberrypi.com/documentation/computers/getting-started.html#imager-install)
 
 ```bash
