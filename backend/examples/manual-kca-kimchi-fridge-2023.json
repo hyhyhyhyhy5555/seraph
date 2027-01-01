@@ -1,0 +1,329 @@
+[
+  {
+    "title": "한국소비자원 김치냉장고 사용요령 (2023년 공통 지침)",
+    "categorySlugPath": "appliances/kimchi-fridge",
+    "manufacturerName": "한국소비자원",
+    "modelName": "한국소비자원 김치냉장고 사용요령",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN",
+    "pdfUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "한국소비자원이 2023년에 안내한 김치냉장고 공통 사용요령입니다. 특정 제품의 버튼 조작, 고장 코드와 보증 조건은 다루지 않습니다.",
+    "revisionKey": "kca-kimchi-fridge-2023-10-31-appendix-3",
+    "versionLabel": "2023-10-31 · 붙임 3",
+    "applicableModels": [
+      "한국소비자원 김치냉장고 사용요령",
+      "김치냉장고 공통 사용요령"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 16,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156597066",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2023,
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN",
+          "localSnapshot": ".local/data-31-kimchi.z0Rn7MJr/kimchi.pdf",
+          "sha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "sourcePhysicalPagesReviewed": [
+        15
+      ],
+      "attribution": {
+        "creator": "한국소비자원",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "한국소비자원, 2023년 10월 31일 김치냉장고 6개 제품 비교정보, 붙임 3. 대한민국 정책브리핑에 게시된 원문의 15쪽 텍스트를 발췌·요약했습니다."
+      },
+      "editionNote": "물리 15쪽의 일반 지침만 요약했습니다. 사진과 모델별 시험 결과는 제외했습니다."
+    },
+    "pageCount": 16,
+    "pages": [
+      {
+        "pageNumber": 15,
+        "printedPageLabel": "15",
+        "textContent": "김치냉장고는 덥거나 습한 곳과 직사광선을 피하고 벽에서 10cm 이상 떨어뜨려 설치합니다. 주변 온도가 높거나 햇빛이 직접 닿으면 성능이 떨어지고 전력 소비가 늘어납니다.\n김치냉장고에서 냉기가 빠져나가지 않도록 자주 먹는 김치는 따로 덜어 일반 냉장고에 보관하고 문을 여는 횟수를 줄입니다.\n김치는 익을 때 부피가 커지므로 김치냉장고 용기의 약 80%만 채웁니다.\n김치냉장고에 김치를 넣고 3~7일 이내에 국물이 넘치는지 확인합니다. 국물이 넘쳐 김치가 공기에 노출되면 보관 기간이 짧아지고 맛이 달라질 수 있습니다.\n김치냉장고는 김치 종류와 염도에 맞춰 저장 모드의 세기(강·중·약)를 선택합니다. 김치가 얼거나 쉬는 것을 줄이기 위한 방법입니다.\n한국소비자원의 2023년 자료는 김치냉장고의 권장 안전 사용 기간인 7년이 지나기 전에 제조사에 안전점검을 요청하도록 안내합니다.\n김치냉장고 뒤쪽 기계실 덮개 안에 손이나 금속 막대를 넣지 마세요. 화재 위험을 줄이기 위해 송풍구에 먼지가 쌓이지 않도록 주기적으로 관리합니다.\n김치냉장고는 단단하고 수평인 바닥에 놓고 수평 조절 나사로 흔들리지 않게 고정합니다.\n어린이가 김치냉장고의 저장실 문이나 서랍에 매달리거나 올라타지 않도록 주의합니다.\n김치냉장고는 접지 단자가 있는 콘센트에 단독으로 연결합니다. 전원 플러그가 위를 향하거나 눌리지 않게 합니다.\n새 김치냉장고를 구입할 때는 판매 대리점 설치 기사에게 폐가전 회수를 요청합니다. 폐가전 방문 수거 배출 예약 시스템으로 무상 방문 수거를 신청할 수도 있습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "location",
+        "level": 1,
+        "ordinal": 0,
+        "title": "설치 장소와 벽 간격",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "cold",
+        "level": 1,
+        "ordinal": 1,
+        "title": "문 열기와 냉기 손실",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "fill",
+        "level": 1,
+        "ordinal": 2,
+        "title": "김치 용기 채우기",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "overflow",
+        "level": 1,
+        "ordinal": 3,
+        "title": "김칫국물 넘침 확인",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "mode",
+        "level": 1,
+        "ordinal": 4,
+        "title": "저장 모드의 세기",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "check",
+        "level": 1,
+        "ordinal": 5,
+        "title": "안전점검 시기",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "vent",
+        "level": 1,
+        "ordinal": 6,
+        "title": "기계실 송풍구 관리",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "level",
+        "level": 1,
+        "ordinal": 7,
+        "title": "수평 설치",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "children",
+        "level": 1,
+        "ordinal": 8,
+        "title": "어린이 안전",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "power",
+        "level": 1,
+        "ordinal": 9,
+        "title": "전원 연결",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      },
+      {
+        "sectionKey": "disposal",
+        "level": 1,
+        "ordinal": 10,
+        "title": "폐가전 회수",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN#page=15",
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "location",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고는 덥거나 습한 곳과 직사광선을 피하고 벽에서 10cm 이상 떨어뜨려 설치합니다. 주변 온도가 높거나 햇빛이 직접 닿으면 성능이 떨어지고 전력 소비가 늘어납니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "cold",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고에서 냉기가 빠져나가지 않도록 자주 먹는 김치는 따로 덜어 일반 냉장고에 보관하고 문을 여는 횟수를 줄입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "fill",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치는 익을 때 부피가 커지므로 김치냉장고 용기의 약 80%만 채웁니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "overflow",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고에 김치를 넣고 3~7일 이내에 국물이 넘치는지 확인합니다. 국물이 넘쳐 김치가 공기에 노출되면 보관 기간이 짧아지고 맛이 달라질 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "mode",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고는 김치 종류와 염도에 맞춰 저장 모드의 세기(강·중·약)를 선택합니다. 김치가 얼거나 쉬는 것을 줄이기 위한 방법입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "check",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "한국소비자원의 2023년 자료는 김치냉장고의 권장 안전 사용 기간인 7년이 지나기 전에 제조사에 안전점검을 요청하도록 안내합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "vent",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고 뒤쪽 기계실 덮개 안에 손이나 금속 막대를 넣지 마세요. 화재 위험을 줄이기 위해 송풍구에 먼지가 쌓이지 않도록 주기적으로 관리합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "level",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고는 단단하고 수평인 바닥에 놓고 수평 조절 나사로 흔들리지 않게 고정합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "children",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "어린이가 김치냉장고의 저장실 문이나 서랍에 매달리거나 올라타지 않도록 주의합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "power",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "김치냉장고는 접지 단자가 있는 콘센트에 단독으로 연결합니다. 전원 플러그가 위를 향하거나 눌리지 않게 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "disposal",
+        "pageStart": 15,
+        "pageEnd": 15,
+        "content": "새 김치냉장고를 구입할 때는 판매 대리점 설치 기사에게 폐가전 회수를 요청합니다. 폐가전 방문 수거 배출 예약 시스템으로 무상 방문 수거를 신청할 수도 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

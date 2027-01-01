@@ -908,6 +908,7 @@ async function retrieveRagEvidence(
   const headerTerms = sharedAliases?.some((alias) => alias.endsWith(" with headers")) &&
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
+  if (/김치\s*통/u.test(lexicalTopic)) topicTerms.push("김치 용기", "김치냉장고 용기");
   if ((pinned || inferred?.modelAlias) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
@@ -947,6 +948,10 @@ async function retrieveRagEvidence(
 
   const usedHybrid = evidence !== undefined;
   evidence ??= await retrieveLexicalRagEvidence(question, terms, retrievalLimit, scope);
+  if (!scoped && !catalogComparison(question)) {
+    const categoryMatches = evidence.filter(({ categoryName }) => categoryName && question.startsWith(categoryName));
+    if (categoryMatches.length) evidence = categoryMatches;
+  }
   const { previousQuestion, comparisonRevisions, comparisonAliases } = catalogScope ?? {};
   const comparisonTopicTerms = [...new Set([...extractSearchTerms(lexicalTopic, stripSearchTermParticle), ...(comparisonSpecification?.terms ?? [])])];
   const comparisonScope = comparisonRevisions && {
@@ -999,9 +1004,17 @@ async function retrieveRagEvidence(
     return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
   }
 
-  const fallbackTerms = extractSearchTerms(lexicalTopic, stripSearchTermParticle);
-  if (!fallbackTerms.length || fallbackTerms.join(" ") === terms.join(" ")) return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
-  return { evidence: await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope), previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
+  const tried = new Set([terms.join(" ")]);
+  const normalizers = pinned ? [stripSearchTermParticle, normalizeScopedRagTerm] : [stripSearchTermParticle];
+  for (const normalize of normalizers) {
+    const fallbackTerms = extractSearchTerms(lexicalTopic, normalize);
+    const key = fallbackTerms.join(" ");
+    if (!key || tried.has(key)) continue;
+    tried.add(key);
+    evidence = await retrieveLexicalRagEvidence(question, fallbackTerms, evidenceLimit, scope);
+    if (evidence.length) break;
+  }
+  return { evidence, previousQuestion, comparisonScope, sharedModelComparison, modelAlias: scope.modelAlias };
 }
 
 const insufficientEvidence = {

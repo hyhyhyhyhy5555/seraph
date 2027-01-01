@@ -27,7 +27,7 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
-| `1.8 김치냉장고` | 한국소비자원 · 공통 사용요령 | 2023-10-31 김치냉장고 6개 제품 비교정보 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156597066) · [원본 PDF](https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN) | 16쪽 · 물리 15쪽 붙임 3 · SHA-256 `46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb` | 추출 확인 대기 · 2027-01-01 텍스트의 [공공누리 출처표시](https://www.kogl.or.kr/info/license.do) 조건 확인. 사진을 제외하고 일반 사용요령의 근거와 모델별 조작 질문의 보류를 검증한다. |
+| `1.8 김치냉장고` | 한국소비자원 · 공통 사용요령 | 2023-10-31 김치냉장고 6개 제품 비교정보 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156597066) · [원본 PDF](https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN) | 16쪽 · 물리 15쪽 붙임 3 · SHA-256 `46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb` | [개발 DB 등록](#18-김치냉장고) · 2027-01-01 텍스트의 [공공누리 출처표시](https://www.kogl.or.kr/info/license.do) 조건 확인. 사진과 모델별 비교 결과를 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-한국소비자원-김치냉장고-공통-사용요령) |
 | `1.30 전자렌지` | 미 해군 `NAVSUP P-486` 급식 장비 · 모델 미지정 | Food Service Management Part 2 · S-2-3 · 영어 | [미 해병대 공개본](https://www.marines.mil/portals/1/publications/navsup%20p-486_part_2.pdf#page=364) | 인쇄면 S-9 · 검색 색인에서 운전·청소 지침 확인 | 수집 전 · 2027-01-01 원본 요청 HTTP 403. 파일을 확보하면 판본·물리 쪽·해시와 미국 정부 저작물 여부를 확인한다. 특정 제조사 모델에 연결하지 않는다. |
 | `1.30 전자렌지` | 미 육군 급식 자료 · 모델 미지정 | General Information No. 14(l) · 영어 | [미 육군 급식 지침](https://quartermaster.army.mil/jccoe/Operations_Directorate/QUAD/Menu/recipes/section_a/a014.pdf) | 검색 색인에서 용기·안전 지침 확인 | 수집 전 · 2027-01-01 원본 연결이 끊겼다. 원문 확보 후 권리·해시·쪽수 및 일반 지침으로서의 적용 범위를 확인한다. |
 | `3.1 노트북` | System76 `lemp13`, `lemp13-b` | Git `5384f29` · 영어 원문, 한국어 요약 | [공식 웹 설명서](https://system76.com/tech-docs/models/lemp13/external-overview/) | 웹 4개 청크 | [개발 DB 등록](#31-노트북) · 2026-12-12 [CC BY-SA 4.0 확인](https://github.com/system76/tech-docs/blob/5384f29e6e8a03764522482b1b3d7cb2c5e3794f/LICENSE) · 로컬 처리 |
@@ -234,21 +234,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2026-12-31 23:37:30 KST
+조회 시각 2027-01-01 13:58:25 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 246개 |
-| 등록 판본 | 246개 |
+| 등록 설명서 | 247개 |
+| 등록 판본 | 247개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 239개 |
-| 개발 환경에서 질문 가능한 판본 | 239개 |
-| 공개 환경에서 질문 가능한 설명서 | 61개 |
-| 공개 환경에서 질문 가능한 판본 | 61개 |
-| 전체 청크 | 11,166개 |
+| 개발 환경에서 질문 가능한 설명서 | 240개 |
+| 개발 환경에서 질문 가능한 판본 | 240개 |
+| 공개 환경에서 질문 가능한 설명서 | 62개 |
+| 공개 환경에서 질문 가능한 판본 | 62개 |
+| 전체 청크 | 11,177개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,153개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 239개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,164개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 240개 |
 
 #### 분류별 설명서 집계
 
@@ -256,7 +256,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 60개 | 54개 | 18개 |
+| 가전 | appliances | 61개 | 55개 | 19개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -280,7 +280,7 @@ npm run inventory:manuals -- --write
 | 다리미 | appliances/iron | 0개 | 0개 | 0개 |
 | 다림질 시스템 | appliances/ironing-system | 0개 | 0개 | 0개 |
 | 주전자 | appliances/kettle | 0개 | 0개 | 0개 |
-| 김치냉장고 | appliances/kimchi-fridge | 2개 | 2개 | 0개 |
+| 김치냉장고 | appliances/kimchi-fridge | 3개 | 3개 | 1개 |
 | 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
 | 전자렌지 | appliances/microwave | 3개 | 3개 | 0개 |
 | 오븐 | appliances/oven | 4개 | 4개 | 1개 |
@@ -510,6 +510,11 @@ npm run inventory:manuals -- --write
   - 페이지/청크: 34페이지 / 40개
 
 ## 1.8 김치냉장고
+
+- `공개 라이선스 PDF 발췌` **한국소비자원 김치냉장고 사용요령 (2023년 공통 지침)**
+  - 발행 기관·판본: 한국소비자원 · 2023-10-31 붙임 3
+  - [매니페스트](../../backend/examples/manual-kca-kimchi-fridge-2023.json) · 원본 16쪽 중 15쪽 · 발췌와 로컬 벡터 각 11개
+  - 상태: 공개 질문 가능 · 일반 설치·보관·관리 지침을 제공한다. 특정 제품의 조작법은 각 제품의 설명서가 필요하다.
 
 - `실제 PDF` **디오스 김치톡톡 뚜껑형 소형 128~131L급 사용 설명서**
   - 제조사/모델: `LG` / `K131LW121`

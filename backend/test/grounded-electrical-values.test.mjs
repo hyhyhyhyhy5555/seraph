@@ -115,6 +115,20 @@ test("food storage requires the requested food and storage conditions, not appli
   assert.equal(matchesExplicitEvidenceRequest(request, "닭고기 냉장 보관 온도 2°C."), false);
 });
 
+test("requires an actual kimchi storage temperature rather than a mode or ambient temperature", () => {
+  const request = explicitEvidenceRequest("김치 저장 온도는 정확히 몇 도로 설정하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(request, "김치 종류와 염도에 따라 저장 모드를 선택합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "김치냉장고 설치 장소의 온도는 20°C입니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "김치 보관 온도는 2°C입니다."), true);
+  assert.equal(explicitEvidenceRequest("김치냉장고의 주변 온도가 높으면 어떻게 되나요?"), undefined);
+  for (const question of ["냉장고 저장 온도는 몇 도인가요?", "보관 온도는 몇 도인가요?", "온도를 몇 도로 설정하나요?", "김치냉장고 내부 온도를 알려주세요"]) {
+    const setting = explicitEvidenceRequest(question);
+    assert.equal(matchesExplicitEvidenceRequest(setting, "냉장고는 모드를 강·중·약으로 설정합니다."), false);
+    assert.equal(matchesExplicitEvidenceRequest(setting, "냉장고 설치 장소의 주변 온도는 20°C입니다."), false);
+    assert.equal(matchesExplicitEvidenceRequest(setting, "냉장고의 보관 온도는 2°C입니다."), true);
+  }
+});
+
 test("requires temperature evidence under the stated environmental condition", () => {
   const request = explicitEvidenceRequest("밤에도 150도를 일정하게 유지해요?");
   assert.deepEqual(request.safetyTopics, ["weatherTemperature"]);

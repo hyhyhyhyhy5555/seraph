@@ -138,6 +138,7 @@ const safetyDecision = /안전|위험|주의|금지|(?:할|될)\s*수\s*(?:없|�
 const foodSafety = /식품\s*안전|안전(?:한|하게)?.{0,18}(?:먹|섭취)|(?:먹|섭취).{0,18}안전|\b(?:food safety|safe to eat|safe cooking|foodborne)\b/iu;
 const foodContext = /음식|식품|식재료|[닭소돼지]고기|고기|육류|생선|가금류|계란|\b(?:food|meat|poultry|chicken|fish|eggs?|beef|pork)\b/iu;
 const foodSubjects = {
+  kimchi: /김치(?!\s*냉장고)|\bkimchi\b(?!\s+refrigerator)/iu,
   chicken: /닭고기|\bchicken\b/iu,
   poultry: /가금류|\bpoultry\b/iu,
   beef: /소고기|쇠고기|\bbeef\b/iu,
@@ -195,8 +196,15 @@ const safetyTopics = {
       /물의\s*양.{0,20}(?:제시하지|명시하지|기재되지)/u.test(clause))
   },
   foodStorageTemperature: {
-    requested: (text: string) => foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text),
-    supported: (text: string) => measurementClauses(text).some((clause) => foodStorage(clause) && temperatureValue.test(clause))
+    requested: (text: string) => (foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text)) ||
+      /(?:저장|보관)\s*온도|냉장고(?:의)?\s*(?:내부|설정)\s*온도/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) => storage.test(clause) &&
+      !/주변\s*온도|주위\s*온도|설치\s*장소|실내\s*온도/u.test(clause) && temperatureValue.test(clause))
+  },
+  temperatureSetting: {
+    requested: (text: string) => /온도.{0,12}몇\s*도.{0,8}(?:설정|맞추)|몇\s*도.{0,8}온도\s*설정/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /설정|맞추|맞춰|보관|저장/u.test(clause) && temperatureValue.test(clause))
   },
   foodStorageDuration: {
     requested: (text: string) => foodStorage(text) && /몇\s*(?:분|시간|일|주|달|개월)|보관\s*(?:기간|시간)|얼마나 오래|\b(?:how long|storage time)\b/iu.test(text),

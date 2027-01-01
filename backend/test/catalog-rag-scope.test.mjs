@@ -3,6 +3,16 @@ import { test } from "node:test";
 
 const { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogModelKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, scopedCompatibilityReference, softwareReleaseTopic, stripSearchTermParticle } = await import("../src/catalogRagScope.ts");
 
+test("resolves a multiword Korean guide title only through a registered alias", () => {
+  const alias = "김치냉장고 공통 사용요령";
+  const question = alias + ": 김치 용기를 얼마나 채우나요?";
+  assert.ok(catalogLookupKeys(question, []).includes(alias));
+  assert.equal(inferCatalogRagScope(question, []), undefined);
+  const scope = inferCatalogRagScope(question, [{ alias, product: "guide", revisionId: "v1", versions: [] }]);
+  assert.deepEqual(scope?.revisionIds, ["v1"]);
+  assert.equal(scope?.topic, "김치 용기를 얼마나 채우나요?");
+});
+
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
   { alias: "rh10wtw", product: "lg rh10wtw", revisionId: "dryer", versions: [] },

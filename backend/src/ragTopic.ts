@@ -21,6 +21,19 @@ export function normalizeScopedRagTerm(term: string) {
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
   if (terms.includes("냄비")) expanded.add("용기");
+  if (/벽(?:과|에서|으로부터)?.{0,16}(?:띄우|띄워|간격|거리)/u.test(topic)) {
+    expanded.add("벽");
+    expanded.add("간격");
+    expanded.add("설치");
+  }
+  if (/가득\s*채우|얼마나\s*채우/u.test(topic)) {
+    expanded.add("용기");
+    expanded.add("부피");
+  }
+  if (/흔들리지\s*않|흔들림/u.test(topic) && /설치|고정/u.test(topic)) {
+    expanded.add("수평");
+    expanded.add("고정");
+  }
   if (/해가\s*(?:안|못)\s*뜨|해가\s*없/u.test(topic)) {
     expanded.add("햇빛");
     expanded.add("부족");

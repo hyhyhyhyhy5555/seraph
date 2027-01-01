@@ -210,7 +210,10 @@ function namedModelMentions(text: string): Mention[] {
 }
 
 function catalogMentions(text: string): Mention[] {
-  return [...modelMentions(text, true), ...modelMentions(text, false, true), ...namedModelMentions(text)];
+  const mentions = [...modelMentions(text, true), ...modelMentions(text, false, true), ...namedModelMentions(text)];
+  const heading = text.match(/^([가-힣]+(?:\s+[가-힣]+){1,5})\s*:\s*\S/u);
+  if (heading) mentions.push({ key: modelKey(heading[1]), start: 0, end: heading[0].length - 1 });
+  return mentions;
 }
 
 const numberedIdentifier = /\d+[a-z0-9]*(?:[./_-][a-z0-9]+)*\+?/;
