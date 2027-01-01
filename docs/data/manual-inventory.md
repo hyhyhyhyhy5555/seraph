@@ -28,7 +28,8 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
-| `1.33 주전자` | 한국소비자원 · 무선주전자 공통 사용 주의사항 | 2022-09-20 비교정보 · 한국어 | [브리핑](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603) · [첨부 HWP](https://www.korea.kr/common/download.do?fileId=196968180) | 사용 주의사항 · SHA-256 `f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a` | 추출 확인 대기 · 2027-01-01 텍스트 공공누리 제1유형 표시 확인. 사용과 관리 요령을 대조한 뒤 격리 평가한다. |
+| `1.41 히터` | 행정안전부 · 전기난로와 전기히터 | 2024-11-27 겨울철 화재 예방 안내 · 한국어 | [정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148936776) | 웹 본문 · SHA-256 `3ae28d44a51de52897f3f103bf91e1567b41d658a6aef247c25862d2d53e1753` | 추출 확인 대기 · 2027-01-01 텍스트 공공누리 제1유형 표시 확인. 전기히터 지침을 전기장판 안내와 구분해 검증한다. |
+| `1.33 주전자` | 한국소비자원 · 무선주전자 공통 사용 주의사항 | 2022-09-20 비교정보 · 한국어 | [브리핑](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603) · [첨부 HWP](https://www.korea.kr/common/download.do?fileId=196968180) | 사용 주의사항 · SHA-256 `f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a` | [개발 DB 등록](#133-주전자) · 2027-01-01 텍스트 공공누리 제1유형 표시 확인. 붙임 6의 사용·세척·배출 지침을 평가했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-무선주전자-사용-및-세척-주의사항) |
 | `1.15 세탁기 겸 건조기` | 한국소비자원 · 일체형 세탁건조기 공통 사용요령 | 2025-02-11 품질비교시험 · 한국어 | [보도자료](https://www.kca.go.kr/home/sub.do?menukey=4002&mode=view&no=1003812674) · [첨부 PDF](https://www.kca.go.kr/home/board/download.do?menukey=4002&fno=10045967&bid=00000013&did=1003812674) | 14쪽 중 13쪽 붙임 3 · SHA-256 `bbb13d3b166ecf86846dc03e3f8ebb204b6d199018d4cbd42caf3f4b892ab5b3` | [개발 DB 등록](#115-세탁기-겸-건조기) · 2027-01-01 게시물의 공공누리 제0유형 표시 확인. 사용·관리 지침을 요약하고 모델별 시험 결과는 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-일체형-세탁건조기-공통-사용요령) |
 | `1.30 전자렌지` | 한국소비자원 · 공통 사용 주의사항 | 2017-06-15 가격·품질 비교정보 · 한국어 | [브리핑](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156209722) · [첨부 HWP](https://www.korea.kr/common/download.do?fileId=186353050) | 붙임 3 · 9개 구간 · SHA-256 `7716a42561a2c1c33c5462980924dc3e822b7cfa6a8b30590f2ca520e4d8f93b` | [개발 DB 등록](#130-전자렌지) · 2027-01-01 텍스트 이용 조건 공공누리 제1유형 확인. 한글 문서의 사용 주의사항을 발췌해 격리 검증했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-한국소비자원-전자레인지-사용-주의사항) |
 | `1.8 김치냉장고` | 한국소비자원 · 공통 사용요령 | 2023-10-31 김치냉장고 6개 제품 비교정보 · 한국어 | [정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156597066) · [원본 PDF](https://www.korea.kr/common/download.do?fileId=197506142&tblKey=GMN) | 16쪽 · 물리 15쪽 붙임 3 · SHA-256 `46c401e8474d5b39cdf8cf41e77f9b099fd6afff03166d72794e7e5a80374cdb` | [개발 DB 등록](#18-김치냉장고) · 2027-01-01 텍스트의 [공공누리 출처표시](https://www.kogl.or.kr/info/license.do) 조건 확인. 사진과 모델별 비교 결과를 제외했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-한국소비자원-김치냉장고-공통-사용요령) |
@@ -238,21 +239,21 @@ npm run inventory:manuals -- --write
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 14:17:17 KST
+조회 시각 2027-01-01 14:24:49 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 249개 |
-| 등록 판본 | 249개 |
+| 등록 설명서 | 250개 |
+| 등록 판본 | 250개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 242개 |
-| 개발 환경에서 질문 가능한 판본 | 242개 |
-| 공개 환경에서 질문 가능한 설명서 | 64개 |
-| 공개 환경에서 질문 가능한 판본 | 64개 |
-| 전체 청크 | 11,197개 |
+| 개발 환경에서 질문 가능한 설명서 | 243개 |
+| 개발 환경에서 질문 가능한 판본 | 243개 |
+| 공개 환경에서 질문 가능한 설명서 | 65개 |
+| 공개 환경에서 질문 가능한 판본 | 65개 |
+| 전체 청크 | 11,205개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,184개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 242개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,192개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 243개 |
 
 #### 분류별 설명서 집계
 
@@ -260,7 +261,7 @@ npm run inventory:manuals -- --write
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 63개 | 57개 | 21개 |
+| 가전 | appliances | 64개 | 58개 | 22개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -283,7 +284,7 @@ npm run inventory:manuals -- --write
 | 가습기 | appliances/humidifier | 2개 | 1개 | 1개 |
 | 다리미 | appliances/iron | 0개 | 0개 | 0개 |
 | 다림질 시스템 | appliances/ironing-system | 0개 | 0개 | 0개 |
-| 주전자 | appliances/kettle | 0개 | 0개 | 0개 |
+| 주전자 | appliances/kettle | 1개 | 1개 | 1개 |
 | 김치냉장고 | appliances/kimchi-fridge | 3개 | 3개 | 1개 |
 | 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
 | 전자렌지 | appliances/microwave | 4개 | 4개 | 1개 |
@@ -759,7 +760,10 @@ npm run inventory:manuals -- --write
 
 ## 1.33 주전자
 
-- 등록 제품 없음
+- `공개 라이선스 문서 발췌` **한국소비자원 무선주전자 사용 및 세척 주의사항 (2022년 공통 지침)**
+  - 발행 기관·판본: 한국소비자원 · 2022-09-20 붙임 6
+  - [매니페스트](../../backend/examples/manual-kca-kettle-2022.json) · 사용·세척·배출 지침과 로컬 벡터 각 8개
+  - 상태: 공개 질문 가능 · 제품별 세척제 양과 가열 시간은 별도 설명서에서 확인한다.
 
 ## 1.34 창 클리너
 

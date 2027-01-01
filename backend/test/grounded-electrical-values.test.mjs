@@ -132,6 +132,16 @@ test("requires an actual kimchi storage temperature rather than a mode or ambien
   }
 });
 
+test("requires measured amounts and boiling times for kettle questions", () => {
+  const amount = explicitEvidenceRequest("식초를 몇 ml 넣어야 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(amount, "식초를 넣고 세척합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(amount, "물 500ml에 식초를 넣습니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(amount, "식초를 20ml 넣습니다."), true);
+  const boiling = explicitEvidenceRequest("몇 분이면 물이 끓나요?");
+  assert.equal(matchesExplicitEvidenceRequest(boiling, "물이 끓으면 자동으로 꺼집니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(boiling, "물은 3분이면 끓습니다."), true);
+});
+
 test("requires a laundry temperature value for numeric requests but permits care-label advice", () => {
   const request = explicitEvidenceRequest("권장 세탁 온도는 몇 도인가요?");
   assert.equal(matchesExplicitEvidenceRequest(request, "옷의 취급 표시를 보고 세탁 온도를 선택합니다."), false);

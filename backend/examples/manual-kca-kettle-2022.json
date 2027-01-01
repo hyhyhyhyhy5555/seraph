@@ -1,0 +1,212 @@
+[
+  {
+    "title": "한국소비자원 무선주전자 사용 및 세척 주의사항 (2022년 공통 지침)",
+    "categorySlugPath": "appliances/kettle",
+    "manufacturerName": "한국소비자원",
+    "modelName": "한국소비자원 무선주전자 사용 및 세척 주의사항",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "한국소비자원이 2022년에 안내한 무선주전자와 전기포트의 사용·세척 주의사항입니다. 제품별 용량이나 세척제의 투입량은 각 제품 설명서를 확인하세요.",
+    "revisionKey": "kca-kettle-2022-09-20-appendix-6",
+    "versionLabel": "2022-09-20 · 붙임 6",
+    "applicableModels": [
+      "한국소비자원 무선주전자 사용 및 세척 주의사항",
+      "무선주전자 공통 사용 주의사항"
+    ],
+    "revisionMetadata": {
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 2022,
+      "sourceVersionKind": "official-briefing-reviewed-hwp-attachment",
+      "sourceDocumentSha256": "42efccc5a0a67a5bd4ba96040abee8ef20ad169ab6261695bf33cc12e03b0172",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156526603",
+          "localSnapshot": ".local/data-34-kettle.YisKm8kf/report.html",
+          "sha256": "42efccc5a0a67a5bd4ba96040abee8ef20ad169ab6261695bf33cc12e03b0172"
+        },
+        {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "localSnapshot": ".local/data-34-kettle.YisKm8kf/report.hwp",
+          "sha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      ],
+      "sourceLanguageCode": "ko",
+      "attribution": {
+        "creator": "한국소비자원",
+        "licenseName": "공공누리 제1유형 (출처표시)",
+        "licenseUrl": "https://www.kogl.or.kr/info/license.do",
+        "notice": "한국소비자원, 2022년 9월 20일 무선 주전자 비교정보 생산 결과, 대한민국 정책브리핑 첨부 보도자료 붙임 6의 텍스트를 요약했습니다."
+      },
+      "editionNote": "원문 한글 문서의 붙임 6에 있는 사용·세척·배출 안내만 다룹니다."
+    },
+    "pages": [],
+    "sections": [
+      {
+        "sectionKey": "level",
+        "level": 1,
+        "ordinal": 0,
+        "title": "최고 수위와 뚜껑",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "steam",
+        "level": 1,
+        "ordinal": 1,
+        "title": "증기와 표면의 열",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "socket",
+        "level": 1,
+        "ordinal": 2,
+        "title": "전용 콘센트 사용",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "base",
+        "level": 1,
+        "ordinal": 3,
+        "title": "받침대와 전원 코드",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "scale",
+        "level": 1,
+        "ordinal": 4,
+        "title": "물때 제거",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "immersion",
+        "level": 1,
+        "ordinal": 5,
+        "title": "물에 담그지 않기",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "hot",
+        "level": 1,
+        "ordinal": 6,
+        "title": "뜨거운 상태에서 세척",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      },
+      {
+        "sectionKey": "recycle",
+        "level": 1,
+        "ordinal": 7,
+        "title": "소형 폐가전 배출",
+        "metadata": {
+          "sourceUrl": "https://www.korea.kr/common/download.do?fileId=196968180",
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "level",
+        "content": "무선주전자에 최고 수위를 넘겨 물을 넣거나 뚜껑을 연 채로 사용하면 물이 넘칠 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "steam",
+        "content": "무선주전자로 물을 끓일 때는 증기가 나오는 부분과 본체 표면이 뜨거울 수 있으므로 화상에 주의하세요.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "socket",
+        "content": "무선주전자는 소비전력이 큽니다. 멀티탭에 여러 전기 제품을 동시에 연결해 사용하면 전원이 차단될 수 있으므로 전용 콘센트를 사용합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "base",
+        "content": "무선주전자를 사용할 때 받침대나 전원 코드에 물이 들어가지 않게 주의합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "scale",
+        "content": "무선주전자의 물때나 석회질을 제거할 때는 제품 설명서를 참고해 식초 또는 구연산을 넣고 세척합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "immersion",
+        "content": "무선주전자 내부에는 전기 부품이 있습니다. 세척할 때 제품을 물에 담그지 마세요.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "hot",
+        "content": "물을 끓인 직후 무선주전자가 뜨거울 때 세척하면 화상을 입을 수 있으므로 주의합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "recycle",
+        "content": "한국소비자원의 2022년 안내에 따르면 무선주전자 등 소형 폐가전은 5대 이상 모아 무상 방문 수거를 예약하거나, 대형폐기물 신고필증을 구입해 부착한 뒤 배출할 수 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "quoteVerbatim": true,
+          "sourceDocumentSha256": "f5d7ec52e67377ad0cda48e55706c4531825f2a9fd429bb1ec9ef936b8d9314a",
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

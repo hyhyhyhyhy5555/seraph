@@ -196,6 +196,16 @@ const safetyTopics = {
       (waterFill.test(clause) && /\d+\s*(?:리터|ml|l\b)/iu.test(clause)) ||
       /물의\s*양.{0,20}(?:제시하지|명시하지|기재되지)/u.test(clause))
   },
+  descalingVolume: {
+    requested: (text: string) => /식초|구연산/u.test(text) && /몇\s*(?:리터|ml|l\b)|얼마나|투입량/iu.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /(?:식초|구연산)(?:을|를|의|는|은)?\s*(?:약\s*)?\d+(?:\.\d+)?\s*(?:리터|ml|l\b)|\d+(?:\.\d+)?\s*(?:리터|ml|l\b)\s*(?:의\s*)?(?:식초|구연산)/iu.test(clause))
+  },
+  boilingDuration: {
+    requested: (text: string) => /물.{0,12}끓|끓.{0,12}물/u.test(text) && /몇\s*(?:초|분|시간)|얼마나\s*걸|소요\s*시간/u.test(text),
+    supported: (text: string) => measurementClauses(text).some((clause) =>
+      /끓/u.test(clause) && durationValue.test(clause))
+  },
   foodStorageTemperature: {
     requested: (text: string) => (foodStorage(text) && /온도|몇\s*도|\btemperature\b/iu.test(text)) ||
       /(?:저장|보관)\s*온도|냉장고(?:의)?\s*(?:내부|설정)\s*온도/u.test(text),

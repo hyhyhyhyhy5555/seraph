@@ -820,6 +820,12 @@ function preferCompleteControlEvidence(question: string, evidence: RagEvidence[]
   return complete > 0 ? [evidence[complete], ...evidence.slice(0, complete), ...evidence.slice(complete + 1)] : evidence;
 }
 
+function explicitCategory(question: string) {
+  if (/^\s*(?:일체형\s*)?세탁(?:기\s*겸\s*|\s*)건조기/u.test(question)) return "appliances/washer-dryer";
+  if (/^\s*(?:무선\s*주전자|전기\s*포트|주전자)/u.test(question)) return "appliances/kettle";
+  return undefined;
+}
+
 async function retrieveRagEvidence(
   question: string,
   limit = 5,
@@ -853,15 +859,15 @@ async function retrieveRagEvidence(
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
   const scopedTopic = Boolean(pinned && inferred?.modelAlias && !sharedAliases && !catalogComparison(question));
   const topic = (sharedAliases || scopedTopic ? inferred?.topic : catalogScope?.topic) ?? question;
-  const washerDryer = !pinned && !inferred && !catalogComparison(question) &&
-    /^\s*(?:일체형\s*)?세탁(?:기\s*겸\s*|\s*)건조기/u.test(question);
-  const normalizeTerm = scopedTopic || washerDryer ? normalizeScopedRagTerm : stripIdentifierParticle;
+  const category = !pinned && !inferred && !catalogComparison(question)
+    ? explicitCategory(question) : undefined;
+  const normalizeTerm = scopedTopic || category ? normalizeScopedRagTerm : stripIdentifierParticle;
   let topicTerms = extractSearchTerms(topic, normalizeTerm);
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
   let lexicalTopic = topic;
   const scope = catalogScope ? { ...options, revisionIds: catalogScope.revisionIds, modelAlias: catalogScope.modelAlias } : { ...options };
-  if (washerDryer) scope.categorySlugPath = "appliances/washer-dryer";
+  if (category) scope.categorySlugPath = category;
   if (sharedAliases && inferred) {
     scope.revisionIds = inferred.revisionIds.filter((id) => (!options.revisionId || id === options.revisionId) &&
       (!options.revisionIds || options.revisionIds.includes(id)));
@@ -917,7 +923,7 @@ async function retrieveRagEvidence(
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
   if (/김치\s*통/u.test(lexicalTopic)) topicTerms.push("김치 용기", "김치냉장고 용기");
-  if ((pinned || inferred?.modelAlias) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
+  if ((pinned || inferred?.modelAlias || category) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
 
