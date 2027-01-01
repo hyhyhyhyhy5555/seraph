@@ -3,6 +3,12 @@ import { test } from "node:test";
 
 import { expandScopedRagTerms, normalizeScopedRagTerm, preferFocusedClauseEvidence } from "../src/ragTopic.ts";
 
+test("keeps a one-syllable component in a short follow-up as a searchable phrase", () => {
+  assert.ok(expandScopedRagTerms("오븐 문은요?", ["오븐", "문은요"]).includes("오븐 문"));
+  assert.ok(expandScopedRagTerms("냉장고 문에 뭐가 있나요?", ["냉장고", "문에"]).includes("냉장고 문"));
+  assert.deepEqual(expandScopedRagTerms("어떻게 문을 여나요?", ["문을"]), ["문을"]);
+});
+
 test("scoped retrieval keeps the topic while reducing common Korean particles and question forms", () => {
   for (const [word, expected] of [
     ["바람이", "바람"], ["반사판을", "반사판"], ["충전기를", "충전기"],

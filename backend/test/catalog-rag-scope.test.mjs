@@ -655,6 +655,20 @@ test("does not inherit when the question names a manufacturer or device category
   assert.deepEqual(inferCatalogRagScope("ABLG 전원 켜기", records, history, labels)?.revisionIds, ["dryer"]);
 });
 
+test("a component of the named device stays scoped, but another appliance cannot inherit it", () => {
+  const models = [{ alias: "army range no. 5", product: "range", categoryName: "스탠딩오븐", revisionId: "v1", versions: [] }];
+  const history = ["Army Range No. 5: 조리면에 구멍이 몇 개 있나요?"];
+  const labels = ["오븐", "냉장고", "LG"];
+  const door = "오븐 문에 무거운 물건을 올려도 되나요?";
+  assert.deepEqual(inferCatalogRagScope(door, models, history, labels)?.revisionIds, ["v1"]);
+  assert.deepEqual(inferCatalogRagScope("화실 내벽은 언제 점검하나요?", models, [door, ...history], labels)?.revisionIds, ["v1"]);
+  for (const question of ["냉장고 문도 그렇게 관리하나요?", "LG 오븐 문은요?", "가정용 오븐 문은요?", "다른 오븐 문은요?"]) {
+    assert.equal(inferCatalogRagScope(question, models, history, labels)?.unmatchedModel, true, question);
+    assert.equal(inferCatalogRagScope("내벽은요?", models, [question, ...history], labels)?.modelAlias, undefined);
+  }
+  assert.equal(inferCatalogRagScope("오븐은 어떻게 청소하나요?", models, history, labels), undefined);
+});
+
 test("searches alphanumeric identifiers without a trailing Korean particle", () => {
   assert.deepEqual(["Spotlight에서", "USB를", "dE1은", "Spotlight검색", "Spotlight", "설정"].map(stripSearchTermParticle),
     ["Spotlight", "USB", "dE1", "Spotlight검색", "Spotlight", "설정"]);

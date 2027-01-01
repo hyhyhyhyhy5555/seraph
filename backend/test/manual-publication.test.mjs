@@ -40,16 +40,16 @@ function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult, externalAiConsent, externalEmbedding = false,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
   applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false,
-  expectContentsFilter, expectedAcronyms, revisionOnly = false, limit, categoryId
+  expectContentsFilter, expectedAcronyms, revisionOnly = false, limit, categoryId, manufacturerLabels
 }) {
-  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding,
+  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding, manufacturerLabels,
     catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding,
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId, externalAiConsent, externalEmbedding, manufacturerLabels,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
       expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
@@ -130,7 +130,11 @@ function runRoute({
       }
       if (recentQuestions && sql.includes("labels where strpos")) {
         assert.deepEqual(params, [[question, ...recentQuestions].join("\n").normalize("NFKC").toLowerCase()]);
-        return { rows: [] };
+        return { rows: manufacturerLabels ?? [] };
+      }
+      if (sql.includes("where m.manufacturer_id = $1")) {
+        assert.deepEqual(params, [manufacturerLabels[0].manufacturerId]);
+        return { rows: [{ id: revisionId }] };
       }
       if (sql.includes('select revision.id, revision.version_label as "versionLabel"')) {
         assert.ok(editionRows);
@@ -1428,6 +1432,22 @@ test("chat chooses the notice language from the question, including mixed model 
   assert.deepEqual(quoted.generationRequests, []);
   assert.equal(quoted.answer, `Excerpt from ${warning.title}.\n\n${warning.content}`);
   assert.equal(quoted.citations[0].excerpt, warning.content);
+});
+
+test("a follow-up naming another manufacturer only retrieves its manuals", () => {
+  const options = {
+    route: "/api/chat/ask", scoped: false, recentQuestions: ["Army Range No. 5: 조리면은요?"],
+    question: "LG 오븐은 어떻게 청소하나요?",
+    manufacturerLabels: [{ name: "LG", manufacturerId: id }, { name: "오븐", manufacturerId: null }],
+    expectedRevisionIds: [revisionId]
+  };
+  const other = { ...evidence, revisionId: id, manufacturerName: "Other", content: "오븐 청소 방법입니다." };
+  for (const hybrid of [false, true]) {
+    const missing = runRoute({ ...options, hybrid, rows: [other] });
+    assert.deepEqual(missing.citations, []);
+    const found = runRoute({ ...options, hybrid, rows: [other, { ...evidence, manufacturerName: "LG", content: "오븐을 청소할 때는 부드러운 천으로 닦습니다." }] });
+    assert.equal(found.citations[0].revisionId, revisionId);
+  }
 });
 
 test("chat sends one inherited question only to the local model on authenticated follow-ups", () => {

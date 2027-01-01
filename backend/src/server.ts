@@ -9,7 +9,7 @@ import express, {
 } from "express";
 import { z } from "zod";
 
-import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate } from "./catalogRagScope";
+import { catalogComparison, catalogDocumentVersions, catalogHardwareVersions, catalogLookupKeys, catalogSoftwareVersions, documentVersionTopic, hasCompatibilityReferenceEvidence, hasGroundedModelIdentifiers, hasUnregisteredNumberedFamilyRequest, hasUnregisteredProcedureTarget, inferCatalogRagScope, mayRequestNumberedWattModel, scopedCompatibilityReference, softwareReleaseTopic, stripIdentifierParticle, stripSearchTermParticle, type CatalogModelCandidate, type CatalogRagScope } from "./catalogRagScope";
 import { compactCatalogComparisonFallback, planCatalogAspectEvidence, planChatEvidence, planSharedModelEvidence, preferSpecificationModelEvidence, selectCatalogComparisonEvidence } from "./chatScope";
 import { getSpecificationIntent, hasGroundedSpecificationAnswer, matchesSpecificationEvidence } from "./specificationSearch";
 import { checkDatabaseReadiness, closePool, query } from "./db";
@@ -329,7 +329,7 @@ type RagSearchOptions = {
   categorySlugPath?: string;
 };
 
-async function findCatalogRagScope(question: string, previousQuestions: readonly string[], categoryId?: string) {
+async function findCatalogRagScope(question: string, previousQuestions: readonly string[], categoryId?: string): Promise<CatalogRagScope | undefined> {
   const questions = [question, ...previousQuestions];
   const keys = catalogLookupKeys(question, previousQuestions);
   if (!keys.length) return undefined;
@@ -350,25 +350,39 @@ async function findCatalogRagScope(question: string, previousQuestions: readonly
       join manual_revisions r on r.id = a.revision_id
       where ${modelKeySql("a.model_name")} = any($1::text[])
     )
-    select distinct matched_revisions.alias,
+    select distinct matched_revisions.alias, category.name as "categoryName",
       concat_ws(':', m.manufacturer_id, ${modelKeySql("coalesce(m.model_name, m.title)")}) as product,
       case when m.rights_status = any($2::text[]) and r.rights_status = any($2::text[])
         and r.ingestion_status in ('parsed', 'ready') then r.id end as "revisionId",
       array[r.software_version, r.version_label, matched_revisions.software_version] as versions
     from matched_revisions
     join manuals m on m.id = matched_revisions.manual_id
+    join categories category on category.id = m.category_id
     left join manual_revisions r on r.id = matched_revisions.revision_id
     ${categoryId ? `where ${categoryManualFilter("$3", "m")}` : ""}
   `, [keys, searchableManualRights, ...(categoryId ? [categoryId] : [])]);
-  const catalogLabels = previousQuestions.length ? query<{ name: string }>(`
-    select name from (
-      select name from manufacturers
-      union select slug as name from manufacturers
-      union select name from categories where depth > 1
+  const catalogLabels = previousQuestions.length ? query<{ name: string; manufacturerId: string | null }>(`
+    select name, manufacturer_id as "manufacturerId" from (
+      select name, id as manufacturer_id from manufacturers
+      union select slug as name, id from manufacturers
+      union select name, null from categories where depth > 1
     ) labels where strpos($1, lower(name)) > 0
   `, [questions.join("\n").normalize("NFKC").toLowerCase()]) : undefined;
   const [models, labels] = await Promise.all([matchingModels, catalogLabels]);
-  return inferCatalogRagScope(question, models.rows, previousQuestions, labels?.rows.map((row) => row.name));
+  const scope = inferCatalogRagScope(question, models.rows, previousQuestions, labels?.rows.map((row) => row.name));
+  if (scope || !labels || catalogComparison(question)) return scope;
+  const text = modelKey(question);
+  const manufacturer = labels.rows.find(({ name, manufacturerId }) => {
+    const brand = modelKey(name);
+    return manufacturerId && brand.length > 1 && text.startsWith(`${brand} `);
+  });
+  if (!manufacturer) return undefined;
+  // A new manufacturer breaks inheritance. Search only that manufacturer's manuals.
+  const revisions = await query<{ id: string }>(`
+    select r.id from manual_revisions r join manuals m on m.id = r.manual_id
+    where m.manufacturer_id = $1
+  `, [manufacturer.manufacturerId]);
+  return { revisionIds: revisions.rows.map(({ id }) => id), topic: question };
 }
 
 const liveCommerceQuestion = /(?:현재|오늘|지금|실시간).*(?:판매\s*가|할인|사은품)|구매[가-힣]*\s+(?:[가-힣]+\s+){0,4}혜택|최저가/u;

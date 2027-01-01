@@ -3,11 +3,12 @@ import { modelKey, normalizeModelPunctuation } from "./modelIdentity";
 export type CatalogModelCandidate = {
   alias: string;
   product: string;
+  categoryName?: string;
   revisionId: string | null;
   versions: (string | null)[];
 };
 
-type CatalogRagScope = {
+export type CatalogRagScope = {
   revisionIds: string[];
   topic: string;
   modelAlias?: string;
@@ -600,6 +601,15 @@ function localizedModelFamily(key: string) {
   return /[가-힣]/.test(family) ? family : undefined;
 }
 
+function componentCategory(text: string, labels: RegExp | undefined) {
+  if (!labels) return undefined;
+  const matches = [...text.matchAll(labels)];
+  const component = matches.find(({ index, 0: label }) =>
+    /^\s+(?:문|도어|손잡이|뚜껑|덮개|필터|버튼|전원선|물통|내벽)(?=$|\s|[?!.,]|[은는이가을를에도의])/u.test(text.slice(index + label.length)));
+  if (!component) return undefined;
+  return { name: component[0], qualified: component.index !== 0 || matches.length > 1 };
+}
+
 function startsIndependentScope(
   text: string,
   catalogLabels: RegExp | undefined,
@@ -652,15 +662,24 @@ export function inferCatalogRagScope(
     .sort((left, right) => right.length - left.length)
     .map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const catalogLabel = labels.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${labels.join("|")})`, "giu") : undefined;
-  if (startsIndependentScope(text, catalogLabel, byAlias, localizedFamilies)) return undefined;
+  const component = componentCategory(text, catalogLabel);
+  if (startsIndependentScope(text, component ? undefined : catalogLabel, byAlias, localizedFamilies)) return undefined;
 
   const currentVersions = versionMentions(text);
   let followUpVersions = currentVersions;
+  const components = component ? [component] : [];
   for (const previous of previousQuestions) {
     const earlier = normalizeModelPunctuation(previous);
     const inherited = resolveScope(earlier, byAlias, followUpVersions);
     if (inherited?.comparisonRevisions || inherited?.sharedModelAliases) return undefined;
     if (inherited) {
+      if (components.length) {
+        const candidates = records.filter((record) => record.revisionId && inherited.revisionIds.includes(record.revisionId));
+        if (!candidates.length || candidates.some((record) => !record.categoryName)) return undefined;
+        if (components.some(({ name, qualified }) => qualified || candidates.some(({ categoryName }) => !categoryName?.endsWith(name)))) {
+          return { revisionIds: [], topic: text, unmatchedModel: true };
+        }
+      }
       return {
         revisionIds: inherited.revisionIds,
         topic: topicWithoutMentions(text, currentVersions),
@@ -668,7 +687,9 @@ export function inferCatalogRagScope(
         ...(followUpVersions.length === 0 && { previousQuestion: previousQuestions[0] })
       };
     }
-    if (startsIndependentScope(earlier, catalogLabel, byAlias, localizedFamilies)) return undefined;
+    const earlierComponent = componentCategory(earlier, catalogLabel);
+    if (earlierComponent?.qualified || startsIndependentScope(earlier, earlierComponent ? undefined : catalogLabel, byAlias, localizedFamilies)) return undefined;
+    if (earlierComponent) components.push(earlierComponent);
     if (!followUpVersions.length) followUpVersions = versionMentions(earlier);
   }
   return undefined;
