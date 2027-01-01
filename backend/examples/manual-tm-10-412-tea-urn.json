@@ -1,0 +1,190 @@
+[
+  {
+    "title": "미 전쟁부 급식용 차 추출기 사용 안내 (1946년 한국어 발췌)",
+    "categorySlugPath": "appliances/tea-machine",
+    "manufacturerName": "미 전쟁부",
+    "modelName": "TM 10-412 차 추출기",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17",
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "1946년 미 전쟁부가 급식용 대형 차 추출기(urn)에 제시한 사용 절차입니다. 이 지침은 당시 급식용 장치에만 해당합니다.",
+    "revisionKey": "tm-10-412-1946-tea-urn",
+    "versionLabel": "1946년 8월판",
+    "applicableModels": [
+      "TM 10-412 차 추출기"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 468,
+      "requiresExplicitSelection": true,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.copyright.gov/title17/92chap1.html#105",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 1946,
+      "attribution": {
+        "creator": "United States War Department",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "미 전쟁부 Army Recipes TM 10-412(1946년 8월) 인쇄 9쪽 급식용 차 추출기 사용 절차를 한국어로 요약했습니다. 미국 연방정부 업무 자료에 대한 17 U.S.C. §105(a)를 확인했습니다."
+      },
+      "editionNote": "1946년 8월판의 급식용 차 추출기(urn) 절차만 발췌했습니다.",
+      "safetyScopeNote": "당시 급식용 대형 추출기에 한정합니다. 가정용 기기, 현대식 전기·압력식 기기와 다른 모델에는 적용하지 않습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf",
+      "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17",
+          "localSnapshot": ".local/ui-12-device.wQ1NYNrM/tm-10-412.pdf",
+          "sha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        3,
+        17
+      ],
+      "sourceExtractionNote": "표제지와 인쇄 9쪽을 PDF 이미지로 확인했습니다. OCR이 잘못 읽은 분수는 인쇄본을 기준으로 대조했습니다."
+    },
+    "pageCount": 468,
+    "pages": [
+      {
+        "pageNumber": 17,
+        "printedPageLabel": "9",
+        "textContent": "찻잎은 담을 양의 세 배 이상을 수용하는 천 주머니에 넣습니다. 주머니 입구에 긴 끈을 묶고 끈을 추출기 손잡이에 고정합니다.\n탱크의 물을 끓인 뒤 찻잎 주머니를 물기가 없는 추출 용기에 내립니다. 끓는 물을 주머니 위에 붓거나 사이펀으로 옮깁니다.\n사이펀으로 물을 옮길 때는 보일러의 수위계를 보며 물의 양을 확인합니다.\n주걱으로 찻잎 주머니를 물에 잠기게 하고 5~7분 동안 반복해서 위아래로 움직입니다.\n찻잎 주머니를 들어 올려 물을 충분히 빼고 용기에서 완전히 꺼냅니다. 사용한 찻잎은 주머니에서 즉시 제거합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "bag",
+        "title": "찻잎 주머니 준비",
+        "level": 1,
+        "ordinal": 0,
+        "pageStart": 17,
+        "pageEnd": 17,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17"
+        }
+      },
+      {
+        "sectionKey": "water",
+        "title": "차 추출용 물 준비",
+        "level": 1,
+        "ordinal": 1,
+        "pageStart": 17,
+        "pageEnd": 17,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17"
+        }
+      },
+      {
+        "sectionKey": "gauge",
+        "title": "사이펀을 쓸 때 확인할 곳",
+        "level": 1,
+        "ordinal": 2,
+        "pageStart": 17,
+        "pageEnd": 17,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17"
+        }
+      },
+      {
+        "sectionKey": "steep",
+        "title": "찻잎 주머니를 움직이는 시간",
+        "level": 1,
+        "ordinal": 3,
+        "pageStart": 17,
+        "pageEnd": 17,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17"
+        }
+      },
+      {
+        "sectionKey": "finish",
+        "title": "차 추출 후 주머니 제거",
+        "level": 1,
+        "ordinal": 4,
+        "pageStart": 17,
+        "pageEnd": 17,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=17"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "bag",
+        "pageStart": 17,
+        "pageEnd": 17,
+        "content": "찻잎은 담을 양의 세 배 이상을 수용하는 천 주머니에 넣습니다. 주머니 입구에 긴 끈을 묶고 끈을 추출기 손잡이에 고정합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "water",
+        "pageStart": 17,
+        "pageEnd": 17,
+        "content": "탱크의 물을 끓인 뒤 찻잎 주머니를 물기가 없는 추출 용기에 내립니다. 끓는 물을 주머니 위에 붓거나 사이펀으로 옮깁니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "gauge",
+        "pageStart": 17,
+        "pageEnd": 17,
+        "content": "사이펀으로 물을 옮길 때는 보일러의 수위계를 보며 물의 양을 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "steep",
+        "pageStart": 17,
+        "pageEnd": 17,
+        "content": "주걱으로 찻잎 주머니를 물에 잠기게 하고 5~7분 동안 반복해서 위아래로 움직입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "finish",
+        "pageStart": 17,
+        "pageEnd": 17,
+        "content": "찻잎 주머니를 들어 올려 물을 충분히 빼고 용기에서 완전히 꺼냅니다. 사용한 찻잎은 주머니에서 즉시 제거합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

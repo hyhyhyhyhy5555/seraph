@@ -453,6 +453,12 @@ type RagEvidenceRow = Omit<RagEvidence, "attribution" | "pdfPageUrl"> & {
   revisionRightsStatus: string;
 };
 
+function explicitSelectionFilter({ manualId, revisionId, modelAlias }: RagSearchOptions) {
+  // A category alone cannot establish that a historical procedure applies to the user's device.
+  if (manualId || revisionId || modelAlias) return "";
+  return "and manual_revisions.metadata -> 'requiresExplicitSelection' is distinct from 'true'::jsonb";
+}
+
 async function retrieveLexicalRagEvidence(
   question: string,
   terms: string[],
@@ -523,6 +529,7 @@ async function retrieveLexicalRagEvidence(
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
           and ($8::uuid[] is null or manual_revisions.id = any($8))
+          ${explicitSelectionFilter(options)}
           ${options.categoryId ? `and ${categoryManualFilter(sectionTitle ? "$11" : "$10")}` : ""}
           ${options.categorySlugPath ? "and categories.slug_path = $10" : ""}
           and manuals.rights_status = any($7::text[])
@@ -650,6 +657,7 @@ async function retrieveHybridRagEvidence(
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
           and ($11::uuid[] is null or manual_revisions.id = any($11))
+          ${explicitSelectionFilter(options)}
           ${options.categoryId ? `and ${categoryManualFilter(localProfile ? "$14" : "$13")}` : ""}
           ${options.categorySlugPath ? "and categories.slug_path = $" + (localProfile ? 14 : 13) : ""}
           and manuals.rights_status = any($8::text[])
@@ -835,6 +843,8 @@ function preferCompleteControlEvidence(question: string, evidence: RagEvidence[]
 }
 
 function explicitCategory(question: string) {
+  if (/^\s*(?:가정용\s*)?(?:커피\s*(?:머신|메이커|추출기)|에스프레소\s*머신)/u.test(question)) return "appliances/coffee-machine";
+  if (/^\s*(?:가정용\s*)?(?:티\s*머신|차\s*추출기)/u.test(question)) return "appliances/tea-machine";
   if (/^\s*(?:(?:미국|한국|FCC)(?:에서)?\s*)?(?:지상파\s*)?(?:디지털\s*|아날로그\s*)?(?:TV|텔레비전)/iu.test(question)) return "tv-audio/tv";
   if (/^\s*(?:gnome\s*)?프린터/iu.test(question)) return "computer/printer";
   if (/^\s*토스터/u.test(question)) return "appliances/toaster";
@@ -845,7 +855,7 @@ function explicitCategory(question: string) {
   if (/^\s*냉동\s*고/u.test(question)) return "appliances/freezer";
   if (/^\s*전기\s*(?:난로|히터|스토브)/u.test(question)) return "appliances/heater";
   if (/^\s*(?:일체형\s*)?세탁(?:기\s*겸\s*|\s*)건조기/u.test(question)) return "appliances/washer-dryer";
-  if (/^\s*(?:무선\s*주전자|전기\s*포트|주전자)/u.test(question)) return "appliances/kettle";
+  if (/^\s*(?:(?:무선|전기)\s*주전자|전기\s*포트|주전자)/u.test(question)) return "appliances/kettle";
   return undefined;
 }
 
@@ -2681,7 +2691,9 @@ async function findEvidenceModels(evidence: readonly { revisionId: string }[], m
 }
 
 async function filterNumberedModelEvidence(question: string, retrieved: RagEvidence[], scope: RagSearchOptions, modelAlias?: string) {
-  let evidence = retrieved;
+  let evidence = retrieved.filter(({ categorySlugPath }) =>
+    !(categorySlugPath === "appliances/coffee-machine" && /찻잎|티\s*백/u.test(question)) &&
+    !(categorySlugPath === "appliances/tea-machine" && /원두|커피\s*가루/u.test(question)));
   let compatibilityGrounded = false;
   const namedModels = [...new Set(retrieved.flatMap(({ modelName }) => modelName ? [modelName] : []))];
   if (modelAlias) namedModels.push(modelAlias);

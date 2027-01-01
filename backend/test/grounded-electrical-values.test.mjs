@@ -318,6 +318,17 @@ test("requires a matching action or measurement instead of a nearby toaster exce
   }
 });
 
+test("distinguishes steeping a tea bag from immersing the appliance", () => {
+  const instruction = "주걱으로 찻잎 주머니를 물에 잠기게 하고 5~7분 동안 움직입니다.";
+  const question = explicitEvidenceRequest("찻잎 주머니를 어떤 도구로 물에 잠기게 하나요?");
+  assert.equal(matchesExplicitEvidenceRequest(question, instruction), true);
+  assert.equal(matchesExplicitEvidenceRequest(question, "기기를 물에 담그지 마세요."), false);
+  assert.equal(matchesExplicitEvidenceRequest(explicitEvidenceRequest("기기를 물에 잠기게 해도 되나요?"), instruction), false);
+  const duration = explicitEvidenceRequest("전기 주전자의 찻잎을 얼마나 우려요?");
+  assert.equal(matchesExplicitEvidenceRequest(duration, "전용 콘센트를 사용합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(duration, instruction), true);
+});
+
 test("rejects current generated with a different number or unit from the cited excerpt", () => {
   assert.equal(hasGroundedElectricalValues("5 V, 3 A 전원에서는 6.000 A로 제한됩니다.", [power]), false);
   assert.equal(hasGroundedElectricalValues("주변기기에 600 A를 공급합니다.", [power]), false);

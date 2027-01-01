@@ -25,6 +25,7 @@ flowchart TD
 - 외부 소스는 `source_sites`에서 관리합니다. Manuall의 초기 설정은 `metadata_only`, `needs_permission`입니다. 이 단계에서는 카테고리와 URL 후보의 메타데이터만 등록합니다.
 - 제3자 본문을 적재하려면 매니페스트의 `rightsStatus`와 등록된 소스의 권리 상태가 각각 `allowed` 또는 `licensed`여야 합니다. 각 항목에 원 출처인 `sourceUrl`을 적고 실행 시 등록된 이름을 `--source`로 지정합니다. 수집 대장의 증빙을 기준으로 본문 저장·검색, 공개 답변·인용, 외부 AI 전송의 허용 범위를 각각 확인합니다.
 - 사용자가 권리를 확인해 제공한 자료는 `rightsStatus: "user_provided"`로 적재할 수 있습니다. 등록된 외부 소스 이름은 선택 사항입니다.
+- 특정 장치에서만 유효한 절차는 `revisionMetadata.requiresExplicitSelection: true`로 등록합니다. 설명서·판본을 선택하거나 질문에서 등록 모델을 확인한 경우에만 해당 판본을 검색합니다. 한 PDF에서 제품마다 별도 설명서를 만들 때는 각 제품의 `sourceUrl`과 소스의 `baseUrl`에 동일한 쪽 링크를 쓰고 원본 해시를 대조합니다. [급식용 커피 추출기 예시](../backend/examples/manual-tm-10-412-coffee-urn.json)
 - 소스의 권리 상태 변경은 `source_rights_events`에 기록합니다. `allowed` 또는 `licensed` 변경에는 `licenseUrl` 또는 `permissionDocumentUrl`이 필요합니다. 호스트에서 `NODE_ENV=development npm run backend:dev`로 개발 API를 실행하고 같은 호스트에서 `127.0.0.1`로 직접 호출합니다. Compose와 K3s의 운영 예시는 `NODE_ENV=production`으로 실행하므로 권리 변경 경로가 `404`를 반환합니다. [권리 변경 API](backend-api.md#patch-apisource-sitesidrights)
 
 ### 공식 출처 일괄 등록

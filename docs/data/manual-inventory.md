@@ -29,7 +29,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
 | `1.28 워터 디스펜서` | Alberta Health · 업소용 급수기 일반 관리 | Food Retail and Foodservices Code 2003 · 2020-06 개정 · 영어 | [부록 F-5](https://open.alberta.ca/dataset/0ea69179-2f90-4776-a64d-c903299b2ca6/resource/3354d461-6834-4744-b185-18dfa401960d/download/health-food-retail-and-foodservices-code-2020.pdf#page=106) · [이용 조건](https://open.alberta.ca/licence) | 인쇄 106쪽 · PDF 쪽수 미확인 | 원문 확보 대기 · 2027-01-01 색인에서 Open Government Licence – Alberta 표시와 물통 교체·세척 지침 확인. PDF 열람은 HTTP 403. 공식 사본과 해시, 적용 대상, 소독 기준, 출처 표시 조건을 대조한 뒤 등록 여부를 판단한다. |
-| `1.35 커피 머신` · `1.39 티 머신` | 미 전쟁부 · 급식용 대형 추출기(urn) · 모델 미지정 | Army Recipes TM 10-412 · 1946-08 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf) · [미국 연방정부 저작물](https://www.copyright.gov/title17/92chap1.html#105) | 468쪽 · PDF 16~17쪽, 인쇄 8~9쪽 · 스캔 대조 | 검토 중 · 2027-01-01 표제지와 조작 지침 확인. 원문 SHA-256 `219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da`. 텍스트 층의 분수 오류를 이미지로 확인했다. 미 연방정부 발행 원문 중 조작 지침만 대상으로 한국어 요약의 범위와 인용 조건을 확인한 뒤 등록 여부를 결정한다. 일반 가정용 제품 적용은 제외한다. |
+| `1.35 커피 머신` · `1.39 티 머신` | 미 전쟁부 · 급식용 대형 추출기(urn) · 모델 미지정 | Army Recipes TM 10-412 · 1946-08 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf) · [미국 연방정부 저작물](https://www.copyright.gov/title17/92chap1.html#105) | 468쪽 · PDF 16~17쪽, 인쇄 8~9쪽 · 스캔 대조 | 등록 완료 · 2027-01-01 표제지와 조작 지침 확인. 원문 SHA-256 `219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da`. 텍스트 층의 분수 오류를 이미지로 확인했다. 미 연방정부 업무 자료의 조작 지침만 한국어로 요약했다. 직접 선택 조건을 적용하고 외부 AI 전송을 제한했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-급식용-커피와-차-추출기) |
 | `1.35 커피 머신` | Matias Iturbides · STRAD Espresso Maker v1 | ES000049 · 2024-07-18 인증 · 문서 판본 미확인 | [제작자 저장소](https://gitlab.com/iturbides/strad-oshw) · [OSHWA 인증](https://certification.oshwa.org/es000049.html) | 웹 문서 · 본문 미확보 | 원문 확보 대기 · 2027-01-01 문서 CC BY-SA 4.0 확인. 저장소 본문은 로딩 화면만 표시됐고 API 접근은 차단됐다. 원본 커밋과 조작 지침을 확인한 뒤 수집 범위를 정한다. |
 | `1.35 커피 머신` | 미 육군 급식용 자동 커피메이커 · 모델 미지정 | C 003 00 · 영어 · 판본 확인 대기 | [급식용 조작 지침](https://quartermaster.army.mil/jccoe/publications/recipes/section_c/C00300.pdf) | 원문 확보 대기 | 2027-01-01 색인에서 필터·추출 작동 순서를 확인했다. 원본 및 PDF 조회에서 연결이 끊겨 배포 조건·해시 확인과 등록을 보류했다. |
 | `4.1 TV` | FCC 소비자·정부업무국 · 미국 지상파 TV 수신 안내 | 2019-12-10 검토판 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-CC-PURL-gpo255168/pdf/GOVPUB-CC-PURL-gpo255168.pdf) | PDF 2쪽 · SHA-256 `c0f5c895b9346819b1a14a4208465f5cf964e131e60a0b260601b328a1fb2bbd` | [개발 DB 등록](#41-tv) · 미국 연방정부 업무 자료 [§105(a)](https://www.copyright.gov/title17/92chap1.html#105) · [평가](rag-evaluation-2026-12-05.md#2027-01-01-미국-fcc-지상파-tv-수신-안내) |
@@ -255,27 +255,27 @@ npm run inventory:manuals -- --audit
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 16:51:08 KST
+조회 시각 2027-01-01 22:00:36 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 259개 |
-| 등록 판본 | 259개 |
+| 등록 설명서 | 261개 |
+| 등록 판본 | 261개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 252개 |
-| 개발 환경에서 질문 가능한 판본 | 252개 |
-| 공개 환경에서 질문 가능한 설명서 | 74개 |
-| 공개 환경에서 질문 가능한 판본 | 74개 |
-| 전체 청크 | 11,251개 |
+| 개발 환경에서 질문 가능한 설명서 | 254개 |
+| 개발 환경에서 질문 가능한 판본 | 254개 |
+| 공개 환경에서 질문 가능한 설명서 | 76개 |
+| 공개 환경에서 질문 가능한 판본 | 76개 |
+| 전체 청크 | 11,261개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,238개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 252개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,248개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 254개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 40개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 42개입니다.
 
-- 미등록 16개 — 커피 머신 · 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 티 머신 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
+- 미등록 14개 — 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -284,12 +284,12 @@ npm run inventory:manuals -- --audit
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 71개 | 65개 | 29개 |
+| 가전 | appliances | 73개 | 67개 | 31개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
 | 제빵기 | appliances/bread-maker | 1개 | 1개 | 1개 |
-| 커피 머신 | appliances/coffee-machine | 0개 | 0개 | 0개 |
+| 커피 머신 | appliances/coffee-machine | 1개 | 1개 | 1개 |
 | 쿠커 후드 | appliances/cooker-hood | 1개 | 1개 | 1개 |
 | 튀김기 | appliances/deep-fryer | 1개 | 1개 | 1개 |
 | 제습기 | appliances/dehumidifier | 2개 | 2개 | 1개 |
@@ -318,7 +318,7 @@ npm run inventory:manuals -- --audit
 | 소다 제조기 | appliances/soda-maker | 0개 | 0개 | 0개 |
 | 스태킹 키트 | appliances/stacking-kit | 0개 | 0개 | 0개 |
 | 스팀 청소기 | appliances/steam-cleaner | 0개 | 0개 | 0개 |
-| 티 머신 | appliances/tea-machine | 0개 | 0개 | 0개 |
+| 티 머신 | appliances/tea-machine | 1개 | 1개 | 1개 |
 | 토스터 | appliances/toaster | 1개 | 1개 | 1개 |
 | 진공 청소기 | appliances/vacuum | 4개 | 3개 | 1개 |
 | 워밍 드로워 | appliances/warming-drawer | 0개 | 0개 | 0개 |
@@ -797,7 +797,9 @@ npm run inventory:manuals -- --audit
 
 ## 1.35 커피 머신
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **미 전쟁부 급식용 커피 추출기 사용 안내 (1946년 한국어 발췌)**
+  - TM 10-412 1946년 8월판 · 인쇄 8쪽, PDF 16쪽 · 물 재킷의 수위·가열, 원두 가루와 추출액 처리 5개 구간과 로컬 벡터 각 5개. [매니페스트](../../backend/examples/manual-tm-10-412-coffee-urn.json)
+  - 당시 급식용 대형 장치의 조작 지침입니다. 설명서나 판본을 선택하거나 `TM 10-412 커피 추출기`를 명시한 질문에만 사용합니다.
 
 ## 1.36 쿠커 후드
 
@@ -816,7 +818,9 @@ npm run inventory:manuals -- --audit
 
 ## 1.39 티 머신
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **미 전쟁부 급식용 차 추출기 사용 안내 (1946년 한국어 발췌)**
+  - TM 10-412 1946년 8월판 · 인쇄 9쪽, PDF 17쪽 · 찻잎 주머니 준비, 탱크의 물과 사이펀 사용, 추출 시간과 제거 5개 구간과 로컬 벡터 각 5개. [매니페스트](../../backend/examples/manual-tm-10-412-tea-urn.json)
+  - 당시 급식용 대형 장치의 조작 지침입니다. 설명서나 판본을 선택하거나 `TM 10-412 차 추출기`를 명시한 질문에만 사용합니다.
 
 ## 1.40 휴대용 진공청소기
 

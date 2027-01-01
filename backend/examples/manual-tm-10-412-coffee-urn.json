@@ -1,0 +1,190 @@
+[
+  {
+    "title": "미 전쟁부 급식용 커피 추출기 사용 안내 (1946년 한국어 발췌)",
+    "categorySlugPath": "appliances/coffee-machine",
+    "manufacturerName": "미 전쟁부",
+    "modelName": "TM 10-412 커피 추출기",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16",
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "1946년 미 전쟁부가 급식용 대형 커피 추출기(urn)에 제시한 사용 절차입니다. 이 지침은 당시 급식용 장치에만 해당합니다.",
+    "revisionKey": "tm-10-412-1946-coffee-urn",
+    "versionLabel": "1946년 8월판",
+    "applicableModels": [
+      "TM 10-412 커피 추출기"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 468,
+      "requiresExplicitSelection": true,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.copyright.gov/title17/92chap1.html#105",
+      "rightsReviewedAt": "2027-01-01",
+      "sourceRevisionYear": 1946,
+      "attribution": {
+        "creator": "United States War Department",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "미 전쟁부 Army Recipes TM 10-412(1946년 8월) 인쇄 8쪽 급식용 커피 추출기 사용 절차를 한국어로 요약했습니다. 미국 연방정부 업무 자료에 대한 17 U.S.C. §105(a)를 확인했습니다."
+      },
+      "editionNote": "1946년 8월판의 급식용 커피 추출기(urn) 절차만 발췌했습니다.",
+      "safetyScopeNote": "당시 급식용 대형 추출기에 한정합니다. 가정용 기기, 현대식 전기·압력식 기기와 다른 모델에는 적용하지 않습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf",
+      "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16",
+          "localSnapshot": ".local/ui-12-device.wQ1NYNrM/tm-10-412.pdf",
+          "sha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        3,
+        16
+      ],
+      "sourceExtractionNote": "표제지와 인쇄 8쪽을 PDF 이미지로 확인했습니다. OCR이 잘못 읽은 분수는 인쇄본을 기준으로 대조했습니다."
+    },
+    "pageCount": 468,
+    "pages": [
+      {
+        "pageNumber": 16,
+        "printedPageLabel": "8",
+        "textContent": "급식용 커피 추출기의 물 재킷은 유리 수위계가 약 4분의 3을 가리킬 때까지 채웁니다. 수위가 절반 아래로 내려가면 물을 보충합니다.\n커피 추출기 재킷의 물은 끓기 직전까지 가열하고 끓지 않도록 합니다.\n젖은 커피 주머니 또는 바구니에 원두 가루를 담고 갓 끓인 물을 고르게 붓습니다. 뚜껑을 닫고 물이 한 번 완전히 내려갈 때까지 기다립니다.\n커피 주머니를 썼다면 추출액의 절반을 원두 가루 위에 다시 붓습니다. 추출이 끝나면 주머니나 바구니를 꺼냅니다.\n커피는 오래 두면 맛이 떨어지므로 제공하기 직전에 추출합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "gauge",
+        "title": "물 재킷의 수위",
+        "level": 1,
+        "ordinal": 0,
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16"
+        }
+      },
+      {
+        "sectionKey": "heat",
+        "title": "재킷의 가열",
+        "level": 1,
+        "ordinal": 1,
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16"
+        }
+      },
+      {
+        "sectionKey": "drip",
+        "title": "커피 추출 순서",
+        "level": 1,
+        "ordinal": 2,
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16"
+        }
+      },
+      {
+        "sectionKey": "bag",
+        "title": "커피 주머니와 바구니",
+        "level": 1,
+        "ordinal": 3,
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16"
+        }
+      },
+      {
+        "sectionKey": "serve",
+        "title": "커피를 준비하는 시점",
+        "level": 1,
+        "ordinal": 4,
+        "pageStart": 16,
+        "pageEnd": 16,
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf#page=16"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "gauge",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "급식용 커피 추출기의 물 재킷은 유리 수위계가 약 4분의 3을 가리킬 때까지 채웁니다. 수위가 절반 아래로 내려가면 물을 보충합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "heat",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "커피 추출기 재킷의 물은 끓기 직전까지 가열하고 끓지 않도록 합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "drip",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "젖은 커피 주머니 또는 바구니에 원두 가루를 담고 갓 끓인 물을 고르게 붓습니다. 뚜껑을 닫고 물이 한 번 완전히 내려갈 때까지 기다립니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "bag",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "커피 주머니를 썼다면 추출액의 절반을 원두 가루 위에 다시 붓습니다. 추출이 끝나면 주머니나 바구니를 꺼냅니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "serve",
+        "pageStart": 16,
+        "pageEnd": 16,
+        "content": "커피는 오래 두면 맛이 떨어지므로 제공하기 직전에 추출합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

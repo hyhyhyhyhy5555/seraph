@@ -67,6 +67,12 @@ test("does not transfer an appliance procedure to another named product", () => 
   assert.equal(inferCatalogRagScope("Bucket Washing Machine와 FX4VC 비교", models)?.comparisonRevisions?.length, 2);
 });
 
+test("an unknown model or a transfer to a household machine cannot inherit an unrelated procedure", () => {
+  const unknown = "드롱기 EC685의 물통에 물을 보충하는 시점은?";
+  assert.equal(inferCatalogRagScope(unknown, [])?.unmatchedModel, true);
+  assert.equal(hasUnregisteredProcedureTarget("TM 10-412 차 추출기의 방법을 가정용 티 머신에 그대로 적용해도 되나요?", ["TM 10-412 차 추출기"]), true);
+});
+
 test("scoped procedure targets distinguish other appliances from aliases, settings and conditions", () => {
   const aliases = ["Entropie Four Solaire", "Entropie 태양열 오븐", "Four Solaire V2"];
   for (const question of [

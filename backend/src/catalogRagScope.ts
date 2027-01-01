@@ -269,6 +269,8 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
   const normalized = normalizeModelPunctuation(question).trim();
   const introduction = normalized.match(/^([^:]+):\s*(.+)$/u);
   const topic = introduction && aliases.has(modelKey(introduction[1])) ? introduction[2] : normalized;
+  const appliance = topic.match(/(?:방법|절차|사용법)(?:을|를)?\s+([가-힣]+\s+(?:커피|티)\s*머신)에(?:도)?\s*(?:그대로|똑같이|동일하게)?\s*적용/u);
+  if (appliance && !aliases.has(modelKey(appliance[1]))) return true;
   const transfer = /(?:똑같이|그대로|동일하게)\s*적용|같은\s*(?:방법|절차|사용법)(?:을|를)?\s*적용/iu.test(topic);
   const equality = /같나요|같습니까|같은가요|같아요|동일한가요|동일합니까|\b(?:same|identical)\b/iu.test(topic);
   const procedure = /^(?:이|해당)\s+(?:[가-힣]+\s+){0,3}(?:운전법|조작법|사용법|작동법|절차|방법|지침)(?:을|를)?\s+/u;
@@ -631,6 +633,10 @@ export function inferCatalogRagScope(
 
   if (comparison.test(text)) return resolveProductComparison(text, byAlias);
   const explicit = resolveScope(text, byAlias);
+  // A manufacturer followed by a model code cannot be matched by a generic feature alone.
+  if (!explicit && !records.length && /^[가-힣]{2,}\s+[a-z]{2,6}\d{2,}[a-z]?(?:의|에서|은|는|\s|$)/iu.test(text)) {
+    return { revisionIds: [], topic: text, unmatchedModel: true };
+  }
   if (explicit || !previousQuestions.length) return explicit;
 
   const localizedFamilies = new Set<string>();

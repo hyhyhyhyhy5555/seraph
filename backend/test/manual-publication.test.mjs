@@ -237,7 +237,9 @@ function runRoute({
       const contentsRegex = new RegExp(${JSON.stringify(contentsListPattern)}, "iu");
       if (expectedLimit) assert.equal(limit, expectedLimit);
       if (expectedRevisionIds) assert.deepEqual(new Set(revisionIds), new Set(expectedRevisionIds));
+      const excludeSelectionOnly = sql.includes("manual_revisions.metadata -> 'requiresExplicitSelection' is distinct from 'true'::jsonb");
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
+        (!excludeSelectionOnly || !row.requiresExplicitSelection) &&
         (!category || category === row.categorySlugPath) &&
         (!tree || row.categoryIds?.includes(categoryId)) &&
         (!contentsFilter || !contentsRegex.test(row.content)) &&
@@ -325,6 +327,37 @@ test("chat keeps the selected category and its descendants across retrieval and 
     const missing = runRoute({ ...options, categoryId: "29966c90-34f0-43dc-a605-62ce0d8f2cd5" });
     assert.equal(missing.answerStatus, "insufficient_evidence");
     assert.deepEqual(missing.citations, []);
+  }
+});
+
+test("beverage appliance questions reject unrelated products and the other drink's procedure", () => {
+  for (const hybrid of [false, true]) {
+    for (const [categorySlugPath, question, otherDrink] of [
+      ["appliances/coffee-machine", "가정용 커피 머신의 물통은 얼마나 채워요?", "찻잎 주머니는 몇 분 움직이나요?"],
+      ["appliances/tea-machine", "가정용 티 머신의 물통은 얼마나 채워요?", "원두 가루를 언제 꺼내나요?"]
+    ]) {
+      const options = { route: "/api/chat/ask", hybrid };
+      const unrelated = { ...evidence, categorySlugPath: "appliances/dryer" };
+      assert.equal(runRoute({ ...options, scoped: false, question, rows: [unrelated] }).answerStatus, "insufficient_evidence");
+      assert.equal(runRoute({ ...options, question: otherDrink, rows: [{ ...evidence, categorySlugPath }] }).answerStatus, "insufficient_evidence");
+    }
+  }
+});
+
+test("a category alone cannot unlock a manual that requires explicit selection", () => {
+  for (const hybrid of [false, true]) {
+    const options = {
+      route: "/api/chat/ask", hybrid, categoryId: id,
+      rows: [{ ...evidence, categoryIds: [id], requiresExplicitSelection: true }]
+    };
+    for (const scope of [{ scoped: false }, { scoped: false, categoryId: undefined }]) {
+      const result = runRoute({ ...options, ...scope });
+      assert.equal(result.answerStatus, "insufficient_evidence");
+      assert.deepEqual(result.citations, []);
+    }
+    for (const scope of [{ manualOnly: true }, { revisionOnly: true }]) {
+      assert.equal(runRoute({ ...options, ...scope }).answerStatus, "answered");
+    }
   }
 });
 

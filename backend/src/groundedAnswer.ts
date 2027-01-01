@@ -193,6 +193,7 @@ function printerPlatform(platform: RegExp) {
   return { requested: matches, supported: matches };
 }
 
+const teaBagSteeping = /찻잎\s*주머니를?\s*(?:어떤\s*도구로|무엇으로)\s*물에\s*잠기게/u;
 const safetyTopics = {
   koreanTelevision: {
     requested: (text: string) => /한국|대한민국|국내/u.test(text) && /TV|텔레비전|지상파/iu.test(text),
@@ -258,8 +259,16 @@ const safetyTopics = {
     supported: (text: string) => measurementClauses(text).some((clause) =>
       /전원\s*(?:코드|케이블|선)/u.test(clause) && lengthValue.test(clause))
   },
+  teaBagSteeping: {
+    requested: (text: string) => teaBagSteeping.test(text),
+    supported: (text: string) => /주걱으로\s*찻잎\s*주머니를\s*물에\s*잠기게/u.test(text)
+  },
+  teaBrewingTime: {
+    requested: (text: string) => /찻잎/u.test(text) && /우려|우리나요|우리는/u.test(text) && /얼마나|시간|몇\s*분/u.test(text),
+    supported: (text: string) => /찻잎/u.test(text) && /\d+\s*분/u.test(text)
+  },
   immersionSafety: {
-    requested: (text: string) => /물(?:속)?에\s*(?:담가|담궈|담그|잠겨|잠기)/u.test(text),
+    requested: (text: string) => /물(?:속)?에\s*(?:담가|담궈|담그|잠겨|잠기)/u.test(text.replace(teaBagSteeping, "")),
     supported: (text: string) => waterProhibition.test(text) || /물(?:속)?에\s*(?:담가|담그|잠기).{0,12}(?:가능|됩니다|해도\s*됨|수\s*있)/u.test(text)
   },
   crumbTray: {
