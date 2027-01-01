@@ -260,6 +260,7 @@ function CitationCard({ entries, identifyActions, onOpenManual }: {
           key={entry.citation.chunkId}
           citation={entry.citation}
           actionContext={identifyActions ? `${identity}, 근거 ${entry.position}` : undefined}
+          showSection={entries.length > 1}
           separated={index > 0}
           onOpen={openLink}
         />
@@ -272,9 +273,10 @@ function CitationCard({ entries, identifyActions, onOpenManual }: {
   );
 }
 
-function CitationEvidence({ citation, actionContext, separated, onOpen }: {
+function CitationEvidence({ citation, actionContext, showSection, separated, onOpen }: {
   citation: RagCitation;
   actionContext?: string;
+  showSection: boolean;
   separated: boolean;
   onOpen: (url: string) => Promise<void>;
 }) {
@@ -287,7 +289,10 @@ function CitationEvidence({ citation, actionContext, separated, onOpen }: {
     ? `${pageStart}–${pageEnd}`
     : pageStart ?? pageEnd;
   const sectionTitle = citation.sectionTitle?.trim();
-  const location = pageRange != null ? `${pageRange}쪽` : sectionTitle && `섹션 ${sectionTitle}`;
+  const pageLabel = pageRange != null ? `${pageRange}쪽` : undefined;
+  const location = pageLabel
+    ? [pageLabel, showSection && sectionTitle].filter(Boolean).join(" · ")
+    : sectionTitle && `섹션 ${sectionTitle}`;
   const actionLabel = (label: string) => actionContext
     ? [label, actionContext, location].filter(Boolean).join(", ") : label;
   const hasExactPage = pdfEvidencePage != null && Number.isSafeInteger(pdfEvidencePage) && pdfEvidencePage > 0 &&

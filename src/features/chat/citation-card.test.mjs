@@ -287,6 +287,22 @@ test("citation labels the verified PDF page while preserving the full range and 
   assert.ok(find(render(messages), "Text", (props) => props.children === excerpt));
 });
 
+test("different sections on the same PDF page are identifiable before opening either excerpt", (t) => {
+  const { render } = fixture(t);
+  const first = { ...citation, revisionId: "edition", pageEnd: 7 };
+  const second = { ...first, chunkId: "led", sectionTitle: " 표시등 ", excerpt: "초록색은 작동 중입니다." };
+  const messages = [assistantMessage([first, second])];
+  const view = render(messages);
+  assert.equal(findAll(view, "Card").length, 1);
+  const labels = findAll(view, "Text").map(({ props }) => props.children);
+  assert.ok(labels.includes("7쪽 · 전원 켜기"));
+  assert.ok(labels.includes("7쪽 · 표시등"));
+  button(view, "근거 발췌 보기, Fixture 설명서, 근거 2, 7쪽 · 표시등").onPress();
+  const expanded = render(messages);
+  assert.ok(find(expanded, "Text", ({ children }) => children === second.excerpt));
+  assert.equal(find(expanded, "Text", ({ children }) => children === first.excerpt), undefined);
+});
+
 test("interleaved citations share an edition card without losing individual destinations or edition labels", (t) => {
   const { opened, render } = fixture(t);
   const firstEdition = { ...citation, revisionId: "revision-first", versionLabel: "Rev. 01", pdfEvidencePage: 7 };
@@ -325,7 +341,7 @@ test("interleaved citations share an edition card without losing individual dest
   assert.ok(find(cards[0], "Text", (props) => props.children === "Fixture · QA-101 · Rev. 01"));
   assert.ok(find(cards[2], "Text", (props) => props.children === "Fixture · QA-101 · Rev. 02"));
 
-  button(cards[0], "PDF 7쪽 열기, Fixture 설명서, Rev. 01, 근거 1, 7–8쪽").onPress();
+  button(cards[0], "PDF 7쪽 열기, Fixture 설명서, Rev. 01, 근거 1, 7–8쪽 · 전원 켜기").onPress();
   button(cards[0], "인용 섹션 열기, Fixture 설명서, Rev. 01, 근거 3, 섹션 표시등").onPress();
   button(cards[1], "인용 섹션 열기, Other 설명서, Rev. 01, 근거 2, 섹션 표시등").onPress();
   button(cards[2], "인용 섹션 열기, Fixture 설명서, Rev. 02, 근거 4, 섹션 표시등").onPress();
