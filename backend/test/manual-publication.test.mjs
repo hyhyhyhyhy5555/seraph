@@ -402,6 +402,17 @@ test("catalog keeps metadata and shows only approved parent links without revisi
   assert.ok(result.every((entry) => entry.title === row.title && !Object.hasOwn(entry, "hasRevisions")));
 });
 
+test("the catalog exposes selection requirements only for ready products and checks the matched alias", () => {
+  const row = { title: "Manual", rightsStatus: "licensed", hasRevisions: true, requiresExplicitSelection: true };
+  const { sql, data } = runRoute({
+    route: "/api/manuals", requestQuery: { q: "MODEL-B" },
+    rows: [{ ...row, aiStatus: "ready" }, { ...row, aiStatus: "pending" }, { ...row, aiStatus: "ready", requiresExplicitSelection: null }]
+  });
+  assert.deepEqual(data.map((item) => item.requiresExplicitSelection), [true, false, false]);
+  assert.match(sql, /bool_and\(revision.metadata -> 'requiresExplicitSelection'/);
+  assert.match(sql, /then model_alias.selection_required else/);
+});
+
 test("catalog pages ready model matches by exact model, recency, title and ID", () => {
   const categoryId = "f2919534-329a-40be-b182-6880b1704ade";
   const manufacturerId = "a1234567-b234-4567-8abc-123456789002";

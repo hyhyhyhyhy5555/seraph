@@ -361,6 +361,10 @@ const safetyTopics = {
     requested: (text: string) => /충전\s*시간|충전.{0,18}몇\s*(?:분|시간)|\bcharging time\b/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) => /충전|\bcharg(?:e|ing)\b/iu.test(clause) && durationValue.test(clause))
   },
+  jacketWaterLevel: {
+    requested: (text: string) => /재킷/u.test(text) && /수위|몇\s*분의|얼마나\s*채우/u.test(text),
+    supported: (text: string) => /재킷/u.test(text) && /수위/u.test(text) && /분의|절반|[\d.]+\s*%/u.test(text)
+  },
   waterFillVolume: {
     requested: (text: string) => waterFill.test(text) && /몇\s*(?:리터|ml|l\b)/iu.test(text),
     supported: (text: string) => measurementClauses(text).some((clause) =>

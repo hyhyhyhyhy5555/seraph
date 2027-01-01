@@ -104,6 +104,8 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
 
   const manuals = lookup?.filter === filter ? lookup.manuals : undefined;
   const hasNextPage = (manuals?.length ?? 0) > pageSize;
+  const needsSelection = Boolean(filter.category && !filter.query.trim() && filter.offset === 0 &&
+    manuals?.length && !hasNextPage && manuals.every((manual) => manual.requiresExplicitSelection));
   const visibleCount = isCompact ? 6 : 10;
   const visibleCategories = categories?.filter((item, index) => expanded || index < visibleCount || item.id === filter.category?.id);
 
@@ -213,6 +215,9 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
       {filter.category || filter.query.trim() ? (
         <View style={styles.section}>
           <Text variant="heading">{filter.category ? `${filter.category.name} 제품 선택` : "제품 선택"}</Text>
+          {needsSelection ? (
+            <Text accessibilityLiveRegion="polite" color="textSecondary">이 분류는 제품을 선택한 뒤 질문해 주세요.</Text>
+          ) : null}
           {manuals === undefined ? (
             <Text accessibilityLiveRegion="polite" color="textTertiary">제품을 찾는 중…</Text>
           ) : null}
@@ -231,7 +236,11 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
                 key={manual.id}
                 twoColumns={twoColumns}
                 label={manual.matchedModelName || manual.modelName || manual.title}
-                detail={[manual.manufacturer?.name, manual.modelName && manual.title !== manual.modelName ? manual.title : null].filter(Boolean).join(" · ")}
+                detail={[
+                  manual.requiresExplicitSelection && "선택 후 질문",
+                  manual.manufacturer?.name,
+                  manual.modelName && manual.title !== manual.modelName ? manual.title : null
+                ].filter(Boolean).join(" · ")}
                 onPress={() => onManualSelect(manual)}
               />
             ))}
@@ -243,7 +252,7 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
               <Button label="다음 제품" size="sm" variant="secondary" disabled={!hasNextPage} onPress={() => setFilter({ ...filter, offset: filter.offset + pageSize })} />
             </View>
           ) : null}
-          {manuals && (filter.query.trim() || manuals.length === 0) && onRequestManual ? (
+          {manuals && (filter.query.trim() || manuals.length === 0 || needsSelection) && onRequestManual ? (
             <View style={styles.section}>
               {manuals.length > 0 ? <Text color="textSecondary" variant="caption">찾는 제품이 없나요?</Text> : null}
               <Button label="설명서 요청하기" leadingIcon="add-outline" size="sm" variant="secondary"
@@ -253,12 +262,14 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
         </View>
       ) : null}
 
-      {filter.category ? issueChoices : null}
+      {filter.category && !needsSelection ? issueChoices : null}
 
-      <View style={styles.skipRow}>
-        <Icon name="sparkles" size="sm" color="ai" />
-        <Text color="textSecondary" style={styles.hint}>제품을 몰라도 아래에 바로 질문할 수 있어요.</Text>
-      </View>
+      {!needsSelection ? (
+        <View style={styles.skipRow}>
+          <Icon name="sparkles" size="sm" color="ai" />
+          <Text color="textSecondary" style={styles.hint}>제품을 몰라도 아래에 바로 질문할 수 있어요.</Text>
+        </View>
+      ) : null}
     </View>
   );
 }

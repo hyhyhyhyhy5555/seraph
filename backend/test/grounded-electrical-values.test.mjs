@@ -318,6 +318,12 @@ test("requires a matching action or measurement instead of a nearby toaster exce
   }
 });
 
+test("requires a water level rather than a heating instruction for a jacket level question", () => {
+  const request = explicitEvidenceRequest("물 재킷의 수위는?");
+  assert.equal(matchesExplicitEvidenceRequest(request, "재킷의 물을 끓기 직전까지 가열합니다."), false);
+  assert.equal(matchesExplicitEvidenceRequest(request, "재킷의 물은 수위계의 4분의 3까지 채웁니다."), true);
+});
+
 test("distinguishes steeping a tea bag from immersing the appliance", () => {
   const instruction = "주걱으로 찻잎 주머니를 물에 잠기게 하고 5~7분 동안 움직입니다.";
   const question = explicitEvidenceRequest("찻잎 주머니를 어떤 도구로 물에 잠기게 하나요?");

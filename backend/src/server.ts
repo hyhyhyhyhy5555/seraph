@@ -1947,9 +1947,18 @@ app.get(
       end`;
     }
 
+    const selectionOnly = "revision.metadata -> 'requiresExplicitSelection' is not distinct from 'true'::jsonb";
+    const selectionRequired = `(
+      select bool_and(${selectionOnly}) from manual_revisions revision
+      where revision.manual_id = manuals.id and ${searchableRevision}
+    )`;
+    const scopedSelection = searchKey && matchedModelName !== "null::text"
+      ? `case when ${matchedModelName} is not null then model_alias.selection_required else ${selectionRequired} end`
+      : selectionRequired;
     const aliasJoin = searchKey ? `left join (
       select revision.manual_id, min(applicable.model_name collate "C") as model_name,
-        bool_or(${searchableRevision}) as has_ready_revision${aliasPendingColumn}
+        bool_or(${searchableRevision}) as has_ready_revision${aliasPendingColumn},
+        bool_and(${selectionOnly}) filter (where ${searchableRevision}) as selection_required
       from manual_applicability applicable
       join manual_revisions revision on revision.id = applicable.revision_id
       where ${modelKeySql("applicable.model_name")} = ${searchKey}
@@ -1959,7 +1968,10 @@ app.get(
 
     const where = filters.length > 0 ? `where ${filters.join(" and ")}` : "";
 
-    const result = await query<{ sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean; aiStatus: "ready" | "pending" | "unavailable" }>(
+    const result = await query<{
+      sourceUrl: string | null; pdfUrl: string | null; rightsStatus: string; hasRevisions: boolean;
+      aiStatus: "ready" | "pending" | "unavailable"; requiresExplicitSelection: boolean | null;
+    }>(
       `
         select
           manuals.id,
@@ -1971,6 +1983,7 @@ app.get(
           manuals.pdf_url as "pdfUrl",
           ${hasRevisions} as "hasRevisions",
           ${aiStatus} as "aiStatus",
+          ${scopedSelection} as "requiresExplicitSelection",
           manuals.source_type as "sourceType",
           manuals.ingestion_status as "ingestionStatus",
           manuals.rights_status as "rightsStatus",
@@ -1998,6 +2011,7 @@ app.get(
 
     response.json({ data: result.rows.map(({ hasRevisions, ...manual }) => ({
       ...manual,
+      requiresExplicitSelection: manual.aiStatus === "ready" && manual.requiresExplicitSelection === true,
       sourceUrl: hasRevisions ? null : publishedManualUrl(manual.sourceUrl, manual.rightsStatus),
       pdfUrl: hasRevisions ? null : publishedManualUrl(manual.pdfUrl, manual.rightsStatus)
     })) });

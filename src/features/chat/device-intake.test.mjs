@@ -255,6 +255,29 @@ test("product cards reflow on rotation without clearing the model search", async
   assert.equal(app.selected.at(-1).modelName, "MODEL-B");
 });
 
+test("guides selection for restricted products and keeps category questions for mixed results", async (t) => {
+  const app = fixture(t, "web", categories, { onRequestManual: t.mock.fn() });
+  await app.start();
+  const scoped = { ...manual("TM 10-412"), requiresExplicitSelection: true };
+  button(app.view(), /^세탁기$/).onPress();
+  app.advance();
+  app.requests[0].resolve([scoped]);
+  await tick();
+  const notice = () => find(app.view(), ({ props }) => props.children === "이 분류는 제품을 선택한 뒤 질문해 주세요.");
+  assert.ok(notice());
+  assert.ok(button(app.view(), /선택 후 질문/));
+  assert.ok(button(app.view(), /설명서 요청하기/));
+  assert.equal(button(app.view(), /^사용 방법$/), undefined);
+  button(app.view(), /TM 10-412/).onPress();
+  assert.equal(app.selected[0], scoped);
+  button(app.view(), /^태블릿$/).onPress();
+  app.advance();
+  app.requests[1].resolve([scoped, manual("일반 제품")]);
+  await tick();
+  assert.equal(notice(), undefined);
+  assert.ok(button(app.view(), /^사용 방법$/));
+});
+
 test("a product selected from the full list stays visible when the choices collapse", async (t) => {
   const catalog = Array.from({ length: 8 }, (_, index) => ({
     id: String(index), name: `제품 ${index}`, manualCount: 1, children: []

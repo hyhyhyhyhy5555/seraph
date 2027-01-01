@@ -149,6 +149,7 @@ export type ManualSummary = {
   ingestionStatus?: string | null;
   rightsStatus?: string | null;
   aiStatus?: ManualAiStatus;
+  requiresExplicitSelection?: boolean;
   summary?: string | null;
   category: { id: string; name: string; slugPath: string };
   manufacturer: { id: string; name: string; slug: string } | null;
