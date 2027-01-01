@@ -1133,6 +1133,26 @@ test("opens saved manuals from the initial chat without submitting a question", 
   assert.deepEqual(questions, []);
 });
 
+test("keeps the selected category for questions and requests until the user clears it", async (t) => {
+  const { view, questions, routes } = fixture(t, {}, () => noEvidence);
+  const picker = () => find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  const category = { id: "freezer", name: "냉동고" };
+  picker().setFilter({ query: "MODEL-A1", category, offset: 0 });
+  picker().onIssueSelect("사용 방법");
+  assert.equal(find(view(), "ChatComposer").value, "냉동고에서 사용 방법");
+  compose(view, "어디에 보관하나요?");
+  await tick();
+  compose(view, "해동은 어떻게 하나요?");
+  await tick();
+  assert.deepEqual(questions.map((request) => request.categoryId), ["freezer", "freezer"]);
+  find(view(), "ChatMessageList").onRequestManual();
+  assert.deepEqual(routes[0].params, { returnTo: "chat", productName: "냉동고", modelName: "MODEL-A1" });
+  find(view(), "Button", (props) => props.accessibilityLabel === "냉동고 질문 대상 해제").onPress();
+  assert.equal(picker().filter.category, undefined);
+  compose(view, "사용 방법");
+  assert.equal(questions.at(-1).categoryId, undefined);
+});
+
 test("starts a request from the device lookup with only its safe editable search text", (t) => {
   const { view, questions, routes } = fixture(t, {});
   const picker = find(find(view(), "ChatMessageList").header, "DeviceIntake");

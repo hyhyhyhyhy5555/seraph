@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
-import { ChatComposer, ChatMessageList, DeviceIntake } from "@/features/chat";
+import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { manualRequestParams } from "@/lib/manualRequests";
@@ -78,6 +78,7 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState(initialMessages);
   const [short, setShort] = useState(false);
   const [input, setInput] = useState("");
+  const [filter, setFilter] = useState<ProductFilter>({ query: "", offset: 0 });
   const [isSending, setIsSending] = useState(false);
   const [retryTurn, setRetryTurn] = useState<RetryTurn>();
   const [selectedRevision, setSelectedRevision] = useState<ChatManualOption>();
@@ -92,6 +93,7 @@ export default function ChatScreen() {
     activeConversation.current.editionCheck?.abort();
     activeConversation.current = { linkKey: key, edition };
     setMessages(initialMessages);
+    setFilter({ query: "", offset: 0 });
     setInput("");
     setSelectedRevision(edition);
     setEditionsOpen(false);
@@ -201,6 +203,7 @@ export default function ChatScreen() {
     try {
       const result = await askManualQuestion({
         question,
+        categoryId: requestedManualId ? undefined : filter.category?.id,
         sessionId: conversation.session?.id,
         sessionToken: conversation.session?.token,
         manualId: requestedManualId,
@@ -358,7 +361,7 @@ export default function ChatScreen() {
   const scopeLabel = continuedLabel && displayedRevision ? `${activeAlias ?? displayedRevision.title} · ${continuedLabel}` : displayedEdition ? `${selectedModel} · ${displayedEdition.label}` : displayedRevision ? chatManualLabel({
     ...displayedRevision,
     modelName: activeAlias ?? displayedRevision.modelName
-  }) : selectedModel;
+  }) : selectedModel ?? (messages.length ? filter.category?.name : undefined);
   const canChooseEdition = revisionId === undefined && editionChoices.length > 1 && messages.length === 0;
 
   function selectEdition(revision?: ManualOverviewRevision) {
@@ -416,7 +419,7 @@ export default function ChatScreen() {
             variant="secondary"
             size="sm"
             trailingIcon="close"
-            onPress={() => changeManual(undefined)}
+            onPress={() => selectedModel || displayedRevision ? changeManual(undefined) : resetConversation(linkKey)}
             style={styles.scopeButton}
           />
           {canChooseEdition ? (
@@ -496,6 +499,8 @@ export default function ChatScreen() {
                 ) : null}
                 {showIntake ? (
                   <DeviceIntake
+                    filter={filter}
+                    setFilter={setFilter}
                     short={short}
                     selectedManual={selectedManual}
                     questionTopics={(selectedManual?.modelOptions?.length ?? 0) < 2 ? topicEdition?.questionTopics : undefined}
@@ -511,7 +516,7 @@ export default function ChatScreen() {
                     onOpenSavedManuals={() => router.push("/saved-manuals")}
                     onManualSelect={changeManual}
                     onRequestManual={openManualRequest}
-                    onIssueSelect={(issue) => setInput(`${selectedModel || "이 기기"}에서 ${issue}`)}
+                    onIssueSelect={(issue) => setInput(`${selectedModel || filter.category?.name || "이 기기"}에서 ${issue}`)}
                   />
                 ) : null}
               </>
@@ -527,7 +532,7 @@ export default function ChatScreen() {
               return reportChatAnswer({ sessionId: reportSession.id, sessionToken: reportToken, messageId, reason, detail, signal });
             } : undefined}
             editionAction={editionAction}
-            onRequestManual={canRequestManual ? () => openManualRequest() : undefined}
+            onRequestManual={canRequestManual ? () => openManualRequest(filter.query, filter.category?.name) : undefined}
           />
           {!short ? retry : null}
           {!scopeBlocked && !activeConversation.current.sessionUnavailable && !retryTurn ? (

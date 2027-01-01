@@ -316,10 +316,11 @@ type RagSearchOptions = {
   revisionIds?: string[];
   modelAlias?: string;
   resolveModelContext?: boolean;
+  categoryId?: string;
   categorySlugPath?: string;
 };
 
-async function findCatalogRagScope(question: string, previousQuestions: readonly string[]) {
+async function findCatalogRagScope(question: string, previousQuestions: readonly string[], categoryId?: string) {
   const questions = [question, ...previousQuestions];
   const keys = catalogLookupKeys(question, previousQuestions);
   if (!keys.length) return undefined;
@@ -348,7 +349,8 @@ async function findCatalogRagScope(question: string, previousQuestions: readonly
     from matched_revisions
     join manuals m on m.id = matched_revisions.manual_id
     left join manual_revisions r on r.id = matched_revisions.revision_id
-  `, [keys, searchableManualRights]);
+    ${categoryId ? `where ${categoryManualFilter("$3", "m")}` : ""}
+  `, [keys, searchableManualRights, ...(categoryId ? [categoryId] : [])]);
   const catalogLabels = previousQuestions.length ? query<{ name: string }>(`
     select name from (
       select name from manufacturers
@@ -515,6 +517,7 @@ async function retrieveLexicalRagEvidence(
           and ($4::uuid is null or manuals.id = $4)
           and ($5::uuid is null or manual_revisions.id = $5)
           and ($8::uuid[] is null or manual_revisions.id = any($8))
+          ${options.categoryId ? `and ${categoryManualFilter(sectionTitle ? "$11" : "$10")}` : ""}
           ${options.categorySlugPath ? "and categories.slug_path = $10" : ""}
           and manuals.rights_status = any($7::text[])
           and manual_revisions.rights_status = any($7::text[])
@@ -563,6 +566,7 @@ async function retrieveLexicalRagEvidence(
       options.revisionIds ?? null,
       questionAcronyms(question),
       ...(sectionTitle ? [sectionTitle] : []),
+      ...(options.categoryId ? [options.categoryId] : []),
       ...(options.categorySlugPath ? [options.categorySlugPath] : [])
     ]
   );
@@ -640,6 +644,7 @@ async function retrieveHybridRagEvidence(
           and ($5::uuid is null or manuals.id = $5)
           and ($6::uuid is null or manual_revisions.id = $6)
           and ($11::uuid[] is null or manual_revisions.id = any($11))
+          ${options.categoryId ? `and ${categoryManualFilter(localProfile ? "$14" : "$13")}` : ""}
           ${options.categorySlugPath ? "and categories.slug_path = $" + (localProfile ? 14 : 13) : ""}
           and manuals.rights_status = any($8::text[])
           and manual_revisions.rights_status = any($8::text[])
@@ -724,6 +729,7 @@ async function retrieveHybridRagEvidence(
       options.revisionIds ?? null,
       ...(localProfile ? [localProfile] : []),
       questionAcronyms(question),
+      ...(options.categoryId ? [options.categoryId] : []),
       ...(options.categorySlugPath ? [options.categorySlugPath] : [])
     ]
   );
@@ -747,22 +753,23 @@ function readRagEvidence({ manualRightsStatus, revisionRightsStatus, parserVersi
   };
 }
 
-async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds }: RagSearchOptions) {
-  if (!manualId && !revisionId && !revisionIds) return false;
+async function hasLocalOnlyRevision({ manualId, revisionId, revisionIds, categoryId }: RagSearchOptions) {
+  if (!manualId && !revisionId && !revisionIds && !categoryId) return false;
 
   const { rowCount } = await query(
     `select 1 from manual_revisions
      where ($1::uuid is null or manual_id = $1)
        and ($2::uuid is null or id = $2)
        and ($3::uuid[] is null or id = any($3))
+       ${categoryId ? `and manual_id in (select id from manuals where ${categoryManualFilter("$4")})` : ""}
        and metadata -> 'allowExternalProcessing' = 'false'::jsonb
      limit 1`,
-    [manualId ?? null, revisionId ?? null, revisionIds ?? null]
+    [manualId ?? null, revisionId ?? null, revisionIds ?? null, ...(categoryId ? [categoryId] : [])]
   );
   return rowCount === 1;
 }
 
-async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAlias }: RagSearchOptions, versions: ReadonlySet<string>) {
+async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAlias, categoryId }: RagSearchOptions, versions: ReadonlySet<string>) {
   const { rows } = await query<{ id: string; versionLabel: string | null; softwareVersions: (string | null)[] }>(`
     select revision.id, revision.version_label as "versionLabel",
       array[revision.software_version] || array(
@@ -774,9 +781,10 @@ async function findEditionRevisions({ manualId, revisionId, revisionIds, modelAl
     where ($1::uuid is null or revision.manual_id = $1)
       and ($2::uuid is null or revision.id = $2)
       and ($3::uuid[] is null or revision.id = any($3))
+      ${categoryId ? `and ${categoryManualFilter("$7", "manual")}` : ""}
       and manual.rights_status = any($4::text[])
       and ${searchableRevisionFilter("$4::text[]", "$5::text[]")}
-  `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses, modelAlias ?? null]);
+  `, [manualId ?? null, revisionId ?? null, revisionIds ?? null, searchableManualRights, searchableRevisionStatuses, modelAlias ?? null, ...(categoryId ? [categoryId] : [])]);
 
   const foundVersions = new Set<string>();
   const documentVersions = [...versions].filter((version) => version.startsWith("document "));
@@ -846,13 +854,13 @@ async function retrieveRagEvidence(
 
   const pinned = Boolean(options.manualId || options.revisionId);
   let inferred = !pinned || options.resolveModelContext || mayRequestNumberedWattModel(question)
-    ? await findCatalogRagScope(question, previousQuestions) : undefined;
+    ? await findCatalogRagScope(question, previousQuestions, options.categoryId) : undefined;
   if (inferred?.unmatchedModel || (catalogComparison(question) && inferred?.revisionIds.length === 0)) return { evidence: [] };
   if (pinned && options.revisionId && inferred?.comparisonRevisions?.some((group) => !group.includes(options.revisionId!))) return { evidence: [] };
   if (!inferred?.sharedModelAliases && options.resolveModelContext && (!pinned || options.revisionId) && !options.modelAlias && !inferred?.modelAlias &&
       !catalogComparison(question) && previousQuestions[0] && catalogComparison(previousQuestions[0]) &&
       (/\b(?:LED|SWD)\b|표시등|지시등/iu.test(question) || getSpecificationIntent(question))) {
-    const prior = await findCatalogRagScope(previousQuestions[0], []);
+    const prior = await findCatalogRagScope(previousQuestions[0], [], options.categoryId);
     // A shared revision does not select either of the two previously compared models.
     if (prior?.sharedModelAliases && (!options.revisionId || prior.revisionIds.includes(options.revisionId))) {
       inferred = { revisionIds: prior.revisionIds, sharedModelAliases: prior.sharedModelAliases, topic: question };
@@ -863,9 +871,9 @@ async function retrieveRagEvidence(
   const evidenceLimit = catalogScope?.comparisonRevisions || sharedAliases ? Math.max(limit, maxRagEvidence) : limit;
   const scopedTopic = Boolean(pinned && inferred?.modelAlias && !sharedAliases && !catalogComparison(question));
   const topic = (sharedAliases || scopedTopic ? inferred?.topic : catalogScope?.topic) ?? question;
-  const category = !pinned && !inferred && !catalogComparison(question)
+  const category = !options.categoryId && !pinned && !inferred && !catalogComparison(question)
     ? explicitCategory(question) : undefined;
-  const normalizeTerm = scopedTopic || category ? normalizeScopedRagTerm : stripIdentifierParticle;
+  const normalizeTerm = scopedTopic || category || options.categoryId ? normalizeScopedRagTerm : stripIdentifierParticle;
   let topicTerms = extractSearchTerms(topic, normalizeTerm);
   if (!topicTerms.length || catalogScope?.revisionIds.length === 0) return { evidence: [] };
 
@@ -914,7 +922,7 @@ async function retrieveRagEvidence(
     }
   }
 
-  const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length);
+  const scoped = Boolean(scope.manualId || scope.revisionId || scope.revisionIds?.length || scope.categoryId);
   if (scoped && /^\s*(?:용량[은이를가]?|capacity)[\s?!]*$/iu.test((inferred?.topic ?? topic).normalize("NFKC"))) return { evidence: [] };
   const specification = scoped && !sharedAliases && !catalogComparison(question) ? getSpecificationIntent(topic) : undefined;
   const catalogAspects = catalogScope?.comparisonAliases ? explicitComparisonAspects(lexicalTopic) : undefined;
@@ -927,7 +935,7 @@ async function retrieveRagEvidence(
     [...topicTerms, ...(specificationTerms ?? [])].some((term) => /^(?:sram|dram|ram|memory|메모리|플래시|flash)$/iu.test(term))
     ? ["headers", "헤더", "납땜"] : [];
   if (/김치\s*통/u.test(lexicalTopic)) topicTerms.push("김치 용기", "김치냉장고 용기");
-  if ((pinned || inferred?.modelAlias || category) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
+  if ((pinned || inferred?.modelAlias || category || options.categoryId) && !sharedAliases && !catalogComparison(question)) topicTerms = expandScopedRagTerms(lexicalTopic, topicTerms);
   const terms = [...new Set([...topicTerms, ...(specificationTerms ?? []), ...headerTerms])];
   const retrievalLimit = specification || indicator ? maxRagEvidence : evidenceLimit;
 
@@ -1791,8 +1799,8 @@ app.get(
   })
 );
 
-function categoryManualFilter(categoryParam: string) {
-  return `manuals.category_id in (
+function categoryManualFilter(categoryParam: string, table = "manuals") {
+  return `${table}.category_id in (
     with recursive category_tree as (
       select id from categories where id = ${categoryParam}
       union all
@@ -2576,6 +2584,7 @@ app.post(
 
 const askSchema = z.object({
   sessionId: z.string().uuid().optional(),
+  categoryId: z.string().uuid().optional(),
   question: z.string().min(1).max(12000),
   clientId: z.string().max(120).optional(),
   manualId: z.string().uuid().optional(),
@@ -2678,6 +2687,7 @@ app.post(
     const waterRequest = !comparison ? explicitEvidenceRequest(body.question, true) : undefined;
     const limit = comparison || targets.length || requestedEvidence || waterRequest?.waterSafety || waterRequest?.chemicalWaterSafety || waterRequest?.priorityDisinfection ? maxRagEvidence : defaultRagEvidenceLimit;
     const { evidence: retrieved, modelAlias, previousQuestion, comparisonScope, sharedModelComparison } = await retrieveRagEvidence(body.question, limit, {
+      categoryId: body.manualId || body.revisionId ? undefined : body.categoryId,
       manualId: body.manualId,
       revisionId: body.revisionId,
       revisionIds,

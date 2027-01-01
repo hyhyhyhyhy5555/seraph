@@ -61,6 +61,7 @@ type AskResponse = {
 
 export async function askManualQuestion({ sessionToken, ...params }: {
   question: string;
+  categoryId?: string;
   sessionId?: string;
   sessionToken?: string;
   manualId?: string;

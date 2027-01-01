@@ -86,7 +86,8 @@ function fixture(t, platform = "android", catalog = categories, initialProps = {
     do {
       dirty = false;
       cursor = 0;
-      tree = DeviceIntake({ short: false, onManualSelect: (item) => selected.push(item), onIssueSelect() {}, ...extraProps });
+      const [filter, setFilter] = react.useState({ query: "", offset: 0 });
+      tree = DeviceIntake({ filter, setFilter, short: false, onManualSelect: (item) => selected.push(item), onIssueSelect() {}, ...extraProps });
       for (const effect of effects.splice(0)) effect();
     } while (dirty);
     return tree;

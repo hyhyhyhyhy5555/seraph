@@ -301,7 +301,9 @@ DB에 연결하지 못하거나 필요한 스키마를 조회할 수 없으면 `
 
 ### `POST /api/chat/ask`
 
-`question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 적용합니다. 일반 질문은 검색 상위 5개 근거를 검토합니다.
+`question`은 필수이며 1~12,000자입니다. `sessionId`, `manualId`, `revisionId`, `categoryId`는 선택 UUID이며, `clientId`는 선택 문자열로 최대 120자입니다. `sessionId`를 생략하면 새 세션을 만들고 `clientId`를 그 세션에 남깁니다. 설명서와 판본을 함께 지정하면 두 조건을 모두 적용합니다. 일반 질문은 검색 상위 5개 근거를 검토합니다.
+
+분류만 선택하면 첫 질문과 후속 질문마다 `GET /api/categories`에서 받은 `categoryId`를 보냅니다. 선택한 분류와 모든 하위 분류 안에서 모델과 근거를 검색합니다. 해당 범위에 근거가 없으면 `insufficient_evidence`와 빈 인용 목록을 반환합니다. `manualId` 또는 `revisionId`를 함께 지정하면 제품·판본 선택을 우선합니다.
 
 목록에서 `matchedModelName`으로 표시된 별칭을 선택했다면 `manualId`와 함께 `modelAlias`를 보냅니다. 앞뒤 공백을 제외한 길이는 1~160자입니다. 그 설명서에서 별칭과 대소문자 구분 없이 정확히 일치하는 질문 가능 판본만 검색합니다. `revisionId`도 보내면 두 조건을 모두 만족하는 판본만 검색합니다. 범위에 맞는 판본이 없으면 `insufficient_evidence`와 빈 인용 목록을 반환합니다. 같은 판본에 등록된 다른 세부 모델을 질문에 명시하면 기존 범위에서 그 모델의 적용 여부를 대조하고 전환합니다. 범위 밖 모델이나 미등록 변형을 명시하면 인용 없이 보류합니다. 별칭으로 시작한 대화의 후속 질문에도 `modelAlias`를 함께 보냅니다.
 

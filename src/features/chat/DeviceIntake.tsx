@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { Button, Cloud, Icon, Text, TextField, type IconName } from "@/components/ui";
@@ -9,6 +9,8 @@ import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
 type DeviceIntakeProps = {
+  filter: ProductFilter;
+  setFilter: Dispatch<SetStateAction<ProductFilter>>;
   onIssueSelect: (issue: string) => void;
   onManualSelect: (manual?: ManualSummary) => void;
   onRequestManual?: (query: string, category?: string) => void;
@@ -31,7 +33,7 @@ const issues = [
 ] as const;
 const pageSize = 6;
 
-type ProductFilter = { category?: Category; query: string; offset: number };
+export type ProductFilter = { category?: Category; query: string; offset: number };
 type ProductLookup = { filter: ProductFilter; manuals: ManualSummary[] | null };
 
 function subtreeReadyCount(category: Category): number | undefined {
@@ -55,12 +57,11 @@ function categoryPriority(category: Category) {
   return category.manualCount > 0 ? 1 : 0;
 }
 
-export function DeviceIntake({ onIssueSelect, onManualSelect, onRequestManual, selectedManual, questionTopics, onTopicSelect, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals, onOpenSavedManuals }: DeviceIntakeProps) {
+export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect, onRequestManual, selectedManual, questionTopics, onTopicSelect, short, recentManuals, recentManualError, onRecentManualSelect, onClearRecentManuals, onOpenSavedManuals }: DeviceIntakeProps) {
   const styles = useStyles();
   const [categories, setCategories] = useState<Category[] | null>();
   const [categoryAttempt, setCategoryAttempt] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [filter, setFilter] = useState<ProductFilter>({ query: "", offset: 0 });
   const [lookup, setLookup] = useState<ProductLookup>();
   const { width, isCompact } = useResponsiveLayout();
   const narrow = width < 350;

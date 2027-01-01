@@ -40,16 +40,16 @@ function runRoute({
   route, rows, hybrid = false, environment = "development", generation, generationResult,
   question = "How do I start it?", expectedTerms, expectedLimit, scoped = true, catalogRows, requestQuery, aliasScope,
   applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly = false,
-  expectContentsFilter, expectedAcronyms, revisionOnly = false, limit
+  expectContentsFilter, expectedAcronyms, revisionOnly = false, limit, categoryId
 }) {
-  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
+  const options = { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId,
     catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias, expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit };
   const script = String.raw`
     const assert = require("node:assert/strict");
     const Module = require("node:module");
     const express = require("express");
     const { Pool } = require("pg");
-    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped,
+    const { route, rows, hybrid, environment, generation, question, expectedTerms, expectedLimit, scoped, categoryId,
       catalogRows, requestQuery, aliasScope, applicability, recentQuestions, pdfPages, expectedCatalogAlias,
       expectedRevisionIds, editionRows, manualOnly, expectContentsFilter, expectedAcronyms, revisionOnly, limit } = ${JSON.stringify(options)};
     const parserVersion = ${JSON.stringify(PDF_PARSER_VERSION)};
@@ -115,6 +115,10 @@ function runRoute({
       }
       if (sql.includes("with matching_models as")) {
         catalogLookups++;
+        if (categoryId && !scoped) {
+          assert.match(sql, /where m\.category_id in \(/);
+          assert.equal(params[2], categoryId);
+        }
         if (expectedCatalogAlias) assert.ok(params[0].includes(expectedCatalogAlias));
         return { rows: (catalogRows ?? []).filter(({ alias }) => params[0].includes(alias)) };
       }
@@ -211,6 +215,13 @@ function runRoute({
       const revisionIds = params[hybridRetrieval ? 10 : 7];
       const categoryParam = sql.match(/categories\.slug_path = \$(\d+)/);
       const category = categoryParam && params[Number(categoryParam[1]) - 1];
+      const tree = sql.match(/manuals\.category_id in \(\s*with recursive category_tree as \(\s*select id from categories where id = \$(\d+)/);
+      if (categoryId && !scoped) {
+        assert.ok(tree);
+        assert.equal(params[Number(tree[1]) - 1], categoryId);
+        assert.match(sql, /join category_tree parent on parent.id = child.parent_id/);
+        assert.ok(sql.indexOf("with recursive category_tree") < sql.indexOf("limit"));
+      } else if (categoryId) assert.equal(tree, null);
       const contentsFilter = sql.includes(${JSON.stringify(`and manual_chunks.content !~* '${contentsListPattern}'`)});
       if (expectContentsFilter !== undefined) {
         assert.equal(contentsFilter, expectContentsFilter);
@@ -221,6 +232,7 @@ function runRoute({
       if (expectedRevisionIds) assert.deepEqual(new Set(revisionIds), new Set(expectedRevisionIds));
       return { rows: rows.filter((row) => rights.includes(row.manualRightsStatus) && rights.includes(row.revisionRightsStatus) &&
         (!category || category === row.categorySlugPath) &&
+        (!tree || row.categoryIds?.includes(categoryId)) &&
         (!contentsFilter || !contentsRegex.test(row.content)) &&
         (!revisionIds || revisionIds.includes(row.revisionId))).slice(0, limit) };
     };
@@ -231,7 +243,7 @@ function runRoute({
       ? { modelAlias: aliasScope.value, ...(scoped && { manualId }), ...(aliasScope.revisionId && { revisionId: aliasScope.revisionId }) }
       : scoped ? { ...(revisionOnly ? {} : { manualId }), ...(manualOnly ? {} : { revisionId }) } : {};
     handler({ query: requestQuery ?? {}, headers: recentQuestions ? { authorization: "Bearer " + sessionToken } : {},
-      body: { question, ...selector, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
+      body: { question, ...selector, categoryId, ...(limit !== undefined && { limit }), ...(recentQuestions && { sessionId: manualId }) } },
       { set() {}, status() { return this; }, json: ({ data }) => {
         if (expectedTerms) assert.equal(expectedTerms.length, 0);
         if (expectedCatalogAlias) assert.ok(catalogLookups > 0);
@@ -241,10 +253,10 @@ function runRoute({
         else console.log(JSON.stringify(generation ? { ...data, generationRequests } : data));
       } },
       (error) => {
-        if (aliasScope?.invalidPath) {
+        if (aliasScope?.invalidPath || categoryId === "invalid") {
           assert.equal(aliasLookups, 0);
           assert.equal(error.name, "ZodError");
-          assert.ok(error.issues.some(({ path }) => path[0] === aliasScope.invalidPath));
+          assert.ok(error.issues.some(({ path }) => path[0] === (aliasScope?.invalidPath ?? "categoryId")));
           console.log(JSON.stringify(error.issues));
         } else { console.error(error); process.exitCode = 1; }
       });
@@ -277,6 +289,42 @@ test("a washer-dryer question cannot inherit spin speeds from a standalone washe
     });
     assert.deepEqual(result.evidence, []);
   }
+});
+
+test("chat keeps the selected category and its descendants across retrieval and follow-ups", () => {
+  const categoryId = "8f49799b-b1bf-4b47-a077-ec7ae6fce628";
+  const child = { ...evidence, categoryIds: [categoryId, id] };
+  const unrelated = { ...evidence, categoryIds: [revisionId], revisionId: id, chunkId: "outside" };
+  for (const hybrid of [false, true]) {
+    const options = { route: "/api/chat/ask", scoped: false, hybrid, categoryId, rows: [unrelated, child] };
+    const answer = runRoute(options);
+    assert.equal(answer.answerStatus, "answered");
+    assert.deepEqual(answer.citations.map((item) => item.revisionId), [revisionId]);
+    const followUp = runRoute({ ...options, recentQuestions: ["How do I start it?"], question: "What about the button?" });
+    assert.deepEqual(followUp.citations.map((item) => item.revisionId), [revisionId]);
+    const missing = runRoute({ ...options, categoryId: "29966c90-34f0-43dc-a605-62ce0d8f2cd5" });
+    assert.equal(missing.answerStatus, "insufficient_evidence");
+    assert.deepEqual(missing.citations, []);
+  }
+});
+
+test("chat validates the category and gives explicit product and edition selections precedence", () => {
+  const options = { route: "/api/chat/ask", rows: [evidence], categoryId: id };
+  assert.equal(runRoute({ ...options, categoryId: "invalid" })[0].path[0], "categoryId");
+  for (const scope of [{ manualOnly: true }, { revisionOnly: true }]) {
+    assert.equal(runRoute({ ...options, ...scope }).answerStatus, "answered");
+  }
+});
+
+test("chat preserves the category when hybrid retrieval retries with alternate lexical terms", () => {
+  const result = runRoute({
+    route: "/api/chat/ask", scoped: false, hybrid: true, categoryId: id,
+    question: "본체를 청소하나요?",
+    rows: [{ ...evidence, categoryIds: [id], content: "본체를 부드러운 천으로 청소합니다." }],
+    expectedTerms: [["본체", "청소"], ["본체", "청소하나요"]]
+  });
+  assert.equal(result.answerStatus, "answered");
+  assert.equal(result.citations[0].revisionId, revisionId);
 });
 
 test("catalog keeps metadata and shows only approved parent links without revisions", () => {
