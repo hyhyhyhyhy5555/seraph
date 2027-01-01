@@ -9,7 +9,8 @@ const chatPath = require.resolve("../../../app/(tabs)/chat.tsx");
 const detailPath = require.resolve("../../../app/manual.tsx");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initialRecents = [], externalAi = false) {
+function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initialRecents = [], externalAi = false, platform = "web") {
+  const dismissKeyboard = t.mock.fn();
   let params = initialParams;
   let cursor;
   let dirty;
@@ -87,8 +88,9 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
       };
     }
     if (name === "react-native") return {
+      Keyboard: { dismiss: dismissKeyboard },
       KeyboardAvoidingView: "KeyboardAvoidingView",
-      Platform: { select: (settings) => settings.default },
+      Platform: { OS: platform, select: (settings) => settings[platform] ?? settings.default },
       StyleSheet: { create: (style) => style },
       useWindowDimensions: () => ({ width: 390, height: 844 }),
       View: "View"
@@ -143,7 +145,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
     return tree;
   }
 
-  return { ApiError, lookups, questions, reports, deletions, routes, rememberedManuals, view, navigate: (next) => { params = next; } };
+  return { ApiError, lookups, questions, reports, deletions, routes, rememberedManuals, dismissKeyboard, view, navigate: (next) => { params = next; } };
 }
 
 function find(tree, type, predicate = () => true) {
@@ -166,6 +168,20 @@ function compose(view, question = "사용 방법") {
   find(view(), "ChatComposer").onChangeText(question);
   find(view(), "ChatComposer").onSend();
 }
+
+test("sending a question clears the native keyboard without changing web focus", async (t) => {
+  for (const platform of ["ios", "android", "web"]) {
+    await t.test(platform, async (t) => {
+      const { view, dismissKeyboard, questions } = fixture(t, {}, undefined, chatPath, [], false, platform);
+      compose(view, "   ");
+      assert.equal(dismissKeyboard.mock.callCount(), 0);
+      compose(view);
+      await tick();
+      assert.equal(questions.length, 1);
+      assert.equal(dismissKeyboard.mock.callCount(), platform === "web" ? 0 : 1);
+    });
+  }
+});
 
 test("only a persisted assistant answer from the owned conversation is reportable; reset invalidates callback", async (t) => {
   const id = "3912e9c8-2f72-4248-9b8c-7627b9f28c69";

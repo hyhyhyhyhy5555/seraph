@@ -233,7 +233,7 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 | --- | --- | --- |
 | 계정 | 활성 Apple Developer Program, 개인·조직 유형, 판매자 표시명, Team ID, App Store Connect 등록·업로드 권한. 가입이 필요한 경우 Apple 계정의 이중 인증과 개인·조직 확인 자료. 한국 소재 개발자는 계정 유형에 맞는 공개 연락처와 해당되는 사업자 정보를 확인한다. | 사용자가 가입 완료와 기존 세라프 앱 레코드가 없음을 확인했다. 세라프에서 사용할 Team과 역할을 확인한다. [가입 요건](https://developer.apple.com/help/account/membership/program-enrollment/) · [한국 규정 준수 정보](https://developer.apple.com/kr/help/app-store-connect/manage-compliance-information/manage-korea-compliance-information/) |
 | 앱 등록과 서명 | 표시 이름, 기본 언어, 영구 Bundle ID, 내부 SKU, 가격·배포 국가, Xcode Team, 배포 인증서와 연결된 개인 키, App Store 프로비저닝 프로파일, 공개 버전과 고유 빌드 번호 | 저장소 표시 이름은 세라프, 공개 버전은 `0.1.0`, Bundle ID는 `com.seraph.manuals`로 확정했다. SKU·최초 제출 버전·프로비저닝 검증은 대기 중이다. [앱 레코드 추가](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [배포 프로파일](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) |
-| 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | [아이콘 원본](../assets/brand/icon.png)과 [한국어 소개 초안](09-Android출시.md#한국어-스토어-소개-초안)을 준비했다. 최종 스크린샷 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
+| 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | [아이콘 원본](../assets/brand/icon.png)과 [한국어 소개 초안](09-Android출시.md#한국어-스토어-소개-초안)을 준비했다. [iPhone·iPad 화면 초안](#iphone과-ipad-화면-초안)을 준비했다. 최종 배포본 확인 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
 | URL과 개인정보 | 운영 API HTTPS 주소, 공개 지원 URL, 앱에서도 열리는 개인정보처리방침 URL, 채팅·세션 보관과 삭제 절차, 실제 App Privacy 응답, Archive의 SDK privacy manifest·required reason API 검증 | 운영 URL·보관 기간·삭제 절차 대기. 질문·답변·출처·세션은 서버에 저장된다. [App Privacy 신고](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [채팅 저장 경로](../backend/src/server.ts#L2758) |
 | 심사 | 담당자 연락처, 모델 검색→설명서→질문→출처 확인 경로, 연령 등급, 설명서 표시·인용 권리, 암호화·수출 규정 응답. 접근이 제한되는 기능에는 심사용 계정 또는 Apple이 허용하는 접근 수단을 준비한다. | 검색과 채팅에 로그인 화면은 없다. 운영 접근성·권리·암호화 응답은 제출 전에 확인한다. [Apple 심사 지침](https://developer.apple.com/app-store/review/guidelines/) |
 
@@ -242,6 +242,18 @@ Gemini를 쓰는 배포 환경에서는 질문 원문이 임베딩에 전달되�
 최근 질문한 설명서 목록은 기기 저장소에 설명서·판본 식별자, 표시 이름과 선택한 모델 별칭을 보관하고 앱의 **기록 지우기**로 삭제한다. [최근 설명서 동작](../docs/frontend.md#5-api와-정적-카탈로그)
 
 심사 기간에 운영 HTTPS API가 접근 가능한 상태인지 확인한다. 외부 공개 전 [접근 제어·세션 격리 검증](08-보안모니터링백업.md#공개-전-통과-기준)을 완료하고, 운영 DB에 표시·인용 권리가 확인된 설명서만 제공되는지 확인한다.
+
+### iPhone과 iPad 화면 초안
+
+2027-01-02에 iOS 27.2의 iPhone 17 Pro Max와 iPad Pro 13형 M5 시뮬레이터에서 [심사 확인 경로](09-Android출시.md#한국어-스토어-소개-초안)를 실행했다. `.local/store-review.sJWxq49r/iphone/`에 1320×2868, `.local/store-review.sJWxq49r/ipad/`에 2064×2752 화면을 각각 PNG 5장으로 보관했다. [Apple 스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
+1. 홈에서 제품 검색
+2. Pico 2 W 검색 결과
+3. 사용 안내와 한국어 판본 `743d086`
+4. 내장 LED 질문과 `WL_GPIO0` 답변
+5. 근거 발췌와 제작자·라이선스 표시
+
+시뮬레이터용 Release 빌드에 수정한 JS 번들을 적용했다. 최종 스크린샷은 서명한 배포본과 운영 HTTPS API에서 같은 판본과 답변이 제공되는지 확인하고 확정한다.
 
 ## 10. Mac CI runner로 이전
 

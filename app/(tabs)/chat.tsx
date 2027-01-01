@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
@@ -227,6 +227,7 @@ export default function ChatScreen() {
     conversation.sending = true;
     setDeleted(false);
     if (!choice && !retryId) {
+      if (Platform.OS !== "web") Keyboard.dismiss();
       conversation.hasQuestion = true;
       conversation.clarification = undefined;
       const userMessage: ChatMessage = { id: `user-${messageCounter.current}`, role: "user", text: question };
