@@ -9,6 +9,12 @@ test("keeps a one-syllable component in a short follow-up as a searchable phrase
   assert.deepEqual(expandScopedRagTerms("어떻게 문을 여나요?", ["문을"]), ["문을"]);
 });
 
+test("a garment press question searches for the fabric or the condition of the padding", () => {
+  assert.ok(expandScopedRagTerms("어떤 옷감에 쓰는 프레스인가요?", ["옷감에", "쓰는"]).includes("의류용"));
+  assert.ok(expandScopedRagTerms("패딩 덮개를 점검할 때 확인할 것은?", ["패딩", "덮개"]).includes("깨끗"));
+  assert.deepEqual(expandScopedRagTerms("패딩 덮개의 재질은?", ["패딩", "덮개"]), ["패딩", "덮개"]);
+});
+
 test("scoped retrieval keeps the topic while reducing common Korean particles and question forms", () => {
   for (const [word, expected] of [
     ["바람이", "바람"], ["반사판을", "반사판"], ["충전기를", "충전기"],

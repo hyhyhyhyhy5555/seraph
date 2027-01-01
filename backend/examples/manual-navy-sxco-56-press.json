@@ -1,0 +1,265 @@
+[
+  {
+    "title": "미 해군 함정용 의류 프레스 SXCO-56 관리 안내 (1971년 한국어 발췌)",
+    "categorySlugPath": "appliances/ironing-system",
+    "manufacturerName": "Hoffman",
+    "modelName": "SXCO-56",
+    "languageCode": "ko",
+    "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147",
+    "pdfUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "함정 재봉실에서 사용한 면·울 겸용 수동 의류 프레스 SXCO-56의 구성, 조작부 구분과 일상 점검을 설명합니다.",
+    "revisionKey": "navpers-10292-a-1971-sxco-56",
+    "versionLabel": "1971년 개정판",
+    "applicableModels": [
+      "SXCO-56",
+      "Hoffman SXCO-56"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 263,
+      "requiresExplicitSelection": true,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.copyright.gov/title17/92chap1.html#105",
+      "rightsReviewedAt": "2027-01-02",
+      "sourceRevisionYear": 1971,
+      "attribution": {
+        "creator": "U.S. Naval Personnel Program Support Activity, Training Publications Division",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "미 해군 Ship Servicemen’s Handbook NAVPERS 10292-A(1971년 개정판) 제14장의 SXCO-56 관련 본문을 한국어로 요약했습니다. 미국 연방정부 업무 자료에 대한 17 U.S.C. §105(a)를 확인했습니다."
+      },
+      "editionNote": "1967년 초판의 1971년 개정판 제14장 중 SXCO-56 관련 본문을 발췌했습니다. 서지에는 267쪽으로 기재되어 있으나 실제 PDF는 263쪽입니다.",
+      "safetyScopeNote": "당시 함정 재봉실의 산업용 프레스 전용 자료입니다. 가정용 다리미에는 적용하지 않습니다. 압력 설정, 가열 시작, 윤활 주기, 분해와 수리 절차는 다루지 않습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://files.eric.ed.gov/fulltext/ED082009.pdf",
+      "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147",
+          "localSnapshot": ".local/data-46-press.pHmBbrGs/ED082009.pdf",
+          "sha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        2,
+        3,
+        147,
+        148,
+        149,
+        150
+      ],
+      "sourceExtractionNote": "서지, 표제와 서문, 인쇄 145~148쪽을 이미지로 확인했습니다. 제14장의 정부 작성 본문을 요약하고 도표와 삽화는 제외했습니다."
+    },
+    "pageCount": 263,
+    "pages": [
+      {
+        "pageNumber": 147,
+        "printedPageLabel": "145",
+        "textContent": "SXCO-56은 면과 울 의류용 수동 프레스입니다. 위쪽의 오목한 압착부는 헤드이고 아래쪽의 볼록한 압착부는 버크입니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 149,
+        "printedPageLabel": "147",
+        "textContent": "버크의 패딩은 황동망, 면 편물 패드 두 장, 펠트 패드와 조임끈이 있는 덮개로 구성됩니다. 패딩은 울 의류를 다릴 때 번들거림을 막아 줍니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=149",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 150,
+        "printedPageLabel": "148",
+        "textContent": "헤드 손잡이 근처의 작은 해제 레버를 누르면 헤드가 자동으로 완전히 열립니다.\n주 페달 왼쪽의 작은 페달은 진공 흡입용입니다. 오른쪽의 작은 페달은 아래쪽 압착부인 버크에서 증기를 분사하는 데 쓰입니다.\n옷감을 펴는 동안에는 헤드를 내리지 않습니다. 손에 심한 화상을 입을 수 있습니다.\n프레스에 보풀과 먼지가 쌓이지 않도록 청소합니다. 패딩 덮개가 깨끗한지, 패딩 전체가 양호한 상태인지 확인합니다.\n증기 연결부는 매주 점검합니다. 스팀 트랩이 정상적으로 작동하는지도 확인합니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "layout",
+        "title": "프레스 구조",
+        "level": 1,
+        "ordinal": 0,
+        "pageStart": 147,
+        "pageEnd": 147,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147"
+        }
+      },
+      {
+        "sectionKey": "padding",
+        "title": "버크 패딩",
+        "level": 1,
+        "ordinal": 1,
+        "pageStart": 149,
+        "pageEnd": 149,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=149"
+        }
+      },
+      {
+        "sectionKey": "release",
+        "title": "헤드 열기",
+        "level": 1,
+        "ordinal": 2,
+        "pageStart": 150,
+        "pageEnd": 150,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150"
+        }
+      },
+      {
+        "sectionKey": "pedals",
+        "title": "좌우 페달의 기능",
+        "level": 1,
+        "ordinal": 3,
+        "pageStart": 150,
+        "pageEnd": 150,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150"
+        }
+      },
+      {
+        "sectionKey": "safety",
+        "title": "의류를 펼 때 주의할 점",
+        "level": 1,
+        "ordinal": 4,
+        "pageStart": 150,
+        "pageEnd": 150,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150"
+        }
+      },
+      {
+        "sectionKey": "care",
+        "title": "청소와 패딩 점검",
+        "level": 1,
+        "ordinal": 5,
+        "pageStart": 150,
+        "pageEnd": 150,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150"
+        }
+      },
+      {
+        "sectionKey": "checks",
+        "title": "증기 연결부 점검",
+        "level": 1,
+        "ordinal": 6,
+        "pageStart": 150,
+        "pageEnd": 150,
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "sourceUrl": "https://files.eric.ed.gov/fulltext/ED082009.pdf#page=150"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "layout",
+        "pageStart": 147,
+        "pageEnd": 147,
+        "content": "SXCO-56은 면과 울 의류용 수동 프레스입니다. 위쪽의 오목한 압착부는 헤드이고 아래쪽의 볼록한 압착부는 버크입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "padding",
+        "pageStart": 149,
+        "pageEnd": 149,
+        "content": "버크의 패딩은 황동망, 면 편물 패드 두 장, 펠트 패드와 조임끈이 있는 덮개로 구성됩니다. 패딩은 울 의류를 다릴 때 번들거림을 막아 줍니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "release",
+        "pageStart": 150,
+        "pageEnd": 150,
+        "content": "헤드 손잡이 근처의 작은 해제 레버를 누르면 헤드가 자동으로 완전히 열립니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "pedals",
+        "pageStart": 150,
+        "pageEnd": 150,
+        "content": "주 페달 왼쪽의 작은 페달은 진공 흡입용입니다. 오른쪽의 작은 페달은 아래쪽 압착부인 버크에서 증기를 분사하는 데 쓰입니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "safety",
+        "pageStart": 150,
+        "pageEnd": 150,
+        "content": "옷감을 펴는 동안에는 헤드를 내리지 않습니다. 손에 심한 화상을 입을 수 있습니다.",
+        "contentType": "warning",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "care",
+        "pageStart": 150,
+        "pageEnd": 150,
+        "content": "프레스에 보풀과 먼지가 쌓이지 않도록 청소합니다. 패딩 덮개가 깨끗한지, 패딩 전체가 양호한 상태인지 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "checks",
+        "pageStart": 150,
+        "pageEnd": 150,
+        "content": "증기 연결부는 매주 점검합니다. 스팀 트랩이 정상적으로 작동하는지도 확인합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

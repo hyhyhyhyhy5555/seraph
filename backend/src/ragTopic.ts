@@ -20,6 +20,11 @@ export function normalizeScopedRagTerm(term: string) {
 
 export function expandScopedRagTerms(topic: string, terms: string[]) {
   const expanded = new Set(terms);
+  if (/옷감|직물/u.test(topic) && /프레스/u.test(topic)) expanded.add("의류용");
+  if (/패딩\s*덮개/u.test(topic) && /점검|확인|관리/u.test(topic)) {
+    expanded.add("패딩 덮개");
+    expanded.add("깨끗");
+  }
   const door = topic.match(/^([가-힣]{2,})\s+문(?=$|\s|[?!.,]|[은는이가을를에도의])/u);
   if (door && terms.includes(door[1])) expanded.add(`${door[1]} 문`);
   if (/재킷/u.test(topic) && /수위/u.test(topic)) expanded.add("수위");

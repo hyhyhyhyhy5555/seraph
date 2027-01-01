@@ -79,6 +79,8 @@ test("an unknown model or a transfer to a household machine cannot inherit an un
   const unknown = "드롱기 EC685의 물통에 물을 보충하는 시점은?";
   assert.equal(inferCatalogRagScope(unknown, [])?.unmatchedModel, true);
   assert.equal(hasUnregisteredProcedureTarget("TM 10-412 차 추출기의 방법을 가정용 티 머신에 그대로 적용해도 되나요?", ["TM 10-412 차 추출기"]), true);
+  assert.equal(hasUnregisteredProcedureTarget("이 청소 방법을 가정용 다리미에도 그대로 적용해도 되나요?", ["SXCO-56"]), true);
+  assert.equal(hasUnregisteredProcedureTarget("이 청소 방법을 가정용 다리미에도 그대로 적용해도 되나요?", ["가정용 다리미"]), false);
 });
 
 test("an oven procedure cannot be transferred to a different oven named after the procedure", () => {

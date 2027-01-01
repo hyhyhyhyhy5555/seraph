@@ -271,7 +271,7 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
   const normalized = normalizeModelPunctuation(question).trim();
   const introduction = normalized.match(/^([^:]+):\s*(.+)$/u);
   const topic = introduction && aliases.has(modelKey(introduction[1])) ? introduction[2] : normalized;
-  const appliance = topic.match(/(?:방법|절차|사용법)(?:을|를)?\s+([가-힣]+\s+(?:커피|티)\s*머신|(?:[가-힣0-9]+\s+){0,4}[가-힣]*오븐)에(?:도)?\s*(?:그대로|똑같이|동일하게)?\s*적용/u);
+  const appliance = topic.match(/(?:방법|절차|사용법)(?:을|를)?\s+([가-힣]+\s+(?:커피|티)\s*머신|(?:[가-힣0-9]+\s+){0,4}[가-힣]*(?:오븐|다리미))에(?:도)?\s*(?:그대로|똑같이|동일하게)?\s*적용/u);
   const sameProcedure = /(?:같은|동일한)\s*(?:방법|절차|사용법)|(?:방법|절차|사용법)(?:도|이)?\s*같나요/u;
   const oven = sameProcedure.test(topic) ? topic.match(/^((?:[가-힣0-9]+\s+){0,4}[가-힣]*오븐)의\s+/u) : null;
   const transfer = /(?:똑같이|그대로|동일하게)\s*적용|같은\s*(?:방법|절차|사용법)(?:을|를)?\s*적용/iu.test(topic);

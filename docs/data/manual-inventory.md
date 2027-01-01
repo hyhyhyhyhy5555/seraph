@@ -28,8 +28,10 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `1.12 다림질 시스템` | Hoffman · SXCO-56 함정용 수동 의류 프레스 | Ship Servicemen’s Handbook NAVPERS 10292-A · 1971년 개정판 · 영어 · ED082009.pdf | [미국 교육부 ERIC 원문](https://files.eric.ed.gov/fulltext/ED082009.pdf#page=147) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 263쪽 · 서지 267쪽 · 인쇄 145~148쪽, PDF 147~150쪽 대조 · SHA-256 `b47cbb8ab7f6e07c4a045d61d91f291e11a5efab099f3dc1eea3a52ef8008e82` | 2027-01-02 미국 연방정부 업무상 작성 본문 중 구성·조작부·주의·청소·점검의 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 도표와 삽화, 압력 설정, 가열, 윤활 주기와 수리는 제외. |
 | `1.18 스탠딩오븐` | 미 전쟁부 · Army Range No. 5 | The Army Cook TM 10-405 · 1946-08-28 · 영어 · tm-10-405.pdf | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 208쪽 · 제179절 인쇄 126~128쪽, PDF 136~138쪽 대조 · SHA-256 `5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740` | 2027-01-02 미국 연방정부 업무상 저작물 본문에 한해 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 점화·연료·개조와 그림은 제외하고 구조와 관리 지침만 사용. |
 | `1.34 창 클리너` | 영국 HSE · 창 청소 작업 일반 | Window cleaning · 2026-06-11 · 영어 · hse-window-cleaning.html | [공식 안내](https://www.hse.gov.uk/cleaning/topics/window-cleaning.htm) · [OGL v3.0 이용 조건](https://www.hse.gov.uk/help/copyright.htm) | HTML · 급수식 길이 조절 봉과 고소 작업 회피 설명 확인 | 2027-01-01 보조 자료. 본문에 제품별 조작법이 없어 등록 보류. 별도 PDF는 이용 범위 미확인. 제품 설명서 확보 후 재검토. |
+| `1.27 워밍 드로워` | GE Monogram · ZTD910·ZKD910 | Electric Warming Drawer · 판본 미확인 · 영어 | [GE 공식 설명서](https://service.geappliances.ca/medias/ZTD910SF4SS-UserManual-WarmingDrawer.pdf?context=bWFzdGVyfGltYWdlc3wxNjk2OTd8YXBwbGljYXRpb24vcGRmfGFXMWhaMlZ6TDJobVppOW9NREl2T1RBeE5qQXdPVEU1TlRVMU1DNXdaR1l8YmZkZjU3N2E1ZDk5MTBjYmM1OGRiNzFkMjZiYWNkNWYyZjIxMzBmM2Y0MWI3OWNjOTY1MWMzYjI0ZTk2NGQ3Yg) | 6~7쪽 구성과 조절 항목 확인 · 원본 쪽수 미확인 | 2027-01-02 수집 후보. 본문 저장·검색, 공개 답변·인용, 외부 AI 전송 조건 미확인. 제조사 허락과 판본 확인 대기. |
 | `1.28 워터 디스펜서` | NASA JSC · 물통식 급수기 일반 관리 | JPR 1700.1M Appendix F · 2024-10-02 발효 · 영어 | [부록 6.3A](https://www.nasa.gov/wp-content/uploads/2026/06/x-appendixf-m.pdf#page=31) · [NASA 이용 정책](https://www.nasa.gov/nasa-brand-center/images-and-media/) | PDF 47쪽 중 31쪽 · 물받이 관리 확인 | 2027-01-02 후보 보류. AI 답변의 출처 표기 제한과 원문 인용의 적용 범위를 확인해야 한다. 소독액 배합 단위는 추가 대조가 필요하다. 본문 저장·검색, 공개 답변·인용과 외부 전송 미확인. |
 | `1.28 워터 디스펜서` | Alberta Health · 업소용 급수기 일반 관리 | Food Retail and Foodservices Code 2003 · 2020-06 개정 · 영어 | [부록 F-5](https://open.alberta.ca/dataset/0ea69179-2f90-4776-a64d-c903299b2ca6/resource/3354d461-6834-4744-b185-18dfa401960d/download/health-food-retail-and-foodservices-code-2020.pdf#page=106) · [이용 조건](https://open.alberta.ca/licence) | 인쇄 106쪽 · PDF 쪽수 미확인 | 원문 확보 대기 · 2027-01-01 색인에서 Open Government Licence – Alberta 표시와 물통 교체·세척 지침 확인. PDF 열람은 HTTP 403. 공식 사본과 해시, 적용 대상, 소독 기준, 출처 표시 조건을 대조한 뒤 등록 여부를 판단한다. |
 | `1.35 커피 머신` · `1.39 티 머신` | 미 전쟁부 · 급식용 대형 추출기(urn) · 모델 미지정 | Army Recipes TM 10-412 · 1946-08 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf) · [미국 연방정부 저작물](https://www.copyright.gov/title17/92chap1.html#105) | 468쪽 · PDF 16~17쪽, 인쇄 8~9쪽 · 스캔 대조 | 등록 완료 · 2027-01-01 표제지와 조작 지침 확인. 원문 SHA-256 `219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da`. 텍스트 층의 분수 오류를 이미지로 확인했다. 미 연방정부 업무 자료의 조작 지침만 한국어로 요약했다. 직접 선택 조건을 적용하고 외부 AI 전송을 제한했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-급식용-커피와-차-추출기) |
@@ -258,27 +260,27 @@ npm run inventory:manuals -- --audit
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-02 00:09:51 KST
+조회 시각 2027-01-02 00:45:01 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 262개 |
-| 등록 판본 | 262개 |
+| 등록 설명서 | 263개 |
+| 등록 판본 | 263개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 255개 |
-| 개발 환경에서 질문 가능한 판본 | 255개 |
-| 공개 환경에서 질문 가능한 설명서 | 77개 |
-| 공개 환경에서 질문 가능한 판본 | 77개 |
-| 전체 청크 | 11,266개 |
+| 개발 환경에서 질문 가능한 설명서 | 256개 |
+| 개발 환경에서 질문 가능한 판본 | 256개 |
+| 공개 환경에서 질문 가능한 설명서 | 78개 |
+| 공개 환경에서 질문 가능한 판본 | 78개 |
+| 전체 청크 | 11,273개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 255개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,260개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 256개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 43개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 44개입니다.
 
-- 미등록 13개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
+- 미등록 12개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -287,7 +289,7 @@ npm run inventory:manuals -- --audit
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 74개 | 68개 | 32개 |
+| 가전 | appliances | 75개 | 69개 | 33개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -309,7 +311,7 @@ npm run inventory:manuals -- --audit
 | 히터 | appliances/heater | 1개 | 1개 | 1개 |
 | 가습기 | appliances/humidifier | 2개 | 1개 | 1개 |
 | 다리미 | appliances/iron | 1개 | 1개 | 1개 |
-| 다림질 시스템 | appliances/ironing-system | 0개 | 0개 | 0개 |
+| 다림질 시스템 | appliances/ironing-system | 1개 | 1개 | 1개 |
 | 주전자 | appliances/kettle | 1개 | 1개 | 1개 |
 | 김치냉장고 | appliances/kimchi-fridge | 3개 | 3개 | 1개 |
 | 의료용 스팀기 | appliances/medical-steamer | 0개 | 0개 | 0개 |
@@ -577,7 +579,9 @@ npm run inventory:manuals -- --audit
 
 ## 1.12 다림질 시스템
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **미 해군 함정용 의류 프레스 SXCO-56 관리 안내 (1971년 한국어 발췌)**
+  - Hoffman SXCO-56 · NAVPERS 10292-A 1971년 개정판 제14장 · 인쇄 145·147·148쪽, PDF 147·149·150쪽. 구조·패딩·헤드 열기·페달·주의 사항·청소·점검 7개 구간과 로컬 벡터 7개. [매니페스트](../../backend/examples/manual-navy-sxco-56-press.json)
+  - 설명서와 판본을 선택하거나 모델명을 명시한 질문에만 사용합니다. 가정용 다리미와 다른 프레스의 관리에는 적용하지 않습니다. 도표의 연간 점검과 본문에 적힌 약 2년 주기의 베어링 재충전은 작업 내용이 달라 일반 윤활 주기로 요약하지 않았습니다.
 
 ## 1.13 레인지
 
