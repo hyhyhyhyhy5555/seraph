@@ -43,6 +43,7 @@ function fixture(t, initialParams, answerQuestion, screenPath = chatPath, initia
   }
 
   const react = {
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
     useCallback: (callback, deps) => remember(callback, deps).value,
     useRef: (initial) => remember({ current: initial }, []).value,
     useEffect,
@@ -1296,6 +1297,27 @@ test("external AI is opt-in per conversation and withdrawal applies to the next 
   action("새 대화").onPress();
   compose(view);
   assert.equal(questions[3].externalAiConsent, undefined);
+});
+
+test("waits for a product in selection-only categories and preserves the draft across selection", async (t) => {
+  const { view, questions, lookups } = fixture(t, {});
+  const picker = () => find(find(view(), "ChatMessageList").header, "DeviceIntake");
+  const composer = () => find(view(), "ChatComposer");
+  const category = { id: "water", name: "워터 디스펜서", aiReadyCount: 1, selectionOnlyCount: 1, children: [] };
+  picker().setFilter({ category, query: "", offset: 0 });
+  compose(view, "센서에서 정확히 10cm일 때 펌프는 켜지나요?");
+  assert.equal(questions.length, 0);
+  assert.equal(composer().disabled, true);
+  assert.equal(composer().busyLabel, "제품을 선택한 뒤 질문해 주세요.");
+  picker().onManualSelect({ id: "a", modelName: "급수기" });
+  view();
+  lookups[0].resolve(overview("a", "급수기"));
+  await tick();
+  assert.equal(composer().value, "센서에서 정확히 10cm일 때 펌프는 켜지나요?");
+  assert.equal(composer().disabled, false);
+  composer().onSend();
+  assert.equal(questions[0].manualId, "a");
+  assert.equal(questions[0].categoryId, undefined);
 });
 
 test("keeps the selected category for questions and requests until the user clears it", async (t) => {

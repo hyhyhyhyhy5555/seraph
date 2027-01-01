@@ -8,6 +8,8 @@ import { createThemedStyles } from "@/theme/ThemeProvider";
 import { useResponsiveLayout } from "@/theme/responsive";
 import { radii, sizes, spacing } from "@/theme/tokens";
 
+import { requiresProductChoice, subtreeReadyCount } from "./productScope";
+
 type DeviceIntakeProps = {
   filter: ProductFilter;
   setFilter: Dispatch<SetStateAction<ProductFilter>>;
@@ -35,17 +37,6 @@ const pageSize = 6;
 
 export type ProductFilter = { category?: Category; query: string; offset: number };
 type ProductLookup = { filter: ProductFilter; manuals: ManualSummary[] | null };
-
-function subtreeReadyCount(category: Category, field: "aiReadyCount" | "selectionOnlyCount" = "aiReadyCount"): number | undefined {
-  let count = category[field];
-  if (count === undefined) return undefined;
-  for (const child of category.children) {
-    const childCount = subtreeReadyCount(child, field);
-    if (childCount === undefined) return undefined;
-    count += childCount;
-  }
-  return count;
-}
 
 function selectableCategories(category: Category): Category[] {
   const direct = category.manualCount > 0 || category.children.length === 0 ? [category] : [];
@@ -108,7 +99,7 @@ export function DeviceIntake({ filter, setFilter, onIssueSelect, onManualSelect,
   const selectionCount = category && subtreeReadyCount(category, "selectionOnlyCount");
   const needsSelection = Boolean(category && !filter.query.trim() && manuals?.length &&
     manuals.every((manual) => manual.requiresExplicitSelection) &&
-    (selectionCount === undefined ? filter.offset === 0 && !hasNextPage : selectionCount === subtreeReadyCount(category)));
+    (selectionCount === undefined ? filter.offset === 0 && !hasNextPage : requiresProductChoice(category)));
   const visibleCount = isCompact ? 6 : 10;
   const visibleCategories = categories?.filter((item, index) => expanded || index < visibleCount || item.id === filter.category?.id);
 

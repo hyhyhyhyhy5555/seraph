@@ -38,9 +38,9 @@ export function ChatComposer({ disabled, busyLabel, short, onChangeText, onSend,
         submitBehavior={Platform.OS === "web" ? undefined : "blurAndSubmit"}
         value={value}
       />
-      {!short ? (
+      {busyLabel || !short ? (
         <Text variant="caption" color="textTertiary" style={styles.hint}>
-          중요한 내용은 설명서 원문도 확인해 주세요.
+          {busyLabel ?? "중요한 내용은 설명서 원문도 확인해 주세요."}
         </Text>
       ) : null}
     </View>

@@ -4,6 +4,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, View } from "reac
 
 import { Button, Chip, Icon, Screen, Text } from "@/components/ui";
 import { ChatComposer, ChatMessageList, DeviceIntake, type ProductFilter } from "@/features/chat";
+import { requiresProductChoice } from "@/features/chat/productScope";
 import { chatManualLabel, type ChatMessage } from "@/features/chat/types";
 import { ApiError, askManualQuestion, deleteChatSession, getChatProcessing, getManualOverview, parseManualModelAlias, reportChatAnswer, type ChatManualOption, type ManualOverview, type ManualOverviewRevision, type ManualSummary } from "@/lib/api";
 import { editionChoicesFor, editionLabel } from "@/lib/manualEdition";
@@ -74,6 +75,8 @@ export default function ChatScreen() {
   const [short, setShort] = useState(false);
   const [input, setInput] = useState("");
   const [filter, setFilter] = useState<ProductFilter>({ query: "", offset: 0 });
+  const needsProduct = !hasLink && requiresProductChoice(filter.category);
+  const pendingDraft = useRef<{ manualId: string; text: string } | undefined>(undefined);
   const [isSending, setIsSending] = useState(false);
   const [externalAiAvailable, setExternalAiAvailable] = useState(false);
   const [externalAiConsent, setExternalAiConsent] = useState(false);
@@ -107,8 +110,11 @@ export default function ChatScreen() {
   useLayoutEffect(() => {
     setLinkedTarget(undefined);
     resetConversation(linkKey);
+    const draft = pendingDraft.current;
+    pendingDraft.current = undefined;
+    if (draft && draft.manualId === manualId) setInput(draft.text);
     return () => activeConversation.current.editionCheck?.abort();
-  }, [linkKey, resetConversation]);
+  }, [linkKey, manualId, resetConversation]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -169,6 +175,7 @@ export default function ChatScreen() {
       if (activeConversation.current.revision || activeConversation.current.edition) resetConversation(linkKey);
       return;
     }
+    if (manual && needsProduct) pendingDraft.current = { manualId: manual.id, text: input };
     resetConversation();
     router.setParams({ manualId: manual?.id, revisionId: undefined, modelAlias: nextAlias, manualTitle: undefined, manualModel: undefined });
   }
@@ -213,6 +220,7 @@ export default function ChatScreen() {
 
   async function requestAnswer(question: string, choice?: ClarificationChoice, retryId?: string) {
     const conversation = activeConversation.current;
+    if (needsProduct) return;
     if (!question || dialog || scopeBlocked || conversation.linkKey !== linkKey || conversation.sending || conversation.sessionUnavailable || conversation.editionCheck) return;
     if (retryTurn?.id !== retryId) return;
     const pending = conversation.clarification;
@@ -625,8 +633,8 @@ export default function ChatScreen() {
             <ChatComposer
               short={short}
               value={input}
-              disabled={isSending || editionCheck === "checking"}
-              busyLabel={editionCheck === "checking" ? "판본 확인 중" : undefined}
+              disabled={needsProduct || isSending || editionCheck === "checking"}
+              busyLabel={needsProduct ? "제품을 선택한 뒤 질문해 주세요." : editionCheck === "checking" ? "판본 확인 중" : undefined}
               onChangeText={(value) => {
                 activeConversation.current.topicDraft = undefined;
                 setInput(value);
