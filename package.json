@@ -16,6 +16,7 @@
     "backend:start": "node dist/backend/server.js",
     "check:app": "tsc -p tsconfig.json --noEmit",
     "check": "npm run check:app && npm run backend:check",
+    "test": "node --import tsx --test \"backend/test/*.test.mjs\" \"src/**/*.test.mjs\"",
     "check:release-api": "node tools/check-release-api.mjs",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "docker:build": "docker build --tag seraph-backend:local .",

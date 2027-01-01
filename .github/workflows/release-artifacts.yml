@@ -41,6 +41,9 @@ jobs:
       - name: Check sources
         run: npm run check
 
+      - name: Run application and backend tests
+        run: npm test
+
       - name: Build web and backend
         run: npm run build
 

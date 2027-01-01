@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createRequire } from "node:module";
 
-import { pool } from "../src/db.ts";
-import { parseManualSources, registerManualSources } from "../src/importers/registerManualSources.ts";
+const require = createRequire(import.meta.url);
+
+const { pool } = require("../src/db.ts");
+const { parseManualSources, registerManualSources } = require("../src/importers/registerManualSources.ts");
 
 const source = { name: "Official guide", baseUrl: "https://manuals.example.invalid", ownerName: "Guide maker" };
 const second = { name: "Second guide", baseUrl: "https://manuals.example.invalid/series#model-a" };

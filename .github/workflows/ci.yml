@@ -43,6 +43,9 @@ jobs:
       - name: Run TypeScript checks
         run: npm run check
 
+      - name: Run application and backend tests
+        run: npm test
+
       - name: Build deployable artifacts
         run: npm run build
 

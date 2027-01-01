@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createRequire } from "node:module";
 
-import { pool } from "../src/db.ts";
-import { importManualTexts, manualTextSchema } from "../src/importers/manualText.ts";
+const require = createRequire(import.meta.url);
+
+const { pool } = require("../src/db.ts");
+const { importManualTexts, manualTextSchema } = require("../src/importers/manualText.ts");
 
 const sourceUrl = "https://example.com/manual.pdf";
 const sourceName = "Example manuals";

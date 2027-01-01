@@ -83,6 +83,7 @@ checkout 고정 commit
  → npm ci
  → npm run audit:prod
  → npm run check
+ → npm test
  → npm run build
  → 테스트용 DB 통합 검사
  → 컨테이너 build·취약점 확인
