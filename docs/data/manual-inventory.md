@@ -28,6 +28,9 @@
 | 카테고리 | 제조사·적용 모델 | 문서번호·판본·언어 · 파일명 | 공식 출처 | 원본 쪽수·추출 | 상태 · 권리 근거·확인일 · 다음 확인 |
 | --- | --- | --- | --- | --- | --- |
 | 미확인 | 제조사 · 모델명 | 미확인 | 공식 출처 URL 또는 파일명 | 미확인 | 수집 전 · 다음 확인 항목 |
+| `1.18 스탠딩오븐` | 미 전쟁부 · Army Range No. 5 | The Army Cook TM 10-405 · 1946-08-28 · 영어 · tm-10-405.pdf | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136) · [미국 저작권법 §105](https://www.copyright.gov/title17/92chap1.html#105) | PDF 208쪽 · 제179절 인쇄 126~128쪽, PDF 136~138쪽 대조 · SHA-256 `5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740` | 2027-01-02 미국 연방정부 업무상 저작물 본문에 한해 한국어 요약 저장·검색·공개 답변·인용 가능. 외부 AI 전송 제외. 점화·연료·개조와 그림은 제외하고 구조와 관리 지침만 사용. |
+| `1.34 창 클리너` | 영국 HSE · 창 청소 작업 일반 | Window cleaning · 2026-06-11 · 영어 · hse-window-cleaning.html | [공식 안내](https://www.hse.gov.uk/cleaning/topics/window-cleaning.htm) · [OGL v3.0 이용 조건](https://www.hse.gov.uk/help/copyright.htm) | HTML · 급수식 길이 조절 봉과 고소 작업 회피 설명 확인 | 2027-01-01 보조 자료. 본문에 제품별 조작법이 없어 등록 보류. 별도 PDF는 이용 범위 미확인. 제품 설명서 확보 후 재검토. |
+| `1.28 워터 디스펜서` | NASA JSC · 물통식 급수기 일반 관리 | JPR 1700.1M Appendix F · 2024-10-02 발효 · 영어 | [부록 6.3A](https://www.nasa.gov/wp-content/uploads/2026/06/x-appendixf-m.pdf#page=31) · [NASA 이용 정책](https://www.nasa.gov/nasa-brand-center/images-and-media/) | PDF 47쪽 중 31쪽 · 물받이 관리 확인 | 2027-01-02 후보 보류. AI 답변의 출처 표기 제한과 원문 인용의 적용 범위를 확인해야 한다. 소독액 배합 단위는 추가 대조가 필요하다. 본문 저장·검색, 공개 답변·인용과 외부 전송 미확인. |
 | `1.28 워터 디스펜서` | Alberta Health · 업소용 급수기 일반 관리 | Food Retail and Foodservices Code 2003 · 2020-06 개정 · 영어 | [부록 F-5](https://open.alberta.ca/dataset/0ea69179-2f90-4776-a64d-c903299b2ca6/resource/3354d461-6834-4744-b185-18dfa401960d/download/health-food-retail-and-foodservices-code-2020.pdf#page=106) · [이용 조건](https://open.alberta.ca/licence) | 인쇄 106쪽 · PDF 쪽수 미확인 | 원문 확보 대기 · 2027-01-01 색인에서 Open Government Licence – Alberta 표시와 물통 교체·세척 지침 확인. PDF 열람은 HTTP 403. 공식 사본과 해시, 적용 대상, 소독 기준, 출처 표시 조건을 대조한 뒤 등록 여부를 판단한다. |
 | `1.35 커피 머신` · `1.39 티 머신` | 미 전쟁부 · 급식용 대형 추출기(urn) · 모델 미지정 | Army Recipes TM 10-412 · 1946-08 · 영어 | [GovInfo 원문](https://www.govinfo.gov/content/pkg/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361/pdf/GOVPUB-W-634178533146d26ddf3f7ecd37cc5361.pdf) · [미국 연방정부 저작물](https://www.copyright.gov/title17/92chap1.html#105) | 468쪽 · PDF 16~17쪽, 인쇄 8~9쪽 · 스캔 대조 | 등록 완료 · 2027-01-01 표제지와 조작 지침 확인. 원문 SHA-256 `219dce077967fd87a9e6583006bf023ac66fa996cb76786dcb5a4a10ec7803da`. 텍스트 층의 분수 오류를 이미지로 확인했다. 미 연방정부 업무 자료의 조작 지침만 한국어로 요약했다. 직접 선택 조건을 적용하고 외부 AI 전송을 제한했다. [평가](rag-evaluation-2026-12-05.md#2027-01-01-급식용-커피와-차-추출기) |
 | `1.35 커피 머신` | Matias Iturbides · STRAD Espresso Maker v1 | ES000049 · 2024-07-18 인증 · 문서 판본 미확인 | [제작자 저장소](https://gitlab.com/iturbides/strad-oshw) · [OSHWA 인증](https://certification.oshwa.org/es000049.html) | 웹 문서 · 본문 미확보 | 원문 확보 대기 · 2027-01-01 문서 CC BY-SA 4.0 확인. 저장소 본문은 로딩 화면만 표시됐고 API 접근은 차단됐다. 원본 커밋과 조작 지침을 확인한 뒤 수집 범위를 정한다. |
@@ -255,27 +258,27 @@ npm run inventory:manuals -- --audit
 
 <!-- manual-inventory-snapshot:start -->
 
-조회 시각 2027-01-01 22:00:36 KST
+조회 시각 2027-01-02 00:09:51 KST
 
 | 구분 | 수량 |
 | --- | ---: |
-| 등록 설명서 | 261개 |
-| 등록 판본 | 261개 |
+| 등록 설명서 | 262개 |
+| 등록 판본 | 262개 |
 | 청크 없는 설명서 | 1개 |
-| 개발 환경에서 질문 가능한 설명서 | 254개 |
-| 개발 환경에서 질문 가능한 판본 | 254개 |
-| 공개 환경에서 질문 가능한 설명서 | 76개 |
-| 공개 환경에서 질문 가능한 판본 | 76개 |
-| 전체 청크 | 11,261개 |
+| 개발 환경에서 질문 가능한 설명서 | 255개 |
+| 개발 환경에서 질문 가능한 판본 | 255개 |
+| 공개 환경에서 질문 가능한 설명서 | 77개 |
+| 공개 환경에서 질문 가능한 판본 | 77개 |
+| 전체 청크 | 11,266개 |
 | Gemini 저장 벡터가 있는 청크 | 10,253개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,248개 |
-| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 254개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 청크 | 11,253개 |
+| 내용 해시가 일치하는 로컬 벡터가 있는 판본 | 255개 |
 
 #### 공개 질문이 가능한 설명서가 없는 말단 분류
 
-하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 42개입니다.
+하위 분류가 없는 56개 분류 중 공개 질문이 가능한 분류는 43개입니다.
 
-- 미등록 14개 — 식기 건조기 · 감염 제거 캐비닛 · 스탠딩오븐 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
+- 미등록 13개 — 식기 건조기 · 감염 제거 캐비닛 · 휴대용 진공청소기 · 다림질 시스템 · 의료용 스팀기 · 양문형 냉장고 · 소다 제조기 · 스태킹 키트 · 스팀 청소기 · 워밍 드로워 · 워터 디스펜서 · 창 클리너 · 와인 캐비닛
 - 등록 후 공개 질문 대기 0개 — 없음
 
 #### 분류별 설명서 집계
@@ -284,7 +287,7 @@ npm run inventory:manuals -- --audit
 
 | 분류 | 분류 경로 | 등록 설명서 | 개발 질문 가능 | 공개 질문 가능 |
 | --- | --- | ---: | ---: | ---: |
-| 가전 | appliances | 73개 | 67개 | 31개 |
+| 가전 | appliances | 74개 | 68개 | 32개 |
 | 에어컨 | appliances/air-conditioner | 2개 | 1개 | 1개 |
 | 공기 청정기 | appliances/air-purifier | 5개 | 5개 | 1개 |
 | 공기질 측정기 | appliances/air-quality-monitor | 3개 | 3개 | 3개 |
@@ -300,7 +303,7 @@ npm run inventory:manuals -- --audit
 | 에너지 모니터 | appliances/energy-monitor | 1개 | 1개 | 1개 |
 | 에스프레소 머신 | appliances/espresso-machine | 1개 | 1개 | 1개 |
 | 선풍기 | appliances/fan | 1개 | 1개 | 1개 |
-| 스탠딩오븐 | appliances/freestanding-oven | 0개 | 0개 | 0개 |
+| 스탠딩오븐 | appliances/freestanding-oven | 1개 | 1개 | 1개 |
 | 냉동고 | appliances/freezer | 1개 | 1개 | 1개 |
 | 휴대용 진공청소기 | appliances/handheld-vacuum | 0개 | 0개 | 0개 |
 | 히터 | appliances/heater | 1개 | 1개 | 1개 |
@@ -632,7 +635,9 @@ npm run inventory:manuals -- --audit
 
 ## 1.18 스탠딩오븐
 
-- 등록 제품 없음
+- `공개 도메인 PDF 발췌` **미 전쟁부 5호 야전 레인지와 오븐 관리 안내 (1946년 한국어 발췌)**
+  - Army Range No. 5 · TM 10-405 1946년 8월 28일판 제179절 · 인쇄 126~128쪽, PDF 136~138쪽. 구조·화실 점검·조리면 청소·외부 세척·오븐 문 관리 5개 구간과 로컬 벡터 5개. [매니페스트](../../backend/examples/manual-tm-10-405-army-range-5.json)
+  - 설명서나 판본을 선택하거나 모델명을 명시한 질문에만 사용합니다. 이 장비의 관리 지침은 가정용 오븐에 적용하지 않습니다.
 
 ## 1.19 스팀 청소기
 

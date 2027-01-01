@@ -855,3 +855,10 @@ Madhukar Temba의 로봇 청소기 v2는 제작자 README와 PDF의 v2 관련 42
 
 - Docker 복구 후 개발 DB를 새로 복제하고 로컬 임베딩·생성 모델의 식별값을 확인했다. 남은 17개 묶음 388문항을 모두 통과했다. 앞서 통과한 23개 묶음 494문항과 이름이 겹치지 않으며, 각 묶음의 결과 행 수와 통과 수를 대조했다. 기존 회귀는 키워드와 로컬 하이브리드 각각 **882/882**다.
 - 로컬 증적은 `.local/ui-13.y2L4pNZ3/regression-final-hybrid/`와 `.local/ui-13-continue.WuukkSpG/regression-final-hybrid/`의 `status.tsv` 및 문항별 JSONL이다. iOS 검증 전에 모델과 하이브리드 API를 종료했다.
+
+## 2027-01-02 5호 야전 레인지와 오븐 관리
+
+- [TM 10-405 제179절](https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136)에서 조리면, 보온실, 내벽 점검, 세척과 오븐 문 관리만 정리했다. 인쇄 126~128쪽은 PDF 136~138쪽이다. 점화·연료·개조 및 다른 제품에 관한 질문은 이 판본의 근거에서 제외했다.
+- 복제 DB의 최초 채팅 평가는 키워드 20/20, 로컬 하이브리드 19/20이었다. 삼성 전기오븐의 문을 같은 방법으로 관리해도 되는지 묻자 군용 장비의 설명을 인용했다. 대상 오븐을 확인하도록 수정해 두 경로에서 각각 답변 14문항과 근거 부족 6문항을 통과했다. 직접 검색도 각각 20/20으로 첫 구간, 판본, PDF 쪽수와 링크를 대조했다.
+- 기존 922문항은 두 경로에서 모두 통과했다. 이후 `No. 5`의 마침표를 포함한 모델명 인식을 보완했다. 최종 키워드에서 922문항을 다시 확인하고, 두 경로에서 모델명·분류·설명서·판본 선택을 구분한 범위 검사 15건씩을 통과했다. 개발 DB의 직접 검색에서도 20건을 확인했다.
+- 로컬 결과는 `.local/data-44-range.r17pl8Br/`의 `rubric.json`, `*-final.jsonl`, `bounds-verified-*.jsonl`, `regression-*/status.tsv`와 `primary/read-only-search-check.json`에 있다.

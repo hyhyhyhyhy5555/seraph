@@ -1,0 +1,219 @@
+[
+  {
+    "title": "미 전쟁부 5호 야전 레인지와 오븐 관리 안내 (1946년 한국어 발췌)",
+    "categorySlugPath": "appliances/freestanding-oven",
+    "manufacturerName": "미 전쟁부",
+    "modelName": "Army Range No. 5",
+    "languageCode": "ko",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136",
+    "pdfUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf",
+    "sourceType": "official",
+    "rightsStatus": "licensed",
+    "summary": "미 전쟁부의 1946년 5호 야전 레인지에 달린 오븐과 보온실의 구조, 청소와 관리 방법입니다. 가정용 오븐에는 적용하지 않습니다.",
+    "revisionKey": "tm-10-405-1946-army-range-5",
+    "versionLabel": "1946년 8월 28일판",
+    "applicableModels": [
+      "Army Range No. 5",
+      "미 육군 5호 야전 레인지"
+    ],
+    "revisionMetadata": {
+      "sourcePageCount": 208,
+      "requiresExplicitSelection": true,
+      "allowExternalProcessing": false,
+      "rightsEvidenceUrl": "https://www.copyright.gov/title17/92chap1.html#105",
+      "rightsReviewedAt": "2027-01-02",
+      "sourceRevisionYear": 1946,
+      "attribution": {
+        "creator": "United States War Department",
+        "licenseName": "Public Domain Mark 1.0 (U.S. federal government work)",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "notice": "미 전쟁부 The Army Cook TM 10-405(1946년 8월 28일) 제179절 인쇄 126~128쪽의 구조와 관리 부분을 한국어로 요약했습니다. 미국 연방정부 업무 자료에 대한 17 U.S.C. §105(a)를 확인했습니다."
+      },
+      "editionNote": "1946년 8월 28일판 제179절 중 구조와 관리 항목만 발췌했습니다. 합본의 C2·C3 변경지는 제179절을 변경하지 않습니다.",
+      "safetyScopeNote": "당시 5호 야전 레인지 전용 자료입니다. 가정용 오븐이나 다른 장치에는 적용하지 않습니다. 점화, 연료 투입과 개조 절차는 다루지 않습니다.",
+      "sourceVersionKind": "official-pdf-reviewed-text-adaptation",
+      "sourceCreatorPage": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf",
+      "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+      "sourceDocuments": [
+        {
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136",
+          "localSnapshot": ".local/data-44-range.r17pl8Br/tm-10-405.pdf",
+          "sha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740"
+        }
+      ],
+      "sourceLanguageCode": "en",
+      "sourcePhysicalPagesReviewed": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        136,
+        137,
+        138
+      ],
+      "sourceExtractionNote": "표지·변경지·표제지와 제179절 인쇄 126~128쪽을 이미지로 대조했습니다. 본문만 요약하고 그림과 점화 절차는 제외했습니다."
+    },
+    "pageCount": 208,
+    "pages": [
+      {
+        "pageNumber": 136,
+        "printedPageLabel": "126",
+        "textContent": "5호 야전 레인지의 조리면에는 원형 구멍이 8개 있습니다. 빵을 굽는 오븐 바로 아래에는 보온실이 있습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 137,
+        "printedPageLabel": "127",
+        "textContent": "화실 내벽은 일주일에 두 번 점검합니다. 내화벽돌을 교체해야 할 때는 부대 시설 담당자에게 연락합니다.\n조리면은 매일 청소합니다. 덮개와 상판을 들어내고 재와 먼지, 그을음을 긁어냅니다. 덮개는 휘지 않도록 매일 돌려 줍니다.\n흘린 음식물은 바로 닦습니다. 외부는 식은 뒤 뜨거운 비눗물로 씻습니다. 기름을 묻힌 천으로 닦고 남은 기름은 마른 천으로 제거합니다. 소금이 든 기름은 쓰지 않습니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=137",
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "pageNumber": 138,
+        "printedPageLabel": "128",
+        "textContent": "오븐 문에는 무거운 물건을 올리지 않습니다. 무게 때문에 문이 휘면 열이 밖으로 빠져나갑니다.",
+        "isEmbeddable": true,
+        "layoutMetadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=138",
+          "adaptedTextOnly": true
+        }
+      }
+    ],
+    "sections": [
+      {
+        "sectionKey": "layout",
+        "title": "조리면과 오븐 구조",
+        "level": 1,
+        "ordinal": 0,
+        "pageStart": 136,
+        "pageEnd": 136,
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=136"
+        }
+      },
+      {
+        "sectionKey": "lining",
+        "title": "화실 내벽 점검",
+        "level": 1,
+        "ordinal": 1,
+        "pageStart": 137,
+        "pageEnd": 137,
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=137"
+        }
+      },
+      {
+        "sectionKey": "top",
+        "title": "조리면 청소와 변형 방지",
+        "level": 1,
+        "ordinal": 2,
+        "pageStart": 137,
+        "pageEnd": 137,
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=137"
+        }
+      },
+      {
+        "sectionKey": "exterior",
+        "title": "외부 세척",
+        "level": 1,
+        "ordinal": 3,
+        "pageStart": 137,
+        "pageEnd": 137,
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=137"
+        }
+      },
+      {
+        "sectionKey": "door",
+        "title": "오븐 문 관리",
+        "level": 1,
+        "ordinal": 4,
+        "pageStart": 138,
+        "pageEnd": 138,
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb/pdf/GOVPUB-W-4ac619966150bf81fdfeba201164e1cb.pdf#page=138"
+        }
+      }
+    ],
+    "chunks": [
+      {
+        "sectionKey": "layout",
+        "pageStart": 136,
+        "pageEnd": 136,
+        "content": "5호 야전 레인지의 조리면에는 원형 구멍이 8개 있습니다. 빵을 굽는 오븐 바로 아래에는 보온실이 있습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "lining",
+        "pageStart": 137,
+        "pageEnd": 137,
+        "content": "화실 내벽은 일주일에 두 번 점검합니다. 내화벽돌을 교체해야 할 때는 부대 시설 담당자에게 연락합니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "top",
+        "pageStart": 137,
+        "pageEnd": 137,
+        "content": "조리면은 매일 청소합니다. 덮개와 상판을 들어내고 재와 먼지, 그을음을 긁어냅니다. 덮개는 휘지 않도록 매일 돌려 줍니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "exterior",
+        "pageStart": 137,
+        "pageEnd": 137,
+        "content": "흘린 음식물은 바로 닦습니다. 외부는 식은 뒤 뜨거운 비눗물로 씻습니다. 기름을 묻힌 천으로 닦고 남은 기름은 마른 천으로 제거합니다. 소금이 든 기름은 쓰지 않습니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      },
+      {
+        "sectionKey": "door",
+        "pageStart": 138,
+        "pageEnd": 138,
+        "content": "오븐 문에는 무거운 물건을 올리지 않습니다. 무게 때문에 문이 휘면 열이 밖으로 빠져나갑니다.",
+        "contentType": "reference",
+        "metadata": {
+          "sourceDocumentSha256": "5f53231c2323880a78913a235631105631c9437695f778699b0dbdf18363f740",
+          "quoteVerbatim": true,
+          "adaptedTextOnly": true
+        }
+      }
+    ]
+  }
+]

@@ -140,7 +140,8 @@ function modelMentions(text: string, includeNamedPhrases = false, localized = fa
       if (index !== first) {
         const gap = text.slice(previousEnd, word.index);
         const joinedScripts = localized && !gap && hangul !== previousHangul;
-        if (!joinedScripts && !/^[\s+(),]+$/.test(gap)) break;
+        const numberedLabel = /^no$/i.test(words[index - 1][0]) && /^\.\s+$/.test(gap) && /^\d/.test(word[0]);
+        if (!joinedScripts && !numberedLabel && !/^[\s+(),]+$/.test(gap)) break;
         if (joinedScripts && hangul && koreanParticle.test(text.slice(word.index))) break;
       }
 
@@ -269,19 +270,21 @@ export function hasUnregisteredProcedureTarget(question: string, modelNames: rea
   const normalized = normalizeModelPunctuation(question).trim();
   const introduction = normalized.match(/^([^:]+):\s*(.+)$/u);
   const topic = introduction && aliases.has(modelKey(introduction[1])) ? introduction[2] : normalized;
-  const appliance = topic.match(/(?:방법|절차|사용법)(?:을|를)?\s+([가-힣]+\s+(?:커피|티)\s*머신)에(?:도)?\s*(?:그대로|똑같이|동일하게)?\s*적용/u);
-  if (appliance && !aliases.has(modelKey(appliance[1]))) return true;
+  const appliance = topic.match(/(?:방법|절차|사용법)(?:을|를)?\s+([가-힣]+\s+(?:커피|티)\s*머신|(?:[가-힣0-9]+\s+){0,4}[가-힣]*오븐)에(?:도)?\s*(?:그대로|똑같이|동일하게)?\s*적용/u);
+  const sameProcedure = /(?:같은|동일한)\s*(?:방법|절차|사용법)|(?:방법|절차|사용법)(?:도|이)?\s*같나요/u;
+  const oven = sameProcedure.test(topic) ? topic.match(/^((?:[가-힣0-9]+\s+){0,4}[가-힣]*오븐)의\s+/u) : null;
   const transfer = /(?:똑같이|그대로|동일하게)\s*적용|같은\s*(?:방법|절차|사용법)(?:을|를)?\s*적용/iu.test(topic);
   const equality = /같나요|같습니까|같은가요|같아요|동일한가요|동일합니까|\b(?:same|identical)\b/iu.test(topic);
   const procedure = /^(?:이|해당)\s+(?:[가-힣]+\s+){0,3}(?:운전법|조작법|사용법|작동법|절차|방법|지침)(?:을|를)?\s+/u;
   const targetFirst = topic.replace(procedure, "");
   const destination = transfer ? targetFirst.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)에도\s+(.+)$/u) : null;
   const possessive = equality ? topic.match(/^([\p{L}\p{N}][\p{L}\p{N} .+_-]{0,79}?)의\s+/u) : null;
-  const rawTarget = destination?.[1] ?? possessive?.[1];
+  const rawTarget = appliance?.[1] ?? oven?.[1] ?? destination?.[1] ?? possessive?.[1];
   if (!rawTarget) return false;
   const target = modelKey(rawTarget);
   if (/^(?:이|저|그|해당|같은|동일한|이전)\s/u.test(target)) return false;
   if (aliases.has(target) || aliases.has(target.replace(/\s*(?:모델|제품|기기)$/u, ""))) return false;
+  if (appliance || oven) return true;
 
   const identifier = /(?:[a-z]+\d|\d+[a-z]+)/iu.test(rawTarget) && !adjacentMeasurement.test(target) &&
     !connectionTerms.has(/^[a-z-]+/iu.exec(target)?.[0] ?? "");

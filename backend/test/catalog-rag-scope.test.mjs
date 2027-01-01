@@ -13,6 +13,14 @@ test("resolves a multiword Korean guide title only through a registered alias", 
   assert.equal(scope?.topic, "김치 용기를 얼마나 채우나요?");
 });
 
+test("recognizes an exact numbered model with a No. abbreviation without joining sentences", () => {
+  const alias = "army range no. 5";
+  const question = "Army Range No. 5: 조리면에 구멍이 몇 개 있나요?";
+  assert.ok(catalogLookupKeys(question, []).includes(alias));
+  assert.deepEqual(inferCatalogRagScope(question, [{ alias, product: alias, revisionId: "range", versions: [] }])?.revisionIds, ["range"]);
+  assert.ok(!catalogLookupKeys("Army Range. 5 구멍인가요?", []).includes("army range. 5"));
+});
+
 const records = [
   { alias: "fx4vc", product: "lg fx4vc", revisionId: "fx4vc", versions: [] },
   { alias: "rh10wtw", product: "lg rh10wtw", revisionId: "dryer", versions: [] },
@@ -71,6 +79,24 @@ test("an unknown model or a transfer to a household machine cannot inherit an un
   const unknown = "드롱기 EC685의 물통에 물을 보충하는 시점은?";
   assert.equal(inferCatalogRagScope(unknown, [])?.unmatchedModel, true);
   assert.equal(hasUnregisteredProcedureTarget("TM 10-412 차 추출기의 방법을 가정용 티 머신에 그대로 적용해도 되나요?", ["TM 10-412 차 추출기"]), true);
+});
+
+test("an oven procedure cannot be transferred to a different oven named after the procedure", () => {
+  const aliases = ["Army Range No. 5", "미 육군 5호 오븐"];
+  for (const question of [
+    "Army Range No. 5의 청소 방법을 가정용 전기 오븐에도 그대로 적용해도 되나요?",
+    "이 사용법을 삼성 전기오븐에 적용해도 되나요?",
+    "삼성 전기오븐의 문도 같은 방법으로 관리하나요?",
+    "가정용 전기 오븐의 청소 방법도 같나요?",
+    "청소 절차를 다른 오븐에도 적용할 수 있나요?"
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), true, question);
+  for (const question of [
+    "청소 방법을 미 육군 5호 오븐에도 그대로 적용하나요?",
+    "미 육군 5호 오븐의 문도 같은 방법으로 관리하나요?",
+    "이 방법을 같은 오븐에도 그대로 적용할까요?",
+    "청소 방법을 오븐 내부에도 적용하나요?",
+    "오븐은 어떻게 청소하나요?"
+  ]) assert.equal(hasUnregisteredProcedureTarget(question, aliases), false, question);
 });
 
 test("scoped procedure targets distinguish other appliances from aliases, settings and conditions", () => {
