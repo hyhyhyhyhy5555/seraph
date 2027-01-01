@@ -237,6 +237,8 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 | URL과 개인정보 | 운영 API HTTPS 주소, 공개 지원 URL, 앱에서도 열리는 개인정보처리방침 URL, 채팅·세션 보관과 삭제 절차, 실제 App Privacy 응답, Archive의 SDK privacy manifest·required reason API 검증 | 운영 URL·보관 기간·삭제 절차 대기. 질문·답변·출처·세션은 서버에 저장된다. [App Privacy 신고](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [채팅 저장 경로](../backend/src/server.ts#L2758) |
 | 심사 | 담당자 연락처, 모델 검색→설명서→질문→출처 확인 경로, 연령 등급, 설명서 표시·인용 권리, 암호화·수출 규정 응답. 접근이 제한되는 기능에는 심사용 계정 또는 Apple이 허용하는 접근 수단을 준비한다. | 검색과 채팅에 로그인 화면은 없다. 운영 접근성·권리·암호화 응답은 제출 전에 확인한다. [Apple 심사 지침](https://developer.apple.com/app-store/review/guidelines/) |
 
+[스토어 개인정보 신고 점검](08-보안모니터링백업.md#스토어-개인정보-신고-점검)에서 실제 수집 항목과 미확정 정보를 확인한다.
+
 Gemini를 쓰는 배포 환경에서는 질문 원문이 임베딩에 전달되고, 답변 생성에는 질문과 검색된 설명서 근거가 전달된다. 사용자 개인정보가 제3자 AI로 전달될 수 있는 흐름을 첫 전송 전에 알리고 명시적 동의를 받는다. 채팅에서 Google Gemini 전송 내용을 안내하고 동의·철회 버튼을 제공한다. 서버는 동의한 요청에만 Gemini 호출을 허용한다. 운영 환경의 처리 방식이 정해지면 App Privacy 신고와 심사 안내에 반영한다. [AI 데이터 흐름](06-로컬AI와데이터.md) · [Apple 심사 지침 5.1.2](https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing)
 
 최근 질문한 설명서 목록은 기기 저장소에 설명서·판본 식별자, 표시 이름과 선택한 모델 별칭을 보관하고 앱의 **기록 지우기**로 삭제한다. [최근 설명서 동작](../docs/frontend.md#5-api와-정적-카탈로그)
