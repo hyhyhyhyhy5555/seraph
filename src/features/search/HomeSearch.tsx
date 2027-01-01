@@ -37,18 +37,24 @@ export function HomeSearch({ large, compact, inline }: HomeSearchProps) {
   }, [term, focused]);
 
   function openManual(manual: ManualSummary) {
+    setFocused(false);
     input.current?.blur();
     router.push({ pathname: "/manual", params: { id: manual.id, modelAlias: manual.matchedModelName ?? undefined } });
   }
 
   function submit() {
     if (!term) return input.current?.focus();
+    setFocused(false);
     input.current?.blur();
     router.push({ pathname: "/search", params: { q: term } });
   }
 
   return (
-    <View>
+    <View onBlur={Platform.OS === "web" ? (event) => {
+      const next = "relatedTarget" in event.nativeEvent ? event.nativeEvent.relatedTarget : null;
+      if (event.currentTarget instanceof HTMLElement && next instanceof Node && event.currentTarget.contains(next)) return;
+      setFocused(false);
+    } : undefined}>
       <View style={[styles.field, large && styles.large, focused && styles.focused]}>
         <IconButton accessibilityLabel="검색" icon="search" iconSize={large ? 25 : 22} color="textSecondary" onPress={submit} />
         <TextInput
@@ -59,7 +65,7 @@ export function HomeSearch({ large, compact, inline }: HomeSearchProps) {
           placeholderTextColor={colors.textTertiary}
           onChangeText={setQuery}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={Platform.OS === "web" ? undefined : () => setFocused(false)}
           onSubmitEditing={() => matches[active] ? openManual(matches[active]) : submit()}
           onKeyPress={event => {
             const key = event.nativeEvent.key;
