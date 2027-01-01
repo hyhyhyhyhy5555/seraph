@@ -89,6 +89,12 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - API를 중단해 실패 안내와 재시도 버튼을 확인하고 복구 뒤 접수했다. 후속 질문의 서버 오류를 수정한 뒤 새 대화에서 두 질문에 답변을 받았다. 분당 1건 설정에서 두 번째 신고는 약 43초 대기 안내를 표시했고, 대기 후 재시도에서 접수됐다. 임시 기기를 삭제했다. [실행 결과](../.local/ios-release/report-retry.zJOfZzP4/result.json)
 - VoiceOver 음성 낭독은 별도 실기기 검증으로 남겼다.
 
+### 2027-01-01 iOS 앱 식별자와 무서명 Archive
+
+- `46bf92b`에 앱 설정을 반영한 격리 사본으로 Expo 프로젝트를 생성했다. 첫 빌드는 `plutil` 출력 경로 누락으로 격리 사본의 Info.plist가 덮어써져 실패했다. 프로젝트와 Pods를 다시 생성하고 plist 검사 후 [재빌드](../.local/ios-release/app-01.UEeCDMYL/Verified.log)했다.
+- Xcode 27.3에서 iPhone·iPad ARM64 Release Archive를 생성했다. 실제 앱의 Bundle ID `com.seraph.manuals`, 버전 `0.1.0`, 빌드 `1`, 최소 iOS 16.4, ExpoFileSystem, 개인정보 매니페스트 11개, Mach-O 9개와 미해결 `@rpath` 참조 0개를 확인했다.
+- [검증용 Archive](../.local/ios-release/app-01.UEeCDMYL/Seraph-Verified.xcarchive/)는 무서명이며 API 주소는 `http://127.0.0.1:4783`이다. 실기기 시험용 주소와 운영 HTTPS 주소는 해당 빌드 시 각각 지정한다. Apple 약관 동의와 기기 연결 후 서명·설치·검증을 이어간다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
@@ -115,7 +121,7 @@ toolchain 버전을 기록한다. 원인을 모른 채 Ruby·Pods를 전역 최�
 
 ## 3. 앱 식별자와 버전
 
-영구 Bundle ID는 `com.seraph.manuals`로 확정했다. 격리된 기기용 Archive에 적용했다. 재개 시 저장소 app.json의 기존 iOS 설정에 병합하고 최신 소스로 기기용 빌드를 다시 확인한다.
+영구 Bundle ID `com.seraph.manuals`와 빌드 번호 `1`을 [app.json](../app.json)에 반영했다. [최신 기기용 검증](#2027-01-01-ios-앱-식별자와-무서명-archive)에서 버전 `0.1.0`을 확인했다.
 
 ```json
 {

@@ -6,7 +6,9 @@
     "version": "0.1.0",
     "orientation": "default",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.seraph.manuals",
+      "buildNumber": "1"
     },
     "userInterfaceStyle": "automatic",
     "web": {
