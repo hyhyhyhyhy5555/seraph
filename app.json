@@ -4,15 +4,23 @@
     "slug": "seraph",
     "scheme": "seraph",
     "version": "0.1.0",
+    "icon": "./assets/brand/icon.png",
     "orientation": "default",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.seraph.manuals",
       "buildNumber": "1"
     },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-icon.png",
+        "backgroundColor": "#FFE34C"
+      }
+    },
     "userInterfaceStyle": "automatic",
     "web": {
       "bundler": "metro",
+      "favicon": "./assets/brand/icon.png",
       "output": "static"
     },
     "plugins": [
