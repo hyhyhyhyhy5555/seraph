@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 
 import { ManualSourceCredit } from "@/components/ManualSourceCredit";
@@ -40,7 +41,18 @@ function groupCitations(citations: RagCitation[]) {
 export function ChatMessageList({ header, footer, isSending, messages, onClarificationSelect, onRequestManual, onOpenManual, editionAction, onReportAnswer }: ChatMessageListProps) {
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollOffset = useRef(0);
+  const detailPosition = useRef<{ messages: ChatMessage[]; y: number } | null>(null);
   const lastAutoScroll = useRef<{ messages: ChatMessage[]; isSending: boolean }>(null);
+
+  useFocusEffect(useCallback(() => {
+    const saved = detailPosition.current;
+    detailPosition.current = null;
+    if (saved?.messages !== messages) return;
+    // Wait for the chat screen to be visible again before restoring its scroll offset.
+    const frame = requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: saved.y, animated: false }));
+    return () => cancelAnimationFrame(frame);
+  }, [messages]));
 
   function scrollToLatestMessage() {
     if (messages.length === 0 && !isSending) {
@@ -60,6 +72,8 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
       onContentSizeChange={scrollToLatestMessage}
+      onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+      scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       style={styles.scroll}
     >
@@ -72,7 +86,10 @@ export function ChatMessageList({ header, footer, isSending, messages, onClarifi
           onClarificationSelect={index === messages.length - 1 ? onClarificationSelect : undefined}
           onRequestManual={index === messages.length - 1 ? onRequestManual : undefined}
           onReportAnswer={onReportAnswer}
-          onOpenManual={onOpenManual}
+          onOpenManual={onOpenManual && ((citation, alias) => {
+            detailPosition.current = { messages, y: scrollOffset.current };
+            onOpenManual(citation, alias);
+          })}
           editionAction={index === messages.length - 1 ? editionAction : undefined}
         />
       ))}
@@ -319,6 +336,8 @@ function CitationEvidence({ citation, actionContext, separated, onOpen }: {
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   scroll: {
+    // Browser scroll anchoring can override the restored offset when a hidden tab reappears.
+    ...Platform.select({ web: { overflowAnchor: "none" } }),
     flex: 1,
     minHeight: 0
   },

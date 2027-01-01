@@ -39,6 +39,7 @@ function fixture(t) {
   const state = [];
   const opened = [];
   const scrolls = [];
+  let focus;
   let cursor = 0;
 
   function element(type, props) {
@@ -52,7 +53,9 @@ function fixture(t) {
 
   const load = Module._load;
   t.mock.method(Module, "_load", function (name, ...args) {
+    if (name === "expo-router") return { useFocusEffect(callback) { focus = callback; } };
     if (name === "react") return {
+      useCallback: (callback) => callback,
       useRef(initial) {
         return state[cursor++] ??= { current: initial };
       },
@@ -97,6 +100,7 @@ function fixture(t) {
   return {
     opened,
     scrolls,
+    focus: () => focus(),
     render(messages, isSending = false, header, editionAction, onReportAnswer, onOpenManual) {
       cursor = 0;
       return ChatMessageList({ header, messages, isSending, editionAction, onReportAnswer, onOpenManual });
@@ -177,6 +181,28 @@ test("the cited edition action is offered once on the latest answer with accessi
   button(view, "판본 다시 확인").onPress();
   assert.equal(pressed, 2);
   assert.equal(button(render(messages), "이 설명서로 계속 질문"), undefined);
+});
+
+test("returning from an edition restores the original position only in the same conversation", (t) => {
+  const frame = [];
+  globalThis.requestAnimationFrame = (callback) => frame.push(callback);
+  t.after(() => { delete globalThis.requestAnimationFrame; });
+  const { render, scrolls, focus } = fixture(t);
+  const messages = [assistantMessage([{ ...citation, revisionId: "edition" }])];
+  const view = render(messages, false, undefined, undefined, undefined, () => {});
+  view.props.onScroll({ nativeEvent: { contentOffset: { y: 165 } } });
+  button(view, "Fixture 설명서, 설명서 상세 보기").onPress();
+  view.props.onScroll({ nativeEvent: { contentOffset: { y: 0 } } });
+  focus();
+  focus();
+  assert.equal(frame.length, 1);
+  frame.shift()();
+  assert.deepEqual(scrolls, [{ y: 165, animated: false }]);
+  button(view, "Fixture 설명서, 설명서 상세 보기").onPress();
+  render([]);
+  focus();
+  assert.equal(frame.length, 0);
+  assert.equal(scrolls.length, 1);
 });
 
 test("product picker changes keep the scroll position until a chat turn", (t) => {
