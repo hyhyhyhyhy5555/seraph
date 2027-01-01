@@ -95,6 +95,12 @@ iOS 서명·Archive에는 지원되는 macOS와 Xcode 환경이 필요하다. Wi
 - Xcode 27.3에서 iPhone·iPad ARM64 Release Archive를 생성했다. 실제 앱의 Bundle ID `com.seraph.manuals`, 버전 `0.1.0`, 빌드 `1`, 최소 iOS 16.4, ExpoFileSystem, 개인정보 매니페스트 11개, Mach-O 9개와 미해결 `@rpath` 참조 0개를 확인했다.
 - [검증용 Archive](../.local/ios-release/app-01.UEeCDMYL/Seraph-Verified.xcarchive/)는 무서명이며 API 주소는 `http://127.0.0.1:4783`이다. 실기기 시험용 주소와 운영 HTTPS 주소는 해당 빌드 시 각각 지정한다. Apple 약관 동의와 기기 연결 후 서명·설치·검증을 이어간다.
 
+### 2027-01-02 앱 아이콘 포함 기기용 Archive
+
+- `203a042`의 앱 소스와 브랜드 아이콘으로 Xcode 27.3의 무서명 ARM64 Release Archive를 만들었다. iPhone과 iPad용 아이콘 파일, `com.seraph.manuals`, 버전 0.1.0, 빌드 1, 최소 iOS 16.4, ExpoFileSystem, Mach-O 9개, 미해결 `@rpath` 0개와 개인정보 매니페스트 11개를 확인했다.
+- 오프라인 설치에 필요한 패키지 한 건이 캐시에 없어 기존 격리 빌드에서 잠금 파일과 의존성 목록이 같은 설치본을 복사했다. 앱 소스는 Git과 대조했다. [기기용 Archive](../.local/ios-release/app-04-refresh.GYG73IbE/Seraph-Brand.xcarchive/) · [빌드 로그](../.local/ios-release/app-04-refresh.GYG73IbE/Brand.log) · [검증 결과](../.local/ios-release/app-04-refresh.GYG73IbE/brand-check.log)
+- 검증용 API 주소는 `http://127.0.0.1:4783`이다. 약관 동의와 서명, 기기 테스트 및 운영 HTTPS 주소 확정 후 제출용으로 다시 빌드한다.
+
 ## 2. Mac 개발 환경
 
 1. 지원되는 Xcode 설치 및 최초 실행.
@@ -227,7 +233,7 @@ workspace·scheme은 생성된 프로젝트에서 확인한다. exportArchive에
 | --- | --- | --- |
 | 계정 | 활성 Apple Developer Program, 개인·조직 유형, 판매자 표시명, Team ID, App Store Connect 등록·업로드 권한. 가입이 필요한 경우 Apple 계정의 이중 인증과 개인·조직 확인 자료. 한국 소재 개발자는 계정 유형에 맞는 공개 연락처와 해당되는 사업자 정보를 확인한다. | 사용자가 가입 완료와 기존 세라프 앱 레코드가 없음을 확인했다. 세라프에서 사용할 Team과 역할을 확인한다. [가입 요건](https://developer.apple.com/help/account/membership/program-enrollment/) · [한국 규정 준수 정보](https://developer.apple.com/kr/help/app-store-connect/manage-compliance-information/manage-korea-compliance-information/) |
 | 앱 등록과 서명 | 표시 이름, 기본 언어, 영구 Bundle ID, 내부 SKU, 가격·배포 국가, Xcode Team, 배포 인증서와 연결된 개인 키, App Store 프로비저닝 프로파일, 공개 버전과 고유 빌드 번호 | 저장소 표시 이름은 세라프, 공개 버전은 `0.1.0`, Bundle ID는 `com.seraph.manuals`로 확정했다. SKU·최초 제출 버전·프로비저닝 검증은 대기 중이다. [앱 레코드 추가](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) · [배포 프로파일](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/) |
-| 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | [아이콘 원본](../assets/brand/icon.png)을 준비했다. 최종 스크린샷 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
+| 스토어 페이지 | 이름, 부제, 설명, 검색 키워드, 카테고리, 앱 아이콘 원본(1024×1024 PNG), 지원 기기 크기의 실제 스크린샷. iPad 지원 시 해당 이미지도 준비한다. | [아이콘 원본](../assets/brand/icon.png)과 [한국어 소개 초안](09-Android출시.md#한국어-스토어-소개-초안)을 준비했다. 최종 스크린샷 대기. [App Store Connect 입력 항목](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties) · [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) · [Expo 아이콘 설정](https://docs.expo.dev/versions/latest/config/app/#icon) |
 | URL과 개인정보 | 운영 API HTTPS 주소, 공개 지원 URL, 앱에서도 열리는 개인정보처리방침 URL, 채팅·세션 보관과 삭제 절차, 실제 App Privacy 응답, Archive의 SDK privacy manifest·required reason API 검증 | 운영 URL·보관 기간·삭제 절차 대기. 질문·답변·출처·세션은 서버에 저장된다. [App Privacy 신고](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) · [채팅 저장 경로](../backend/src/server.ts#L2758) |
 | 심사 | 담당자 연락처, 모델 검색→설명서→질문→출처 확인 경로, 연령 등급, 설명서 표시·인용 권리, 암호화·수출 규정 응답. 접근이 제한되는 기능에는 심사용 계정 또는 Apple이 허용하는 접근 수단을 준비한다. | 검색과 채팅에 로그인 화면은 없다. 운영 접근성·권리·암호화 응답은 제출 전에 확인한다. [Apple 심사 지침](https://developer.apple.com/app-store/review/guidelines/) |
 
